@@ -14,3 +14,20 @@
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Pendiente |
 | 11  | PWA/offline, i18n, accesibilidad, performance               | Pendiente |
 | 12  | QA final, documentación y empaquetado TV                    | Pendiente |
+
+## Aura Flow (juego cooperativo TV + celulares)
+
+Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación técnica en [AURA_FLOW.md](AURA_FLOW.md).
+
+| #   | Fase                                                                          | Estado    |
+| --- | ----------------------------------------------------------------------------- | --------- |
+| G1  | Fundaciones de realtime (protocolo, máquina de estados, servicio `ws`)        | Completa  |
+| G2  | Lobby y emparejamiento (QR, `/j/[code]`, presencia, reconexión en UI)         | Pendiente |
+| G3  | Motor de dibujo (DrawPad, suavizado, tablero de 3 capas)                      | Pendiente |
+| G4  | Adivinanza avanzada (sinónimos, plurales, artículos) y ajuste de reglas       | Pendiente |
+| G5  | Motion, FX y sonido                                                           | Pendiente |
+| G6  | Contenido y meta (packs de palabras, resultados, gamificación)                | Pendiente |
+| G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Pendiente |
+| G8  | Lanzamiento (despliegue del servicio realtime, documentación)                 | Pendiente |
+
+Fuera de alcance por ahora: adaptador multi-pestaña con `BroadcastChannel` para demos en un solo navegador.

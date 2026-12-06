@@ -30,6 +30,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "storybook-static/**",
+    "services/realtime/dist/**",
     "playwright-report/**",
     "test-results/**",
     "coverage/**",

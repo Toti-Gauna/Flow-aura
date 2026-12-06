@@ -48,3 +48,6 @@ next-env.d.ts
 *.tsbuildinfo
 
 *storybook.log
+
+# aura flow realtime bundle
+/services/realtime/dist/

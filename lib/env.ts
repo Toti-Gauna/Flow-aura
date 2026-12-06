@@ -11,6 +11,10 @@ const schema = z.object({
   TMDB_API_KEY: z.string().min(1).optional(),
   AUTH_SECRET: z.string().min(16).optional(),
   REDIS_URL: z.string().min(1).optional(),
+  /** Servicio realtime de Aura Flow (ws:// o wss://). Por defecto, ws://localhost:4001. */
+  NEXT_PUBLIC_REALTIME_URL: z
+    .url({ protocol: /^wss?$/, error: "Debe ser una URL ws:// o wss://" })
+    .optional(),
 });
 
 export type Env = z.infer<typeof schema>;

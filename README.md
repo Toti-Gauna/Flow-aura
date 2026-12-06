@@ -25,16 +25,18 @@ Variables opcionales en [`.env.example`](.env.example).
 
 ## Scripts
 
-| Script                               | Qué hace                                         |
-| ------------------------------------ | ------------------------------------------------ |
-| `pnpm dev` / `build` / `start`       | Next.js                                          |
-| `pnpm lint` / `lint:fix`             | ESLint                                           |
-| `pnpm format` / `format:check`       | Prettier                                         |
-| `pnpm typecheck`                     | `tsc --noEmit`                                   |
-| `pnpm test` / `test:watch`           | Vitest                                           |
-| `pnpm e2e`                           | Playwright (proyectos `mobile`, `desktop`, `tv`) |
-| `pnpm storybook` / `build-storybook` | Storybook                                        |
-| `pnpm check`                         | lint + typecheck + test + build                  |
+| Script                                   | Qué hace                                         |
+| ---------------------------------------- | ------------------------------------------------ |
+| `pnpm dev` / `build` / `start`           | Next.js                                          |
+| `pnpm lint` / `lint:fix`                 | ESLint                                           |
+| `pnpm format` / `format:check`           | Prettier                                         |
+| `pnpm typecheck`                         | `tsc --noEmit`                                   |
+| `pnpm test` / `test:watch`               | Vitest                                           |
+| `pnpm e2e`                               | Playwright (proyectos `mobile`, `desktop`, `tv`) |
+| `pnpm storybook` / `build-storybook`     | Storybook                                        |
+| `pnpm check`                             | lint + typecheck + test + build                  |
+| `pnpm dev:realtime` / `dev:all`          | Servicio realtime de Aura Flow (solo / con Next) |
+| `pnpm build:realtime` / `start:realtime` | Bundle y arranque del servicio realtime          |
 
 Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya instalado, apuntalo con `PW_CHROMIUM_PATH=/ruta/a/chromium`; en local o CI usá `pnpm exec playwright install chromium`.
 
@@ -45,10 +47,17 @@ app/            rutas (marketing, auth, app, api)
 components/     ui · media · player · three · motion · gamification · tv
 lib/            content · device · motion · design · aura · gamification · utils
 prisma/         esquema y seed (Fase 3)
+services/       realtime (WebSocket de Aura Flow)
 stories/        Storybook (Foundations y design system)
 tests/          unit (Vitest) · e2e (Playwright)
 docs/           arquitectura, design system, motion, TV, gamificación, roadmap
 ```
+
+## Aura Flow
+
+Juego cooperativo de dibujo y adivinanza: la TV es la pizarra y los celulares, los controles.
+Vive en `lib/games/aura-flow/` (lógica compartida) y `services/realtime/` (servicio WebSocket).
+Ver [docs/AURA_FLOW.md](docs/AURA_FLOW.md).
 
 ## Tokens de diseño
 

@@ -1,0 +1,237 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { DEFAULT_TIMINGS } from "@/lib/games/aura-flow/constants";
+import type { StrokeChunk } from "@/lib/games/aura-flow/protocol";
+import { createMemoryHub, type MemoryHub } from "@/lib/games/aura-flow/realtime/memory-transport";
+
+import { flush, ManualClock, TestClient } from "./helpers";
+
+const T = DEFAULT_TIMINGS;
+let clock: ManualClock;
+let hub: MemoryHub;
+
+beforeEach(() => {
+  clock = new ManualClock();
+  hub = createMemoryHub({
+    now: () => clock.now,
+    setTimer: clock.setTimer,
+    clearTimer: clock.clearTimer,
+    newSeed: () => 7,
+    rateLimit: { capacity: 50, refillPerSecond: 10, maxViolations: 5 },
+  });
+});
+
+afterEach(() => hub.dispose());
+
+const chunk = (seq: number, strokeId = "s1"): StrokeChunk => ({
+  strokeId,
+  seq,
+  tool: "pen",
+  color: 1,
+  size: 2,
+  points: [100, 200, 300, 400],
+});
+
+/** TV + N celulares ya dentro de la sala. */
+async function setupRoom(players = 3) {
+  const board = new TestClient(hub.connect());
+  board.send({ type: "room.create" });
+  await flush();
+  const welcome = board.last("welcome")!;
+  expect(welcome).toMatchObject({ role: "board", playerId: null });
+  const code = welcome.code;
+  const phones: TestClient[] = [];
+  for (let i = 0; i < players; i++) {
+    const phone = new TestClient(hub.connect());
+    phone.send({ type: "join", code: code.toLowerCase(), name: `Jugador ${i + 1}`, color: i });
+    await flush();
+    phones.push(phone);
+  }
+  const byId = (id: string) => phones.find((p) => p.last("welcome")!.playerId === id)!;
+  return { board, phones, code, byId };
+}
+
+async function toDrawing(room: Awaited<ReturnType<typeof setupRoom>>) {
+  room.phones[0]!.send({ type: "game.start" });
+  await flush();
+  await clock.advance(T.roundIntroMs);
+  const drawer = room.byId(room.board.view.round!.drawerId);
+  drawer.send({ type: "word.choose", index: 0 });
+  await flush();
+  expect(room.board.view.phase).toBe("DRAWING");
+  const guessers = room.phones.filter((p) => p !== drawer);
+  return { drawer, guessers };
+}
+
+describe("gateway + transporte en memoria", () => {
+  it("la TV crea la sala y los celulares entran con el código", async () => {
+    const { board, phones, code } = await setupRoom(3);
+    expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
+    expect(board.view.players.map((p) => p.name)).toEqual(["Jugador 1", "Jugador 2", "Jugador 3"]);
+    expect(board.view.role).toBe("board");
+    const first = phones[0]!.last("welcome")!;
+    expect(first.token).toMatch(/^[0-9a-f]{48}$/);
+    expect(phones[0]!.view.hostId).toBe(first.playerId);
+    expect(board.all("player.joined")).toHaveLength(3);
+  });
+
+  it("partida de punta a punta: elegir, dibujar, relay a la TV y acertar", async () => {
+    const room = await setupRoom(3);
+    const { board } = room;
+    room.phones[1]!.send({ type: "game.start" });
+    await flush();
+    expect(room.phones[1]!.errors).toContain("not_host");
+
+    const { drawer, guessers } = await toDrawing(room);
+    const word = drawer.view.round!.word!;
+    expect(board.view.round!.word).toBeNull();
+    expect(JSON.stringify(board.inbox)).not.toContain(`"${word}"`);
+
+    drawer.send({ type: "stroke.chunk", chunk: chunk(0) });
+    drawer.send({ type: "stroke.chunk", chunk: chunk(1) });
+    drawer.send({ type: "stroke.end", strokeId: "s1" });
+    await flush();
+    expect(board.all("stroke.relay").map((m) => m.chunk.seq)).toEqual([0, 1]);
+    expect(board.all("stroke.ended")).toHaveLength(1);
+    expect(guessers[0]!.all("stroke.relay")).toHaveLength(2);
+    expect(drawer.all("stroke.relay")).toHaveLength(0);
+
+    guessers[0]!.send({ type: "stroke.chunk", chunk: chunk(0, "intruso") });
+    await flush();
+    expect(guessers[0]!.errors).toContain("not_drawer");
+
+    guessers[0]!.send({ type: "guess", text: "no es esto" });
+    guessers[1]!.send({ type: "guess", text: word.toUpperCase() });
+    await flush();
+    expect(board.last("guess.feed")).toMatchObject({ text: "no es esto", near: false });
+    expect(board.last("guess.solved")).toMatchObject({ word });
+    expect(board.view.phase).toBe("REVEAL");
+    expect(board.view.round!.word).toBe(word);
+    expect(board.view.team.aura).toBeGreaterThan(0);
+
+    await clock.advance(T.revealMs);
+    expect(board.view.phase).toBe("ROUND_INTRO");
+    expect(board.last("board.checkpoint")!.strokes).toEqual([]);
+  });
+
+  it("reconexión con token: recupera el rol y el dibujo", async () => {
+    const room = await setupRoom(3);
+    const { drawer, guessers } = await toDrawing(room);
+    drawer.send({ type: "stroke.chunk", chunk: chunk(0) });
+    await flush();
+
+    const lost = guessers[0]!;
+    const { token, playerId, code } = lost.last("welcome")!;
+    (lost.transport as ReturnType<MemoryHub["connect"]>).simulateDrop();
+    await flush();
+    expect(room.board.view.players.find((p) => p.id === playerId)!.connected).toBe(false);
+
+    const back = new TestClient(hub.connect());
+    back.send({ type: "resume", code, token: token! });
+    await flush();
+    expect(back.last("welcome")).toMatchObject({ playerId, token });
+    expect(back.last("board.checkpoint")!.strokes).toHaveLength(1);
+    expect(back.view.role).toBe("guesser");
+    expect(room.board.view.players.find((p) => p.id === playerId)!.connected).toBe(true);
+  });
+
+  it("una segunda conexión con el mismo token reemplaza a la anterior", async () => {
+    const room = await setupRoom(2);
+    const phone = room.phones[0]!;
+    const { token, code } = phone.last("welcome")!;
+    const twin = new TestClient(hub.connect());
+    twin.send({ type: "resume", code, token: token! });
+    await flush();
+    expect(phone.transport.status).toBe("closed");
+    expect(twin.view.players.every((p) => p.connected)).toBe(true);
+  });
+
+  it("si quien dibuja se cae y no vuelve en 10 s, la ronda se reinicia", async () => {
+    const room = await setupRoom(3);
+    const { drawer } = await toDrawing(room);
+    const drawerId = drawer.last("welcome")!.playerId;
+    (drawer.transport as ReturnType<MemoryHub["connect"]>).simulateDrop();
+    await flush();
+    await clock.advance(T.drawerGraceMs);
+    expect(room.board.last("round.restarted")).toMatchObject({ reason: "drawer_disconnected" });
+    expect(room.board.view.phase).toBe("ROUND_INTRO");
+    expect(room.board.view.round!.drawerId).not.toBe(drawerId);
+  });
+
+  it("errores de entrada: código inexistente, token inválido, sin sala, JSON roto", async () => {
+    const { code } = await setupRoom(1);
+    const stranger = new TestClient(hub.connect());
+    stranger.send({ type: "join", code: "ZZZZ", name: "X", color: 0 });
+    stranger.send({ type: "resume", code, token: "f".repeat(48) });
+    stranger.send({ type: "guess", text: "hola" });
+    await flush();
+    expect(stranger.errors).toEqual(["room_not_found", "invalid_token", "not_in_room"]);
+
+    const session = hub.gateway.open({ id: "raw", send: (m) => raw.push(m), close: () => {} });
+    const raw: { type: string; code?: string }[] = [];
+    session.receive("{no es json");
+    session.receive({ type: "join", code, name: "X", color: 99 });
+    session.receive("x".repeat(20_000));
+    expect(raw.map((m) => m.code)).toEqual([
+      "invalid_message",
+      "invalid_message",
+      "invalid_message",
+    ]);
+  });
+
+  it("la TV puede expulsar; el expulsado recibe aviso y su conexión se cierra", async () => {
+    const room = await setupRoom(3);
+    const target = room.phones[2]!;
+    const targetId = target.last("welcome")!.playerId!;
+    room.board.send({ type: "player.kick", playerId: targetId });
+    await flush();
+    expect(target.last("kicked")).toBeDefined();
+    expect(target.transport.status).toBe("closed");
+    expect(room.board.view.players.map((p) => p.id)).not.toContain(targetId);
+  });
+
+  it("aplica rate limit y corta conexiones abusivas", async () => {
+    const abuser = new TestClient(hub.connect());
+    for (let i = 0; i < 60; i++) abuser.send({ type: "ping", t: i });
+    await flush(40);
+    expect(abuser.all("pong")).toHaveLength(50);
+    expect(abuser.errors).toEqual(["rate_limited"]);
+    expect(abuser.transport.status).toBe("closed");
+  });
+
+  it("cierra salas inactivas y avisa a los clientes", async () => {
+    const { board } = await setupRoom(2);
+    await clock.advance(hub.gateway.options.roomIdleMs);
+    expect(hub.gateway.sweep()).toBe(1);
+    await flush();
+    expect(board.last("room.closed")).toMatchObject({ reason: "idle" });
+    expect(board.transport.status).toBe("closed");
+    expect(hub.gateway.roomCount).toBe(0);
+  });
+
+  it("checkpoint periódico durante el dibujo solo si el tablero cambió", async () => {
+    const room = await setupRoom(2);
+    const { drawer } = await toDrawing(room);
+    const before = room.board.all("board.checkpoint").length;
+    drawer.send({ type: "stroke.chunk", chunk: chunk(0) });
+    await flush();
+    await clock.advance(5_000);
+    await clock.advance(5_000);
+    const checkpoints = room.board.all("board.checkpoint");
+    expect(checkpoints.length).toBe(before + 1);
+    expect(checkpoints.at(-1)!.strokes[0]!.points).toEqual([100, 200, 300, 400]);
+  });
+
+  it("deshacer y limpiar reenvían el tablero completo", async () => {
+    const room = await setupRoom(2);
+    const { drawer } = await toDrawing(room);
+    drawer.send({ type: "stroke.chunk", chunk: chunk(0, "a") });
+    drawer.send({ type: "stroke.chunk", chunk: chunk(0, "b") });
+    drawer.send({ type: "stroke.undo" });
+    await flush();
+    expect(room.board.last("board.checkpoint")!.strokes.map((s) => s.strokeId)).toEqual(["a"]);
+    drawer.send({ type: "board.clear" });
+    await flush();
+    expect(room.board.last("board.checkpoint")!.strokes).toEqual([]);
+  });
+});
