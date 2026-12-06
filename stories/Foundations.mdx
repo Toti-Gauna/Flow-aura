@@ -1,0 +1,188 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+
+import { color, radius } from "../lib/design/tokens";
+import { duration, easing, spring } from "../lib/motion/tokens";
+
+<Meta title="Foundations/Tokens" />
+
+export const card = {
+  background: "#0e0e16",
+  border: "1px solid #ffffff14",
+  borderRadius: 12,
+  padding: 12,
+};
+export const h2 = {
+  fontSize: 22,
+  fontWeight: 600,
+  margin: "40px 0 16px",
+  color: "#f5f5fa",
+  borderBottom: "1px solid #ffffff14",
+  paddingBottom: 8,
+};
+export const muted = { color: "#a1a1b5" };
+export const th = {
+  textAlign: "left",
+  padding: "8px 12px",
+  color: "#a1a1b5",
+  borderBottom: "1px solid #ffffff1f",
+  fontWeight: 500,
+};
+export const td = {
+  padding: "8px 12px",
+  borderBottom: "1px solid #ffffff0f",
+  fontFamily: "ui-monospace, monospace",
+};
+export const Table = ({ head, rows }) => (
+  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, marginBottom: 16 }}>
+    <thead>
+      <tr>
+        {head.map((h) => (
+          <th key={h} style={th}>
+            {h}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr key={row[0]}>
+          {row.map((cell, i) => (
+            <td key={i} style={td}>
+              {cell}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+<Unstyled>
+
+<div style={{ background: "#07070b", color: "#f5f5fa", padding: 32, borderRadius: 20, fontFamily: "var(--font-sans)" }}>
+
+<h1 className="font-display" style={{ fontSize: 40, fontWeight: 600, margin: 0 }}>
+  Foundations
+</h1>
+<p style={{ ...muted, maxWidth: 680 }}>
+  Fuente de verdad: bloque <code>@theme</code> de <code>app/globals.css</code>. Los espejos en
+  TypeScript (<code>lib/design/tokens.ts</code>, <code>lib/motion/tokens.ts</code>) se validan
+  contra el CSS en los tests.
+</p>
+
+<h2 style={h2}>Color</h2>
+<div
+  style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}
+>
+  {Object.entries(color).map(([name, value]) => (
+    <div key={name} style={card}>
+      <div
+        style={{ background: value, height: 56, borderRadius: 6, border: "1px solid #ffffff1f" }}
+      />
+      <div style={{ marginTop: 8, fontWeight: 600 }}>{name}</div>
+      <code style={muted}>{value}</code>
+    </div>
+  ))}
+</div>
+
+<h2 style={h2}>Gradiente Aura</h2>
+<div
+  style={{
+    height: 72,
+    borderRadius: 20,
+    backgroundImage: "var(--gradient-aura)",
+    boxShadow: "var(--shadow-glow-lg)",
+  }}
+/>
+<p style={muted}>
+  Las variables <code>--aura-1</code>, <code>--aura-2</code> y <code>--aura-3</code> se reescriben
+  en runtime con la paleta del título en foco.
+</p>
+
+<h2 style={h2}>Radios</h2>
+<div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+  {Object.entries(radius).map(([name, px]) => (
+    <div
+      key={name}
+      style={{
+        width: 96,
+        height: 96,
+        borderRadius: px,
+        background: "#151522",
+        border: "1px solid #ffffff1f",
+        display: "grid",
+        placeItems: "center",
+        ...muted,
+        fontSize: 12,
+      }}
+    >
+      {name} · {px}px
+    </div>
+  ))}
+</div>
+
+<h2 style={h2}>Sombras glow</h2>
+<div style={{ display: "flex", gap: 40, padding: 24, flexWrap: "wrap" }}>
+  {["sm", "md", "lg"].map((size) => (
+    <div
+      key={size}
+      style={{
+        width: 96,
+        height: 96,
+        borderRadius: 20,
+        background: "#151522",
+        boxShadow: `var(--shadow-glow-${size})`,
+        display: "grid",
+        placeItems: "center",
+        ...muted,
+        fontSize: 12,
+      }}
+    >
+      glow-{size}
+    </div>
+  ))}
+</div>
+
+<h2 style={h2}>Tipografía</h2>
+<div style={{ display: "grid", gap: 12 }}>
+  <div
+    className="font-display"
+    style={{ fontSize: "var(--text-display)", lineHeight: 1, fontWeight: 600 }}
+  >
+    Display
+  </div>
+  <div
+    className="font-display"
+    style={{ fontSize: "var(--text-headline)", lineHeight: 1.08, fontWeight: 600 }}
+  >
+    Headline
+  </div>
+  <div
+    className="font-display"
+    style={{ fontSize: "var(--text-title)", lineHeight: 1.15, fontWeight: 600 }}
+  >
+    Title
+  </div>
+  <div style={{ fontSize: "var(--text-lead)" }}>
+    Lead: el contenido es protagonista y emana luz.
+  </div>
+  <div style={{ fontSize: "var(--text-body)" }}>
+    Body: Inter variable con escala fluida. En TV el cuerpo parte de 24 px.
+  </div>
+  <div style={{ fontSize: "var(--text-caption)", ...muted }}>Caption</div>
+</div>
+
+<h2 style={h2}>Motion</h2>
+<Table head={["Duración", "ms"]} rows={Object.entries(duration).map(([n, ms]) => [n, ms])} />
+<Table
+  head={["Easing", "cubic-bezier"]}
+  rows={Object.entries(easing).map(([n, b]) => [n, b.join(", ")])}
+/>
+<Table
+  head={["Spring", "stiffness", "damping"]}
+  rows={Object.entries(spring).map(([n, s]) => [n, s.stiffness, s.damping])}
+/>
+
+</div>
+
+</Unstyled>

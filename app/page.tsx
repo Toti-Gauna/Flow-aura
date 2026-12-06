@@ -1,69 +1,83 @@
-import Image from "next/image";
+import { color, radius } from "@/lib/design/tokens";
+import { duration } from "@/lib/motion/tokens";
+
+const swatches = Object.entries(color);
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main
+      id="main"
+      className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-12 px-6 py-16 sm:px-10"
+    >
+      <header className="flex flex-col gap-4">
+        <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
+          Fase 1 · Fundaciones
+        </p>
+        <h1 className="text-aura font-display text-display font-semibold">Flow Aura</h1>
+        <p className="max-w-2xl text-lead text-text-secondary">
+          En construcción. Esta página es un smoke test visual de los tokens de diseño, la
+          tipografía y el movimiento.
+        </p>
+        <div className="h-2 w-full max-w-md rounded-full bg-aura shadow-glow-md" aria-hidden />
+      </header>
+
+      <section aria-labelledby="colors" className="flex flex-col gap-4">
+        <h2 id="colors" className="font-display text-title font-semibold">
+          Color
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {swatches.map(([name, value]) => (
+            <li
+              key={name}
+              className="flex items-center gap-3 rounded-md border border-white/5 bg-surface-1 p-3"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <span
+                className="size-10 shrink-0 rounded-sm border border-white/10"
+                style={{ backgroundColor: value }}
+                aria-hidden
+              />
+              <span className="flex flex-col">
+                <span className="text-body font-medium">{name}</span>
+                <span className="font-mono text-caption text-text-secondary">{value}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="radii" className="flex flex-col gap-4">
+        <h2 id="radii" className="font-display text-title font-semibold">
+          Radios y glow
+        </h2>
+        <ul className="flex flex-wrap gap-4">
+          {Object.entries(radius).map(([name, px]) => (
+            <li
+              key={name}
+              className="flex size-24 items-center justify-center border border-white/10 bg-surface-2 text-caption text-text-secondary shadow-glow-sm"
+              style={{ borderRadius: px }}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              {name} · {px}px
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="type" className="flex flex-col gap-3">
+        <h2 id="type" className="font-display text-title font-semibold">
+          Tipografía
+        </h2>
+        <p className="font-display text-headline font-semibold">Headline fluido</p>
+        <p className="text-lead">Lead: el contenido es protagonista y emana luz.</p>
+        <p className="text-body text-text-secondary">
+          Body: Inter variable con escala fluida. En TV el cuerpo parte de 24 px.
+        </p>
+        <p className="text-caption text-text-secondary">
+          Caption · duraciones:{" "}
+          {Object.entries(duration)
+            .map(([name, ms]) => `${name} ${ms}ms`)
+            .join(" · ")}
+        </p>
+      </section>
+    </main>
   );
 }

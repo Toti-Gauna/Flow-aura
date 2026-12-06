@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Flow Aura
 
-## Getting Started
+Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop y TV**, con 3D, motion graphics y gamificación. Una sola base de código Next.js.
 
-First, run the development server:
+> Estado: **Fase 1 — Fundaciones**. Todavía no hay pantallas de producto; ver [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Stack
+
+Next.js (App Router) · React 19 · TypeScript estricto · Tailwind CSS v4 · Vitest + Testing Library · Playwright · Storybook · ESLint + Prettier · Husky + commitlint.
+Las capas de motion, 3D, player, datos y auth se suman en las fases siguientes.
+
+## Requisitos
+
+- Node 20.9+ (ver `.nvmrc`)
+- pnpm 10+
+
+## Empezar
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000, sin variables de entorno
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variables opcionales en [`.env.example`](.env.example).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script                               | Qué hace                                         |
+| ------------------------------------ | ------------------------------------------------ |
+| `pnpm dev` / `build` / `start`       | Next.js                                          |
+| `pnpm lint` / `lint:fix`             | ESLint                                           |
+| `pnpm format` / `format:check`       | Prettier                                         |
+| `pnpm typecheck`                     | `tsc --noEmit`                                   |
+| `pnpm test` / `test:watch`           | Vitest                                           |
+| `pnpm e2e`                           | Playwright (proyectos `mobile`, `desktop`, `tv`) |
+| `pnpm storybook` / `build-storybook` | Storybook                                        |
+| `pnpm check`                         | lint + typecheck + test + build                  |
 
-## Learn More
+Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya instalado, apuntalo con `PW_CHROMIUM_PATH=/ruta/a/chromium`; en local o CI usá `pnpm exec playwright install chromium`.
 
-To learn more about Next.js, take a look at the following resources:
+## Estructura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/            rutas (marketing, auth, app, api)
+components/     ui · media · player · three · motion · gamification · tv
+lib/            content · device · motion · design · aura · gamification · utils
+prisma/         esquema y seed (Fase 3)
+stories/        Storybook (Foundations y design system)
+tests/          unit (Vitest) · e2e (Playwright)
+docs/           arquitectura, design system, motion, TV, gamificación, roadmap
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tokens de diseño
 
-## Deploy on Vercel
+La fuente de verdad es el bloque `@theme` de [`app/globals.css`](app/globals.css). `lib/design/tokens.ts` y `lib/motion/tokens.ts` los reflejan para uso en JS, y `tests/unit/tokens-sync.test.ts` falla si dejan de coincidir.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Commits
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[Conventional Commits](https://www.conventionalcommits.org/), verificados por commitlint. Antes de cada commit se formatea y lintea lo modificado (Husky + lint-staged).
+
+## Licencia
+
+A definir. Mientras tanto el paquete es `UNLICENSED`.

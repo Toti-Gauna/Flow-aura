@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# testing / storybook
+/playwright-report/
+/test-results/
+/storybook-static/
+/coverage/
+*.tsbuildinfo
+
+*storybook.log

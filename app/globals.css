@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Flow Aura — design tokens.
+ * Fuente de verdad: este archivo (@theme). Los espejos en TypeScript
+ * (lib/design/tokens.ts, lib/motion/tokens.ts) se validan contra este CSS
+ * en tests/unit/tokens-sync.test.ts.
+ * `static` fuerza a emitir todas las variables (también las usadas vía var() desde JS/Storybook).
+ */
+
+@theme static {
+  /* Color base */
+  --color-bg: #07070b;
+  --color-surface-1: #0e0e16;
+  --color-surface-2: #151522;
+  --color-text-primary: #f5f5fa;
+  --color-text-secondary: #a1a1b5;
+
+  /* Marca */
+  --color-brand-violet: #7b5cff;
+  --color-brand-magenta: #e040fb;
+  --color-brand-cyan: #22d3ee;
+
+  /* Semánticos */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f43f5e;
+  --color-live: #ff3b5c;
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* Sombras "glow" teñidas con el aura activa (sin sombras negras) */
+  --shadow-glow-sm: 0 0 16px -4px color-mix(in oklab, var(--aura-1) 55%, transparent);
+  --shadow-glow-md: 0 0 32px -6px color-mix(in oklab, var(--aura-1) 60%, transparent);
+  --shadow-glow-lg:
+    0 0 64px -8px color-mix(in oklab, var(--aura-1) 65%, transparent),
+    0 0 24px -4px color-mix(in oklab, var(--aura-2) 45%, transparent);
+
+  /* Tipografía fluida */
+  --text-caption: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-caption--line-height: 1.4;
+  --text-body: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-lead--line-height: 1.5;
+  --text-title: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  --text-title--line-height: 1.15;
+  --text-headline: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --text-headline--line-height: 1.08;
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 6rem);
+  --text-display--line-height: 1;
+
+  /* Familias (se registran desde lib/fonts.ts vía next/font) */
+  --font-sans: var(--font-inter, Inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-display-loaded, var(--font-inter, Inter)), ui-sans-serif, system-ui, sans-serif;
+
+  /* Easings */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
+/* Aura dinámica: se reescribe en runtime con la paleta del título en foco. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-aura-1: var(--aura-1);
+  --color-aura-2: var(--aura-2);
+  --color-aura-3: var(--aura-3);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --aura-1: #7b5cff;
+  --aura-2: #e040fb;
+  --aura-3: #22d3ee;
+  --gradient-aura: linear-gradient(135deg, #7b5cff 0%, #e040fb 55%, #22d3ee 100%);
+
+  /* Duraciones de motion */
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 420ms;
+  --duration-cinematic: 900ms;
+
+  /* Safe area de overscan (TV usa 5%) */
+  --safe-x: env(safe-area-inset-left, 0px);
+  --safe-y: env(safe-area-inset-top, 0px);
+
+  color-scheme: dark;
+}
+
+/* TV (10-foot UI): el cuerpo parte de 24px y todo lo rem-based escala. */
+html[data-device="tv"] {
+  font-size: 150%;
+  --safe-x: 5vw;
+  --safe-y: 5vh;
+}
+
+@utility bg-aura {
+  background-image: var(--gradient-aura);
+}
+
+@utility text-aura {
+  background-image: var(--gradient-aura);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Grano sutil (≈3%) para evitar banding en gradientes oscuros. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 160px 160px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--aura-1);
+    outline-offset: 3px;
+    box-shadow: var(--shadow-glow-md);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--aura-1) 55%, transparent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Movimiento reducido: sin desplazamientos, solo fades cortos de 120 ms. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
 }
