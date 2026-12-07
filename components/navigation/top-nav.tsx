@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "@/lib/utils/cn";
+
+import { Brand } from "./brand";
+import { activeSection, HOME_HREF, NAV_ITEMS } from "./nav-items";
+import { useScrolled } from "./use-scrolled";
+
+/**
+ * Desktop: barra superior translúcida sobre el contenido que se vuelve sólida (vidrio) al
+ * scrollear. En lite, el vidrio se reemplaza por una superficie opaca.
+ */
+export function TopNav() {
+  const active = activeSection(usePathname());
+  const scrolled = useScrolled();
+
+  return (
+    <header
+      data-scrolled={scrolled}
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 hidden h-16 items-center gap-10 px-(--page-inset) desktop:flex",
+        "border-b border-transparent bg-linear-to-b from-bg/85 to-transparent",
+        "transition-[background-color,border-color,backdrop-filter] duration-(--duration-base) ease-(--ease-standard)",
+        "data-[scrolled=true]:border-white/8 data-[scrolled=true]:bg-surface-1/80 data-[scrolled=true]:backdrop-blur-xl",
+        "lite:data-[scrolled=true]:bg-surface-1 lite:data-[scrolled=true]:backdrop-blur-none",
+      )}
+    >
+      <Link href={HOME_HREF} className="rounded-md text-title" aria-label="Flow Aura, inicio">
+        <Brand />
+      </Link>
+      <nav aria-label="Principal">
+        <ul className="flex items-center gap-1">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={active === item.href ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-2 rounded-full px-4 py-2 text-body text-text-secondary",
+                  "transition-colors duration-(--duration-fast) hover:text-text-primary",
+                  "aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary",
+                )}
+              >
+                <item.icon aria-hidden className="size-4" />
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+}

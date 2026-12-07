@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { degradeTier } from "@/components/games/aura-flow/use-capability";
-import { FpsGovernor } from "@/lib/games/aura-flow/fps-governor";
+import { degradeTier } from "@/lib/device";
+import { FpsGovernor } from "@/lib/device/fps-governor";
 
 /** Simula `ms` milisegundos a `fps` cuadros por segundo; devuelve cuántas bajadas pidió. */
 function run(governor: FpsGovernor, start: number, ms: number, fps: number) {

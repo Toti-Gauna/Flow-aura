@@ -4,6 +4,13 @@ const PORT = Number(process.env.PORT ?? 3100);
 const REALTIME_PORT = Number(process.env.E2E_REALTIME_PORT ?? 4101);
 /** Tests de Aura Flow: abren varios contextos (TV + celulares) dentro de un mismo test. */
 const MULTI_DEVICE = /aura-flow.*\.spec\.ts/;
+/** Specs propios de una plataforma: corren solo en su proyecto. */
+const TV_ONLY = /tv-.*\.spec\.ts/;
+const MOBILE_ONLY = /mobile-.*\.spec\.ts/;
+const DESKTOP_ONLY = /desktop-.*\.spec\.ts/;
+/** User agent real de un Samsung Tizen 7: la detección lo clasifica como TV. */
+const TIZEN_UA =
+  "Mozilla/5.0 (SMART-TV; LINUX; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) 94.0.4606.31/7.0 TV Safari/537.36";
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 
 /**
@@ -28,20 +35,21 @@ export default defineConfig({
   projects: [
     {
       name: "mobile",
-      testIgnore: MULTI_DEVICE,
+      testIgnore: [MULTI_DEVICE, TV_ONLY, DESKTOP_ONLY],
       use: { ...devices["iPhone 14"], browserName: "chromium" },
     },
     {
       name: "desktop",
-      testIgnore: MULTI_DEVICE,
+      testIgnore: [MULTI_DEVICE, TV_ONLY, MOBILE_ONLY],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       // TV: 1920×1080, sin touch ni mouse; se navega solo con teclado.
       name: "tv",
-      testIgnore: MULTI_DEVICE,
+      testIgnore: [MULTI_DEVICE, MOBILE_ONLY, DESKTOP_ONLY],
       use: {
         ...devices["Desktop Chrome"],
+        userAgent: TIZEN_UA,
         viewport: { width: 1920, height: 1080 },
         hasTouch: false,
         isMobile: false,

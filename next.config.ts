@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
     : {
         cacheComponents: true,
         partialPrefetching: true,
+        // Pósters y fondos del proveedor TMDB (opcional). El arte del mock es local.
+        images: { remotePatterns: [new URL("https://image.tmdb.org/t/p/**")] },
         pageExtensions: [...pageExtensions, "server.tsx", "server.ts"],
       }),
 };

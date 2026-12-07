@@ -28,6 +28,15 @@ test("con menos de 45 fps sostenidos, la pantalla baja un tier", async ({ browse
   const context = await browser.newContext({ baseURL, viewport: { width: 1920, height: 1080 } });
   await context.addInitScript((entry) => {
     localStorage.setItem("aura-flow:gallery", JSON.stringify([entry]));
+    // Chromium headless renderiza por software (lite): se simula el probe de una GPU dedicada.
+    localStorage.setItem(
+      "flow-aura:capability-probe",
+      JSON.stringify({
+        ua: navigator.userAgent,
+        gpu: "ANGLE (NVIDIA GeForce RTX 3060)",
+        frameTimeMs: 16,
+      }),
+    );
   }, ENTRY);
   const page = await context.newPage();
   await page.goto("/games/aura-flow/gallery");

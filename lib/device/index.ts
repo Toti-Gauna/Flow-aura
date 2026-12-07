@@ -1,20 +1,26 @@
-"use client";
-
 /**
- * Detección de plataforma y capacidad. STUB de la Fase 1:
- * la implementación real (user agent de TV, GPU, benchmark de frames,
- * saveData, reduced-motion) llega en la Fase 4.
+ * Plataforma y capacidad. Ningún componente detecta el dispositivo por su cuenta: leen
+ * `useDeviceTier()` y `useCapability()`. Detalle en docs/TV.md y docs/ARCHITECTURE.md.
  */
-
-export type DeviceTier = "tv" | "mobile" | "desktop";
-export type Capability = "ultra" | "high" | "balanced" | "lite";
-
-/** Plataforma actual. Hasta la Fase 4 siempre devuelve "desktop". */
-export function useDeviceTier(): DeviceTier {
-  return "desktop";
-}
-
-/** Nivel de capacidad gráfica. Hasta la Fase 4 siempre devuelve "high". */
-export function useCapability(): Capability {
-  return "high";
-}
+export * from "./types";
+export {
+  detectPlatform,
+  rateCapability,
+  type CapabilitySignals,
+  type PlatformSignals,
+} from "./detect";
+export { DEVICE_STORAGE, type BootResult, type CapabilityProbe } from "./boot";
+export {
+  getOverrides,
+  isCapabilityForced,
+  refreshCapability,
+  setCapabilityOverride,
+  setDeviceOverride,
+  useCapability,
+  useCapabilityFeatures,
+  useDeviceTier,
+} from "./store";
+export { probeCapability } from "./probe";
+export { useFpsGovernor } from "./governor";
+export { remoteAction, type RemoteAction } from "./keys";
+export { haptic } from "./haptics";

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { UIProvider } from "@/components/ui/provider";
+import { deviceBootScript } from "@/lib/device/boot";
 import { fontSans } from "@/lib/fonts";
 
 import "./globals.css";
@@ -24,7 +25,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" data-device="desktop" data-capability="high" className={fontSans.variable}>
+    // El script de arranque cambia data-device / data-capability antes de hidratar.
+    <html
+      lang="es-AR"
+      data-device="desktop"
+      data-capability="high"
+      className={fontSans.variable}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Plataforma y capacidad antes del primer pintado: cada layout sale bien de entrada. */}
+        <script dangerouslySetInnerHTML={{ __html: deviceBootScript() }} />
+      </head>
       <body>
         <a
           href="#main"

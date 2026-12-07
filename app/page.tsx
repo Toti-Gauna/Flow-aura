@@ -15,7 +15,7 @@ export default function Home() {
     >
       <header className="flex flex-col gap-4">
         <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
-          Fase 1 · Fundaciones
+          En construcción
         </p>
         <h1 className="w-fit text-aura font-display text-display font-semibold">Flow Aura</h1>
         <p className="max-w-2xl text-lead text-text-secondary">
@@ -23,12 +23,17 @@ export default function Home() {
           tipografía y el movimiento.
         </p>
         <div className="h-2 w-full max-w-md rounded-full bg-aura shadow-glow-md" aria-hidden />
-        <Link
-          href="/games/aura-flow"
-          className={cn(buttonVariants({ variant: "primary" }), "w-fit")}
-        >
-          Jugar Aura Flow
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/home" className={cn(buttonVariants({ variant: "primary" }), "w-fit")}>
+            Explorar el catálogo
+          </Link>
+          <Link
+            href="/games/aura-flow"
+            className={cn(buttonVariants({ variant: "secondary" }), "w-fit")}
+          >
+            Jugar Aura Flow
+          </Link>
+        </div>
       </header>
 
       <section aria-labelledby="colors" className="flex flex-col gap-4">

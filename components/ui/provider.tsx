@@ -4,7 +4,7 @@ import { LucideProvider } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 import { MotionProvider, type ReducedMotionSetting } from "@/components/motion/motion-provider";
-import { useCapability, type Capability, type DeviceTier } from "@/lib/device";
+import { probeCapability, type Capability, type DeviceTier } from "@/lib/device";
 
 import { ToastProvider } from "./toast";
 import { TooltipProvider } from "./tooltip";
@@ -16,18 +16,19 @@ export interface UIProviderProps {
   children: ReactNode;
   /**
    * Fuerza la plataforma (Storybook, tests). Sin este prop no toca `data-device`: lo
-   * escribe el layout y, en la pantalla de TV de Aura Flow, el propio tablero.
+   * escribe el script de arranque del layout y, en la pantalla de TV de Aura Flow, el tablero.
    */
   device?: DeviceTier;
-  /** Fuerza la capacidad gráfica. `lite` apaga blur y efectos caros. */
+  /** Fuerza la capacidad gráfica (Storybook, tests). `lite` apaga blur y efectos caros. */
   capability?: Capability;
   reducedMotion?: ReducedMotionSetting;
 }
 
 /**
- * Raíz del design system: motion, íconos, tooltips y toasts. Publica la capacidad (y la
- * plataforma, si se fuerza) como `data-capability` / `data-device` en <html>, de donde
- * salen las variantes `lite:` y `tv:` de Tailwind.
+ * Raíz del design system: motion, íconos, tooltips y toasts. Sin props forzados, completa
+ * la detección de capacidad con el probe de GPU y tiempo de cuadro (una vez por
+ * dispositivo). Con props forzados, los publica en <html> como `data-device` /
+ * `data-capability`, de donde salen las variantes `tv:`, `mobile:`, `desktop:` y `lite:`.
  */
 export function UIProvider({
   children,
@@ -35,16 +36,27 @@ export function UIProvider({
   capability,
   reducedMotion = "user",
 }: UIProviderProps) {
-  const detectedCapability = useCapability();
-  const activeCapability = capability ?? detectedCapability;
+  const forced = device !== undefined || capability !== undefined;
 
   useEffect(() => {
-    document.documentElement.dataset.capability = activeCapability;
-  }, [activeCapability]);
+    if (capability) document.documentElement.dataset.capability = capability;
+  }, [capability]);
 
   useEffect(() => {
     if (device) document.documentElement.dataset.device = device;
   }, [device]);
+
+  useEffect(() => {
+    if (forced) return;
+    // Después de la carga y con el hilo libre: medir durante la hidratación daría lento.
+    const run = () => void probeCapability();
+    const idle =
+      window.requestIdleCallback?.bind(window) ?? ((cb: () => void) => setTimeout(cb, 1));
+    const onLoad = () => idle(run);
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, [forced]);
 
   return (
     <MotionProvider reducedMotion={reducedMotion}>

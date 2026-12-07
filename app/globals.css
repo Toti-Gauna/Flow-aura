@@ -101,10 +101,13 @@ html[data-device="tv"] {
 }
 
 /*
- * Variantes de plataforma: `tv:` aplica en la UI de 10 pies, `lite:` en equipos de baja
- * capacidad (sin blur ni efectos caros). Los atributos los escribe <UIProvider> en <html>.
+ * Variantes de plataforma: `tv:` aplica en la UI de 10 pies, `mobile:` y `desktop:` en las
+ * otras dos, `lite:` en equipos de baja capacidad (sin blur ni efectos caros). Los atributos
+ * los escribe en <html> el script de arranque de lib/device antes del primer pintado.
  */
 @custom-variant tv (&:where([data-device="tv"], [data-device="tv"] *));
+@custom-variant mobile (&:where([data-device="mobile"], [data-device="mobile"] *));
+@custom-variant desktop (&:where([data-device="desktop"], [data-device="desktop"] *));
 @custom-variant lite (&:where([data-capability="lite"], [data-capability="lite"] *));
 
 /*

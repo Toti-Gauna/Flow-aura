@@ -5,7 +5,7 @@
 | 1   | Fundaciones (scaffold, tokens, tooling, testing, Storybook) | Completa  |
 | 2   | Design system + tokens de motion                            | Completa  |
 | 3   | Capa de datos (Prisma, seed, ContentProvider, paleta aura)  | Completa  |
-| 4   | Device tiers + navegación (incl. foco espacial TV)          | Pendiente |
+| 4   | Device tiers + navegación (incl. foco espacial TV)          | Completa  |
 | 5   | Home, rails, cards, hero + re-tinción aura                  | Pendiente |
 | 6   | Detalle, búsqueda, Mi Lista, Kids                           | Pendiente |
 | 7   | Player custom + TV en vivo + EPG                            | Pendiente |
@@ -18,8 +18,6 @@
 ### Fase 2: para más adelante
 
 - Fuente display (General Sans): sigue pendiente de descarga, ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#tipografía).
-- Detección real de plataforma y capacidad (fase 4): hoy `UIProvider` publica `data-capability` con el stub de `lib/device` (`high`), y `data-device` lo fija el layout.
-- Unificar el tier de Aura Flow (`degradeTier`) con `data-capability`, así el vidrio del juego también se apaga cuando el gobernador de FPS baja a `lite`.
 - Migrar las animaciones CSS de la G5 de Aura Flow (`orb-land`, `pop-in`…) a los presets de `components/motion` donde aporten (coreografías con stagger o `layoutId`).
 - Popover, Menu y Select del design system, cuando los pida una pantalla (fases 5–7).
 
@@ -31,6 +29,15 @@
 - Logos y mapas de profundidad de TMDB (`/images`) para el hero 2.5D (fases 5 y 8).
 - Cache compartida de paletas y respuestas de TMDB (Redis o la base) para varias instancias; hoy es en memoria por proceso.
 - Cartas coleccionables con arte propio (hoy reusan el póster y la paleta del título).
+
+### Fase 4: para más adelante
+
+- Mega-menú de categorías en la barra superior de desktop (fase 6, con búsqueda y géneros).
+- Pantalla de Ajustes para forzar plataforma y capacidad (la API ya existe: `setDeviceOverride`, `setCapabilityOverride`).
+- Pausar la navegación espacial mientras hay un diálogo abierto y atrapar el foco del control dentro de él (hoy Back no navega con un diálogo abierto, pero las flechas siguen activas).
+- Migrar la navegación por foco propia de Aura Flow (`lib/device/spatial-navigation.ts`) a Norigin.
+- Salir de la app con Back en Inicio (Tizen `application.exit`, webOS `close`) al empaquetar (fase 12).
+- Cards y rails definitivos de la Home: hoy `PosterTile` y `CatalogRails` son la versión mínima para probar la navegación (fase 5).
 
 ## Aura Flow (juego cooperativo TV + celulares)
 
