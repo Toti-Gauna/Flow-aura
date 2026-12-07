@@ -1,0 +1,13 @@
+# Contexto de build del servicio realtime (services/realtime/Dockerfile).
+node_modules
+.next
+out
+storybook-static
+test-results
+playwright-report
+coverage
+.git
+.env*
+!.env.example
+services/realtime/dist
+*.log

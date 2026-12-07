@@ -1,4 +1,4 @@
-import { BASE_PATH, DEMO_MODE, phonePath } from "./demo";
+import { BASE_PATH, DEMO_MODE, phonePath, STATIC_SITE } from "./demo";
 import { REALTIME_DEFAULT_PORT } from "../constants";
 
 /** Ubicación mínima de la página (subconjunto de `window.location`). */
@@ -44,9 +44,12 @@ export function resolveJoinBase(page: PageLocation, lanAddresses: readonly strin
 export function joinUrl(
   base: string,
   code: string,
-  { demo = DEMO_MODE, basePath = BASE_PATH }: { demo?: boolean; basePath?: string } = {},
+  {
+    staticSite = STATIC_SITE || DEMO_MODE,
+    basePath = BASE_PATH,
+  }: { staticSite?: boolean; basePath?: string } = {},
 ): string {
-  return `${base}${basePath}${phonePath(code, demo)}`;
+  return `${base}${basePath}${phonePath(code, staticSite)}`;
 }
 
 /** Texto corto para mostrar debajo del QR (sin protocolo). */

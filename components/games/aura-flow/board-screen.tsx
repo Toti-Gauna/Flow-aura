@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
 import { deservesCelebration } from "@/lib/games/aura-flow/celebration";
-import { DEMO_MODE } from "@/lib/games/aura-flow/client/demo";
+import { DEMO_MODE, STATIC_SITE } from "@/lib/games/aura-flow/client/demo";
 import type {
   AuraFlowClient,
   AuraFlowClientState,
@@ -365,8 +365,8 @@ function useTvDevice(): void {
  */
 function useJoinBase(): string | null {
   const isBrowser = useIsBrowser();
-  // La demo estática no tiene servidor que conozca la red local: los celulares son pestañas.
-  const loopback = isBrowser && !DEMO_MODE && isLoopback(window.location.hostname);
+  // Un sitio estático no tiene servidor que conozca la red local.
+  const loopback = isBrowser && !STATIC_SITE && !DEMO_MODE && isLoopback(window.location.hostname);
   const [lanBase, setLanBase] = useState<string | null>(null);
 
   useEffect(() => {

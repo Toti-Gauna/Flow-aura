@@ -5,11 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:pages": "AURA_FLOW_STATIC_EXPORT=1 NEXT_PUBLIC_AURA_FLOW_DEMO=1 next build",
+    "build:pages": "AURA_FLOW_STATIC_EXPORT=1 NEXT_PUBLIC_AURA_FLOW_STATIC=1 next build",
     "start": "next start",
     "dev:realtime": "tsx watch services/realtime/src/index.ts",
     "dev:all": "concurrently -k -n next,realtime -c magenta,cyan \"pnpm dev\" \"pnpm dev:realtime\"",
-    "build:realtime": "esbuild services/realtime/src/index.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=services/realtime/dist/index.mjs",
+    "build:realtime": "node services/realtime/build.mjs",
     "start:realtime": "node services/realtime/dist/index.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

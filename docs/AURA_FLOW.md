@@ -3,7 +3,7 @@
 Juego de dibujo y adivinanza **cooperativo**: la TV es la pizarra y los celulares son los
 controles. Prompt de producto completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md).
 
-> Estado: **G6 — Contenido y meta** completa: packs de palabras en tres idiomas y Kids, resultados con votación y timelapse, galería local y reglas de XP, logros y misiones listas para el Aura Hub. Con G7 se suman robustez y seguridad: freno a la fuerza bruta, tokens firmados, moderación de nombres, pruebas de carga, accesibilidad y regulador de cuadros. El despliegue llega en G8.
+> Estado: **G6 — Contenido y meta** completa: packs de palabras en tres idiomas y Kids, resultados con votación y timelapse, galería local y reglas de XP, logros y misiones listas para el Aura Hub. Con G7 se suman robustez y seguridad: freno a la fuerza bruta, tokens firmados, moderación de nombres, pruebas de carga, accesibilidad y regulador de cuadros. G8 deja el servicio listo para producción (Docker + Fly.io) y el sitio estático capaz de jugar contra él.
 
 ## Arquitectura
 
@@ -233,6 +233,45 @@ Mensajes JSON con campo `type`, validados con zod en ambos extremos.
 | Sala inactiva                       | se cierra a las 4 h                     |
 | Heartbeat                           | ping cada 15 s; sin respuesta se corta  |
 
+## Despliegue
+
+### Servicio realtime (Fly.io)
+
+El servicio se empaqueta en un solo archivo (`pnpm build:realtime` → `services/realtime/dist/index.mjs`, con `ws` y `zod` adentro) y la imagen final solo lleva Node 22 Alpine y ese archivo (~62 MB, usuario sin privilegios, `HEALTHCHECK` sobre `/health`).
+
+```bash
+docker build -f services/realtime/Dockerfile -t aura-flow-realtime .
+docker run -p 8080:8080 -e ALLOWED_ORIGINS=https://tu-app.example -e TOKEN_SECRET=$(openssl rand -hex 32) aura-flow-realtime
+```
+
+Primera vez en Fly.io (una sola vez, desde la raíz del repositorio):
+
+```bash
+flyctl apps create aura-flow-realtime        # o el nombre que quieras (y cambialo en fly.toml)
+flyctl secrets set --config services/realtime/fly.toml \
+  TOKEN_SECRET=$(openssl rand -hex 32) \
+  ALLOWED_ORIGINS=https://tu-app.example,https://usuario.github.io
+flyctl deploy . --config services/realtime/fly.toml --dockerfile services/realtime/Dockerfile
+flyctl tokens create deploy --config services/realtime/fly.toml   # → secreto FLY_API_TOKEN en GitHub
+```
+
+Después, el workflow **Deploy realtime** corre los tests del juego, el bundle y una prueba de carga corta, y despliega en cada push a `main` que toque el servicio o la lógica compartida. Sin el secreto `FLY_API_TOKEN` el despliegue se omite con un aviso (el workflow queda en verde).
+
+- **Una sola máquina, siempre encendida** (`min_machines_running = 1`, sin auto-stop): las salas viven en memoria. Para dimensionar: cada sala dibujando sin pausa genera ~32 KB/s de salida, y `pnpm load:test -- --rooms 20` corre 20 salas completas en un solo proceso con p95 de 2,3 ms trazo → TV.
+- **Despliegues:** Fly manda `SIGTERM`; el servicio avisa `room.closed` a cada sala y cierra. Las partidas en curso se pierden: conviene desplegar fuera de horario.
+- **Variables:** ver [`.env.example`](../.env.example). En producción `ALLOWED_ORIGINS` y `TOKEN_SECRET` son obligatorias (el proceso no arranca sin ellas); `TRUST_PROXY=true` ya viene en `fly.toml`.
+
+### Sitio estático (GitHub Pages)
+
+`pnpm build:pages` exporta el sitio a `out/`. El celular entra por `/j/?code=ABCD` (un sitio estático no puede tener una página por código).
+
+| Variable del repositorio `AURA_FLOW_REALTIME_URL` | Resultado                                                                     |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| sin definir                                       | Demo en un solo navegador: la TV hospeda la sala y los celulares son ventanas |
+| `wss://aura-flow-realtime.fly.dev`                | Se juega con celulares reales contra el servicio de Fly.io                    |
+
+Con el servicio real, agregá el origen de Pages (`https://usuario.github.io`) a `ALLOWED_ORIGINS`.
+
 ## Desarrollo
 
 ```bash
@@ -279,6 +318,13 @@ Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 
 **Carga** (`pnpm load:test`, 20 salas × 9 conexiones, quien dibuja sin pausa a 30 Hz con 8 puntos por lote y el resto adivinando): **~32 KB/s por sala** (tope 40 KB/s) y trazo → TV **p95 2,3 ms** en localhost. El script falla si alguna sala supera el tope.
 
 Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta el punto hasta que la TV lo muestra, incluidos el lote de 33 ms y la interpolación): **p50 50 ms, p95 91 ms**.
+
+## Decisiones de la G8
+
+- **Bundle autocontenido en lugar de `node_modules` en la imagen:** la etapa final no instala nada, arranca en milisegundos y tiene menos superficie. El build usa el mismo lockfile que el resto del proyecto.
+- **Fly.io con una máquina:** WebSocket de larga duración y estado en memoria encajan mejor en una VM persistente que en funciones serverless. Escalar horizontalmente queda en el roadmap (enrutar cada código de sala a su máquina).
+- **El despliegue depende de un secreto, no de una rama:** así el repositorio sigue en verde para quien lo clone sin cuenta en Fly.io.
+- **"Sitio estático" y "demo" son cosas distintas:** el sitio estático define cómo se arman las rutas; la demo, si hay servidor de salas. Pages puede ser cualquiera de las dos.
 
 ## Decisiones de la G7
 

@@ -1,0 +1,45 @@
+# Servicio realtime de Aura Flow en Fly.io. Se despliega desde la raíz del repositorio:
+#   flyctl deploy . --config services/realtime/fly.toml --dockerfile services/realtime/Dockerfile
+# Primera vez (una sola): flyctl apps create <nombre> y los secretos de docs/AURA_FLOW.md.
+
+app = "aura-flow-realtime"
+primary_region = "eze"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  HOST = "0.0.0.0"
+  PORT = "8080"
+  TRUST_PROXY = "true"
+  ROOM_IDLE_MINUTES = "240"
+
+# Las salas viven en la memoria del proceso: UNA sola máquina, siempre encendida. Escalar a
+# varias necesita enrutar cada código de sala a su máquina (ver docs/ROADMAP.md).
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 800
+    hard_limit = 1000
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "15s"
+    timeout = "3s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+# Al desplegar, Fly manda SIGTERM: el servicio avisa a las salas y cierra ordenado.
+kill_signal = "SIGTERM"
+kill_timeout = "10s"

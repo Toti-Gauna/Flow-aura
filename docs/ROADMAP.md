@@ -19,16 +19,16 @@
 
 Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación técnica en [AURA_FLOW.md](AURA_FLOW.md).
 
-| #   | Fase                                                                          | Estado    |
-| --- | ----------------------------------------------------------------------------- | --------- |
-| G1  | Fundaciones de realtime (protocolo, máquina de estados, servicio `ws`)        | Completa  |
-| G2  | Lobby y emparejamiento (QR, `/j/[code]`, presencia, reconexión en UI)         | Completa  |
-| G3  | Motor de dibujo (DrawPad, suavizado, tablero de 3 capas)                      | Completa  |
-| G4  | Adivinanza avanzada (sinónimos, plurales, artículos) y ajuste de reglas       | Completa  |
-| G5  | Motion, FX y sonido                                                           | Completa  |
-| G6  | Contenido y meta (packs de palabras, resultados, gamificación)                | Completa  |
-| G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Completa  |
-| G8  | Lanzamiento (despliegue del servicio realtime, documentación)                 | Pendiente |
+| #   | Fase                                                                          | Estado   |
+| --- | ----------------------------------------------------------------------------- | -------- |
+| G1  | Fundaciones de realtime (protocolo, máquina de estados, servicio `ws`)        | Completa |
+| G2  | Lobby y emparejamiento (QR, `/j/[code]`, presencia, reconexión en UI)         | Completa |
+| G3  | Motor de dibujo (DrawPad, suavizado, tablero de 3 capas)                      | Completa |
+| G4  | Adivinanza avanzada (sinónimos, plurales, artículos) y ajuste de reglas       | Completa |
+| G5  | Motion, FX y sonido                                                           | Completa |
+| G6  | Contenido y meta (packs de palabras, resultados, gamificación)                | Completa |
+| G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Completa |
+| G8  | Lanzamiento (despliegue del servicio realtime, documentación)                 | Completa |
 
 Para más adelante:
 
@@ -36,3 +36,5 @@ Para más adelante:
 - Acreditar XP, logros y misiones de Aura Flow a cuentas (fase 9, Auth) y mostrarlos en el Aura Hub (fase 10). Las reglas ya están en `lib/games/aura-flow/meta/`.
 - Rail "Jugá en familia" en la Home (fase 5) y entrada desde el Aura Hub (fase 10).
 - Cosméticos aplicados en el juego (tintas y estelas) cuando exista el inventario de la cuenta.
+- Escalar el servicio realtime a varias máquinas: enrutar cada código de sala a la máquina que la hospeda (por ejemplo, `fly-replay` por prefijo de código) o mover el estado de sala a un almacén compartido.
+- Conservar las salas en un despliegue (hoy se cierran con aviso).

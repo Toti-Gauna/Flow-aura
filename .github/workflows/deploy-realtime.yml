@@ -1,0 +1,53 @@
+name: Deploy realtime
+
+# Despliega el servicio realtime de Aura Flow en Fly.io. Solo corre si el repositorio tiene
+# el secreto FLY_API_TOKEN (flyctl tokens create deploy); sin él, avisa y termina en verde.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - services/realtime/**
+      - lib/games/aura-flow/**
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/deploy-realtime.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-realtime
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tests del servicio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run tests/unit/aura-flow
+      - run: pnpm build:realtime
+      - run: pnpm load:test -- --rooms 10 --seconds 10
+
+  deploy:
+    name: Fly.io
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - name: Sin FLY_API_TOKEN no hay despliegue
+        if: env.FLY_API_TOKEN == ''
+        run: echo "::notice::Falta el secreto FLY_API_TOKEN; se omite el despliegue del servicio realtime."
+      - uses: actions/checkout@v4
+        if: env.FLY_API_TOKEN != ''
+      - uses: superfly/flyctl-actions/setup-flyctl@v1
+        if: env.FLY_API_TOKEN != ''
+      - name: Desplegar
+        if: env.FLY_API_TOKEN != ''
+        run: flyctl deploy . --config services/realtime/fly.toml --dockerfile services/realtime/Dockerfile --remote-only --wait-timeout 300

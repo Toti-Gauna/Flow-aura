@@ -1,7 +1,9 @@
 name: Pages
 
-# Demo estática de Aura Flow en GitHub Pages: sin servidor de salas, la TV y los
-# "celulares" son ventanas del mismo navegador (ver docs/AURA_FLOW.md).
+# Aura Flow en GitHub Pages (sitio estático). Sin la variable del repositorio
+# AURA_FLOW_REALTIME_URL es una demo: la TV y los "celulares" son ventanas del mismo
+# navegador. Con ella (wss://… del servicio realtime), se juega con celulares de verdad
+# (ver docs/AURA_FLOW.md).
 
 on:
   push:
@@ -34,6 +36,7 @@ jobs:
       - run: pnpm build:pages
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_REALTIME_URL: ${{ vars.AURA_FLOW_REALTIME_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

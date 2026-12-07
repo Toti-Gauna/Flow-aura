@@ -61,6 +61,10 @@ describe("resolveJoinBase", () => {
     const url = joinUrl("https://aura.example", "ABCD");
     expect(url).toBe("https://aura.example/j/ABCD");
     expect(displayUrl(url)).toBe("aura.example/j/ABCD");
+    // Sitio estático (Pages): una sola página para todas las salas, con el código en la query.
+    expect(joinUrl("https://user.github.io", "ABCD", { staticSite: true, basePath: "/repo" })).toBe(
+      "https://user.github.io/repo/j/?code=ABCD",
+    );
   });
 });
 
