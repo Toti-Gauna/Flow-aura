@@ -11,6 +11,12 @@ describe("cn", () => {
     expect(cn("px-2 py-1", "px-4")).toBe("py-1 px-4");
   });
 
+  it("distingue la escala tipográfica propia de los colores", () => {
+    expect(cn("text-bg", "text-lead")).toBe("text-bg text-lead");
+    expect(cn("text-body", "text-lead")).toBe("text-lead");
+    expect(cn("text-bg", "text-text-primary")).toBe("text-text-primary");
+  });
+
   it("acepta objetos y arrays condicionales", () => {
     expect(cn(["a", { b: true, c: false }])).toBe("a b");
   });
