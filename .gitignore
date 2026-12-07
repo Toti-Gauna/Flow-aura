@@ -52,3 +52,6 @@ next-env.d.ts
 
 # aura flow realtime bundle
 /services/realtime/dist/
+
+# Cliente de Prisma generado (pnpm install / pnpm db:generate)
+/lib/db/generated

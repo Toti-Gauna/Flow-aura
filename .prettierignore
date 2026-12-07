@@ -8,3 +8,5 @@ coverage
 next-env.d.ts
 AGENTS.md
 services/realtime/dist
+lib/db/generated
+prisma/migrations

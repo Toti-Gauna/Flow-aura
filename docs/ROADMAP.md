@@ -4,7 +4,7 @@
 | --- | ----------------------------------------------------------- | --------- |
 | 1   | Fundaciones (scaffold, tokens, tooling, testing, Storybook) | Completa  |
 | 2   | Design system + tokens de motion                            | Completa  |
-| 3   | Capa de datos (Prisma, seed, ContentProvider, paleta aura)  | Pendiente |
+| 3   | Capa de datos (Prisma, seed, ContentProvider, paleta aura)  | Completa  |
 | 4   | Device tiers + navegación (incl. foco espacial TV)          | Pendiente |
 | 5   | Home, rails, cards, hero + re-tinción aura                  | Pendiente |
 | 6   | Detalle, búsqueda, Mi Lista, Kids                           | Pendiente |
@@ -22,6 +22,15 @@
 - Unificar el tier de Aura Flow (`degradeTier`) con `data-capability`, así el vidrio del juego también se apaga cuando el gobernador de FPS baja a `lite`.
 - Migrar las animaciones CSS de la G5 de Aura Flow (`orb-land`, `pop-in`…) a los presets de `components/motion` donde aporten (coreografías con stagger o `layoutId`).
 - Popover, Menu y Select del design system, cuando los pida una pantalla (fases 5–7).
+
+### Fase 3: para más adelante
+
+- `ContentProvider` sobre la base de datos (hoy el seed copia el mock a Postgres, pero la app lee del proveedor). Tiene sentido cuando haya catálogo editable o ingesta propia.
+- Arte del mock con `next/image`: los SVG necesitan `dangerouslyAllowSVG` con CSP, o generar versiones raster (AVIF/WebP) en `content:art`. Se decide en la fase 5, con las cards.
+- Progreso por episodio: `WatchProgress` guarda el episodio actual por título; si hace falta historial por episodio, sumar una tabla (fase 7, player).
+- Logos y mapas de profundidad de TMDB (`/images`) para el hero 2.5D (fases 5 y 8).
+- Cache compartida de paletas y respuestas de TMDB (Redis o la base) para varias instancias; hoy es en memoria por proceso.
+- Cartas coleccionables con arte propio (hoy reusan el póster y la paleta del título).
 
 ## Aura Flow (juego cooperativo TV + celulares)
 

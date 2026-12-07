@@ -1,0 +1,324 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
+import {
+  MockContentProvider,
+  TMDB_ATTRIBUTION,
+  TmdbContentProvider,
+  createContentProvider,
+  titleSchema,
+} from "@/lib/content";
+import { TmdbClient, TmdbError, tmdbImage } from "@/lib/content/tmdb/client";
+import { mapTmdbGenres, toTmdbGenre } from "@/lib/content/tmdb/genres";
+import { interleave, mapCertification, parseTmdbSlug, tmdbSlug } from "@/lib/content/tmdb/provider";
+
+const NOW = new Date("2026-12-07T12:00:00Z");
+
+type Routes = Record<string, unknown>;
+
+/** fetch falso: responde según el path de la API; lo demás es 404. Guarda cada pedido. */
+function fakeFetch(routes: Routes) {
+  const calls: { url: URL; headers: Record<string, string> }[] = [];
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = new URL(String(input));
+    calls.push({ url, headers: (init?.headers ?? {}) as Record<string, string> });
+    const path = url.pathname.replace(/^\/3/, "");
+    const body = routes[path];
+    if (body === undefined) return new Response("{}", { status: 404 });
+    return Response.json(body);
+  };
+  return { fetcher, calls };
+}
+
+const item = (id: number, extra: Record<string, unknown> = {}) => ({
+  id,
+  title: `Película ${id}`,
+  overview: "Sinopsis",
+  poster_path: `/p${id}.jpg`,
+  backdrop_path: `/b${id}.jpg`,
+  genre_ids: [878, 18],
+  release_date: "2024-05-10",
+  vote_average: 7.46,
+  popularity: 50,
+  ...extra,
+});
+
+const page = (results: unknown[]) => ({
+  page: 1,
+  results,
+  total_pages: 3,
+  total_results: 60,
+});
+
+const MOVIE = {
+  ...item(603, { title: "Ciudad de cristal", tagline: "Todo brilla" }),
+  genres: [
+    { id: 878, name: "Ciencia ficción" },
+    { id: 28, name: "Acción" },
+  ],
+  runtime: 136,
+  credits: { cast: [{ name: "Ana Pérez", character: "Luz" }] },
+  videos: {
+    results: [
+      { key: "clip", site: "YouTube", type: "Featurette" },
+      { key: "abc123", site: "YouTube", type: "Trailer" },
+    ],
+  },
+  release_dates: {
+    results: [
+      { iso_3166_1: "US", release_dates: [{ certification: "R" }] },
+      { iso_3166_1: "AR", release_dates: [{ certification: "" }, { certification: "16" }] },
+    ],
+  },
+};
+
+const TV = {
+  id: 1399,
+  name: "Reinos del sur",
+  overview: "Una saga",
+  poster_path: null,
+  backdrop_path: "/tvb.jpg",
+  genre_ids: [],
+  genres: [{ id: 10765, name: "Sci-Fi & Fantasy" }],
+  first_air_date: "2020-04-01",
+  vote_average: 8.4,
+  popularity: 300,
+  number_of_seasons: 2,
+  episode_run_time: [50],
+  seasons: [
+    { season_number: 0, name: "Especiales" },
+    { season_number: 1, name: "Temporada 1" },
+    { season_number: 2, name: "Temporada 2" },
+  ],
+  content_ratings: { results: [{ iso_3166_1: "AR", rating: "+13" }] },
+};
+
+const season = (n: number) => ({
+  id: 9000 + n,
+  season_number: n,
+  name: `Temporada ${n}`,
+  episodes: [
+    { id: n * 100 + 1, episode_number: 1, name: "Uno", runtime: null, still_path: "/s.jpg" },
+    { id: n * 100 + 2, episode_number: 2, name: "Dos", runtime: 61, still_path: null },
+  ],
+});
+
+function provider(routes: Routes) {
+  const fake = fakeFetch(routes);
+  const tmdb = new TmdbContentProvider({
+    apiKey: "clave-v3",
+    fetcher: fake.fetcher,
+    extractPalettes: false,
+    now: () => NOW,
+  });
+  return { tmdb, calls: fake.calls };
+}
+
+describe("helpers TMDB", () => {
+  it("slugs con id estable, ida y vuelta", () => {
+    expect(tmdbSlug("movie", 603, "Ciudad de Cristal")).toBe("pelicula-603-ciudad-de-cristal");
+    expect(tmdbSlug("tv", 7, "¡¿?!")).toBe("serie-7-titulo");
+    expect(parseTmdbSlug("serie-1399-reinos-del-sur")).toEqual({ media: "tv", id: 1399 });
+    expect(parseTmdbSlug("pelicula-12")).toEqual({ media: "movie", id: 12 });
+    expect(parseTmdbSlug("ecos-de-neon")).toBeNull();
+  });
+
+  it("calificaciones argentinas", () => {
+    expect(mapCertification("ATP")).toBe("ATP");
+    expect(mapCertification("+13")).toBe("+13");
+    expect(mapCertification("16")).toBe("+16");
+    expect(mapCertification("18")).toBe("+18");
+    expect(mapCertification("")).toBeNull();
+    expect(mapCertification("NR")).toBeNull();
+  });
+
+  it("géneros en ambos sentidos", () => {
+    expect(mapTmdbGenres([10759, 28, 99999])).toEqual(["accion", "aventura"]);
+    expect(toTmdbGenre("terror", "movie")).toBe(27);
+    expect(toTmdbGenre("terror", "tv")).toBeUndefined();
+    expect(toTmdbGenre("fantasia", "tv")).toBe(10765);
+  });
+
+  it("intercala listas de distinto largo", () => {
+    expect(
+      interleave([
+        [1, 3, 5, 6],
+        [2, 4],
+      ]),
+    ).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(interleave([])).toEqual([]);
+  });
+
+  it("URLs de imagen", () => {
+    expect(tmdbImage("/x.jpg", "w500")).toBe("https://image.tmdb.org/t/p/w500/x.jpg");
+    expect(tmdbImage(null, "w500")).toBeNull();
+  });
+});
+
+describe("TmdbClient", () => {
+  it("clave v3 como parámetro y token v4 como Bearer", async () => {
+    const v3 = fakeFetch({ "/genre/movie/list": { genres: [] } });
+    await new TmdbClient({ apiKey: "abc", fetcher: v3.fetcher }).get(
+      "/genre/movie/list",
+      z.object({ genres: z.array(z.unknown()) }),
+    );
+    expect(v3.calls[0]?.url.searchParams.get("api_key")).toBe("abc");
+    expect(v3.calls[0]?.url.searchParams.get("language")).toBe("es-MX");
+    expect(v3.calls[0]?.headers.authorization).toBeUndefined();
+
+    const v4 = fakeFetch({});
+    const client = new TmdbClient({ apiKey: "eyJtoken", language: "es-ES", fetcher: v4.fetcher });
+    await expect(client.find("/movie/1", titleSchema)).resolves.toBeNull();
+    expect(v4.calls[0]?.headers.authorization).toBe("Bearer eyJtoken");
+    expect(v4.calls[0]?.url.searchParams.has("api_key")).toBe(false);
+    expect(v4.calls[0]?.url.searchParams.get("language")).toBe("es-ES");
+  });
+
+  it("propaga errores que no son 404", async () => {
+    const fetcher: typeof fetch = async () => new Response("", { status: 401 });
+    const client = new TmdbClient({ apiKey: "mala", fetcher });
+    await expect(client.find("/movie/1", titleSchema)).rejects.toBeInstanceOf(TmdbError);
+  });
+});
+
+describe("TmdbContentProvider", () => {
+  it("declara la atribución de TMDB", () => {
+    expect(provider({}).tmdb.attribution).toBe(TMDB_ATTRIBUTION);
+    expect(TMDB_ATTRIBUTION.notice).toMatch(/no está avalado ni certificado por TMDB/);
+  });
+
+  it("mapea el detalle de una película", async () => {
+    const { tmdb, calls } = provider({ "/movie/603": MOVIE });
+    const title = await tmdb.getTitle("pelicula-603-ciudad-de-cristal");
+    expect(title).not.toBeNull();
+    titleSchema.parse(title);
+    expect(title).toMatchObject({
+      id: "tmdb-movie-603",
+      type: "movie",
+      name: "Ciudad de cristal",
+      tagline: "Todo brilla",
+      maturity: "+16",
+      genres: ["ciencia-ficcion", "accion"],
+      durationMinutes: 136,
+      seasonCount: 0,
+      score: 7.5,
+      releaseDate: "2024-05-10",
+      trailerUrl: "https://www.youtube.com/watch?v=abc123",
+      comingSoon: false,
+      cast: [{ name: "Ana Pérez", role: "Luz" }],
+    });
+    expect(title?.images.poster).toBe("https://image.tmdb.org/t/p/w500/p603.jpg");
+    expect(title?.streamUrl).toMatch(/^https:\/\//);
+    expect(calls[0]?.url.searchParams.get("append_to_response")).toContain("credits");
+  });
+
+  it("mapea una serie y sus temporadas (sin especiales)", async () => {
+    const { tmdb } = provider({
+      "/tv/1399": TV,
+      "/tv/1399/season/1": season(1),
+      "/tv/1399/season/2": season(2),
+    });
+    const title = await tmdb.getTitle("serie-1399-reinos-del-sur");
+    expect(title).toMatchObject({ type: "series", maturity: "+13", seasonCount: 2 });
+    expect(title?.genres).toEqual(["ciencia-ficcion", "fantasia"]);
+    expect(title?.images.poster).toBe("");
+
+    const seasons = await tmdb.getSeasons("serie-1399-reinos-del-sur");
+    expect(seasons.map((s) => s.number)).toEqual([1, 2]);
+    expect(seasons[0]?.episodes[0]).toMatchObject({ durationMinutes: 50, number: 1 });
+    expect(seasons[0]?.episodes[1]).toMatchObject({ durationMinutes: 61, still: null });
+    expect(await tmdb.getSeasons("pelicula-603-x")).toEqual([]);
+  });
+
+  it("títulos inexistentes o slugs ajenos devuelven null", async () => {
+    const { tmdb, calls } = provider({});
+    expect(await tmdb.getTitle("pelicula-1-no-esta")).toBeNull();
+    expect(await tmdb.getTitle("ecos-de-neon")).toBeNull();
+    expect(calls).toHaveLength(1);
+  });
+
+  it("descubre películas y series intercaladas con los filtros traducidos", async () => {
+    const { tmdb, calls } = provider({
+      "/discover/movie": page([item(1), item(2)]),
+      "/discover/tv": page([{ ...TV, genre_ids: [10765] }]),
+    });
+    const result = await tmdb.getTitles({ genre: "fantasia", kids: true });
+    expect(result.items.map((t) => t.id)).toEqual(["tmdb-movie-1", "tmdb-tv-1399", "tmdb-movie-2"]);
+    expect(result.totalItems).toBe(120);
+    const movie = calls.find((c) => c.url.pathname.endsWith("/discover/movie"));
+    const tv = calls.find((c) => c.url.pathname.endsWith("/discover/tv"));
+    expect(movie?.url.searchParams.get("with_genres")).toBe("14,10751");
+    expect(tv?.url.searchParams.get("with_genres")).toBe("10765,10762");
+    expect(movie?.url.searchParams.get("primary_release_date.lte")).toBe("2026-12-07");
+  });
+
+  it("omite el medio que no tiene el género pedido y no tiene especiales", async () => {
+    const { tmdb, calls } = provider({ "/discover/movie": page([item(1)]) });
+    const result = await tmdb.getTitles({ genre: "terror" });
+    expect(result.items).toHaveLength(1);
+    expect(calls.every((c) => !c.url.pathname.includes("/tv"))).toBe(true);
+    expect((await tmdb.getTitles({ type: "special" })).items).toEqual([]);
+  });
+
+  it("busca descartando personas", async () => {
+    const { tmdb } = provider({
+      "/search/multi": page([
+        { ...item(5), media_type: "movie" },
+        { id: 77, media_type: "person", name: "Alguien" },
+        { ...TV, media_type: "tv", genre_ids: [] },
+      ]),
+    });
+    const results = await tmdb.search("algo");
+    expect(results.map((t) => t.type)).toEqual(["movie", "series"]);
+    expect(await tmdb.search("  ")).toEqual([]);
+  });
+
+  it("los rails vacíos no se muestran", async () => {
+    const { tmdb } = provider({ "/trending/all/day": page([item(1)]) });
+    await expect(tmdb.getHomeRails()).rejects.toBeInstanceOf(TmdbError);
+    const full = provider(
+      Object.fromEntries(
+        [
+          "/trending/all/day",
+          "/trending/all/week",
+          "/movie/now_playing",
+          "/tv/popular",
+          "/discover/movie",
+          "/movie/top_rated",
+          "/movie/upcoming",
+        ].map((path) => [path, page(path === "/movie/upcoming" ? [] : [item(1), item(2)])]),
+      ),
+    );
+    const rails = await full.tmdb.getHomeRails();
+    expect(rails.map((r) => r.id)).not.toContain("coming-soon");
+    expect(rails[0]?.kind).toBe("top10");
+  });
+
+  it("delega la TV en vivo en el proveedor mock", async () => {
+    const { tmdb, calls } = provider({});
+    const channels = await tmdb.getChannels();
+    expect(channels).toHaveLength(20);
+    const schedule = await tmdb.getSchedule(channels[0]!.slug, {
+      from: NOW,
+      to: new Date(NOW.getTime() + 3_600_000),
+    });
+    expect(schedule.length).toBeGreaterThan(0);
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe("createContentProvider", () => {
+  it("sin variables usa el mock", () => {
+    expect(createContentProvider({})).toBeInstanceOf(MockContentProvider);
+  });
+
+  it("con clave de TMDB usa TMDB, salvo que se fuerce el mock", () => {
+    expect(createContentProvider({ TMDB_API_KEY: "k" })).toBeInstanceOf(TmdbContentProvider);
+    expect(createContentProvider({ TMDB_API_KEY: "k", CONTENT_PROVIDER: "mock" }).id).toBe("mock");
+  });
+
+  it("CONTENT_PROVIDER=tmdb sin clave falla con un mensaje claro", () => {
+    expect(() => createContentProvider({ CONTENT_PROVIDER: "tmdb" })).toThrow(/TMDB_API_KEY/);
+  });
+});

@@ -1,0 +1,111 @@
+import { z } from "zod";
+
+/**
+ * Respuestas de la API v3 de TMDB (solo los campos que usamos). TMDB omite o manda
+ * `null` en muchos campos según el título: todo lo opcional se valida como tal.
+ */
+
+const nullableString = z.string().nullish();
+
+export const tmdbGenreSchema = z.object({ id: z.number(), name: z.string() });
+
+export const tmdbListItemSchema = z.object({
+  id: z.number(),
+  media_type: z.enum(["movie", "tv", "person"]).optional(),
+  title: z.string().optional(),
+  name: z.string().optional(),
+  overview: z.string().optional().default(""),
+  poster_path: nullableString,
+  backdrop_path: nullableString,
+  genre_ids: z.array(z.number()).optional().default([]),
+  release_date: z.string().optional(),
+  first_air_date: z.string().optional(),
+  vote_average: z.number().optional().default(0),
+  popularity: z.number().optional().default(0),
+  adult: z.boolean().optional().default(false),
+});
+export type TmdbListItem = z.infer<typeof tmdbListItemSchema>;
+
+export const tmdbPageSchema = z.object({
+  page: z.number(),
+  results: z.array(tmdbListItemSchema),
+  total_pages: z.number(),
+  total_results: z.number(),
+});
+export type TmdbPage = z.infer<typeof tmdbPageSchema>;
+
+const castSchema = z.object({ name: z.string(), character: z.string().optional().default("") });
+
+const videosSchema = z
+  .object({
+    results: z.array(
+      z.object({
+        key: z.string(),
+        site: z.string(),
+        type: z.string(),
+        official: z.boolean().optional(),
+      }),
+    ),
+  })
+  .optional();
+
+export const tmdbMovieSchema = tmdbListItemSchema.extend({
+  genres: z.array(tmdbGenreSchema).optional().default([]),
+  runtime: z.number().nullish(),
+  tagline: nullableString,
+  credits: z.object({ cast: z.array(castSchema) }).optional(),
+  videos: videosSchema,
+  release_dates: z
+    .object({
+      results: z.array(
+        z.object({
+          iso_3166_1: z.string(),
+          release_dates: z.array(z.object({ certification: z.string() })),
+        }),
+      ),
+    })
+    .optional(),
+});
+export type TmdbMovie = z.infer<typeof tmdbMovieSchema>;
+
+export const tmdbTvSchema = tmdbListItemSchema.extend({
+  genres: z.array(tmdbGenreSchema).optional().default([]),
+  tagline: nullableString,
+  number_of_seasons: z.number().optional().default(0),
+  episode_run_time: z.array(z.number()).optional().default([]),
+  seasons: z
+    .array(
+      z.object({
+        season_number: z.number(),
+        name: z.string(),
+        episode_count: z.number().optional(),
+      }),
+    )
+    .optional()
+    .default([]),
+  credits: z.object({ cast: z.array(castSchema) }).optional(),
+  videos: videosSchema,
+  content_ratings: z
+    .object({ results: z.array(z.object({ iso_3166_1: z.string(), rating: z.string() })) })
+    .optional(),
+});
+export type TmdbTv = z.infer<typeof tmdbTvSchema>;
+
+export const tmdbSeasonSchema = z.object({
+  id: z.number(),
+  season_number: z.number(),
+  name: z.string(),
+  episodes: z.array(
+    z.object({
+      id: z.number(),
+      episode_number: z.number(),
+      name: z.string(),
+      overview: z.string().optional().default(""),
+      runtime: z.number().nullish(),
+      still_path: nullableString,
+    }),
+  ),
+});
+export type TmdbSeason = z.infer<typeof tmdbSeasonSchema>;
+
+export const tmdbGenreListSchema = z.object({ genres: z.array(tmdbGenreSchema) });

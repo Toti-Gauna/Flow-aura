@@ -9,6 +9,17 @@ const schema = z.object({
   NEXT_PUBLIC_APP_URL: z.url().optional(),
   DATABASE_URL: z.string().min(1).optional(),
   TMDB_API_KEY: z.string().min(1).optional(),
+  /** Origen del catálogo. Sin valor: TMDB si hay TMDB_API_KEY, si no el mock local. */
+  CONTENT_PROVIDER: z.enum(["mock", "tmdb"]).optional(),
+  /** Idioma de TMDB (por defecto es-MX) y país para estrenos y calificaciones (AR). */
+  TMDB_LANGUAGE: z
+    .string()
+    .regex(/^[a-z]{2}-[A-Z]{2}$/, "Formato xx-XX")
+    .optional(),
+  TMDB_REGION: z
+    .string()
+    .regex(/^[A-Z]{2}$/, "Código de país ISO de 2 letras")
+    .optional(),
   AUTH_SECRET: z.string().min(16).optional(),
   REDIS_URL: z.string().min(1).optional(),
   /** Servicio realtime de Aura Flow (ws:// o wss://). Por defecto, ws://localhost:4001. */

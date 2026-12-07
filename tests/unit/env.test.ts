@@ -24,3 +24,22 @@ describe("parseEnv", () => {
     );
   });
 });
+
+describe("parseEnv: catálogo", () => {
+  it("acepta la configuración de TMDB", () => {
+    expect(
+      parseEnv({
+        CONTENT_PROVIDER: "tmdb",
+        TMDB_API_KEY: "k",
+        TMDB_LANGUAGE: "es-AR",
+        TMDB_REGION: "AR",
+      }),
+    ).toMatchObject({ CONTENT_PROVIDER: "tmdb", TMDB_LANGUAGE: "es-AR", TMDB_REGION: "AR" });
+  });
+
+  it("rechaza proveedor, idioma o región inválidos", () => {
+    expect(() => parseEnv({ CONTENT_PROVIDER: "netflix" })).toThrow(/CONTENT_PROVIDER/);
+    expect(() => parseEnv({ TMDB_LANGUAGE: "español" })).toThrow(/TMDB_LANGUAGE/);
+    expect(() => parseEnv({ TMDB_REGION: "arg" })).toThrow(/TMDB_REGION/);
+  });
+});

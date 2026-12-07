@@ -1,0 +1,429 @@
+// Flow Aura: modelo de datos (sección 10 del prompt maestro).
+// La URL de la base va en prisma.config.ts (DATABASE_URL). El cliente se genera en
+// lib/db/generated (no se versiona) y se conecta con el driver adapter de pg.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Cuentas (Auth.js, fase 9) ─────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  profiles      Profile[]
+  devices       Device[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+/// Hasta 6 por usuario. `pin` guarda un hash, nunca el PIN en claro.
+model Profile {
+  id            String               @id @default(cuid())
+  userId        String
+  name          String
+  isKid         Boolean              @default(false)
+  pin           String?
+  avatar        String
+  auraColor     String
+  level         Int                  @default(1)
+  xp            Int                  @default(0)
+  createdAt     DateTime             @default(now())
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  progress      WatchProgress[]
+  myList        MyListItem[]
+  ratings       Rating[]
+  achievements  ProfileAchievement[]
+  quests        ProfileQuest[]
+  xpEvents      XpEvent[]
+  streak        Streak?
+  cards         ProfileCard[]
+  hostedParties WatchParty[]
+
+  @@index([userId])
+}
+
+/// Dispositivo de TV activado por código (device code + QR).
+model Device {
+  id         String       @id @default(cuid())
+  /// Código corto que muestra la TV (p. ej. "K7Q-2MX").
+  userCode   String       @unique
+  /// Secreto con el que la TV consulta el estado de la activación.
+  deviceCode String       @unique
+  userId     String?
+  name       String?
+  platform   String
+  status     DeviceStatus @default(PENDING)
+  expiresAt  DateTime
+  approvedAt DateTime?
+  lastSeenAt DateTime?
+  createdAt  DateTime     @default(now())
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+enum DeviceStatus {
+  PENDING
+  APPROVED
+  EXPIRED
+  REVOKED
+}
+
+// ── Catálogo ──────────────────────────────────────────────────────────────────
+
+enum TitleType {
+  MOVIE
+  SERIES
+  SPECIAL
+}
+
+model Title {
+  id              String            @id
+  slug            String            @unique
+  type            TitleType
+  name            String
+  tagline         String?
+  synopsis        String
+  genres          String[]
+  /// Calificación por edad: ATP, +13, +16, +18.
+  maturity        String
+  /// Puntaje del público (0–10).
+  score           Float
+  year            Int
+  releaseDate     DateTime          @db.Date
+  durationMinutes Int?
+  qualities       String[]
+  /// Paleta aura [c1, c2, c3] en hex, extraída del póster.
+  palette         String[]
+  posterUrl       String
+  backdropUrl     String
+  logoUrl         String?
+  depthMapUrl     String?
+  trailerUrl      String?
+  streamUrl       String?
+  isKids          Boolean           @default(false)
+  isNew           Boolean           @default(false)
+  comingSoon      Boolean           @default(false)
+  popularity      Float             @default(0)
+  /// Origen del registro ("mock" o "tmdb") y su id en ese origen.
+  source          String            @default("mock")
+  externalId      String?
+  cast            Json              @default("[]")
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  seasons         Season[]
+  programs        Program[]
+  progress        WatchProgress[]
+  listedBy        MyListItem[]
+  ratings         Rating[]
+  cards           CollectibleCard[]
+  parties         WatchParty[]
+
+  @@unique([source, externalId])
+  @@index([type])
+  @@index([popularity])
+}
+
+model Season {
+  id       String    @id
+  titleId  String
+  number   Int
+  name     String
+  title    Title     @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  episodes Episode[]
+
+  @@unique([titleId, number])
+}
+
+model Episode {
+  id              String          @id
+  seasonId        String
+  number          Int
+  name            String
+  synopsis        String
+  durationMinutes Int
+  stillUrl        String?
+  streamUrl       String?
+  season          Season          @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  progress        WatchProgress[]
+  parties         WatchParty[]
+
+  @@unique([seasonId, number])
+}
+
+model Channel {
+  id        String    @id
+  slug      String    @unique
+  number    Int       @unique
+  name      String
+  category  String
+  palette   String[]
+  logoUrl   String
+  streamUrl String
+  programs  Program[]
+}
+
+/// Grilla (EPG).
+model Program {
+  id        String   @id
+  channelId String
+  titleId   String?
+  name      String
+  synopsis  String
+  genre     String
+  startsAt  DateTime
+  endsAt    DateTime
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  title     Title?   @relation(fields: [titleId], references: [id], onDelete: SetNull)
+
+  @@index([channelId, startsAt])
+}
+
+// ── Actividad del perfil ──────────────────────────────────────────────────────
+
+/// Una fila por perfil y título: el punto donde quedó (episodio actual en series).
+model WatchProgress {
+  id              String   @id @default(cuid())
+  profileId       String
+  titleId         String
+  episodeId       String?
+  positionSeconds Int
+  durationSeconds Int
+  completed       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+  profile         Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title           Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  episode         Episode? @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+
+  @@unique([profileId, titleId])
+  @@index([profileId, updatedAt])
+}
+
+model MyListItem {
+  profileId String
+  titleId   String
+  /// Orden manual (Mi Lista es reordenable).
+  position  Int
+  addedAt   DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, titleId])
+  @@index([profileId, position])
+}
+
+/// -1 no me gusta, 1 me gusta, 2 me encanta.
+model Rating {
+  profileId String
+  titleId   String
+  value     Int
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, titleId])
+}
+
+// ── Gamificación (fase 10) ────────────────────────────────────────────────────
+
+enum Rarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+model Achievement {
+  id          String               @id @default(cuid())
+  key         String               @unique
+  name        String
+  description String
+  category    String
+  icon        String
+  xp          Int
+  rarity      Rarity
+  /// Se muestra como "???" hasta desbloquearlo.
+  secret      Boolean              @default(false)
+  /// Métrica y umbral que lo desbloquean (los evalúa el motor de la fase 10).
+  metric      String
+  threshold   Int
+  profiles    ProfileAchievement[]
+}
+
+model ProfileAchievement {
+  profileId     String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  profile       Profile     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, achievementId])
+}
+
+enum QuestCadence {
+  DAILY
+  WEEKLY
+  SEASONAL
+}
+
+model Quest {
+  id          String         @id @default(cuid())
+  key         String         @unique
+  name        String
+  description String
+  cadence     QuestCadence
+  metric      String
+  goal        Int
+  xp          Int
+  profiles    ProfileQuest[]
+}
+
+model ProfileQuest {
+  profileId   String
+  questId     String
+  /// Inicio del período (día, semana o temporada) al que corresponde el progreso.
+  periodStart DateTime
+  progress    Int       @default(0)
+  completedAt DateTime?
+  profile     Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  quest       Quest     @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, questId, periodStart])
+}
+
+model XpEvent {
+  id        String   @id @default(cuid())
+  profileId String
+  kind      String
+  amount    Int
+  /// Referencia opcional a lo que lo originó (título, logro, misión).
+  refId     String?
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, createdAt])
+}
+
+model Streak {
+  profileId    String   @id
+  current      Int      @default(0)
+  longest      Int      @default(0)
+  lastActiveOn DateTime @db.Date
+  /// Comodines para no cortar la racha.
+  freezes      Int      @default(0)
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model SeasonPass {
+  id       String             @id @default(cuid())
+  slug     String             @unique
+  name     String
+  startsAt DateTime
+  endsAt   DateTime
+  tiers    Int
+  rewards  SeasonPassReward[]
+}
+
+model SeasonPassReward {
+  id           String     @id @default(cuid())
+  seasonPassId String
+  tier         Int
+  premium      Boolean    @default(false)
+  kind         String
+  label        String
+  payload      Json?
+  seasonPass   SeasonPass @relation(fields: [seasonPassId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonPassId, tier, premium])
+}
+
+model CollectibleCard {
+  id      String        @id @default(cuid())
+  key     String        @unique
+  name    String
+  rarity  Rarity
+  titleId String?
+  palette String[]
+  title   Title?        @relation(fields: [titleId], references: [id], onDelete: SetNull)
+  owners  ProfileCard[]
+}
+
+model ProfileCard {
+  profileId  String
+  cardId     String
+  obtainedAt DateTime        @default(now())
+  profile    Profile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  card       CollectibleCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, cardId])
+}
+
+enum WatchPartyState {
+  WAITING
+  PLAYING
+  PAUSED
+  ENDED
+}
+
+model WatchParty {
+  id              String          @id @default(cuid())
+  code            String          @unique
+  hostProfileId   String
+  titleId         String
+  episodeId       String?
+  state           WatchPartyState @default(WAITING)
+  positionSeconds Int             @default(0)
+  createdAt       DateTime        @default(now())
+  endedAt         DateTime?
+  host            Profile         @relation(fields: [hostProfileId], references: [id], onDelete: Cascade)
+  title           Title           @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  episode         Episode?        @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+}

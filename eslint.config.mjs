@@ -31,6 +31,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "storybook-static/**",
     "services/realtime/dist/**",
+    "lib/db/generated/**",
     "playwright-report/**",
     "test-results/**",
     "coverage/**",

@@ -27,6 +27,39 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  database:
+    name: Migraciones · Seed
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: flow_aura
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/flow_aura
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:deploy
+      # Falla si el schema cambió sin una migración nueva.
+      - run: pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      # Dos veces: el seed tiene que ser idempotente.
+      - run: pnpm db:seed
+      - run: pnpm db:seed
+
   storybook:
     name: Storybook build
     runs-on: ubuntu-latest
