@@ -2,13 +2,13 @@
 
 import { useId, useState, type FormEvent } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/games/aura-flow/client/session";
 import { MAX_NAME_LENGTH } from "@/lib/games/aura-flow/constants";
 import { AURA_PALETTE } from "@/lib/games/aura-flow/palette";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
-import { Button } from "./button";
 import { Spinner } from "./status";
 
 export interface JoinFormProps {

@@ -3,11 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 
+import { Button } from "@/components/ui/button";
 import { phonePath } from "@/lib/games/aura-flow/client/demo";
 import { ROOM_CODE_LENGTH } from "@/lib/games/aura-flow/constants";
 import { RoomCodeSchema } from "@/lib/games/aura-flow/protocol";
-
-import { Button } from "./button";
 
 export interface CodeEntryProps {
   initialError?: string | null;

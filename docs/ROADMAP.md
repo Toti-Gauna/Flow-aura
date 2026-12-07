@@ -3,7 +3,7 @@
 | #   | Fase                                                        | Estado    |
 | --- | ----------------------------------------------------------- | --------- |
 | 1   | Fundaciones (scaffold, tokens, tooling, testing, Storybook) | Completa  |
-| 2   | Design system + tokens de motion                            | Pendiente |
+| 2   | Design system + tokens de motion                            | Completa  |
 | 3   | Capa de datos (Prisma, seed, ContentProvider, paleta aura)  | Pendiente |
 | 4   | Device tiers + navegación (incl. foco espacial TV)          | Pendiente |
 | 5   | Home, rails, cards, hero + re-tinción aura                  | Pendiente |
@@ -14,6 +14,14 @@
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Pendiente |
 | 11  | PWA/offline, i18n, accesibilidad, performance               | Pendiente |
 | 12  | QA final, documentación y empaquetado TV                    | Pendiente |
+
+### Fase 2: para más adelante
+
+- Fuente display (General Sans): sigue pendiente de descarga, ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#tipografía).
+- Detección real de plataforma y capacidad (fase 4): hoy `UIProvider` publica `data-capability` con el stub de `lib/device` (`high`), y `data-device` lo fija el layout.
+- Unificar el tier de Aura Flow (`degradeTier`) con `data-capability`, así el vidrio del juego también se apaga cuando el gobernador de FPS baja a `lite`.
+- Migrar las animaciones CSS de la G5 de Aura Flow (`orb-land`, `pop-in`…) a los presets de `components/motion` donde aporten (coreografías con stagger o `layoutId`).
+- Popover, Menu y Select del design system, cuando los pida una pantalla (fases 5–7).
 
 ## Aura Flow (juego cooperativo TV + celulares)
 

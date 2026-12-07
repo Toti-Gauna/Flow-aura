@@ -1,7 +1,7 @@
 import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
 
 import { color, radius } from "../lib/design/tokens";
-import { duration, easing, spring } from "../lib/motion/tokens";
+import { duration, easing, enter, spring, stagger } from "../lib/motion/tokens";
 
 <Meta title="Foundations/Tokens" />
 
@@ -182,6 +182,56 @@ export const Table = ({ head, rows }) => (
   head={["Spring", "stiffness", "damping"]}
   rows={Object.entries(spring).map(([n, s]) => [n, s.stiffness, s.damping])}
 />
+<Table
+  head={["Coreografía", "valor"]}
+  rows={[
+    ["entrada: desplazamiento", `${enter.offset}px`],
+    ["entrada: blur inicial", `${enter.blur}px → 0`],
+    ["stagger", `${stagger.min * 1000}–${stagger.max * 1000} ms`],
+    ["movimiento reducido", `fade de ${duration.reduced} ms, sin desplazamiento`],
+  ]}
+/>
+<p style={muted}>
+  Primitivas en <code>components/motion</code>: <code>Enter</code>, <code>Stagger</code> /{" "}
+  <code>StaggerItem</code> y <code>MotionProvider</code>. Los presets puros viven en{" "}
+  <code>lib/motion/presets.ts</code>.
+</p>
+
+<h2 style={h2}>Vidrio</h2>
+<div
+  style={{
+    position: "relative",
+    padding: 32,
+    borderRadius: 28,
+    overflow: "hidden",
+    backgroundImage:
+      "radial-gradient(circle at 20% 30%, #7b5cff 0, transparent 45%), radial-gradient(circle at 80% 70%, #e040fb 0, transparent 40%), radial-gradient(circle at 60% 20%, #22d3ee 0, transparent 35%)",
+  }}
+>
+  <div className="glass" style={{ borderRadius: 20, padding: 24, maxWidth: 360 }}>
+    <strong>.glass</strong>
+    <p style={{ ...muted, margin: "8px 0 0" }}>
+      backdrop-blur 20px + borde degradado de 1px + highlight interior. En{" "}
+      <code>data-capability="lite"</code> se vuelve una superficie opaca.
+    </p>
+  </div>
+</div>
+
+<h2 style={h2}>Foco y plataformas</h2>
+<Table
+  head={["Regla", "Dónde"]}
+  rows={[
+    ["Outline 3px aura + offset 3px", ":focus-visible (globals.css)"],
+    ["Glow md / lg en TV", "focusGlow (components/ui/focus.ts)"],
+    ["Escala 1.03 / 1.06 en TV", "pressable (components/ui/button.tsx)"],
+    ["tv:", "html[data-device=tv]: fuente 150%, overscan 5%"],
+    ["lite:", "html[data-capability=lite]: sin blur ni shimmer"],
+  ]}
+/>
+<p style={muted}>
+  Usá la barra de Storybook (Plataforma, Capacidad, Movimiento) para ver cada componente en TV, en
+  lite o con movimiento reducido.
+</p>
 
 </div>
 

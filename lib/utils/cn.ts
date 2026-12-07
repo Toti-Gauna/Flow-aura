@@ -4,12 +4,13 @@ import { extendTailwindMerge } from "tailwind-merge";
 /**
  * tailwind-merge no conoce la escala tipográfica propia (`text-lead`, `text-title`…): sin
  * esto la toma como un color y descarta el color real (`text-bg text-lead` perdía `text-bg`).
- * Debe coincidir con los `--text-*` de app/globals.css.
+ * Lo mismo con las sombras glow (`shadow-glow-*`). Debe coincidir con app/globals.css.
  */
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ["caption", "body", "lead", "title", "headline", "display"],
+      shadow: ["glow-sm", "glow-md", "glow-lg"],
     },
   },
 });

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AuraBackdrop } from "@/components/games/aura-flow/aura-backdrop";
-import { buttonStyles } from "@/components/games/aura-flow/button";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Aura Flow",
@@ -45,10 +45,13 @@ export default function AuraFlowPage() {
           </Link>
         </nav>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/games/aura-flow/gallery" className={buttonStyles({ variant: "secondary" })}>
+          <Link
+            href="/games/aura-flow/gallery"
+            className={buttonVariants({ variant: "secondary" })}
+          >
             Galería de dibujos
           </Link>
-          <Link href="/" className={buttonStyles({ variant: "ghost" })}>
+          <Link href="/" className={buttonVariants({ variant: "ghost" })}>
             Volver a Flow Aura
           </Link>
         </div>

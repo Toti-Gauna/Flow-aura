@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { Button } from "@/components/ui/button";
 import type {
   AuraFlowClient,
   AuraFlowClientState,
@@ -13,7 +14,6 @@ import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
 import { BoardCanvas } from "./board-canvas";
-import { Button } from "./button";
 import { DrawPad } from "./draw-pad";
 import { AuraMeter, GuessFeed, HintTokens, revealMessage, Sparks } from "./game-pieces";
 import { LeaveButton } from "./leave-button";

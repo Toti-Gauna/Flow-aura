@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { AuraFlowClient } from "@/lib/games/aura-flow/client/session";
-
-import { Button } from "./button";
 
 /** Salir pide confirmación: es definitivo (el lugar en la sala se libera). */
 export function LeaveButton({ client }: { client: AuraFlowClient }) {

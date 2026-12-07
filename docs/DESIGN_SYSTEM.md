@@ -37,6 +37,43 @@ Escala fluida con `clamp()`: `caption`, `body`, `lead`, `title`, `headline`, `di
   2. En `lib/fonts.ts` exportar `fontDisplay = localFont({ src: "../public/fonts/GeneralSans-Variable.woff2", variable: "--font-display-loaded", display: "swap" })`.
   3. En `app/layout.tsx` sumar `fontDisplay.variable` al `className` de `<html>` (y en `.storybook/preview.tsx`).
 
+## Vidrio
+
+Utility `glass`: fondo `surface-2` al 62 %, `backdrop-blur` 20 px + saturación, borde degradado de 1 px (capa `::before` enmascarada) e highlight interior. Bajo `data-capability="lite"` se convierte en una superficie opaca sin blur.
+
+## Plataforma y capacidad
+
+`<UIProvider>` (en `app/layout.tsx` y en el decorator de Storybook) publica en `<html>`:
+
+- `data-capability`: `ultra | high | balanced | lite`. Variante Tailwind `lite:` (sin blur, sin shimmer).
+- `data-device`: `tv | mobile | desktop`. Variante `tv:` (UI de 10 pies). El layout lo fija en `desktop`; el provider solo lo pisa si recibe `device` (Storybook, tests).
+
+Además configura `motion` (`MotionProvider`), el trazo de los íconos Lucide (1.75), tooltips y toasts.
+
 ## Accesibilidad base
 
-Foco visible de 3 px con glow de aura (`:focus-visible`), enlace "Saltar al contenido" y `prefers-reduced-motion` global (fades de 120 ms).
+Foco visible de 3 px con glow de aura (`:focus-visible`), enlace "Saltar al contenido" y `prefers-reduced-motion` global (fades de 120 ms). Los controles repiten el glow con `focusGlow` (la sombra de la capa base pierde contra sus `shadow-*`) y en TV crecen (escala 1.06) con glow `lg`. Todas las stories pasan axe; los rojos `danger` y `live` se oscurecen un 20 % en oklab bajo texto claro para llegar a 4.5:1.
+
+## Componentes
+
+Viven en `components/ui` (barrel `components/ui/index.ts`), con Radix como primitivas sin estilo y `cva` + `cn` para las variantes. Stories en `stories/ui` (`Design System/*`).
+
+| Componente         | Notas                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `Button`           | `primary` (aura), `secondary` (vidrio), `ghost`, `danger`; `sm/md/lg`, `loading`, `asChild`. |
+| `IconButton`       | Circular, `label` obligatorio como nombre accesible.                                         |
+| `Chip`             | Filtro con `aria-pressed` si recibe `selected`; acción simple si no.                         |
+| `Badge`            | `quality` (4K, HDR, Dolby Atmos), `new`, `live` (punto pulsante), `neutral`.                 |
+| `Tooltip`          | Vidrio; abre con hover y con foco.                                                           |
+| `Dialog`           | Título obligatorio; entra con escala + blur; Esc y la X cierran.                             |
+| `Sheet`            | `bottom` (arrastrable desde la manija) o `right`; misma API que `Dialog`.                    |
+| `Toast`            | `useToast()({ title, description, tone, action })`; swipe a la derecha descarta.             |
+| `Tabs`             | `underline` o `pill`; indicador con `layoutId`.                                              |
+| `SegmentedControl` | Selección exclusiva que nunca queda vacía; thumb con `layoutId`.                             |
+| `Switch`           | Con `label` y `description` asociados.                                                       |
+| `Slider`           | `label` y `formatValue` para lectores; dos valores = rango.                                  |
+| `Skeleton`         | `rect`, `text`, `circle`, `poster`, `backdrop`; shimmer teñido de aura.                      |
+| `Avatar`           | Imagen con fallback a iniciales; `active` agrega anillo aura.                                |
+| `ProgressBar`      | `thin/md/lg`, determinada o indeterminada.                                                   |
+| `Kbd`              | Teclas y botones del control remoto.                                                         |
+| `EmptyState`       | Ícono, título, descripción y acciones; entra con `Enter`.                                    |

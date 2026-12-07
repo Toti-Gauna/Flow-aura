@@ -17,6 +17,10 @@ describe("cn", () => {
     expect(cn("text-bg", "text-text-primary")).toBe("text-text-primary");
   });
 
+  it("reconoce las sombras glow como sombras", () => {
+    expect(cn("shadow-glow-sm", "shadow-glow-lg")).toBe("shadow-glow-lg");
+  });
+
   it("acepta objetos y arrays condicionales", () => {
     expect(cn(["a", { b: true, c: false }])).toBe("a b");
   });

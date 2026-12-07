@@ -1,3 +1,3 @@
 # components/motion
 
-Primitivas de animación reutilizables (Fase 2).
+Primitivas de motion sobre los tokens de `lib/motion`: `MotionProvider`, `Enter`, `Stagger` / `StaggerItem` y `usePrefersReducedMotion`. Ver [docs/MOTION.md](../../docs/MOTION.md).

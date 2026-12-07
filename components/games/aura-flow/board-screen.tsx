@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
 import { deservesCelebration } from "@/lib/games/aura-flow/celebration";
 import { DEMO_MODE, STATIC_SITE } from "@/lib/games/aura-flow/client/demo";
@@ -22,7 +23,6 @@ import type { PlayerView, RoomView } from "@/lib/games/aura-flow/protocol";
 
 import { AuraBackdrop } from "./aura-backdrop";
 import { BOARD_PHASES, BoardStage } from "./board-stage";
-import { Button } from "./button";
 import { Celebration } from "./celebration";
 import { AuraMeter } from "./game-pieces";
 import { JoinQr } from "./join-qr";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buttonStyles } from "@/components/games/aura-flow/button";
+import { buttonVariants } from "@/components/ui/button";
 import { color, radius } from "@/lib/design/tokens";
 import { duration } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils/cn";
@@ -23,7 +23,10 @@ export default function Home() {
           tipografía y el movimiento.
         </p>
         <div className="h-2 w-full max-w-md rounded-full bg-aura shadow-glow-md" aria-hidden />
-        <Link href="/games/aura-flow" className={cn(buttonStyles({ variant: "primary" }), "w-fit")}>
+        <Link
+          href="/games/aura-flow"
+          className={cn(buttonVariants({ variant: "primary" }), "w-fit")}
+        >
           Jugar Aura Flow
         </Link>
       </header>

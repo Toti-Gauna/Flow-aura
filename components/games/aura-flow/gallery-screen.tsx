@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
 import {
   readGallery,
@@ -13,7 +14,6 @@ import { createBrowserStore, type KeyValueStore } from "@/lib/games/aura-flow/cl
 import { cn } from "@/lib/utils/cn";
 
 import { AuraBackdrop } from "./aura-backdrop";
-import { Button, buttonStyles } from "./button";
 import { DrawingPreview, Timelapse } from "./drawing-views";
 
 let store: KeyValueStore | null = null;
@@ -59,7 +59,7 @@ export function GalleryScreen() {
             Los dibujos guardados en esta pantalla. No salen de este dispositivo.
           </p>
         </div>
-        <Link href="/games/aura-flow/board" className={buttonStyles({ variant: "primary" })}>
+        <Link href="/games/aura-flow/board" className={buttonVariants({ variant: "primary" })}>
           Volver a jugar
         </Link>
       </header>

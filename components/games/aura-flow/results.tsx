@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { galleryId, isSaved, saveToGallery } from "@/lib/games/aura-flow/client/gallery";
 import type { AuraFlowClientState, AuraFlowClient } from "@/lib/games/aura-flow/client/session";
 import { createBrowserStore } from "@/lib/games/aura-flow/client/storage";
@@ -16,7 +17,6 @@ import {
 } from "@/lib/games/aura-flow/results";
 import { cn } from "@/lib/utils/cn";
 
-import { Button } from "./button";
 import { DrawingPreview, Timelapse } from "./drawing-views";
 import { ResultsSummary } from "./game-pieces";
 import { LeaveButton } from "./leave-button";

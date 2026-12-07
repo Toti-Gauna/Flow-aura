@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { BASE_PATH, phonePath } from "@/lib/games/aura-flow/client/demo";
 import type { EndReason } from "@/lib/games/aura-flow/client/session";
 import type { TransportStatus } from "@/lib/games/aura-flow/realtime/transport";
 import { cn } from "@/lib/utils/cn";
-
-import { buttonStyles } from "./button";
 
 /** Aviso fijo mientras se recupera la conexión. El juego sigue al volver. */
 export function ConnectionBanner({ connection }: { connection: TransportStatus | undefined }) {
@@ -92,12 +91,12 @@ export function EndedMessage({ reason, code }: { reason: EndReason; code: string
           {canRejoin ? (
             <a
               href={`${BASE_PATH}${phonePath(code)}`}
-              className={buttonStyles({ variant: "primary" })}
+              className={buttonVariants({ variant: "primary" })}
             >
               Volver a entrar
             </a>
           ) : null}
-          <Link href="/j" className={buttonStyles({ variant: canRejoin ? "ghost" : "primary" })}>
+          <Link href="/j" className={buttonVariants({ variant: canRejoin ? "ghost" : "primary" })}>
             Entrar con otro código
           </Link>
         </>

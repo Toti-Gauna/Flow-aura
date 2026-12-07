@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import { UIProvider } from "@/components/ui/provider";
 import { fontSans } from "@/lib/fonts";
 
 import "./globals.css";
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" data-device="desktop" className={fontSans.variable}>
+    <html lang="es-AR" data-device="desktop" data-capability="high" className={fontSans.variable}>
       <body>
         <a
           href="#main"
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Saltar al contenido
         </a>
-        {children}
+        <UIProvider>{children}</UIProvider>
       </body>
     </html>
   );

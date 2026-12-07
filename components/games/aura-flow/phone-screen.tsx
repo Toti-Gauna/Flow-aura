@@ -3,13 +3,13 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { AuraFlowClient } from "@/lib/games/aura-flow/client/session";
 import { AURA_PALETTE } from "@/lib/games/aura-flow/palette";
 import { RoomCodeSchema, type RoomView } from "@/lib/games/aura-flow/protocol";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
-import { Button } from "./button";
 import { CodeEntry } from "./code-entry";
 import { JoinForm } from "./join-form";
 import { LeaveButton } from "./leave-button";

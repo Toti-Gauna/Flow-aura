@@ -370,7 +370,7 @@ Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta e
 - **El QR se genera en el cliente** con `qrcode` (módulos propios en SVG, oscuros sobre tarjeta clara para que lo lea cualquier cámara). Sin servicios externos.
 - **Se puede entrar con la partida empezada**, como establece la máquina de estados: quien llega tarde se suma al equipo y le toca dibujar en la rotación.
 - **El celular mantiene la pantalla encendida** (`Screen Wake Lock`) mientras está en la sala.
-- **El botón y los ajustes son propios de Aura Flow** (`components/games/aura-flow/button.tsx`). Cuando exista el design system de Flow Aura (Fase 2), pasan a ser variantes.
+- **El botón y los ajustes eran propios de Aura Flow.** Desde la Fase 2 el juego usa el `Button` del design system (`components/ui/button.tsx`); el `secondary` pasó de superficie opaca a vidrio.
 - **Arreglo transversal:** `cn` no conocía la escala tipográfica propia y descartaba el color de texto al combinarla (`text-bg text-lead` perdía `text-bg`). Ahora `tailwind-merge` la conoce.
 
 ## Decisiones de la G1

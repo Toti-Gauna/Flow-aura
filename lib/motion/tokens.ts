@@ -10,6 +10,8 @@ export const duration = {
   base: 260,
   slow: 420,
   cinematic: 900,
+  /** Fade único que reemplaza todo movimiento con prefers-reduced-motion. */
+  reduced: 120,
 } as const;
 
 /** Duraciones en segundos (formato que usa `motion`). */
@@ -19,6 +21,7 @@ export const durationSec = {
   base: duration.base / 1000,
   slow: duration.slow / 1000,
   cinematic: duration.cinematic / 1000,
+  reduced: duration.reduced / 1000,
 } as const;
 
 /** Curvas cubic-bezier como tupla [x1, y1, x2, y2]. */
@@ -39,6 +42,12 @@ export const spring = {
 export const stagger = {
   min: 0.04,
   max: 0.06,
+} as const;
+
+/** Entrada estándar: desplazamiento corto + blur que se enfoca. */
+export const enter = {
+  offset: 8,
+  blur: 6,
 } as const;
 
 export type DurationToken = keyof typeof duration;

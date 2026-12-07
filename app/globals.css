@@ -84,6 +84,7 @@
   --duration-base: 260ms;
   --duration-slow: 420ms;
   --duration-cinematic: 900ms;
+  --duration-reduced: 120ms;
 
   /* Safe area de overscan (TV usa 5%) */
   --safe-x: env(safe-area-inset-left, 0px);
@@ -97,6 +98,50 @@ html[data-device="tv"] {
   font-size: 150%;
   --safe-x: 5vw;
   --safe-y: 5vh;
+}
+
+/*
+ * Variantes de plataforma: `tv:` aplica en la UI de 10 pies, `lite:` en equipos de baja
+ * capacidad (sin blur ni efectos caros). Los atributos los escribe <UIProvider> en <html>.
+ */
+@custom-variant tv (&:where([data-device="tv"], [data-device="tv"] *));
+@custom-variant lite (&:where([data-capability="lite"], [data-capability="lite"] *));
+
+/*
+ * Vidrio: blur de fondo + borde degradado de 1px + highlight interior.
+ * El borde va en una capa ::before enmascarada para no pisar el fondo translúcido.
+ * En `lite` se reemplaza por una superficie opaca: backdrop-filter es caro en TV/gama baja.
+ */
+@utility glass {
+  position: relative;
+  isolation: isolate;
+  background-color: color-mix(in oklab, var(--color-surface-2) 62%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      160deg,
+      rgb(255 255 255 / 0.22),
+      rgb(255 255 255 / 0.04) 40%,
+      color-mix(in oklab, var(--aura-1) 35%, transparent)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  &:where([data-capability="lite"] *) {
+    background-color: var(--color-surface-2);
+    backdrop-filter: none;
+  }
 }
 
 @utility bg-aura {
@@ -152,6 +197,11 @@ html[data-device="tv"] {
     box-shadow: var(--shadow-glow-md);
   }
 
+  /* En TV el foco es la única guía: glow más amplio para leerse a 3 metros. */
+  [data-device="tv"] :focus-visible {
+    box-shadow: var(--shadow-glow-lg);
+  }
+
   ::selection {
     background: color-mix(in oklab, var(--aura-1) 55%, transparent);
   }
@@ -162,10 +212,90 @@ html[data-device="tv"] {
   *,
   *::before,
   *::after {
-    animation-duration: 120ms !important;
+    animation-duration: var(--duration-reduced) !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 120ms !important;
+    transition-duration: var(--duration-reduced) !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Design system: animaciones CSS de componentes ───────────────────────────
+ * Las usan los overlays de Radix que animan por data-state (tooltip, toast): Radix
+ * espera el `animationend` antes de desmontar, así que la salida se ve completa.
+ */
+@theme {
+  --animate-ui-pop-in: ui-pop-in var(--duration-fast) var(--ease-emphasized) both;
+  --animate-ui-pop-out: ui-pop-out var(--duration-instant) var(--ease-exit) both;
+  --animate-ui-toast-in: ui-toast-in var(--duration-base) var(--ease-emphasized) both;
+  --animate-ui-toast-out: ui-toast-out var(--duration-fast) var(--ease-exit) both;
+  --animate-ui-swipe-out: ui-swipe-out var(--duration-fast) var(--ease-exit) both;
+  --animate-ui-shimmer: ui-shimmer 1.6s var(--ease-standard) infinite;
+  --animate-ui-live-pulse: ui-live-pulse 1.6s var(--ease-standard) infinite;
+  --animate-ui-indeterminate: ui-indeterminate 1.4s var(--ease-standard) infinite;
+
+  @keyframes ui-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.96);
+      filter: blur(4px);
+    }
+  }
+  @keyframes ui-pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes ui-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      filter: blur(6px);
+    }
+  }
+  @keyframes ui-toast-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes ui-swipe-out {
+    from {
+      transform: translateX(var(--radix-toast-swipe-end-x));
+    }
+    to {
+      opacity: 0;
+      transform: translateX(110%);
+    }
+  }
+  /* Barrido de luz teñido con el aura sobre los skeletons. */
+  @keyframes ui-shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  /* Halo que se expande desde el punto rojo de "En vivo". */
+  @keyframes ui-live-pulse {
+    0% {
+      opacity: 0.75;
+      transform: scale(1);
+    }
+    80%,
+    100% {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+  @keyframes ui-indeterminate {
+    from {
+      transform: translateX(-100%) scaleX(0.4);
+    }
+    to {
+      transform: translateX(250%) scaleX(0.4);
+    }
   }
 }
 
