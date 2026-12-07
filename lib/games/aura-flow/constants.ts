@@ -46,3 +46,6 @@ export const DEFAULT_TIMINGS: Timings = {
 export const CHECKPOINT_INTERVAL_MS = 5_000;
 /** Una sala sin actividad durante este tiempo se cierra. */
 export const ROOM_IDLE_MS = 4 * 60 * 60 * 1000;
+
+/** Puerto por defecto del servicio realtime (`pnpm dev:realtime`). */
+export const REALTIME_DEFAULT_PORT = 4001;

@@ -8,6 +8,12 @@ export type TransportStatus = "idle" | "connecting" | "open" | "reconnecting" | 
  */
 export interface RealtimeTransport {
   readonly status: TransportStatus;
+  /**
+   * Código con el que el servidor cerró la conexión de forma definitiva (4000–4999:
+   * sesión reemplazada, expulsión, salida, sala cerrada, abuso). Con esos códigos el
+   * transporte no reconecta. `null` mientras no haya un cierre así.
+   */
+  readonly closeCode: number | null;
   connect(): void;
   /** Devuelve false si no hay conexión abierta (el mensaje se descarta). */
   send(message: ClientMessage): boolean;
@@ -29,4 +35,9 @@ export class Emitter<T> {
   emit(value: T): void {
     for (const listener of [...this.listeners]) listener(value);
   }
+}
+
+/** Los cierres de aplicación (4000–4999) son decisiones del servidor: no se reconecta. */
+export function isTerminalCloseCode(code: number): boolean {
+  return code >= 4000 && code <= 4999;
 }

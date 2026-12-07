@@ -167,8 +167,7 @@ export class Gateway {
           const target = this.rooms.get(message.code);
           if (!target) return error("room_not_found", "No existe una sala con ese código");
           if (message.type === "board.attach") {
-            target.attachBoard(conn);
-            room = target;
+            if (target.attachBoard(conn, message.token)) room = target;
           } else if (message.type === "join") {
             if (target.join(conn, message.name, message.color)) room = target;
           } else if (target.resume(conn, message.token)) {

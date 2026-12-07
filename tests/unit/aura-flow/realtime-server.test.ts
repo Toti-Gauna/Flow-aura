@@ -127,6 +127,26 @@ describe("servicio realtime (WebSocket real)", () => {
     for (const client of [board, drawer, back, ...phones]) client.transport.close();
   });
 
+  it("un cierre del servidor por expulsión es definitivo: el transporte no reconecta", async () => {
+    const board = await connect(url);
+    board.send({ type: "room.create" });
+    const { code } = await waitFor(board, "welcome");
+    const phone = await connect(url);
+    phone.send({ type: "join", code, name: "Ana", color: 0 });
+    const { playerId } = await waitFor(phone, "welcome");
+    board.send({ type: "player.kick", playerId: playerId! });
+    await waitFor(phone, "kicked");
+    const started = Date.now();
+    while (phone.transport.status !== "closed" && Date.now() - started < 3_000) {
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    expect(phone.transport.status).toBe("closed");
+    expect(phone.transport.closeCode).toBe(4001);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(phone.transport.status).toBe("closed");
+    board.transport.close();
+  });
+
   it("rechaza mensajes binarios y respeta maxPayload", async () => {
     const ws = new WsClient(url);
     await new Promise((resolve) => ws.once("open", resolve));

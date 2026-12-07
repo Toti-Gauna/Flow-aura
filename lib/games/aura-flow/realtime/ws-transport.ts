@@ -1,5 +1,10 @@
 import { ServerMessageSchema, type ClientMessage, type ServerMessage } from "../protocol";
-import { Emitter, type RealtimeTransport, type TransportStatus } from "./transport";
+import {
+  Emitter,
+  isTerminalCloseCode,
+  type RealtimeTransport,
+  type TransportStatus,
+} from "./transport";
 
 export interface WsTransportOptions {
   url: string;
@@ -27,6 +32,7 @@ export function createWsTransport(options: WsTransportOptions): RealtimeTranspor
   let attempt = 0;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let closedByUser = false;
+  let closeCode: number | null = null;
 
   const setStatus = (next: TransportStatus) => {
     if (next === status) return;
@@ -63,9 +69,13 @@ export function createWsTransport(options: WsTransportOptions): RealtimeTranspor
       const parsed = ServerMessageSchema.safeParse(data);
       if (parsed.success) messages.emit(parsed.data);
     };
-    ws.onclose = () => {
+    ws.onclose = (event: CloseEvent) => {
       if (socket !== ws) return;
       socket = null;
+      if (isTerminalCloseCode(event.code)) {
+        closeCode = event.code;
+        closedByUser = true;
+      }
       if (closedByUser) setStatus("closed");
       else scheduleReconnect();
     };
@@ -78,9 +88,13 @@ export function createWsTransport(options: WsTransportOptions): RealtimeTranspor
     get status() {
       return status;
     },
+    get closeCode() {
+      return closeCode;
+    },
     connect() {
       if (status === "connecting" || status === "open" || status === "reconnecting") return;
       closedByUser = false;
+      closeCode = null;
       attempt = 0;
       open();
     },

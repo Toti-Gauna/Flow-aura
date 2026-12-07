@@ -3,7 +3,7 @@
 Juego de dibujo y adivinanza **cooperativo**: la TV es la pizarra y los celulares son los
 controles. Prompt de producto completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md).
 
-> Estado: **G1 — Fundaciones de realtime** completa. Todavía no hay pantallas (llegan en G2 y G3).
+> Estado: **G2 — Lobby y emparejamiento** completa. La pizarra de dibujo llega en G3.
 
 ## Arquitectura
 
@@ -27,6 +27,36 @@ Celulares / TV ──(RealtimeTransport)──► Gateway ──► Room ──�
 
 El servicio WebSocket y el adaptador en memoria usan **el mismo `Gateway`**: lo que se prueba en
 memoria es exactamente lo que corre en producción.
+
+## Pantallas y rutas
+
+| Ruta                     | Pantalla                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------- |
+| `/games/aura-flow`       | Presentación: usar esta pantalla como pizarra o unirse con el celular                             |
+| `/games/aura-flow/board` | TV / pantalla anfitriona: código, QR, equipo con presencia, ajustes, expulsar, empezar y revancha |
+| `/j`                     | Entrada manual del código de 4 letras                                                             |
+| `/j/[code]`              | Celular: nombre y color, sala de espera, anfitrión de respaldo, salir                             |
+| `/api/aura-flow/lan`     | Solo desarrollo: IPs de la red local para armar el QR cuando la TV abrió `localhost`              |
+
+La TV se maneja solo con flechas y OK: `useSpatialNavigation` (`lib/device/spatial-navigation.ts`)
+mueve el foco al elemento más cercano en cada dirección. Mientras la pizarra está abierta, la app usa
+la escala de TV (`data-device="tv"`: texto desde 24 px y margen de overscan del 5 %).
+
+### Cliente de sala
+
+`AuraFlowClient` (`lib/games/aura-flow/client/session.ts`) es la capa entre la UI y el transporte:
+
+- **Entrar:** la TV crea la sala o vuelve a la suya con su token; el celular se une o se reanuda.
+- **Persistencia:** los tokens viven en `localStorage` (`aura-flow:board`, `aura-flow:player:<código>`) junto con el último nombre y color. Recargar no pide los datos de nuevo.
+- **Reconexión:** al reabrirse el WebSocket se vuelve a presentar solo. Los cierres de aplicación (4000–4999: sesión reemplazada, expulsión, salida, sala cerrada, abuso) son definitivos y no reconectan; así dos pestañas no se roban la sesión una a la otra.
+- **Reloj:** estima el desfase con `ping`/`pong` para que la cuenta regresiva coincida en todas las pantallas.
+- **Ciclo de vida:** construirlo no tiene efectos; `start()` conecta y `stop()` corta sin perder la sesión (React lo desmonta y remonta en modo estricto). La UI lo lee con `useSyncExternalStore`.
+
+### Jugar en la red local
+
+`pnpm dev:all` y abrir la pizarra en la compu. Si se abrió como `localhost`, el QR apunta a la IP de
+la red local (`/api/aura-flow/lan`), y el celular habla con el servicio realtime en esa misma IP,
+puerto 4001. `next.config.ts` habilita los rangos privados en `allowedDevOrigins`.
 
 ## Máquina de estados
 
@@ -60,6 +90,7 @@ Reglas implementadas:
 - El servidor decide aciertos, puntaje, turnos y tiempos. Los mensajes fuera de fase o de rol se rechazan con un código de error.
 - **La vista se redacta por cliente:** la TV nunca recibe la palabra antes de REVEAL; las opciones solo las ve quien dibuja. Lo verifica un test de propiedades (fuzz) en cada paso.
 - Tokens de reconexión opacos de 192 bits guardados en el servidor; se invalidan al salir o ser expulsado.
+- La pantalla anfitriona también tiene token: sin él nadie puede volver a conectarse como TV (que puede expulsar, cambiar ajustes y empezar).
 
 ## Protocolo
 
@@ -68,20 +99,20 @@ Mensajes JSON con campo `type`, validados con zod en ambos extremos.
 | Cliente → servidor                                    | Quién                    |
 | ----------------------------------------------------- | ------------------------ |
 | `ping`                                                | cualquiera               |
-| `room.create`, `board.attach`                         | TV / pantalla anfitriona |
+| `room.create`, `board.attach` (con token)             | TV / pantalla anfitriona |
 | `join`, `resume`                                      | celular                  |
 | `settings.update`, `game.start`, `player.kick`        | anfitrión o TV           |
 | `profile.update`, `leave`                             | jugador                  |
 | `word.choose`, `word.pass`, `stroke.*`, `board.clear` | quien dibuja             |
 | `guess`, `hint.use`, `cheat.report`                   | quienes adivinan         |
 
-| Servidor → cliente                                                                                     | Uso                                           |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| `welcome`                                                                                              | Rol, código, `playerId` y token de reconexión |
-| `room.state`                                                                                           | Vista completa redactada (tras cada cambio)   |
-| `stroke.relay`, `stroke.ended`, `board.checkpoint`                                                     | Tablero en vivo y estado completo del dibujo  |
-| `player.*`, `guess.*`, `hint.revealed`, `word.passed`, `cheat.reported`, `round.*`, `game.*`, `kicked` | Eventos para animaciones                      |
-| `pong`, `error`, `room.closed`                                                                         | Reloj, errores tipados, cierre de sala        |
+| Servidor → cliente                                                                                     | Uso                                                        |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `welcome`                                                                                              | Rol, código, `playerId` y token (de jugador o de pantalla) |
+| `room.state`                                                                                           | Vista completa redactada (tras cada cambio)                |
+| `stroke.relay`, `stroke.ended`, `board.checkpoint`                                                     | Tablero en vivo y estado completo del dibujo               |
+| `player.*`, `guess.*`, `hint.revealed`, `word.passed`, `cheat.reported`, `round.*`, `game.*`, `kicked` | Eventos para animaciones                                   |
+| `pong`, `error`, `room.closed`                                                                         | Reloj, errores tipados, cierre de sala                     |
 
 - **Coordenadas** enteras de 0 a 32767 en un lienzo lógico 16:9; hasta 256 puntos por lote; cada lote con `seq` para detectar pérdidas y duplicados.
 - **Checkpoint** del tablero al entrar o reconectar, al deshacer o limpiar, y cada 5 s durante el dibujo si cambió.
@@ -116,9 +147,21 @@ En desarrollo el servicio acepta orígenes de la red local, así se puede jugar 
 | `tests/unit/aura-flow/state-machine.test.ts`      | Todas las fases, reglas, rechazos, redacción y fuzz con invariantes |
 | `tests/unit/aura-flow/gateway.test.ts`            | Partidas completas por el transporte en memoria con reloj manual    |
 | `tests/unit/aura-flow/realtime-server.test.ts`    | Servicio WebSocket real: latencia, reconexión, origen, `maxPayload` |
+| `tests/unit/aura-flow/client-session.test.ts`     | Cliente de sala: entrar, reanudar, cortes, expulsión, sala cerrada  |
+| `client-urls`, `lobby-helpers`                    | URLs del servicio y del QR, red local, navegación espacial, ajustes |
+| `tests/e2e/aura-flow-lobby.spec.ts`               | TV (1920×1080, solo teclado) y 3 celulares (iPhone 14) reales       |
 | `protocol`, `guess-scoring`, `words-random-board` | Contrato, adivinanza, puntaje, palabras, aleatoriedad, tablero      |
 
 Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 ms**, unos 197 bytes por lote.
+
+## Decisiones de la G2
+
+- **Token de pantalla.** En la G1 cualquiera con el código podía reconectarse como TV; ahora `board.attach` exige el token que se entregó al crear la sala.
+- **El QR se genera en el cliente** con `qrcode` (módulos propios en SVG, oscuros sobre tarjeta clara para que lo lea cualquier cámara). Sin servicios externos.
+- **Se puede entrar con la partida empezada**, como establece la máquina de estados: quien llega tarde se suma al equipo y le toca dibujar en la rotación.
+- **El celular mantiene la pantalla encendida** (`Screen Wake Lock`) mientras está en la sala.
+- **El botón y los ajustes son propios de Aura Flow** (`components/games/aura-flow/button.tsx`). Cuando exista el design system de Flow Aura (Fase 2), pasan a ser variantes.
+- **Arreglo transversal:** `cn` no conocía la escala tipográfica propia y descartaba el color de texto al combinarla (`text-bg text-lead` perdía `text-bg`). Ahora `tailwind-merge` la conoce.
 
 ## Decisiones de la G1
 

@@ -1,0 +1,131 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+import {
+  AuraFlowClient,
+  type AuraFlowClientState,
+  type Intent,
+} from "@/lib/games/aura-flow/client/session";
+import { createBrowserStore, type KeyValueStore } from "@/lib/games/aura-flow/client/storage";
+import { resolveRealtimeUrl } from "@/lib/games/aura-flow/client/urls";
+import type { RealtimeTransport } from "@/lib/games/aura-flow/realtime/transport";
+import { createWsTransport } from "@/lib/games/aura-flow/realtime/ws-transport";
+
+export interface AuraFlowRuntime {
+  createTransport: () => RealtimeTransport;
+  createStore: () => KeyValueStore;
+}
+
+const browserRuntime: AuraFlowRuntime = {
+  createTransport: () =>
+    createWsTransport({
+      url: resolveRealtimeUrl(process.env.NEXT_PUBLIC_REALTIME_URL, window.location),
+    }),
+  createStore: createBrowserStore,
+};
+
+/** Permite cambiar el transporte (por ejemplo, el hub en memoria en Storybook). */
+export const AuraFlowRuntimeContext = createContext<AuraFlowRuntime>(browserRuntime);
+
+const noopSubscribe = () => () => {};
+
+/** `true` solo en el navegador (sin desajuste de hidratación). */
+export function useIsBrowser(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+
+/**
+ * Cliente de sala para esta pantalla. Se crea en el navegador (construirlo no tiene
+ * efectos) y se conecta mientras el componente está montado.
+ */
+export function useAuraFlowClient(intent: Intent | null): AuraFlowClient | null {
+  const runtime = useContext(AuraFlowRuntimeContext);
+  const isBrowser = useIsBrowser();
+  const key = intent === null ? null : intent.kind === "board" ? "board" : `player:${intent.code}`;
+
+  const client = useMemo(() => {
+    if (!isBrowser || key === null) return null;
+    const resolved: Intent =
+      key === "board" ? { kind: "board" } : { kind: "player", code: key.slice("player:".length) };
+    return new AuraFlowClient({
+      transport: runtime.createTransport(),
+      store: runtime.createStore(),
+      intent: resolved,
+    });
+  }, [isBrowser, key, runtime]);
+
+  useEffect(() => {
+    if (!client) return;
+    client.start();
+    return () => client.stop();
+  }, [client]);
+
+  return client;
+}
+
+const nullState = () => null;
+
+export function useAuraFlowState(client: AuraFlowClient | null): AuraFlowClientState | null {
+  return useSyncExternalStore(
+    client?.subscribe ?? noopSubscribe,
+    client?.getState ?? nullState,
+    nullState,
+  );
+}
+
+/** Segundos que faltan para `endsAt` (reloj del servidor), actualizados 4 veces por segundo. */
+export function useCountdown(client: AuraFlowClient | null, endsAt: number | null): number | null {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!client || endsAt === null) return;
+    const tick = () => setNow(client.serverNow());
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, [client, endsAt]);
+
+  if (endsAt === null || now === null) return null;
+  return Math.max(0, Math.ceil((endsAt - now) / 1000));
+}
+
+/** Mantiene la pantalla encendida mientras `active` (celular en una sala). */
+export function useWakeLock(active: boolean): void {
+  useEffect(() => {
+    if (!active || !("wakeLock" in navigator)) return;
+    let sentinel: WakeLockSentinel | null = null;
+    let cancelled = false;
+    const request = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock
+        .request("screen")
+        .then((lock) => {
+          if (cancelled) void lock.release();
+          else sentinel = lock;
+        })
+        .catch(() => {
+          // Sin permiso o batería baja: el juego sigue igual.
+        });
+    };
+    request();
+    // El navegador suelta el lock al ocultar la pestaña: se pide de nuevo al volver.
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", request);
+      void sentinel?.release();
+    };
+  }, [active]);
+}

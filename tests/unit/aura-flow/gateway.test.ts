@@ -135,6 +135,26 @@ describe("gateway + transporte en memoria", () => {
     expect(room.board.view.players.find((p) => p.id === playerId)!.connected).toBe(true);
   });
 
+  it("la TV vuelve a su sala solo con su token", async () => {
+    const { board, code } = await setupRoom(1);
+    const { token } = board.last("welcome")!;
+    expect(token).toMatch(/^[0-9a-f]{48}$/);
+
+    const impostor = new TestClient(hub.connect());
+    impostor.send({ type: "board.attach", code, token: "0".repeat(48) });
+    await flush();
+    expect(impostor.errors).toEqual(["invalid_token"]);
+    impostor.send({ type: "player.kick", playerId: "x" });
+    await flush();
+    expect(impostor.errors).toEqual(["invalid_token", "not_in_room"]);
+
+    const reloaded = new TestClient(hub.connect());
+    reloaded.send({ type: "board.attach", code, token });
+    await flush();
+    expect(reloaded.last("welcome")).toMatchObject({ role: "board", code, token });
+    expect(reloaded.view.players).toHaveLength(1);
+  });
+
   it("una segunda conexión con el mismo token reemplaza a la anterior", async () => {
     const room = await setupRoom(2);
     const phone = room.phones[0]!;

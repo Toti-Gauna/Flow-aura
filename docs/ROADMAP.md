@@ -22,7 +22,7 @@ Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación t�
 | #   | Fase                                                                          | Estado    |
 | --- | ----------------------------------------------------------------------------- | --------- |
 | G1  | Fundaciones de realtime (protocolo, máquina de estados, servicio `ws`)        | Completa  |
-| G2  | Lobby y emparejamiento (QR, `/j/[code]`, presencia, reconexión en UI)         | Pendiente |
+| G2  | Lobby y emparejamiento (QR, `/j/[code]`, presencia, reconexión en UI)         | Completa  |
 | G3  | Motor de dibujo (DrawPad, suavizado, tablero de 3 capas)                      | Pendiente |
 | G4  | Adivinanza avanzada (sinónimos, plurales, artículos) y ajuste de reglas       | Pendiente |
 | G5  | Motion, FX y sonido                                                           | Pendiente |

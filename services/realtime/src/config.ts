@@ -1,9 +1,11 @@
 import { z } from "zod";
 
+import { REALTIME_DEFAULT_PORT } from "../../../lib/games/aura-flow/constants";
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   HOST: z.string().default("0.0.0.0"),
-  PORT: z.coerce.number().int().min(0).max(65535).default(4001),
+  PORT: z.coerce.number().int().min(0).max(65535).default(REALTIME_DEFAULT_PORT),
   /** Orígenes permitidos separados por coma. Obligatorio en producción. */
   ALLOWED_ORIGINS: z.string().optional(),
   ROOM_IDLE_MINUTES: z.coerce.number().int().min(1).default(240),

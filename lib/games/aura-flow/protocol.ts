@@ -96,7 +96,12 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   // Antes de entrar a una sala
   z.object({ type: z.literal("ping"), t: z.number() }),
   z.object({ type: z.literal("room.create"), settings: SettingsPatchSchema.optional() }),
-  z.object({ type: z.literal("board.attach"), code: RoomCodeSchema }),
+  /** La TV vuelve a su sala (recarga o caída) con el token que recibió al crearla. */
+  z.object({
+    type: z.literal("board.attach"),
+    code: RoomCodeSchema,
+    token: z.string().min(16).max(128),
+  }),
   z.object({
     type: z.literal("join"),
     code: RoomCodeSchema,
@@ -273,7 +278,8 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     role: z.enum(["board", "player"]),
     code: z.string(),
     playerId: IdSchema.nullable(),
-    token: z.string().nullable(),
+    /** Token de reconexión: del jugador, o de la pantalla anfitriona. */
+    token: z.string(),
   }),
   z.object({ type: z.literal("pong"), t: z.number(), serverNow: z.number() }),
   z.object({ type: z.literal("error"), code: ErrorCodeSchema, message: z.string() }),

@@ -168,3 +168,61 @@ html[data-device="tv"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Aura Flow ───────────────────────────────────────────────────────────── */
+
+@theme {
+  --animate-orb-land: orb-land 760ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+  --animate-orb-breathe: orb-breathe 3.2s ease-in-out infinite;
+  --animate-aura-drift: aura-drift 40s linear infinite;
+  --animate-fade-up: fade-up 420ms cubic-bezier(0.2, 0, 0, 1) both;
+
+  /* Orbe que cae desde arriba y se asienta con un rebote corto. */
+  @keyframes orb-land {
+    0% {
+      opacity: 0;
+      transform: translateY(-140%) scale(0.55);
+    }
+    55% {
+      opacity: 1;
+      transform: translateY(8%) scale(1.06);
+    }
+    78% {
+      transform: translateY(-3%) scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Respiración suave del halo: indica que el orbe está vivo (conectado). */
+  @keyframes orb-breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.9;
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes aura-drift {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

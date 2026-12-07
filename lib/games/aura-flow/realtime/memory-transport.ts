@@ -2,11 +2,18 @@ import { Gateway, type GatewayOptions, type Session } from "../engine/gateway";
 import type { Connection } from "../engine/types";
 import { ServerMessageSchema, type ClientMessage, type ServerMessage } from "../protocol";
 import { secureId } from "../random";
-import { Emitter, type RealtimeTransport, type TransportStatus } from "./transport";
+import {
+  Emitter,
+  isTerminalCloseCode,
+  type RealtimeTransport,
+  type TransportStatus,
+} from "./transport";
 
 export interface MemoryTransport extends RealtimeTransport {
   /** Simula una caída de red: el servidor ve la desconexión y el transporte queda cerrado. */
   simulateDrop(): void;
+  /** Simula un corte breve: el servidor ve la desconexión y el transporte reconecta solo. */
+  simulateBlip(): void;
 }
 
 export interface MemoryHub {
@@ -29,6 +36,7 @@ export function createMemoryHub(options: Partial<GatewayOptions> = {}): MemoryHu
     const statuses = new Emitter<TransportStatus>();
     let status: TransportStatus = "idle";
     let session: Session | null = null;
+    let closeCode: number | null = null;
 
     const setStatus = (next: TransportStatus) => {
       if (next === status) return;
@@ -54,10 +62,12 @@ export function createMemoryHub(options: Partial<GatewayOptions> = {}): MemoryHu
             if (parsed.success) messages.emit(parsed.data);
           });
         },
-        close() {
+        close(code) {
           // El servidor cierra la conexión (expulsión, reemplazo, sala cerrada).
           queueMicrotask(() => {
-            if (session === current) teardown(true);
+            if (session !== current) return;
+            if (code !== undefined && isTerminalCloseCode(code)) closeCode = code;
+            teardown(true);
           });
         },
       };
@@ -70,8 +80,12 @@ export function createMemoryHub(options: Partial<GatewayOptions> = {}): MemoryHu
       get status() {
         return status;
       },
+      get closeCode() {
+        return closeCode;
+      },
       connect() {
         if (status === "open") return;
+        closeCode = null;
         setStatus("connecting");
         open();
       },
@@ -92,6 +106,15 @@ export function createMemoryHub(options: Partial<GatewayOptions> = {}): MemoryHu
       },
       simulateDrop() {
         teardown(true);
+      },
+      simulateBlip() {
+        const current = session;
+        session = null;
+        current?.close();
+        setStatus("reconnecting");
+        queueMicrotask(() => {
+          if (status === "reconnecting") open();
+        });
       },
     };
     live.add(transport);

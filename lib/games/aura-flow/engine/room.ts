@@ -38,6 +38,7 @@ export class Room {
   private readonly members = new Map<Connection, Member>();
   private readonly playerConnections = new Map<string, Connection>();
   private readonly tokens = new Map<string, string>();
+  private readonly boardToken: string;
   private phaseTimer: TimerHandle | null = null;
   private checkpointTimer: TimerHandle | null = null;
   private checkpointedVersion = 0;
@@ -50,6 +51,7 @@ export class Room {
     settings: SettingsPatch = {},
   ) {
     this.state = createRoomState(code, deps.newSeed(), settings);
+    this.boardToken = deps.newToken();
     this.lastActivityAt = deps.now();
     this.scheduleCheckpoint();
   }
@@ -68,12 +70,27 @@ export class Room {
 
   // ── Entrada a la sala ─────────────────────────────────────────────────────
 
-  attachBoard(conn: Connection): void {
+  /**
+   * Conecta una pantalla anfitriona. Quien crea la sala no necesita token; para volver
+   * (recarga, caída de red) hay que presentar el que se entregó en el `welcome`.
+   */
+  attachBoard(conn: Connection, token: string | null = null): boolean {
+    if (token !== null && token !== this.boardToken) {
+      this.sendError(conn, "invalid_token", "La pantalla no pertenece a esta sala");
+      return false;
+    }
     this.touch();
     this.members.set(conn, { kind: "board" });
-    conn.send({ type: "welcome", role: "board", code: this.code, playerId: null, token: null });
+    conn.send({
+      type: "welcome",
+      role: "board",
+      code: this.code,
+      playerId: null,
+      token: this.boardToken,
+    });
     this.sendState(conn);
     conn.send({ type: "board.checkpoint", strokes: this.board.snapshot() });
+    return true;
   }
 
   join(conn: Connection, name: string, color: number): boolean {
