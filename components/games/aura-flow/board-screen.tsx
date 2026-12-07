@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
-import type { AuraFlowClient, Intent } from "@/lib/games/aura-flow/client/session";
+import type { AuraFlowClient, FeedEntry, Intent } from "@/lib/games/aura-flow/client/session";
 import {
   displayUrl,
   isLoopback,
@@ -16,6 +16,7 @@ import type { PlayerView, RoomView } from "@/lib/games/aura-flow/protocol";
 import { AuraBackdrop } from "./aura-backdrop";
 import { BOARD_PHASES, BoardStage } from "./board-stage";
 import { Button } from "./button";
+import { AuraMeter, ResultsSummary } from "./game-pieces";
 import { JoinQr } from "./join-qr";
 import { MatchStatus } from "./match-status";
 import { PlayerRoster } from "./player-roster";
@@ -60,7 +61,7 @@ export function BoardScreen() {
       state.view.phase === "LOBBY" ? (
         <BoardLobby client={client} view={state.view} error={state.error?.message ?? null} />
       ) : (
-        <BoardMatch client={client} view={state.view} />
+        <BoardMatch client={client} view={state.view} feed={state.feed} />
       );
   } else {
     content = (
@@ -227,10 +228,18 @@ function KickConfirm({
   );
 }
 
-function BoardMatch({ client, view }: { client: AuraFlowClient; view: RoomView }) {
+function BoardMatch({
+  client,
+  view,
+  feed,
+}: {
+  client: AuraFlowClient;
+  view: RoomView;
+  feed: readonly FeedEntry[];
+}) {
   const secondsLeft = useCountdown(client, view.phaseEndsAt);
   if (BOARD_PHASES.has(view.phase) && view.round) {
-    return <BoardStage client={client} view={view} secondsLeft={secondsLeft} />;
+    return <BoardStage client={client} view={view} feed={feed} secondsLeft={secondsLeft} />;
   }
   return (
     <main id="main" className="flex w-full max-w-[110rem] flex-col items-center gap-12">
@@ -238,12 +247,19 @@ function BoardMatch({ client, view }: { client: AuraFlowClient; view: RoomView }
         <span className="text-body">Para sumarte, entrá con el código</span>
         <RoomCode code={view.code} size="md" />
       </div>
-      <MatchStatus view={view} secondsLeft={secondsLeft} size="xl" />
       {view.phase === "RESULTS" ? (
-        <Button variant="primary" size="lg" data-autofocus onClick={() => client.startGame()}>
-          Revancha
-        </Button>
-      ) : null}
+        <>
+          <ResultsSummary view={view} size="xl" />
+          <Button variant="primary" size="lg" data-autofocus onClick={() => client.startGame()}>
+            Revancha
+          </Button>
+        </>
+      ) : (
+        <>
+          <MatchStatus view={view} secondsLeft={secondsLeft} size="xl" />
+          <AuraMeter team={view.team} size="xl" className="w-[min(40rem,60vw)]" />
+        </>
+      )}
       <PlayerRoster players={view.players} size="sm" className="gap-x-8" />
     </main>
   );

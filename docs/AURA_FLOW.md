@@ -3,7 +3,7 @@
 Juego de dibujo y adivinanza **cooperativo**: la TV es la pizarra y los celulares son los
 controles. Prompt de producto completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md).
 
-> Estado: **G3 — Motor de dibujo** completa. La elección de palabra y la adivinanza desde el celular llegan en G4.
+> Estado: **G4 — Lógica del juego** completa: se juega una partida entera de punta a punta. Motion, FX y sonido llegan en G5.
 
 ## Arquitectura
 
@@ -18,7 +18,7 @@ Celulares / TV ──(RealtimeTransport)──► Gateway ──► Room ──�
 | -------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
 | Protocolo            | `lib/games/aura-flow/protocol.ts`                 | Esquemas zod de todos los mensajes y de la vista de sala; tipos inferidos  |
 | Máquina de estados   | `lib/games/aura-flow/state-machine.ts`            | Reglas del juego. Pura: estado + comando + contexto ⇒ estado + eventos     |
-| Puntaje / adivinanza | `scoring.ts`, `guess.ts`                          | Aura de equipo, combos, estrellas; normalización y "¡Casi!"                |
+| Puntaje / adivinanza | `scoring.ts`, `guess.ts`, `moderation.ts`         | Aura de equipo, combos, estrellas; comparación de intentos y filtro        |
 | Tablero              | `board-log.ts`                                    | Registro de trazos de la ronda (checkpoints, deshacer, límites)            |
 | Sala                 | `engine/room.ts`                                  | Capa impura: conexiones, tokens, timers, relay de trazos, checkpoints      |
 | Gateway              | `engine/gateway.ts`                               | Entrada de conexiones, validación, rate limit, registro y barrido de salas |
@@ -72,6 +72,15 @@ DrawPad (celular)                                 TV / quien adivina
 - **Densidad de píxeles** acotada por tier (2 / 2 / 1,5 / 1) y a 2560 px de ancho por capa. Con `prefers-reduced-motion` no hay partículas.
 - **Quien dibuja es dueño de su tablero:** pinta en el mismo evento, aplica deshacer y limpiar al instante e ignora los checkpoints `undo`/`clear` (ya los aplicó) y los `sync` mientras tenga trazos en vuelo. Los `reset` (nueva ronda, pasar) siempre se aplican.
 - **Entrada:** eventos coalescidos (no se pierde detalle en trazos rápidos), punto predicho en la capa viva, captura del puntero y rechazo de palma básico (un puntero a la vez; con lápiz reciente, el dedo no dibuja; contactos enormes se ignoran). Ctrl/Cmd + Z deshace en desktop.
+
+### Adivinanza
+
+`judgeGuess` normaliza el intento (minúsculas, sin tildes ni signos, espacios simples y sin artículos al inicio: _el, la, los, las, lo, un, una, unos, unas_) y lo compara con la palabra y sus **sinónimos** (`Word.synonyms`, por ejemplo `colectivo` / `bondi` / `micro`). Acepta el singular o plural simple palabra por palabra (`gatos`, `camiones`, `lápices`). Es **"¡Casi!"** a 1 letra de distancia en palabras de 4 a 7 letras y a 2 en las más largas; las de menos de 4 exigen coincidencia exacta.
+
+- El intento correcto **nunca se muestra como texto**: resuelve la ronda y aparece "¡Lo tenemos!" con el nombre de quien acertó.
+- **Filtro de insultos** (`moderation.ts`, es/en/pt): compara palabra por palabra y tolera letras estiradas. Un intento bloqueado no llega a la TV y quien lo mandó recibe un aviso neutro (`guess_blocked`).
+- **Anti-spam:** hasta 3 intentos por segundo por jugador (cubeta de tokens en la sala, `rate_limited`) y 120 caracteres.
+- El cliente arma el **feed de la ronda** (`state.feed`) con intentos, "¡Casi!", pistas, pases, reportes y el acierto; se vacía al empezar otra ronda.
 
 ### Jugar en la red local
 
@@ -181,12 +190,20 @@ Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 
 
 Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta el punto hasta que la TV lo muestra, incluidos el lote de 33 ms y la interpolación): **p50 50 ms, p95 91 ms**.
 
+## Decisiones de la G4
+
+- **Las reglas ya estaban en la máquina de estados desde la G1**; la G4 sumó la adivinanza avanzada, la moderación, el anti-spam y toda la interfaz de la partida en la TV y el celular.
+- **Pistas:** como la cantidad de letras se ve desde el inicio, la primera pista revela la primera letra y las siguientes, letras al azar.
+- **Los sinónimos no viajan al celular** de quien dibuja: las opciones solo llevan texto, categoría y dificultad.
+- **El anti-spam vive en la sala**, no en la máquina de estados: depende del reloj real y no cambia el estado del juego.
+- **Pasar y reportar piden confirmación** porque cuestan puntaje o anulan la ronda.
+- **Háptica:** el celular vibra al acertar y cuando se acaba el tiempo (`navigator.vibrate`, si existe).
+
 ## Decisiones de la G3
 
 - **Sin presión del lápiz.** El grosor varía con la velocidad, no con la presión: la presión no viaja en el protocolo y haría que la TV y el celular pinten distinto. Queda en el roadmap.
 - **Checkpoints con motivo** (`sync`, `undo`, `clear`, `reset`): quien dibuja puede ignorar los que ya aplicó sin que su pantalla salte hacia atrás.
 - **El pad respeta el 16:9 de la TV** también en vertical, para que lo que se dibuja en el borde se vea en el borde. Se sugiere girar el celular para un lienzo más grande.
-- **La elección de palabra** sigue siendo automática al vencer el tiempo (8 s) hasta la G4.
 - **Máscara por casilleros** (`WordMask`): una raya por letra, así se cuentan de un vistazo.
 
 ## Decisiones de la G2

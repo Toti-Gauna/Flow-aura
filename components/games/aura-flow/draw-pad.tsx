@@ -38,6 +38,8 @@ export interface DrawPadProps {
   word: string | null;
   secondsLeft: number | null;
   initialColor: number;
+  /** Acciones extra en el encabezado (por ejemplo, pasar la palabra). */
+  actions?: ReactNode;
 }
 
 interface ActivePointer {
@@ -47,7 +49,7 @@ interface ActivePointer {
   meta: StrokeMeta;
 }
 
-export function DrawPad({ model, send, word, secondsLeft, initialColor }: DrawPadProps) {
+export function DrawPad({ model, send, word, secondsLeft, initialColor, actions }: DrawPadProps) {
   // El grabador vive lo que dura el pad (un turno de dibujo): toma el `send` inicial.
   const [recorder] = useState(() => new StrokeRecorder({ send, newStrokeId }));
   const [color, setColor] = useState(initialColor);
@@ -177,17 +179,20 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor }: DrawPa
               {word ?? "…"}
             </p>
           </div>
-          {secondsLeft !== null ? (
-            <p
-              className={cn(
-                "font-display text-title font-semibold tabular-nums",
-                secondsLeft <= 10 && "text-danger",
-              )}
-              aria-label={`Quedan ${secondsLeft} segundos`}
-            >
-              {secondsLeft}
-            </p>
-          ) : null}
+          <div className="flex shrink-0 items-center gap-3">
+            {actions}
+            {secondsLeft !== null ? (
+              <p
+                className={cn(
+                  "font-display text-title font-semibold tabular-nums",
+                  secondsLeft <= 10 && "text-danger",
+                )}
+                aria-label={`Quedan ${secondsLeft} segundos`}
+              >
+                {secondsLeft}
+              </p>
+            ) : null}
+          </div>
         </header>
 
         <div className="[container-type:size] grid min-h-0 flex-1 place-items-center">

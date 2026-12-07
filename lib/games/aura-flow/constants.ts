@@ -17,6 +17,8 @@ export const ROOM_CODE_LENGTH = 4;
 
 export const MAX_NAME_LENGTH = 16;
 export const MAX_GUESS_LENGTH = 120;
+/** Ritmo máximo de intentos por jugador (ráfaga y sostenido). */
+export const GUESSES_PER_SECOND = 3;
 export const MAX_MESSAGE_BYTES = 16 * 1024;
 
 export const HINTS_PER_GAME = 3;

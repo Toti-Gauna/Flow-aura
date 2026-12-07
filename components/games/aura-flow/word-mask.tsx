@@ -36,7 +36,7 @@ export function WordMask({ text, size = "md", className, ...rest }: WordMaskProp
               "grid w-[0.9em] place-items-center leading-tight",
               char === "_"
                 ? "border-b-[0.12em] border-text-secondary/70 text-transparent"
-                : "border-b-[0.12em] border-transparent text-text-primary",
+                : "border-b-[0.12em] border-text-secondary/30 text-text-primary",
             )}
           >
             {char}

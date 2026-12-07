@@ -29,6 +29,26 @@ describe("adivinanza", () => {
     expect(judgeGuess(guess, answer)).toBe(verdict);
   });
 
+  it("ignora artículos iniciales y acepta singular o plural simple", () => {
+    expect(normalizeGuess("El Auto")).toBe("auto");
+    expect(normalizeGuess("la")).toBe("la");
+    expect(judgeGuess("unos gatos", "gato")).toBe("correct");
+    expect(judgeGuess("camiones", "camión")).toBe("correct");
+    expect(judgeGuess("lápices", "lápiz")).toBe("correct");
+    expect(judgeGuess("las empanadas", "empanada")).toBe("correct");
+    expect(judgeGuess("tormentas eléctricas", "tormenta eléctrica")).toBe("correct");
+    expect(judgeGuess("so", "sol")).toBe("miss");
+  });
+
+  it("acepta los sinónimos de la palabra, también con su plural", () => {
+    const colectivo = ["colectivo", "bondi", "ómnibus", "micro"];
+    expect(judgeGuess("bondi", colectivo)).toBe("correct");
+    expect(judgeGuess("los micros", colectivo)).toBe("correct");
+    expect(judgeGuess("omnibus", colectivo)).toBe("correct");
+    expect(judgeGuess("bondy", colectivo)).toBe("near");
+    expect(judgeGuess("tren", colectivo)).toBe("miss");
+  });
+
   it("calcula la distancia de edición con corte temprano", () => {
     expect(editDistance("kitten", "sitting")).toBe(3);
     expect(editDistance("abc", "abc")).toBe(0);

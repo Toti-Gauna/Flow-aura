@@ -9,17 +9,14 @@ import { RoomCodeSchema, type RoomView } from "@/lib/games/aura-flow/protocol";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
-import { BoardCanvas } from "./board-canvas";
 import { Button } from "./button";
 import { CodeEntry } from "./code-entry";
-import { DrawPad } from "./draw-pad";
 import { JoinForm } from "./join-form";
-import { MatchStatus } from "./match-status";
+import { LeaveButton, PhoneMatch } from "./phone-match";
 import { PlayerRoster } from "./player-roster";
 import { SettingsPanel } from "./settings-panel";
 import { CenteredMessage, ConnectionBanner, EndedMessage, Spinner } from "./status";
-import { useAuraFlowClient, useAuraFlowState, useCountdown, useWakeLock } from "./use-aura-flow";
-import { WordMask } from "./word-mask";
+import { useAuraFlowClient, useAuraFlowState, useWakeLock } from "./use-aura-flow";
 
 /** Contenido estático mientras se lee el código de la URL (prerender con Suspense). */
 export function PhoneScreenFallback() {
@@ -98,7 +95,12 @@ export function PhoneScreen() {
       state.view.phase === "LOBBY" ? (
         <PhoneLobby client={client} view={state.view} error={state.error?.message ?? null} />
       ) : (
-        <PhoneMatch client={client} view={state.view} />
+        <PhoneMatch
+          client={client}
+          view={state.view}
+          feed={state.feed}
+          error={state.error?.message ?? null}
+        />
       );
   }
 
@@ -245,83 +247,6 @@ function PhoneLobby({
       ) : null}
 
       <LeaveButton client={client} />
-    </div>
-  );
-}
-
-function PhoneMatch({ client, view }: { client: AuraFlowClient; view: RoomView }) {
-  const secondsLeft = useCountdown(client, view.phaseEndsAt);
-  const isHost = view.you !== null && view.you === view.hostId;
-  const me = view.players.find((player) => player.id === view.you);
-
-  if (view.phase === "DRAWING" && view.role === "drawer") {
-    return (
-      <DrawPad
-        model={client.board}
-        send={(message) => client.send(message)}
-        word={view.round?.word ?? null}
-        secondsLeft={secondsLeft}
-        initialColor={me?.color ?? 0}
-      />
-    );
-  }
-
-  const showBoard = (view.phase === "DRAWING" || view.phase === "REVEAL") && view.round;
-  const shown = view.phase === "REVEAL" ? view.round?.word : view.round?.mask;
-  return (
-    <div className="flex w-full flex-col items-center gap-10">
-      {showBoard ? (
-        <section aria-label="Pizarra" className="flex w-full flex-col items-center gap-3">
-          <BoardCanvas
-            model={client.board}
-            variant="preview"
-            role="img"
-            aria-label="Lo que se está dibujando"
-            className="w-full"
-          />
-          {view.phase === "REVEAL" ? (
-            <p className="font-display text-title font-semibold" data-testid="phone-word">
-              {shown ?? ""}
-            </p>
-          ) : (
-            <WordMask text={shown ?? ""} data-testid="phone-word" />
-          )}
-        </section>
-      ) : null}
-      <MatchStatus view={view} secondsLeft={secondsLeft} />
-      {view.phase === "RESULTS" && isHost ? (
-        <Button variant="primary" size="lg" onClick={() => client.startGame()}>
-          Revancha
-        </Button>
-      ) : null}
-      <PlayerRoster players={view.players} youId={view.you} size="sm" />
-      <LeaveButton client={client} />
-    </div>
-  );
-}
-
-/** Salir pide confirmación: es definitivo (el lugar en la sala se libera). */
-function LeaveButton({ client }: { client: AuraFlowClient }) {
-  const [confirming, setConfirming] = useState(false);
-  if (!confirming) {
-    return (
-      <Button variant="ghost" className="self-center" onClick={() => setConfirming(true)}>
-        Salir de la sala
-      </Button>
-    );
-  }
-  return (
-    <div
-      role="group"
-      aria-label="Confirmar salida"
-      className="flex animate-fade-up items-center justify-center gap-3"
-    >
-      <Button variant="ghost" onClick={() => setConfirming(false)}>
-        Quedarme
-      </Button>
-      <Button variant="danger" onClick={() => client.leave()}>
-        Salir
-      </Button>
     </div>
   );
 }

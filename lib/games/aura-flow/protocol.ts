@@ -238,6 +238,7 @@ export const ErrorCodeSchema = z.enum([
   "cannot_kick_self",
   "bad_choice",
   "stroke_rejected",
+  "guess_blocked",
 ]);
 
 /** Eventos de juego: disparan animaciones; el estado completo llega en `room.state`. */

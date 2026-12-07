@@ -12,6 +12,7 @@ import {
   type Timings,
 } from "./constants";
 import { judgeGuess } from "./guess";
+import { isBlockedText } from "./moderation";
 import type {
   ErrorCode,
   GameEventMessage,
@@ -663,8 +664,12 @@ export function reduce(state: RoomState, command: Command, ctx: MachineContext):
       if (round.drawerId === player.id) return fail(state, "is_drawer", "Quien dibuja no adivina");
       const text = command.text.trim();
       if (!text) return fail(state, "invalid_message", "Intento vacío");
-      const verdict = judgeGuess(text, round.word!.text);
-      if (verdict === "correct") return solveRound(state, ctx, player.id, round.word!.text);
+      const word = round.word!;
+      const verdict = judgeGuess(text, [word.text, ...(word.synonyms ?? [])]);
+      if (verdict === "correct") return solveRound(state, ctx, player.id, word.text);
+      if (isBlockedText(text)) {
+        return fail(state, "guess_blocked", "Ese intento no se puede mostrar");
+      }
       return ok(state, {
         events: [
           {
@@ -812,7 +817,15 @@ export function viewFor(state: RoomState, viewer: Viewer, now: number): RoomView
         word && (state.phase === "REVEAL" || (state.phase === "DRAWING" && isDrawer))
           ? word.text
           : null,
-      options: state.phase === "CHOOSING" && isDrawer ? round.options : null,
+      options:
+        state.phase === "CHOOSING" && isDrawer
+          ? round.options.map(({ id, text, category, difficulty }) => ({
+              id,
+              text,
+              category,
+              difficulty,
+            }))
+          : null,
       hintsUsed: round.hintsUsed,
       passed: round.passed,
       solvedBy: round.solvedBy,

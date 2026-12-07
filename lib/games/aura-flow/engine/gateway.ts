@@ -8,33 +8,8 @@ import { ClientMessageSchema, type ServerMessage, type SettingsPatch } from "../
 import { secureId, secureRoomCode, secureSeed, secureToken } from "../random";
 import { STARTER_WORDS_ES_AR } from "../words";
 import { Room } from "./room";
+import { TokenBucket } from "./token-bucket";
 import { CloseCode, type Connection, type EngineDeps } from "./types";
-
-/** Cubeta de tokens por conexión: tolera ráfagas de trazos y corta el abuso. */
-class TokenBucket {
-  private tokens: number;
-  private last: number;
-
-  constructor(
-    private readonly capacity: number,
-    private readonly refillPerSecond: number,
-    now: number,
-  ) {
-    this.tokens = capacity;
-    this.last = now;
-  }
-
-  take(now: number): boolean {
-    this.tokens = Math.min(
-      this.capacity,
-      this.tokens + ((now - this.last) / 1000) * this.refillPerSecond,
-    );
-    this.last = now;
-    if (this.tokens < 1) return false;
-    this.tokens -= 1;
-    return true;
-  }
-}
 
 export interface GatewayOptions extends EngineDeps {
   roomIdleMs: number;

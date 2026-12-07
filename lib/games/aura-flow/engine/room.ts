@@ -1,4 +1,5 @@
 import { BoardLog } from "../board-log";
+import { GUESSES_PER_SECOND } from "../constants";
 import type {
   CheckpointReason,
   ClientMessage,
@@ -19,6 +20,7 @@ import {
   type RoomState,
   type Transition,
 } from "../state-machine";
+import { TokenBucket } from "./token-bucket";
 import { CloseCode, type Connection, type EngineDeps, type TimerHandle } from "./types";
 
 type Member = { kind: "board" } | { kind: "player"; playerId: string };
@@ -45,6 +47,8 @@ export class Room {
   private checkpointedVersion = 0;
   private lastActivityAt: number;
   private disposed = false;
+  /** Intentos por jugador: hasta 3 por segundo (anti-spam en la TV). */
+  private readonly guessBuckets = new Map<string, TokenBucket>();
 
   constructor(
     readonly code: string,
@@ -155,9 +159,13 @@ export class Room {
     const actor: Actor =
       member.kind === "board" ? { kind: "board" } : { kind: "player", id: member.playerId };
     const playerId = member.kind === "player" ? member.playerId : null;
-    const asPlayer = (build: (id: string) => Command) => {
-      if (!playerId) this.sendError(conn, "unknown_player", "La pantalla anfitriona no juega");
-      else this.apply(build(playerId), conn);
+    const asPlayer = (build: (id: string) => Command | null) => {
+      if (!playerId) {
+        this.sendError(conn, "unknown_player", "La pantalla anfitriona no juega");
+        return;
+      }
+      const command = build(playerId);
+      if (command) this.apply(command, conn);
     };
 
     switch (message.type) {
@@ -185,7 +193,13 @@ export class Room {
         asPlayer((id) => ({ type: "word.pass", playerId: id }));
         return;
       case "guess":
-        asPlayer((id) => ({ type: "guess", playerId: id, text: message.text }));
+        asPlayer((id) => {
+          if (!this.guessBucket(id).take(this.deps.now())) {
+            this.sendError(conn, "rate_limited", "Más despacio: hasta 3 intentos por segundo");
+            return null;
+          }
+          return { type: "guess", playerId: id, text: message.text };
+        });
         return;
       case "hint.use":
         asPlayer((id) => ({ type: "hint.use", playerId: id }));
@@ -372,6 +386,15 @@ export class Room {
   private deliver(to: Audience, message: GameEventMessage): void {
     if (to.kind === "all") this.broadcast(message);
     else this.playerConnections.get(to.id)?.send(message);
+  }
+
+  private guessBucket(playerId: string): TokenBucket {
+    let bucket = this.guessBuckets.get(playerId);
+    if (!bucket) {
+      bucket = new TokenBucket(GUESSES_PER_SECOND, GUESSES_PER_SECOND, this.deps.now());
+      this.guessBuckets.set(playerId, bucket);
+    }
+    return bucket;
   }
 
   private sendError(conn: Connection, code: ErrorCode, message: string): void {

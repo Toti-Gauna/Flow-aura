@@ -29,6 +29,17 @@ export interface ClientError {
   message: string;
 }
 
+/** Lo que pasó en la ronda actual, para la columna de intentos de la TV y el celular. */
+export type FeedEntry =
+  | { id: number; kind: "guess"; playerId: string; text: string; near: boolean }
+  | { id: number; kind: "solved"; playerId: string; points: number }
+  | { id: number; kind: "hint"; mask: string }
+  | { id: number; kind: "passed" }
+  | { id: number; kind: "cheat"; count: number; needed: number };
+
+/** Entradas que se guardan por ronda (las más viejas se descartan). */
+const FEED_LIMIT = 40;
+
 export interface AuraFlowClientState {
   connection: TransportStatus;
   stage: ClientStage;
@@ -41,6 +52,8 @@ export interface AuraFlowClientState {
   ended: EndReason | null;
   /** Reloj del servidor − reloj local, en ms. */
   clockOffsetMs: number;
+  /** Intentos y sucesos de la ronda en curso (se vacía al cambiar de ronda). */
+  feed: readonly FeedEntry[];
 }
 
 export type ClientEvent = GameEventMessage | { type: "error"; error: ClientError };
@@ -88,6 +101,8 @@ export class AuraFlowClient {
   private pending: Pending = null;
   private pendingProfile: Profile | null = null;
   private hasPong = false;
+  private feedRound: number | null = null;
+  private feedId = 0;
   private running = false;
   private disposed = false;
 
@@ -105,6 +120,7 @@ export class AuraFlowClient {
       error: null,
       ended: null,
       clockOffsetMs: 0,
+      feed: [],
     };
   }
 
@@ -287,6 +303,7 @@ export class AuraFlowClient {
         this.board.setOwner(message.view.role === "drawer");
         this.update({
           view: message.view,
+          feed: this.feedFor(message.view),
           clockOffsetMs: this.hasPong
             ? this.state.clockOffsetMs
             : message.view.serverNow - this.now(),
@@ -321,8 +338,45 @@ export class AuraFlowClient {
         this.board.applyCheckpoint(message.reason, message.strokes);
         return;
       default:
+        this.pushFeed(message);
         this.events.emit(message);
     }
+  }
+
+  private feedFor(view: RoomView): readonly FeedEntry[] {
+    const round = view.round?.index ?? null;
+    if (round === this.feedRound) return this.state.feed;
+    this.feedRound = round;
+    return [];
+  }
+
+  private pushFeed(message: GameEventMessage): void {
+    const id = ++this.feedId;
+    let entry: FeedEntry | null = null;
+    switch (message.type) {
+      case "guess.feed":
+        entry = {
+          id,
+          kind: "guess",
+          playerId: message.playerId,
+          text: message.text,
+          near: message.near,
+        };
+        break;
+      case "guess.solved":
+        entry = { id, kind: "solved", playerId: message.playerId, points: message.points };
+        break;
+      case "hint.revealed":
+        entry = { id, kind: "hint", mask: message.mask };
+        break;
+      case "word.passed":
+        entry = { id, kind: "passed" };
+        break;
+      case "cheat.reported":
+        entry = { id, kind: "cheat", count: message.count, needed: message.needed };
+        break;
+    }
+    if (entry) this.update({ feed: [...this.state.feed, entry].slice(-FEED_LIMIT) });
   }
 
   private onWelcome(message: Extract<ServerMessage, { type: "welcome" }>): void {

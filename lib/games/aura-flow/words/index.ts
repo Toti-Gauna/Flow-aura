@@ -7,6 +7,8 @@ export interface Word {
   text: string;
   category: string;
   difficulty: Difficulty;
+  /** Otras formas que cuentan como acierto (regionalismos, sinónimos). */
+  synonyms?: readonly string[];
 }
 
 /**

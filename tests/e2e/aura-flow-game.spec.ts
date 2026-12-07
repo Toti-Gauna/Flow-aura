@@ -1,0 +1,90 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { join, openPhone, openTv } from "./aura-flow-helpers";
+
+/**
+ * Una partida completa con dispositivos reales: elegir palabra, intentos con "¡Casi!",
+ * pista, sinónimo o palabra exacta, revelación en la TV y resultados con estrellas.
+ */
+
+async function findChooser(phones: Page[]): Promise<Page> {
+  const heading = (page: Page) => page.getByRole("heading", { name: "Elegí una palabra" });
+  await expect
+    .poll(async () => {
+      for (const page of phones) if (await heading(page).count()) return true;
+      return false;
+    })
+    .toBe(true);
+  for (const page of phones) if (await heading(page).count()) return page;
+  throw new Error("Nadie está eligiendo palabra");
+}
+
+test("partida completa: elegir, adivinar en equipo, revelar y resultados", async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(150_000);
+  const { tv, code } = await openTv(browser, baseURL!);
+  const ana = await openPhone(browser, baseURL!, code);
+  await join(ana, "Ana", "Cian");
+  const beto = await openPhone(browser, baseURL!, code);
+  await join(beto, "Beto", "Ámbar");
+  await ana.getByRole("button", { name: "Empezar partida" }).click();
+  const phones = [ana, beto];
+  const feed = tv.getByRole("list", { name: "Intentos del equipo" });
+
+  for (let round = 0; ; round++) {
+    const chooser = await findChooser(phones);
+    const guesser = phones.find((page) => page !== chooser)!;
+    await chooser
+      .getByRole("button")
+      .filter({ hasText: /Fácil|Media|Difícil/ })
+      .first()
+      .click();
+    const word = (await chooser.getByTestId("pad-word").textContent())!.trim();
+    expect(word).not.toBe("…");
+    const input = guesser.getByLabel("Tu intento");
+
+    if (round === 0) {
+      // La TV muestra la palabra enmascarada; nadie más que quien dibuja la ve.
+      await expect(tv.getByTestId("board-word")).not.toContainText(word);
+      await input.fill("dinosaurio");
+      await input.press("Enter");
+      await expect(feed).toContainText("dinosaurio");
+      if (word.replaceAll(" ", "").length >= 4) {
+        await input.fill(`${word.slice(0, -1)}${word.endsWith("q") ? "w" : "q"}`);
+        await input.press("Enter");
+        await expect(feed.getByText("¡Casi!")).toBeVisible();
+      }
+      await guesser.getByRole("button", { name: /Pedir pista/ }).click();
+      await expect(feed).toContainText("Pista");
+    }
+
+    await input.fill(`la ${word}`);
+    await input.press("Enter");
+    await expect(tv.getByText("¡Lo tenemos!").first()).toBeVisible();
+    await expect(tv.getByTestId("board-word")).toHaveText(word);
+    await expect(guesser.getByTestId("phone-word")).toHaveText(word);
+
+    // ¿Terminó la partida? La TV pasa a resultados tras la revelación.
+    const next = await Promise.race([
+      tv
+        .getByRole("region", { name: "Resultados" })
+        .waitFor({ timeout: 15_000 })
+        .then(() => "results" as const),
+      tv
+        .getByText(/Nueva ronda|está eligiendo la palabra/)
+        .first()
+        .waitFor({ timeout: 15_000 })
+        .then(() => "next" as const),
+    ]);
+    if (next === "results") break;
+    expect(round).toBeLessThan(12);
+  }
+
+  const results = tv.getByRole("region", { name: "Resultados" });
+  await expect(results.getByRole("img", { name: /de 3 estrellas/ })).toBeVisible();
+  await expect(results).toContainText(/Adivinadas/i);
+  await expect(ana.getByRole("region", { name: "Resultados" })).toBeVisible();
+  await expect(tv.getByRole("button", { name: "Revancha" })).toBeVisible();
+});
