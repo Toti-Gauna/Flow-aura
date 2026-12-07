@@ -24,17 +24,19 @@ export function createMemoryStore(initial: Record<string, string> = {}): KeyValu
 }
 
 /**
- * `localStorage` tolerante a fallos (modo privado, cuota llena, cookies bloqueadas):
- * si no se puede usar, el juego sigue funcionando, solo que sin reanudar tras recargar.
+ * `localStorage` (o `sessionStorage`, uno por pestaña) tolerante a fallos (modo privado,
+ * cuota llena, cookies bloqueadas): si no se puede usar, el juego sigue funcionando, solo que
+ * sin reanudar tras recargar.
  */
-export function createBrowserStore(): KeyValueStore {
+export function createBrowserStore(kind: "local" | "session" = "local"): KeyValueStore {
   const fallback = createMemoryStore();
   const storage = (() => {
     try {
+      const area = kind === "local" ? window.localStorage : window.sessionStorage;
       const probe = "aura-flow:probe";
-      window.localStorage.setItem(probe, probe);
-      window.localStorage.removeItem(probe);
-      return window.localStorage;
+      area.setItem(probe, probe);
+      area.removeItem(probe);
+      return area;
     } catch {
       return null;
     }

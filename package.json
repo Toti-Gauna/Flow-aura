@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "AURA_FLOW_STATIC_EXPORT=1 NEXT_PUBLIC_AURA_FLOW_DEMO=1 next build",
     "start": "next start",
     "dev:realtime": "tsx watch services/realtime/src/index.ts",
     "dev:all": "concurrently -k -n next,realtime -c magenta,cyan \"pnpm dev\" \"pnpm dev:realtime\"",
@@ -14,7 +15,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",

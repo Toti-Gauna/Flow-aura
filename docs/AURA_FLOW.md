@@ -122,6 +122,18 @@ Reglas implementadas:
 - Tokens de reconexión opacos de 192 bits guardados en el servidor; se invalidan al salir o ser expulsado.
 - La pantalla anfitriona también tiene token: sin él nadie puede volver a conectarse como TV (que puede expulsar, cambiar ajustes y empezar).
 
+### Demo estática (GitHub Pages)
+
+`pnpm build:pages` exporta el sitio a `out/` sin servidor (`output: "export"`, `NEXT_PUBLIC_AURA_FLOW_DEMO=1`) y el workflow `Pages` lo publica en cada push a `main`, con el prefijo del repo (`NEXT_PUBLIC_BASE_PATH`).
+
+- **Sin servidor de salas:** la pestaña de la TV corre el mismo `Gateway` en memoria y lo abre a las otras pestañas del navegador por `BroadcastChannel` (`realtime/broadcast-transport.ts`), un canal por código de sala.
+- **Los "celulares" son ventanas** que abre el botón "Abrir un celular" del lobby. Cada pestaña guarda su token en `sessionStorage`, así varias pueden jugar a la vez y recargar sin perder el lugar.
+- **El celular entra por `/j/?code=XXXX`**: un sitio estático no puede tener una página por código. Las rutas que necesitan servidor (`/j/[code]` y `/api/aura-flow/lan`) usan la extensión `.server.tsx` / `.server.ts` y solo entran en el build con servidor (`pageExtensions` en `next.config.ts`).
+- Cache Components y Partial Prefetching se apagan en este build porque todavía no funcionan con `output: "export"`.
+- Si se cierra o recarga la pestaña de la TV, la sala se pierde (vive en esa pestaña).
+
+**Activar Pages (una vez):** en el repo, _Settings → Pages → Build and deployment → Source: GitHub Actions_, y volver a correr el workflow `Pages` desde _Actions_.
+
 ## Protocolo
 
 Mensajes JSON con campo `type`, validados con zod en ambos extremos.

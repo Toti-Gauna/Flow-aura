@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
 import type { AuraFlowClient } from "@/lib/games/aura-flow/client/session";
@@ -59,10 +59,33 @@ function PhoneShell({
   );
 }
 
-/** Control del celular en `/j/[code]`: entrar, esperar en la sala y seguir la partida. */
-export function PhoneScreen() {
+/** `/j/[code]`: el código viene en la ruta (QR del servidor de salas). */
+export function PhoneRoute() {
   const params = useParams<{ code: string }>();
-  const parsed = RoomCodeSchema.safeParse(params.code ?? "");
+  return <PhoneScreen rawCode={params.code ?? ""} />;
+}
+
+/**
+ * `/j`: sin código muestra la entrada manual; con `?code=` (la demo estática, que no puede
+ * tener una página por sala) abre directamente la sala.
+ */
+export function PhoneQueryRoute() {
+  const code = useSearchParams().get("code");
+  if (code === null) {
+    return (
+      <PhoneShell>
+        <div className="flex w-full justify-center">
+          <CodeEntry />
+        </div>
+      </PhoneShell>
+    );
+  }
+  return <PhoneScreen rawCode={code} />;
+}
+
+/** Control del celular: entrar, esperar en la sala y seguir la partida. */
+export function PhoneScreen({ rawCode }: { rawCode: string }) {
+  const parsed = RoomCodeSchema.safeParse(rawCode);
   const code = parsed.success ? parsed.data : null;
   const client = useAuraFlowClient(code ? { kind: "player", code } : null);
   const state = useAuraFlowState(client);

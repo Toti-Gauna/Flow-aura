@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { DEMO_MODE } from "@/lib/games/aura-flow/client/demo";
 import {
   AuraFlowClient,
   type AuraFlowClientState,
@@ -16,21 +17,45 @@ import {
 } from "@/lib/games/aura-flow/client/session";
 import { createBrowserStore, type KeyValueStore } from "@/lib/games/aura-flow/client/storage";
 import { resolveRealtimeUrl } from "@/lib/games/aura-flow/client/urls";
+import {
+  createBroadcastHost,
+  createBroadcastTransport,
+} from "@/lib/games/aura-flow/realtime/broadcast-transport";
+import { createMemoryHub, type MemoryHub } from "@/lib/games/aura-flow/realtime/memory-transport";
 import type { RealtimeTransport } from "@/lib/games/aura-flow/realtime/transport";
 import { createWsTransport } from "@/lib/games/aura-flow/realtime/ws-transport";
 
 export interface AuraFlowRuntime {
-  createTransport: () => RealtimeTransport;
-  createStore: () => KeyValueStore;
+  createTransport: (intent: Intent) => RealtimeTransport;
+  createStore: (intent: Intent) => KeyValueStore;
+  /** Solo en la demo sin servidor: abre la sala de esta TV a las otras pestañas. */
+  hostRoom?: (code: string) => () => void;
 }
 
-const browserRuntime: AuraFlowRuntime = {
+const serverRuntime: AuraFlowRuntime = {
   createTransport: () =>
     createWsTransport({
       url: resolveRealtimeUrl(process.env.NEXT_PUBLIC_REALTIME_URL, window.location),
     }),
-  createStore: createBrowserStore,
+  createStore: () => createBrowserStore(),
 };
+
+/** Servidor de salas de la demo: vive en la pestaña de la TV. */
+let demoHub: MemoryHub | null = null;
+const getDemoHub = () => (demoHub ??= createMemoryHub());
+
+const demoRuntime: AuraFlowRuntime = {
+  createTransport: (intent) =>
+    intent.kind === "board" ? getDemoHub().connect() : createBroadcastTransport(intent.code),
+  // Cada pestaña es un celular distinto: los tokens no se comparten entre pestañas.
+  createStore: (intent) => createBrowserStore(intent.kind === "board" ? "local" : "session"),
+  hostRoom: (code) => {
+    const host = createBroadcastHost(getDemoHub().gateway, code);
+    return () => host.dispose();
+  },
+};
+
+const browserRuntime = DEMO_MODE ? demoRuntime : serverRuntime;
 
 /** Permite cambiar el transporte (por ejemplo, el hub en memoria en Storybook). */
 export const AuraFlowRuntimeContext = createContext<AuraFlowRuntime>(browserRuntime);
@@ -60,8 +85,8 @@ export function useAuraFlowClient(intent: Intent | null): AuraFlowClient | null 
     const resolved: Intent =
       key === "board" ? { kind: "board" } : { kind: "player", code: key.slice("player:".length) };
     return new AuraFlowClient({
-      transport: runtime.createTransport(),
-      store: runtime.createStore(),
+      transport: runtime.createTransport(resolved),
+      store: runtime.createStore(resolved),
       intent: resolved,
     });
   }, [isBrowser, key, runtime]);
@@ -145,4 +170,13 @@ export function useReducedMotion(): boolean {
     () => window.matchMedia(REDUCED_MOTION).matches,
     () => false,
   );
+}
+
+/** En la demo sin servidor, abre la sala de esta TV a las pestañas de los celulares. */
+export function useHostRoom(code: string | null): void {
+  const runtime = useContext(AuraFlowRuntimeContext);
+  useEffect(() => {
+    if (!code || !runtime.hostRoom) return;
+    return runtime.hostRoom(code);
+  }, [code, runtime]);
 }

@@ -37,6 +37,7 @@ Variables opcionales en [`.env.example`](.env.example).
 | `pnpm check`                             | lint + typecheck + test + build                  |
 | `pnpm dev:realtime` / `dev:all`          | Servicio realtime de Aura Flow (solo / con Next) |
 | `pnpm build:realtime` / `start:realtime` | Bundle y arranque del servicio realtime          |
+| `pnpm build:pages`                       | Demo estática de Aura Flow en `out/` (Pages)     |
 
 Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya instalado, apuntalo con `PW_CHROMIUM_PATH=/ruta/a/chromium`; en local o CI usá `pnpm exec playwright install chromium`.
 
@@ -58,6 +59,11 @@ docs/           arquitectura, design system, motion, TV, gamificación, roadmap
 Juego cooperativo de dibujo y adivinanza: la TV es la pizarra y los celulares, los controles.
 Vive en `lib/games/aura-flow/` (lógica compartida) y `services/realtime/` (servicio WebSocket).
 Ver [docs/AURA_FLOW.md](docs/AURA_FLOW.md).
+
+**Demo en GitHub Pages.** Cada push a `main` publica una demo estática con el workflow
+`Pages`. No hay servidor de salas: la TV hospeda la partida y los "celulares" se abren como
+ventanas del mismo navegador. Para jugar con celulares reales hace falta el servicio realtime
+(`pnpm dev:all`).
 
 ## Tokens de diseño
 

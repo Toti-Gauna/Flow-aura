@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
+import { DEMO_MODE } from "@/lib/games/aura-flow/client/demo";
 import type { AuraFlowClient, FeedEntry, Intent } from "@/lib/games/aura-flow/client/session";
 import {
   displayUrl,
@@ -23,7 +24,13 @@ import { PlayerRoster } from "./player-roster";
 import { RoomCode } from "./room-code";
 import { SettingsPanel } from "./settings-panel";
 import { CenteredMessage, ConnectionBanner, Spinner } from "./status";
-import { useAuraFlowClient, useAuraFlowState, useCountdown, useIsBrowser } from "./use-aura-flow";
+import {
+  useAuraFlowClient,
+  useAuraFlowState,
+  useCountdown,
+  useHostRoom,
+  useIsBrowser,
+} from "./use-aura-flow";
 
 const BOARD_INTENT: Intent = { kind: "board" };
 
@@ -34,6 +41,7 @@ export function BoardScreen() {
   const containerRef = useRef<HTMLDivElement>(null);
   useSpatialNavigation(containerRef);
   useTvDevice();
+  useHostRoom(state?.stage === "in-room" ? state.code : null);
 
   let content: ReactNode;
   if (state?.stage === "ended") {
@@ -109,23 +117,29 @@ function BoardLobby({
         className="flex flex-col items-center gap-5 text-center"
       >
         <p className="text-caption tracking-[0.3em] text-text-secondary uppercase">Aura Flow</p>
-        <h1 id="join-title" className="font-display text-title font-semibold">
-          Escaneá para jugar
-        </h1>
-        <div className="aspect-square w-[min(22vw,34vh)]">
-          {url ? (
-            <JoinQr url={url} label={`Código QR para entrar a la sala ${view.code}`} />
-          ) : (
-            <div className="size-full animate-pulse rounded-xl bg-surface-2" />
-          )}
-        </div>
-        <p className="text-body text-text-secondary">
-          o entrá a{" "}
-          <strong className="font-semibold text-text-primary">
-            {joinBase ? `${displayUrl(joinBase)}/j` : "…"}
-          </strong>{" "}
-          con el código
-        </p>
+        {DEMO_MODE ? (
+          <DemoJoin url={url} />
+        ) : (
+          <>
+            <h1 id="join-title" className="font-display text-title font-semibold">
+              Escaneá para jugar
+            </h1>
+            <div className="aspect-square w-[min(22vw,34vh)]">
+              {url ? (
+                <JoinQr url={url} label={`Código QR para entrar a la sala ${view.code}`} />
+              ) : (
+                <div className="size-full animate-pulse rounded-xl bg-surface-2" />
+              )}
+            </div>
+            <p className="text-body text-text-secondary">
+              o entrá a{" "}
+              <strong className="font-semibold text-text-primary">
+                {joinBase ? `${displayUrl(joinBase)}/j` : "…"}
+              </strong>{" "}
+              con el código
+            </p>
+          </>
+        )}
         <RoomCode code={view.code} />
       </section>
 
@@ -192,6 +206,35 @@ function BoardLobby({
         </div>
       </section>
     </main>
+  );
+}
+
+/**
+ * Demo sin servidor: los "celulares" son ventanas de este mismo navegador. Cada botón abre
+ * una, que entra a la sala por `BroadcastChannel`.
+ */
+function DemoJoin({ url }: { url: string | null }) {
+  return (
+    <>
+      <h1 id="join-title" className="font-display text-title font-semibold">
+        Probalo en este navegador
+      </h1>
+      <p className="max-w-[28rem] text-body text-text-secondary">
+        Esta es la demo sin servidor: los celulares son ventanas de este mismo navegador. Abrí al
+        menos dos y jugá alternando entre ellas.
+      </p>
+      <Button
+        variant="primary"
+        size="lg"
+        disabled={!url}
+        onClick={() => {
+          if (url) window.open(url, "_blank", "popup,width=430,height=880");
+        }}
+      >
+        Abrir un celular
+      </Button>
+      <p className="text-body text-text-secondary">Código de la sala</p>
+    </>
   );
 }
 
@@ -284,7 +327,8 @@ function useTvDevice(): void {
  */
 function useJoinBase(): string | null {
   const isBrowser = useIsBrowser();
-  const loopback = isBrowser && isLoopback(window.location.hostname);
+  // La demo estática no tiene servidor que conozca la red local: los celulares son pestañas.
+  const loopback = isBrowser && !DEMO_MODE && isLoopback(window.location.hostname);
   const [lanBase, setLanBase] = useState<string | null>(null);
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { PhoneScreen, PhoneScreenFallback } from "@/components/games/aura-flow/phone-screen";
+import { PhoneRoute, PhoneScreenFallback } from "@/components/games/aura-flow/phone-screen";
 
 export const metadata: Metadata = {
   title: "Sala · Aura Flow",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function JoinRoomPage() {
   return (
     <Suspense fallback={<PhoneScreenFallback />}>
-      <PhoneScreen />
+      <PhoneRoute />
     </Suspense>
   );
 }

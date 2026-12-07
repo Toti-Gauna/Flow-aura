@@ -1,3 +1,4 @@
+import { BASE_PATH, DEMO_MODE, phonePath } from "./demo";
 import { REALTIME_DEFAULT_PORT } from "../constants";
 
 /** Ubicación mínima de la página (subconjunto de `window.location`). */
@@ -39,8 +40,13 @@ export function resolveJoinBase(page: PageLocation, lanAddresses: readonly strin
   return `${page.protocol}//${lan}${page.port ? `:${page.port}` : ""}`;
 }
 
-export function joinUrl(base: string, code: string): string {
-  return `${base}/j/${code}`;
+/** URL absoluta del celular para una sala (QR y botón de la demo). */
+export function joinUrl(
+  base: string,
+  code: string,
+  { demo = DEMO_MODE, basePath = BASE_PATH }: { demo?: boolean; basePath?: string } = {},
+): string {
+  return `${base}${basePath}${phonePath(code, demo)}`;
 }
 
 /** Texto corto para mostrar debajo del QR (sin protocolo). */

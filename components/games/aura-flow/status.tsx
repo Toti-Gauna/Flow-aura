@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BASE_PATH, phonePath } from "@/lib/games/aura-flow/client/demo";
 import type { EndReason } from "@/lib/games/aura-flow/client/session";
 import type { TransportStatus } from "@/lib/games/aura-flow/realtime/transport";
 import { cn } from "@/lib/utils/cn";
@@ -85,7 +86,10 @@ export function EndedMessage({ reason, code }: { reason: EndReason; code: string
       actions={
         <>
           {canRejoin ? (
-            <a href={`/j/${code}`} className={buttonStyles({ variant: "primary" })}>
+            <a
+              href={`${BASE_PATH}${phonePath(code)}`}
+              className={buttonStyles({ variant: "primary" })}
+            >
               Volver a entrar
             </a>
           ) : null}

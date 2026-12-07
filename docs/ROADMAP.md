@@ -30,6 +30,4 @@ Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación t�
 | G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Pendiente |
 | G8  | Lanzamiento (despliegue del servicio realtime, documentación)                 | Pendiente |
 
-Fuera de alcance por ahora: adaptador multi-pestaña con `BroadcastChannel` para demos en un solo navegador.
-
 Para más adelante: grosor según la presión del lápiz (hoy depende solo de la velocidad); sinónimos para todo el pack y `pnpm words:check` (G6).

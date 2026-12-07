@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 
+import { phonePath } from "@/lib/games/aura-flow/client/demo";
 import { ROOM_CODE_LENGTH } from "@/lib/games/aura-flow/constants";
 import { RoomCodeSchema } from "@/lib/games/aura-flow/protocol";
 
@@ -27,7 +28,7 @@ export function CodeEntry({ initialError = null }: CodeEntryProps) {
       setError("El código tiene 4 letras, como aparece en la TV.");
       return;
     }
-    router.push(`/j/${parsed.data}`);
+    router.push(phonePath(parsed.data));
   };
 
   return (
