@@ -3,7 +3,7 @@
 Juego de dibujo y adivinanza **cooperativo**: la TV es la pizarra y los celulares son los
 controles. Prompt de producto completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md).
 
-> Estado: **G2 — Lobby y emparejamiento** completa. La pizarra de dibujo llega en G3.
+> Estado: **G3 — Motor de dibujo** completa. La elección de palabra y la adivinanza desde el celular llegan en G4.
 
 ## Arquitectura
 
@@ -24,19 +24,20 @@ Celulares / TV ──(RealtimeTransport)──► Gateway ──► Room ──�
 | Gateway              | `engine/gateway.ts`                               | Entrada de conexiones, validación, rate limit, registro y barrido de salas |
 | Transportes          | `realtime/ws-transport.ts`, `memory-transport.ts` | WebSocket con reconexión; servidor en memoria con el mismo Gateway         |
 | Servicio             | `services/realtime/`                              | WebSocket (`ws`): origen, `maxPayload`, heartbeat, `/health`               |
+| Dibujo               | `lib/games/aura-flow/stroke/`                     | Codec, geometría, grabador, modelo del tablero, renderer, FX, vista        |
 
 El servicio WebSocket y el adaptador en memoria usan **el mismo `Gateway`**: lo que se prueba en
 memoria es exactamente lo que corre en producción.
 
 ## Pantallas y rutas
 
-| Ruta                     | Pantalla                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `/games/aura-flow`       | Presentación: usar esta pantalla como pizarra o unirse con el celular                             |
-| `/games/aura-flow/board` | TV / pantalla anfitriona: código, QR, equipo con presencia, ajustes, expulsar, empezar y revancha |
-| `/j`                     | Entrada manual del código de 4 letras                                                             |
-| `/j/[code]`              | Celular: nombre y color, sala de espera, anfitrión de respaldo, salir                             |
-| `/api/aura-flow/lan`     | Solo desarrollo: IPs de la red local para armar el QR cuando la TV abrió `localhost`              |
+| Ruta                     | Pantalla                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `/games/aura-flow`       | Presentación: usar esta pantalla como pizarra o unirse con el celular                        |
+| `/games/aura-flow/board` | TV / pantalla anfitriona: lobby con QR y ajustes, pizarra en vivo durante la ronda, revancha |
+| `/j`                     | Entrada manual del código de 4 letras                                                        |
+| `/j/[code]`              | Celular: nombre y color, sala de espera, pad de dibujo, vista previa de la pizarra, salir    |
+| `/api/aura-flow/lan`     | Solo desarrollo: IPs de la red local para armar el QR cuando la TV abrió `localhost`         |
 
 La TV se maneja solo con flechas y OK: `useSpatialNavigation` (`lib/device/spatial-navigation.ts`)
 mueve el foco al elemento más cercano en cada dirección. Mientras la pizarra está abierta, la app usa
@@ -51,6 +52,26 @@ la escala de TV (`data-device="tv"`: texto desde 24 px y margen de overscan del 
 - **Reconexión:** al reabrirse el WebSocket se vuelve a presentar solo. Los cierres de aplicación (4000–4999: sesión reemplazada, expulsión, salida, sala cerrada, abuso) son definitivos y no reconectan; así dos pestañas no se roban la sesión una a la otra.
 - **Reloj:** estima el desfase con `ping`/`pong` para que la cuenta regresiva coincida en todas las pantallas.
 - **Ciclo de vida:** construirlo no tiene efectos; `start()` conecta y `stop()` corta sin perder la sesión (React lo desmonta y remonta en modo estricto). La UI lo lee con `useSyncExternalStore`.
+
+### Motor de dibujo
+
+```
+DrawPad (celular)                                 TV / quien adivina
+  PointerEvent + coalesced ─► StrokeRecorder ─► stroke.chunk ─► Room ─► stroke.relay ─► BoardModel
+        │                       (lotes ≤ 33 ms, cola offline)      │                         │
+        └─► BoardModel local ─► BoardView                          └─ board.checkpoint ──────┤
+              (sin esperar a la red)                                  (sync/undo/clear/reset) ▼
+                                                                                       BoardView
+```
+
+- **Lienzo lógico 16:9** de 0 a 32767 por eje: el dibujo es idéntico en cualquier pantalla. El grosor es una fracción del ancho y se modula con la velocidad (largo del segmento) de forma determinista, así el celular y la TV pintan exactamente lo mismo.
+- **Codec con deltas:** el primer par de cada lote es absoluto y el resto son diferencias (lotes independientes: perder uno no corrompe los demás). Los checkpoints codifican el trazo entero igual. Prueba de ida y vuelta sin pérdida con datos aleatorios.
+- **Suavizado:** curvas cuadráticas entre puntos medios (cada punto registrado es el control). Se filtran los puntos a menos de ~0,1 % del ancho (temblor).
+- **Tres capas de canvas** (`BoardCanvas`): _tinta_ incremental (cada segmento se pinta una sola vez; el borrador usa `destination-out`), _vivo_ (la punta provisoria y un cabezal luminoso, por cuadro) y _efectos_ (destello y partículas al terminar cada trazo). Solo se repinta todo con deshacer, limpiar, checkpoint o cambio de tamaño.
+- **Interpolación en la TV:** cada lote se revela a lo largo de 2 cuadros, así la línea avanza continua aunque los lotes lleguen cada 33 ms. El bucle de cuadros corre solo mientras hay algo que animar.
+- **Densidad de píxeles** acotada por tier (2 / 2 / 1,5 / 1) y a 2560 px de ancho por capa. Con `prefers-reduced-motion` no hay partículas.
+- **Quien dibuja es dueño de su tablero:** pinta en el mismo evento, aplica deshacer y limpiar al instante e ignora los checkpoints `undo`/`clear` (ya los aplicó) y los `sync` mientras tenga trazos en vuelo. Los `reset` (nueva ronda, pasar) siempre se aplican.
+- **Entrada:** eventos coalescidos (no se pierde detalle en trazos rápidos), punto predicho en la capa viva, captura del puntero y rechazo de palma básico (un puntero a la vez; con lápiz reciente, el dedo no dibuja; contactos enormes se ignoran). Ctrl/Cmd + Z deshace en desktop.
 
 ### Jugar en la red local
 
@@ -142,17 +163,31 @@ En desarrollo el servicio acepta orígenes de la red local, así se puede jugar 
 
 ## Tests
 
-| Archivo                                           | Qué cubre                                                           |
-| ------------------------------------------------- | ------------------------------------------------------------------- |
-| `tests/unit/aura-flow/state-machine.test.ts`      | Todas las fases, reglas, rechazos, redacción y fuzz con invariantes |
-| `tests/unit/aura-flow/gateway.test.ts`            | Partidas completas por el transporte en memoria con reloj manual    |
-| `tests/unit/aura-flow/realtime-server.test.ts`    | Servicio WebSocket real: latencia, reconexión, origen, `maxPayload` |
-| `tests/unit/aura-flow/client-session.test.ts`     | Cliente de sala: entrar, reanudar, cortes, expulsión, sala cerrada  |
-| `client-urls`, `lobby-helpers`                    | URLs del servicio y del QR, red local, navegación espacial, ajustes |
-| `tests/e2e/aura-flow-lobby.spec.ts`               | TV (1920×1080, solo teclado) y 3 celulares (iPhone 14) reales       |
-| `protocol`, `guess-scoring`, `words-random-board` | Contrato, adivinanza, puntaje, palabras, aleatoriedad, tablero      |
+| Archivo                                           | Qué cubre                                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `tests/unit/aura-flow/state-machine.test.ts`      | Todas las fases, reglas, rechazos, redacción y fuzz con invariantes     |
+| `tests/unit/aura-flow/gateway.test.ts`            | Partidas completas por el transporte en memoria con reloj manual        |
+| `tests/unit/aura-flow/realtime-server.test.ts`    | Servicio WebSocket real: latencia, reconexión, origen, `maxPayload`     |
+| `tests/unit/aura-flow/client-session.test.ts`     | Cliente de sala: entrar, reanudar, cortes, expulsión, sala cerrada      |
+| `client-urls`, `lobby-helpers`                    | URLs del servicio y del QR, red local, navegación espacial, ajustes     |
+| `tests/unit/aura-flow/stroke.test.ts`             | Codec (propiedad), geometría, grabador, modelo y vista con canvas falso |
+| `tests/unit/aura-flow/client-drawing.test.ts`     | Dibujo de punta a punta en memoria: deshacer, limpiar, cortes, pasar    |
+| `draw-input`                                      | Rechazo de palma, ids de trazo, nivel de efectos                        |
+| `tests/e2e/aura-flow-lobby.spec.ts`               | TV (1920×1080, solo teclado) y 3 celulares (iPhone 14) reales           |
+| `tests/e2e/aura-flow-drawing.spec.ts`             | Trazo celular → TV con latencia medida, deshacer, recarga, limpiar      |
+| `protocol`, `guess-scoring`, `words-random-board` | Contrato, adivinanza, puntaje, palabras, aleatoriedad, tablero          |
 
 Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 ms**, unos 197 bytes por lote.
+
+Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta el punto hasta que la TV lo muestra, incluidos el lote de 33 ms y la interpolación): **p50 50 ms, p95 91 ms**.
+
+## Decisiones de la G3
+
+- **Sin presión del lápiz.** El grosor varía con la velocidad, no con la presión: la presión no viaja en el protocolo y haría que la TV y el celular pinten distinto. Queda en el roadmap.
+- **Checkpoints con motivo** (`sync`, `undo`, `clear`, `reset`): quien dibuja puede ignorar los que ya aplicó sin que su pantalla salte hacia atrás.
+- **El pad respeta el 16:9 de la TV** también en vertical, para que lo que se dibuja en el borde se vea en el borde. Se sugiere girar el celular para un lienzo más grande.
+- **La elección de palabra** sigue siendo automática al vencer el tiempo (8 s) hasta la G4.
+- **Máscara por casilleros** (`WordMask`): una raya por letra, así se cuentan de un vistazo.
 
 ## Decisiones de la G2
 

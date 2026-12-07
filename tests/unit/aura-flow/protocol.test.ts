@@ -25,11 +25,14 @@ describe("protocolo de Aura Flow", () => {
     ).toBe(false);
   });
 
-  it("valida coordenadas de trazos: pares, rango y tamaño del lote", () => {
+  it("valida coordenadas de trazos (con deltas): pares, rango y tamaño del lote", () => {
     expect(ClientMessageSchema.safeParse(chunk([0, 0, CANVAS_MAX, CANVAS_MAX])).success).toBe(true);
+    expect(ClientMessageSchema.safeParse(chunk([CANVAS_MAX, 0, -CANVAS_MAX, 5])).success).toBe(
+      true,
+    );
     expect(ClientMessageSchema.safeParse(chunk([0, 0, 1])).success).toBe(false);
     expect(ClientMessageSchema.safeParse(chunk([0, CANVAS_MAX + 1])).success).toBe(false);
-    expect(ClientMessageSchema.safeParse(chunk([-1, 0])).success).toBe(false);
+    expect(ClientMessageSchema.safeParse(chunk([-CANVAS_MAX - 1, 0])).success).toBe(false);
     expect(ClientMessageSchema.safeParse(chunk([0.5, 1])).success).toBe(false);
     const tooMany = Array.from({ length: MAX_POINTS_PER_CHUNK * 2 + 2 }, () => 1);
     expect(ClientMessageSchema.safeParse(chunk(tooMany)).success).toBe(false);

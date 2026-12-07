@@ -10,6 +10,7 @@ import type {
 } from "../protocol";
 import { storageKeys, type KeyValueStore } from "./storage";
 import { Emitter, type RealtimeTransport, type TransportStatus } from "../realtime/transport";
+import { BoardModel } from "../stroke/board-model";
 
 /**
  * Cliente de sala para la TV y los celulares. Sobre un `RealtimeTransport` se ocupa de:
@@ -77,6 +78,8 @@ const CLOSE_REASONS: Record<(typeof CloseCode)[keyof typeof CloseCode], EndReaso
 type Pending = "create" | "attach" | "join" | "resume" | null;
 
 export class AuraFlowClient {
+  /** Tablero de la ronda: lo pintan la TV, la vista previa de quien adivina y el DrawPad. */
+  readonly board = new BoardModel();
   private state: AuraFlowClientState;
   private readonly listeners = new Set<() => void>();
   private readonly events = new Emitter<ClientEvent>();
@@ -280,6 +283,8 @@ export class AuraFlowClient {
         this.onWelcome(message);
         return;
       case "room.state":
+        // Quien dibuja es dueño del tablero: aplica sus trazos sin esperar al servidor.
+        this.board.setOwner(message.view.role === "drawer");
         this.update({
           view: message.view,
           clockOffsetMs: this.hasPong
@@ -307,9 +312,13 @@ export class AuraFlowClient {
         this.end("kicked");
         return;
       case "stroke.relay":
+        this.board.applyChunk(message.chunk);
+        return;
       case "stroke.ended":
+        this.board.applyEnd(message.strokeId);
+        return;
       case "board.checkpoint":
-        // El tablero se procesa en el motor de dibujo (G3).
+        this.board.applyCheckpoint(message.reason, message.strokes);
         return;
       default:
         this.events.emit(message);

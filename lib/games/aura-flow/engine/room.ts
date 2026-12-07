@@ -1,5 +1,6 @@
 import { BoardLog } from "../board-log";
 import type {
+  CheckpointReason,
   ClientMessage,
   ErrorCode,
   GameEventMessage,
@@ -89,7 +90,7 @@ export class Room {
       token: this.boardToken,
     });
     this.sendState(conn);
-    conn.send({ type: "board.checkpoint", strokes: this.board.snapshot() });
+    conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
     return true;
   }
 
@@ -104,7 +105,7 @@ export class Room {
       this.members.set(conn, { kind: "player", playerId });
       this.playerConnections.set(playerId, conn);
       conn.send({ type: "welcome", role: "player", code: this.code, playerId, token });
-      conn.send({ type: "board.checkpoint", strokes: this.board.snapshot() });
+      conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
     });
     return ok;
   }
@@ -124,7 +125,7 @@ export class Room {
     this.members.set(conn, { kind: "player", playerId });
     this.playerConnections.set(playerId, conn);
     conn.send({ type: "welcome", role: "player", code: this.code, playerId, token });
-    conn.send({ type: "board.checkpoint", strokes: this.board.snapshot() });
+    conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
     const changed = this.state.players.find((p) => p.id === playerId)?.connected === false;
     if (changed) this.apply({ type: "player.connection", playerId, connected: true }, conn);
     else this.sendState(conn);
@@ -232,11 +233,11 @@ export class Room {
         }
         return;
       case "stroke.undo":
-        if (this.board.undo() !== null) this.broadcastCheckpoint();
+        if (this.board.undo() !== null) this.broadcastCheckpoint("undo");
         return;
       case "board.clear":
         this.board.clear();
-        this.broadcastCheckpoint();
+        this.broadcastCheckpoint("clear");
         return;
     }
   }
@@ -287,7 +288,7 @@ export class Room {
       this.evict(playerId, command.type === "player.kick");
     if (transition.boardReset) {
       this.board.clear();
-      this.broadcastCheckpoint();
+      this.broadcastCheckpoint("reset");
     }
     if (changed) this.broadcastState();
     this.reschedule();
@@ -325,7 +326,7 @@ export class Room {
     this.checkpointTimer = this.deps.setTimer(() => {
       if (this.disposed) return;
       if (this.state.phase === "DRAWING" && this.board.version !== this.checkpointedVersion) {
-        this.broadcastCheckpoint();
+        this.broadcastCheckpoint("sync");
       }
       this.scheduleCheckpoint();
     }, this.deps.checkpointIntervalMs);
@@ -359,9 +360,9 @@ export class Room {
     }
   }
 
-  private broadcastCheckpoint(): void {
+  private broadcastCheckpoint(reason: CheckpointReason): void {
     this.checkpointedVersion = this.board.version;
-    this.broadcast({ type: "board.checkpoint", strokes: this.board.snapshot() });
+    this.broadcast({ type: "board.checkpoint", reason, strokes: this.board.snapshot() });
   }
 
   private broadcast(message: ServerMessage, except?: Connection): void {

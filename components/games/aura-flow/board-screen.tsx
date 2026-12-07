@@ -14,6 +14,7 @@ import { MIN_PLAYERS } from "@/lib/games/aura-flow/constants";
 import type { PlayerView, RoomView } from "@/lib/games/aura-flow/protocol";
 
 import { AuraBackdrop } from "./aura-backdrop";
+import { BOARD_PHASES, BoardStage } from "./board-stage";
 import { Button } from "./button";
 import { JoinQr } from "./join-qr";
 import { MatchStatus } from "./match-status";
@@ -228,6 +229,9 @@ function KickConfirm({
 
 function BoardMatch({ client, view }: { client: AuraFlowClient; view: RoomView }) {
   const secondsLeft = useCountdown(client, view.phaseEndsAt);
+  if (BOARD_PHASES.has(view.phase) && view.round) {
+    return <BoardStage client={client} view={view} secondsLeft={secondsLeft} />;
+  }
   return (
     <main id="main" className="flex w-full max-w-[110rem] flex-col items-center gap-12">
       <div className="flex w-full items-center justify-end gap-4 text-text-secondary">

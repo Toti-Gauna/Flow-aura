@@ -1,5 +1,6 @@
 import { MAX_POINTS_PER_STROKE, MAX_STROKES_PER_ROUND } from "./constants";
 import type { Stroke, StrokeChunk } from "./protocol";
+import { decodePoints, encodePoints } from "./stroke/codec";
 
 /**
  * Registro de trazos de la ronda en curso. Es la fuente de los checkpoints (para quien
@@ -27,7 +28,10 @@ export class BoardLog {
     return this.entries.length;
   }
 
+  /** Agrega un lote (puntos con deltas, como llega por la red). */
   append(chunk: StrokeChunk): AppendResult {
+    const points = decodePoints(chunk.points);
+    if (!points) return "rejected";
     const existing = this.byId.get(chunk.strokeId);
     if (!existing) {
       if (chunk.seq !== 0 || this.entries.length >= MAX_STROKES_PER_ROUND) return "rejected";
@@ -36,7 +40,7 @@ export class BoardLog {
         tool: chunk.tool,
         color: chunk.color,
         size: chunk.size,
-        points: [...chunk.points],
+        points,
         ended: false,
         nextSeq: 1,
       };
@@ -47,9 +51,9 @@ export class BoardLog {
     }
     if (existing.ended) return "rejected";
     if (chunk.seq < existing.nextSeq) return "duplicate";
-    if (existing.points.length + chunk.points.length > MAX_POINTS_PER_STROKE * 2) return "rejected";
+    if (existing.points.length + points.length > MAX_POINTS_PER_STROKE * 2) return "rejected";
     // Un salto de secuencia (lote perdido) se acepta: el trazo sigue desde el punto nuevo.
-    existing.points.push(...chunk.points);
+    for (const value of points) existing.points.push(value);
     existing.nextSeq = chunk.seq + 1;
     this.revision++;
     return "accepted";
@@ -79,13 +83,26 @@ export class BoardLog {
     this.revision++;
   }
 
-  snapshot(): Stroke[] {
+  /** Copia del tablero con los puntos absolutos (para el timelapse y la galería). */
+  strokes(): Stroke[] {
     return this.entries.map((entry) => ({
       strokeId: entry.strokeId,
       tool: entry.tool,
       color: entry.color,
       size: entry.size,
       points: [...entry.points],
+      ended: entry.ended,
+    }));
+  }
+
+  /** El tablero listo para la red: cada trazo con sus puntos codificados con deltas. */
+  snapshot(): Stroke[] {
+    return this.entries.map((entry) => ({
+      strokeId: entry.strokeId,
+      tool: entry.tool,
+      color: entry.color,
+      size: entry.size,
+      points: encodePoints(entry.points),
       ended: entry.ended,
     }));
   }

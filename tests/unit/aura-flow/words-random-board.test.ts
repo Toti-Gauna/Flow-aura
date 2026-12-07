@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { BoardLog } from "@/lib/games/aura-flow/board-log";
-import { ROOM_CODE_ALPHABET } from "@/lib/games/aura-flow/constants";
+import { CANVAS_MAX, ROOM_CODE_ALPHABET } from "@/lib/games/aura-flow/constants";
 import type { StrokeChunk } from "@/lib/games/aura-flow/protocol";
 import { nextRandom, secureRoomCode, secureToken } from "@/lib/games/aura-flow/random";
+import { encodePoints } from "@/lib/games/aura-flow/stroke/codec";
 import {
   pickReplacement,
   pickWordOptions,
@@ -74,7 +75,16 @@ describe("registro del tablero", () => {
     expect(log.append(chunk("s", 0))).toBe("duplicate");
     expect(log.append(chunk("s", 2, [5, 6]))).toBe("accepted");
     expect(log.append(chunk("s", 1))).toBe("duplicate");
-    expect(log.snapshot()[0]!.points).toEqual([1, 2, 3, 4, 5, 6]);
+    // [1, 2, +3, +4] → (1, 2), (4, 6); el lote siguiente arranca absoluto.
+    expect(log.strokes()[0]!.points).toEqual([1, 2, 4, 6, 5, 6]);
+    expect(log.snapshot()[0]!.points).toEqual(encodePoints([1, 2, 4, 6, 5, 6]));
+  });
+
+  it("rechaza lotes cuyos puntos decodificados salen del lienzo", () => {
+    const log = new BoardLog();
+    expect(log.append(chunk("s", 0, [CANVAS_MAX, 0, 1, 0]))).toBe("rejected");
+    expect(log.append(chunk("s", 0, [0, 0, -1, 0]))).toBe("rejected");
+    expect(log.strokeCount).toBe(0);
   });
 
   it("rechaza trazos que no empiezan en seq 0 y lotes tras cerrar el trazo", () => {
@@ -102,7 +112,8 @@ describe("registro del tablero", () => {
   it("el snapshot es una copia: mutarlo no afecta al registro", () => {
     const log = new BoardLog();
     log.append(chunk("a", 0));
+    log.strokes()[0]!.points.push(99);
     log.snapshot()[0]!.points.push(99);
-    expect(log.snapshot()[0]!.points).toEqual([1, 2, 3, 4]);
+    expect(log.strokes()[0]!.points).toEqual([1, 2, 4, 6]);
   });
 });

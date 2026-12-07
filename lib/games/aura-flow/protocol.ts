@@ -65,7 +65,11 @@ export const WordSchema = z.object({
 export const StrokeToolSchema = z.enum(["pen", "eraser"]);
 export const BrushSizeSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 
-/** Lote de puntos de un trazo: [x0, y0, x1, y1, …] en el lienzo lógico 0…CANVAS_MAX. */
+/**
+ * Lote de puntos de un trazo en el lienzo lógico 0…CANVAS_MAX, codificado con deltas
+ * (`stroke/codec.ts`): [x0, y0, dx1, dy1, …]. El servidor lo decodifica y descarta el lote
+ * si algún punto queda fuera del lienzo.
+ */
 export const StrokeChunkSchema = z.object({
   strokeId: z.string().min(1).max(32),
   seq: z.number().int().min(0).max(100_000),
@@ -73,12 +77,13 @@ export const StrokeChunkSchema = z.object({
   color: ColorIndexSchema,
   size: BrushSizeSchema,
   points: z
-    .array(z.number().int().min(0).max(CANVAS_MAX))
+    .array(z.number().int().min(-CANVAS_MAX).max(CANVAS_MAX))
     .min(2)
     .max(MAX_POINTS_PER_CHUNK * 2)
     .refine((points) => points.length % 2 === 0, "Los puntos van de a pares (x, y)"),
 });
 
+/** Trazo completo dentro de un checkpoint. `points` también va con deltas (todo el trazo). */
 export const StrokeSchema = z.object({
   strokeId: z.string(),
   tool: StrokeToolSchema,
@@ -87,6 +92,13 @@ export const StrokeSchema = z.object({
   points: z.array(z.number().int()),
   ended: z.boolean(),
 });
+
+/**
+ * Por qué se envía el estado completo del tablero. Quien dibuja aplica localmente sus
+ * propios `undo` y `clear`, así que solo necesita los `reset` (palabra pasada, ronda nueva)
+ * y el `sync` al entrar o reconectarse.
+ */
+export const CheckpointReasonSchema = z.enum(["sync", "undo", "clear", "reset"]);
 
 // ── Cliente → servidor ──────────────────────────────────────────────────────
 
@@ -287,7 +299,11 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("room.closed"), reason: z.enum(["idle", "shutdown"]) }),
   z.object({ type: z.literal("stroke.relay"), drawerId: IdSchema, chunk: StrokeChunkSchema }),
   z.object({ type: z.literal("stroke.ended"), strokeId: z.string() }),
-  z.object({ type: z.literal("board.checkpoint"), strokes: z.array(StrokeSchema) }),
+  z.object({
+    type: z.literal("board.checkpoint"),
+    reason: CheckpointReasonSchema,
+    strokes: z.array(StrokeSchema),
+  }),
   ...GameEventMessageSchema.options,
 ]);
 
@@ -300,6 +316,7 @@ export type Settings = z.infer<typeof SettingsSchema>;
 export type SettingsPatch = z.infer<typeof SettingsPatchSchema>;
 export type StrokeChunk = z.infer<typeof StrokeChunkSchema>;
 export type Stroke = z.infer<typeof StrokeSchema>;
+export type CheckpointReason = z.infer<typeof CheckpointReasonSchema>;
 export type ClientMessage = z.infer<typeof ClientMessageSchema>;
 export type ServerMessage = z.infer<typeof ServerMessageSchema>;
 export type GameEventMessage = z.infer<typeof GameEventMessageSchema>;

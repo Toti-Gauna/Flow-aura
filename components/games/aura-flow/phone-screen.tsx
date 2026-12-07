@@ -9,14 +9,17 @@ import { RoomCodeSchema, type RoomView } from "@/lib/games/aura-flow/protocol";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
+import { BoardCanvas } from "./board-canvas";
 import { Button } from "./button";
 import { CodeEntry } from "./code-entry";
+import { DrawPad } from "./draw-pad";
 import { JoinForm } from "./join-form";
 import { MatchStatus } from "./match-status";
 import { PlayerRoster } from "./player-roster";
 import { SettingsPanel } from "./settings-panel";
 import { CenteredMessage, ConnectionBanner, EndedMessage, Spinner } from "./status";
 import { useAuraFlowClient, useAuraFlowState, useCountdown, useWakeLock } from "./use-aura-flow";
+import { WordMask } from "./word-mask";
 
 /** Contenido estático mientras se lee el código de la URL (prerender con Suspense). */
 export function PhoneScreenFallback() {
@@ -29,11 +32,30 @@ export function PhoneScreenFallback() {
   );
 }
 
-function PhoneShell({ banner, children }: { banner?: ReactNode; children: ReactNode }) {
+function PhoneShell({
+  banner,
+  wide = false,
+  children,
+}: {
+  banner?: ReactNode;
+  /** Pantalla completa (el pad de dibujo): sin ancho máximo y con márgenes mínimos. */
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <div
+      className={cn(
+        "relative flex flex-col items-center",
+        wide
+          ? "h-dvh px-[max(0.75rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          : "min-h-dvh justify-center px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]",
+      )}
+    >
       {banner}
-      <main id="main" className="flex w-full max-w-md flex-col items-center">
+      <main
+        id="main"
+        className={cn("flex w-full flex-col items-center", wide ? "h-full" : "max-w-md")}
+      >
         {children}
       </main>
     </div>
@@ -48,6 +70,7 @@ export function PhoneScreen() {
   const client = useAuraFlowClient(code ? { kind: "player", code } : null);
   const state = useAuraFlowState(client);
   useWakeLock(state?.stage === "in-room");
+  const drawing = state?.view?.phase === "DRAWING" && state.view.role === "drawer";
 
   let content: ReactNode;
   if (!code) {
@@ -81,6 +104,7 @@ export function PhoneScreen() {
 
   return (
     <PhoneShell
+      wide={drawing}
       banner={
         <ConnectionBanner connection={state?.stage === "in-room" ? state.connection : undefined} />
       }
@@ -228,8 +252,42 @@ function PhoneLobby({
 function PhoneMatch({ client, view }: { client: AuraFlowClient; view: RoomView }) {
   const secondsLeft = useCountdown(client, view.phaseEndsAt);
   const isHost = view.you !== null && view.you === view.hostId;
+  const me = view.players.find((player) => player.id === view.you);
+
+  if (view.phase === "DRAWING" && view.role === "drawer") {
+    return (
+      <DrawPad
+        model={client.board}
+        send={(message) => client.send(message)}
+        word={view.round?.word ?? null}
+        secondsLeft={secondsLeft}
+        initialColor={me?.color ?? 0}
+      />
+    );
+  }
+
+  const showBoard = (view.phase === "DRAWING" || view.phase === "REVEAL") && view.round;
+  const shown = view.phase === "REVEAL" ? view.round?.word : view.round?.mask;
   return (
     <div className="flex w-full flex-col items-center gap-10">
+      {showBoard ? (
+        <section aria-label="Pizarra" className="flex w-full flex-col items-center gap-3">
+          <BoardCanvas
+            model={client.board}
+            variant="preview"
+            role="img"
+            aria-label="Lo que se está dibujando"
+            className="w-full"
+          />
+          {view.phase === "REVEAL" ? (
+            <p className="font-display text-title font-semibold" data-testid="phone-word">
+              {shown ?? ""}
+            </p>
+          ) : (
+            <WordMask text={shown ?? ""} data-testid="phone-word" />
+          )}
+        </section>
+      ) : null}
       <MatchStatus view={view} secondsLeft={secondsLeft} />
       {view.phase === "RESULTS" && isHost ? (
         <Button variant="primary" size="lg" onClick={() => client.startGame()}>
