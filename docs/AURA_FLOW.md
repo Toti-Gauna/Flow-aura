@@ -82,6 +82,25 @@ DrawPad (celular)                                 TV / quien adivina
 - **Anti-spam:** hasta 3 intentos por segundo por jugador (cubeta de tokens en la sala, `rate_limited`) y 120 caracteres.
 - El cliente arma el **feed de la ronda** (`state.feed`) con intentos, "¡Casi!", pistas, pases, reportes y el acierto; se vacía al empezar otra ronda.
 
+### Motion, FX y sonido
+
+Cada animación orienta, da feedback o festeja; todas respetan `prefers-reduced-motion` y el tier de capacidad (`useBoardCapability`, que también acepta `?tier=lite|balanced|high|ultra` en la URL para comparar tiers).
+
+| Momento          | TV                                                                                          | Celular                                         |
+| ---------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Entrada al lobby | Orbes que caen y rebotan (`orb-land`)                                                       | Tu orbe aterriza al entrar                      |
+| Inicio de ronda  | "Dibuja Ana" se revela detrás de una máscara de luz (`mask-reveal`)                         | La palabra de quien dibuja "carga" con un pulso |
+| Trazo            | Cabezal luminoso con estela breve; destello y partículas al soltar                          | Igual, en el pad (efectos reducidos)            |
+| Pista            | Cada letra nueva gira sobre su eje, en secuencia (`letter-flip`)                            | Igual                                           |
+| Acierto          | Onda de luz desde el tablero, el dibujo "respira", los intentos se funden, Aura con resorte | Vibración a todos                               |
+| ¡Casi!           | Vibración leve del tablero y cartel "¡Casi!"                                                | Vibración mínima a quien estuvo cerca           |
+| Sin tiempo       | La tinta se apaga con un fundido y después se revela la palabra                             | Vibración                                       |
+| Victoria         | Celebración 3D (React Three Fiber) en ultra/high; 2D en balanced; nada en lite              | Vibración larga                                 |
+
+- **Celebración 3D:** dos mallas instanciadas (partículas de luz del aura y estrellas doradas), cargada con `React.lazy` (three.js no entra en el bundle hasta el final de la partida), 6,5 s y se desmonta. Sin WebGL o si la escena falla, cae a la versión 2D (canvas). Las partículas son deterministas por sala y partida.
+- **Temporizador circular** en la TV que late en los últimos 10 segundos.
+- **Sonido** (`lib/games/aura-flow/audio`): tonos sintetizados con Web Audio, sin samples (pentatónica, seno y triángulo). Cues: tinta, tictac de los últimos 10 s, entrada al lobby, pista, casi, acierto, tiempo agotado y victoria. La **TV es la banda sonora compartida**; el **celular solo da feedback personal** (acierto a quien acertó y a quien dibuja, "casi" a quien estuvo cerca, tictac a quien dibuja), así ocho celulares no suenan a la vez. Cada dispositivo guarda su mute y su volumen; el audio se habilita con el primer gesto (tap o tecla del control remoto).
+
 ### Jugar en la red local
 
 `pnpm dev:all` y abrir la pizarra en la compu. Si se abrió como `localhost`, el QR apunta a la IP de
@@ -197,10 +216,19 @@ En desarrollo el servicio acepta orígenes de la red local, así se puede jugar 
 | `tests/e2e/aura-flow-lobby.spec.ts`               | TV (1920×1080, solo teclado) y 3 celulares (iPhone 14) reales           |
 | `tests/e2e/aura-flow-drawing.spec.ts`             | Trazo celular → TV con latencia medida, deshacer, recarga, limpiar      |
 | `protocol`, `guess-scoring`, `words-random-board` | Contrato, adivinanza, puntaje, palabras, aleatoriedad, tablero          |
+| `tests/unit/aura-flow/audio.test.ts`              | Cues, motor de audio con contexto falso, qué suena en cada pantalla     |
+| `tests/unit/aura-flow/celebration.test.tsx`       | Celebración por tier, partículas deterministas, letras que giran        |
 
 Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 ms**, unos 197 bytes por lote.
 
 Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta el punto hasta que la TV lo muestra, incluidos el lote de 33 ms y la interpolación): **p50 50 ms, p95 91 ms**.
+
+## Decisiones de la G5
+
+- **CSS y Web Animations en lugar de una librería de motion:** el proyecto todavía no tiene Motion instalado (llega con el design system, fase 2). Los momentos usan keyframes en `globals.css` y `element.animate` para la vibración del tablero; se pueden migrar sin cambiar la coreografía.
+- **Los momentos salen del estado cuando se puede** (acierto y tiempo agotado se derivan de `REVEAL` + `outcome`): sobreviven a una recarga de la TV. Solo el "¡Casi!" depende de un evento.
+- **Sonidos sintetizados:** cero archivos que descargar y garantía de originalidad. El tictac y la tinta se limitan para no saturar.
+- **La celebración rodea a las estrellas, no las reemplaza:** las estrellas de los resultados son HTML (accesibles y nítidas); el 3D es el festejo de fondo.
 
 ## Decisiones de la G4
 

@@ -175,7 +175,12 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
             <p className="text-caption tracking-[0.14em] text-text-secondary uppercase">
               Tu palabra
             </p>
-            <p className="truncate font-display text-title font-semibold" data-testid="pad-word">
+            {/* La palabra "carga" con un pulso (también al pasar a otra). */}
+            <p
+              key={word ?? ""}
+              className="animate-word-pulse truncate font-display text-title font-semibold"
+              data-testid="pad-word"
+            >
               {word ?? "…"}
             </p>
           </div>

@@ -15,6 +15,7 @@ import { JoinForm } from "./join-form";
 import { LeaveButton, PhoneMatch } from "./phone-match";
 import { PlayerRoster } from "./player-roster";
 import { SettingsPanel } from "./settings-panel";
+import { SoundControl } from "./sound";
 import { CenteredMessage, ConnectionBanner, EndedMessage, Spinner } from "./status";
 import { useAuraFlowClient, useAuraFlowState, useWakeLock } from "./use-aura-flow";
 
@@ -243,6 +244,16 @@ function PhoneLobby({
           editable={isHost}
           onChange={(patch) => client.updateSettings(patch)}
         />
+      </section>
+
+      <section aria-labelledby="sound-title" className="flex flex-col gap-3">
+        <h2
+          id="sound-title"
+          className="text-caption tracking-[0.14em] text-text-secondary uppercase"
+        >
+          Sonido en este celular
+        </h2>
+        <SoundControl />
       </section>
 
       {isHost ? (

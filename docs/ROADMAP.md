@@ -25,7 +25,7 @@ Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación t�
 | G2  | Lobby y emparejamiento (QR, `/j/[code]`, presencia, reconexión en UI)         | Completa  |
 | G3  | Motor de dibujo (DrawPad, suavizado, tablero de 3 capas)                      | Completa  |
 | G4  | Adivinanza avanzada (sinónimos, plurales, artículos) y ajuste de reglas       | Completa  |
-| G5  | Motion, FX y sonido                                                           | Pendiente |
+| G5  | Motion, FX y sonido                                                           | Completa  |
 | G6  | Contenido y meta (packs de palabras, resultados, gamificación)                | Pendiente |
 | G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Pendiente |
 | G8  | Lanzamiento (despliegue del servicio realtime, documentación)                 | Pendiente |

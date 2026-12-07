@@ -39,7 +39,16 @@ export function MatchStatus({ view, secondsLeft, size = "md", className }: Match
       {drawer && view.phase !== "RESULTS" ? (
         <div className="flex items-center gap-4">
           <AuraOrb name={drawer.name} color={drawer.color} size="sm" showName={false} />
-          <p className="text-lead">{youDraw ? "Te toca dibujar" : `Dibuja ${drawer.name}`}</p>
+          {/* Inicio de ronda: el nombre de quien dibuja se revela detrás de una máscara. */}
+          <p
+            key={view.round?.index}
+            className={cn(
+              size === "xl" ? "font-display text-headline font-semibold" : "text-lead",
+              view.phase === "ROUND_INTRO" && "animate-mask-reveal",
+            )}
+          >
+            {youDraw ? "Te toca dibujar" : `Dibuja ${drawer.name}`}
+          </p>
         </div>
       ) : null}
 

@@ -63,6 +63,8 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
     await input.fill(`la ${word}`);
     await input.press("Enter");
     await expect(tv.getByText("¡Lo tenemos!").first()).toBeVisible();
+    // Momento de acierto: onda de luz y el dibujo que "respira".
+    await expect(tv.locator('[data-moment="solved"]')).toBeVisible();
     await expect(tv.getByTestId("board-word")).toHaveText(word);
     await expect(guesser.getByTestId("phone-word")).toHaveText(word);
 
@@ -87,4 +89,6 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
   await expect(results).toContainText(/Adivinadas/i);
   await expect(ana.getByRole("region", { name: "Resultados" })).toBeVisible();
   await expect(tv.getByRole("button", { name: "Revancha" })).toBeVisible();
+  // Victoria: celebración (3D con WebGL en el tier high, 2D si no hay WebGL).
+  await expect(tv.locator("[data-celebration]")).toBeAttached();
 });

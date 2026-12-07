@@ -44,6 +44,9 @@ export interface RendererOptions {
   glow: boolean;
 }
 
+/** Puntos que deja la estela del cabezal mientras el trazo está en curso. */
+const TRAIL_POINTS = 8;
+
 interface StrokeState {
   /** Último segmento curvo ya pintado (los segmentos van de 1 a n − 2). */
   segments: number;
@@ -133,7 +136,10 @@ export class StrokeRenderer {
       if (state.finished || visible === 0) continue;
       const predicted = prediction?.strokeId === stroke.id ? prediction : null;
       this.drawTail(live, stroke, visible, predicted, state);
-      if (stroke.tool === "pen") this.drawHead(live, stroke, visible, predicted, state);
+      if (stroke.tool === "pen") {
+        this.drawTrail(live, stroke, visible, state);
+        this.drawHead(live, stroke, visible, predicted, state);
+      }
     }
   }
 
@@ -177,6 +183,33 @@ export class StrokeRenderer {
       ctx.lineTo(this.x(p[n * 2 - 2]!), this.y(p[n * 2 - 1]!));
       if (predicted) ctx.lineTo(this.x(predicted.x), this.y(predicted.y));
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** Estela breve detrás del cabezal: los últimos puntos con un brillo que se apaga. */
+  private drawTrail(ctx: Ctx, stroke: ModelStroke, visible: number, state: StrokeState): void {
+    const p = stroke.points;
+    const n = Math.min(visible, p.length / 2);
+    const count = Math.min(TRAIL_POINTS, n - 1);
+    if (count <= 0) return;
+    const width = state.width ?? this.base(stroke);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = auraColor(stroke.color).hex;
+    for (let i = 1; i <= count; i++) {
+      const k = n - 1 - i;
+      const strength = 1 - i / (count + 1);
+      ctx.globalAlpha = 0.3 * strength;
+      ctx.beginPath();
+      ctx.arc(
+        this.x(p[k * 2]!),
+        this.y(p[k * 2 + 1]!),
+        width * (0.4 + 0.5 * strength),
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
     }
     ctx.restore();
   }

@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, type ComponentProps } from "react";
 
-import { useCapability, type Capability } from "@/lib/device";
+import type { Capability } from "@/lib/device";
 import type { BoardModel } from "@/lib/games/aura-flow/stroke/board-model";
 import { BoardView } from "@/lib/games/aura-flow/stroke/board-view";
 import type { FxLevel } from "@/lib/games/aura-flow/stroke/fx";
 import { cn } from "@/lib/utils/cn";
 
 import { useReducedMotion } from "./use-aura-flow";
+import { useBoardCapability } from "./use-capability";
 
 /**
  * Pizarra 16:9 con tres canvas apilados: tinta (lo ya trazado), vivo (la punta de los trazos
@@ -48,7 +49,7 @@ export function fxLevelFor(
 }
 
 export function BoardCanvas({ model, variant, className, children, ...rest }: BoardCanvasProps) {
-  const capability = useCapability();
+  const capability = useBoardCapability();
   const reducedMotion = useReducedMotion();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inkRef = useRef<HTMLCanvasElement>(null);

@@ -21,6 +21,7 @@ import {
 } from "./game-pieces";
 import { MatchStatus } from "./match-status";
 import { PlayerRoster } from "./player-roster";
+import { SoundToggle, useGameSounds } from "./sound";
 import { useCountdown } from "./use-aura-flow";
 import { WordMask } from "./word-mask";
 
@@ -37,7 +38,8 @@ export function PhoneMatch({
   error: string | null;
 }) {
   const secondsLeft = useCountdown(client, view.phaseEndsAt);
-  useMatchHaptics(client);
+  useMatchHaptics(client, view.you);
+  useGameSounds(client, view, secondsLeft);
   const me = view.players.find((player) => player.id === view.you);
   const round = view.round;
   const drawer = view.players.find((player) => player.id === round?.drawerId) ?? null;
@@ -50,7 +52,12 @@ export function PhoneMatch({
         word={round?.word ?? null}
         secondsLeft={secondsLeft}
         initialColor={me?.color ?? 0}
-        actions={<PassButton client={client} passed={round?.passed ?? false} />}
+        actions={
+          <>
+            <SoundToggle className="min-h-11 min-w-11" />
+            <PassButton client={client} passed={round?.passed ?? false} />
+          </>
+        }
       />
     );
   }
@@ -281,15 +288,18 @@ function GuessPanel({
             <p className="text-caption text-text-secondary">{round?.category ?? ""}</p>
           </div>
         </div>
-        <p
-          className={cn(
-            "font-display text-title font-semibold tabular-nums",
-            secondsLeft !== null && secondsLeft <= 10 && "text-danger",
-          )}
-          aria-label={secondsLeft !== null ? `Quedan ${secondsLeft} segundos` : undefined}
-        >
-          {secondsLeft ?? ""}
-        </p>
+        <div className="flex shrink-0 items-center gap-3">
+          <SoundToggle className="min-h-11 min-w-11" />
+          <p
+            className={cn(
+              "font-display text-title font-semibold tabular-nums",
+              secondsLeft !== null && secondsLeft <= 10 && "text-danger",
+            )}
+            aria-label={secondsLeft !== null ? `Quedan ${secondsLeft} segundos` : undefined}
+          >
+            {secondsLeft ?? ""}
+          </p>
+        </div>
       </header>
 
       <BoardCanvas
@@ -377,8 +387,11 @@ function GuessPanel({
 
 // ── Comunes ─────────────────────────────────────────────────────────────────
 
-/** Vibración sutil al acertar y cuando se acaba el tiempo (si el celular la soporta). */
-function useMatchHaptics(client: AuraFlowClient): void {
+/**
+ * Vibración sutil (si el celular la soporta): al acertar, al agotar el tiempo, al fin de la
+ * partida y un toque mínimo a quien estuvo "¡Casi!".
+ */
+function useMatchHaptics(client: AuraFlowClient, you: string | null): void {
   useEffect(
     () =>
       client.onEvent((event) => {
@@ -386,8 +399,11 @@ function useMatchHaptics(client: AuraFlowClient): void {
         if (event.type === "guess.solved") navigator.vibrate([30, 40, 60]);
         else if (event.type === "round.ended" && event.outcome === "unsolved")
           navigator.vibrate(120);
+        else if (event.type === "guess.feed" && event.near && event.playerId === you)
+          navigator.vibrate(15);
+        else if (event.type === "game.ended") navigator.vibrate([40, 60, 40, 60, 120]);
       }),
-    [client],
+    [client, you],
   );
 }
 

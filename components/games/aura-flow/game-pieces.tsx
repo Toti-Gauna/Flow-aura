@@ -19,6 +19,7 @@ export function GuessFeed({
   drawerId,
   size = "md",
   limit = 8,
+  settled = false,
   className,
 }: {
   feed: readonly FeedEntry[];
@@ -26,6 +27,8 @@ export function GuessFeed({
   drawerId: string | null;
   size?: Size;
   limit?: number;
+  /** Ronda resuelta: los intentos se funden y queda a la vista quién acertó. */
+  settled?: boolean;
   className?: string;
 }) {
   const byId = new Map(players.map((player) => [player.id, player]));
@@ -43,7 +46,9 @@ export function GuessFeed({
       {entries.map((entry) => {
         const bubble = cn(
           "flex animate-fade-up items-center gap-3 rounded-2xl border px-4 py-2",
+          "transition-[opacity,filter] duration-(--duration-cinematic)",
           size === "xl" ? "text-lead" : "text-body",
+          settled && entry.kind !== "solved" && "opacity-30 blur-[1px]",
         );
         switch (entry.kind) {
           case "guess": {
@@ -158,10 +163,18 @@ export function AuraMeter({
           size === "xl" ? "h-3" : "h-2",
         )}
       >
+        {/* Resorte "bouncy": la barra se pasa un poco y vuelve (curva con rebote). */}
         <div
-          className="h-full rounded-full bg-aura shadow-glow-md transition-[width] duration-700 ease-out"
+          className="h-full rounded-full bg-aura shadow-glow-md transition-[width] duration-900 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
           style={{ width: `${ratio * 100}%` }}
         />
+        {team.aura > 0 ? (
+          <span
+            key={team.aura}
+            aria-hidden
+            className="absolute inset-0 animate-meter-pulse rounded-full bg-white/40"
+          />
+        ) : null}
         {team.stars !== null
           ? [0.5, 0.75].map((mark) => (
               <span
@@ -173,6 +186,54 @@ export function AuraMeter({
             ))
           : null}
       </div>
+    </div>
+  );
+}
+
+/** Temporizador circular: el anillo se vacía y late en los últimos 10 segundos. */
+export function TimerRing({
+  seconds,
+  total,
+  urgent,
+  className,
+}: {
+  seconds: number | null;
+  total: number;
+  urgent: boolean;
+  className?: string;
+}) {
+  const ratio = seconds === null || total <= 0 ? 1 : Math.min(1, seconds / total);
+  const circumference = 2 * Math.PI * 44;
+  return (
+    <div
+      role="timer"
+      aria-label={seconds === null ? "Tiempo" : `Quedan ${seconds} segundos`}
+      className={cn("relative grid size-[2.6em] place-items-center", className)}
+    >
+      <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90">
+        <circle cx="50" cy="50" r="44" className="fill-none stroke-white/8" strokeWidth="8" />
+        <circle
+          cx="50"
+          cy="50"
+          r="44"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - ratio)}
+          className={cn(
+            "fill-none transition-[stroke-dashoffset] duration-300 ease-linear",
+            urgent ? "stroke-danger" : "stroke-brand-cyan",
+          )}
+        />
+      </svg>
+      <span
+        className={cn(
+          "font-display text-[0.9em] font-semibold tabular-nums",
+          urgent && "animate-timer-urgent text-danger",
+        )}
+      >
+        {seconds ?? "—"}
+      </span>
     </div>
   );
 }

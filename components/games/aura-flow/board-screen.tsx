@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
+import { deservesCelebration } from "@/lib/games/aura-flow/celebration";
 import { DEMO_MODE } from "@/lib/games/aura-flow/client/demo";
 import type { AuraFlowClient, FeedEntry, Intent } from "@/lib/games/aura-flow/client/session";
 import {
@@ -17,12 +18,14 @@ import type { PlayerView, RoomView } from "@/lib/games/aura-flow/protocol";
 import { AuraBackdrop } from "./aura-backdrop";
 import { BOARD_PHASES, BoardStage } from "./board-stage";
 import { Button } from "./button";
+import { Celebration } from "./celebration";
 import { AuraMeter, ResultsSummary } from "./game-pieces";
 import { JoinQr } from "./join-qr";
 import { MatchStatus } from "./match-status";
 import { PlayerRoster } from "./player-roster";
 import { RoomCode } from "./room-code";
 import { SettingsPanel } from "./settings-panel";
+import { SoundToggle, useGameSounds } from "./sound";
 import { CenteredMessage, ConnectionBanner, Spinner } from "./status";
 import {
   useAuraFlowClient,
@@ -42,6 +45,9 @@ export function BoardScreen() {
   useSpatialNavigation(containerRef);
   useTvDevice();
   useHostRoom(state?.stage === "in-room" ? state.code : null);
+  const view = state?.stage === "in-room" ? state.view : null;
+  const secondsLeft = useCountdown(client, view?.phaseEndsAt ?? null);
+  useGameSounds(client, view, secondsLeft);
 
   let content: ReactNode;
   if (state?.stage === "ended") {
@@ -69,7 +75,7 @@ export function BoardScreen() {
       state.view.phase === "LOBBY" ? (
         <BoardLobby client={client} view={state.view} error={state.error?.message ?? null} />
       ) : (
-        <BoardMatch client={client} view={state.view} feed={state.feed} />
+        <BoardMatch client={client} view={state.view} feed={state.feed} secondsLeft={secondsLeft} />
       );
   } else {
     content = (
@@ -197,12 +203,13 @@ function BoardLobby({
           >
             Empezar partida
           </Button>
-          <p className="text-body text-text-secondary" aria-live="polite">
+          <p className="flex-1 text-body text-text-secondary" aria-live="polite">
             {error ??
               (missing > 0
                 ? `Falta${missing === 1 ? "" : "n"} ${missing} jugador${missing === 1 ? "" : "es"} para empezar`
                 : "Todo listo. ¡A dibujar!")}
           </p>
+          <SoundToggle />
         </div>
       </section>
     </main>
@@ -275,37 +282,62 @@ function BoardMatch({
   client,
   view,
   feed,
+  secondsLeft,
 }: {
   client: AuraFlowClient;
   view: RoomView;
   feed: readonly FeedEntry[];
+  secondsLeft: number | null;
 }) {
-  const secondsLeft = useCountdown(client, view.phaseEndsAt);
   if (BOARD_PHASES.has(view.phase) && view.round) {
     return <BoardStage client={client} view={view} feed={feed} secondsLeft={secondsLeft} />;
   }
+  const celebrate = view.phase === "RESULTS" && deservesCelebration(view.result);
   return (
-    <main id="main" className="flex w-full max-w-[110rem] flex-col items-center gap-12">
-      <div className="flex w-full items-center justify-end gap-4 text-text-secondary">
-        <span className="text-body">Para sumarte, entrá con el código</span>
-        <RoomCode code={view.code} size="md" />
-      </div>
-      {view.phase === "RESULTS" ? (
-        <>
-          <ResultsSummary view={view} size="xl" />
-          <Button variant="primary" size="lg" data-autofocus onClick={() => client.startGame()}>
-            Revancha
-          </Button>
-        </>
-      ) : (
-        <>
-          <MatchStatus view={view} secondsLeft={secondsLeft} size="xl" />
-          <AuraMeter team={view.team} size="xl" className="w-[min(40rem,60vw)]" />
-        </>
-      )}
-      <PlayerRoster players={view.players} size="sm" className="gap-x-8" />
-    </main>
+    <>
+      {celebrate ? (
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+          <Celebration
+            stars={view.result?.stars ?? 3}
+            seed={celebrationSeed(view.code, view.roundsPlayed)}
+          />
+        </div>
+      ) : null}
+      <main
+        id="main"
+        className="relative z-10 flex w-full max-w-[110rem] flex-col items-center gap-12"
+      >
+        <div className="flex w-full items-center justify-end gap-4 text-text-secondary">
+          <span className="text-body">Para sumarte, entrá con el código</span>
+          <RoomCode code={view.code} size="md" />
+        </div>
+        {view.phase === "RESULTS" ? (
+          <>
+            <ResultsSummary view={view} size="xl" />
+            <div className="flex items-center gap-6">
+              <Button variant="primary" size="lg" data-autofocus onClick={() => client.startGame()}>
+                Revancha
+              </Button>
+              <SoundToggle />
+            </div>
+          </>
+        ) : (
+          <>
+            <MatchStatus view={view} secondsLeft={secondsLeft} size="xl" />
+            <AuraMeter team={view.team} size="xl" className="w-[min(40rem,60vw)]" />
+          </>
+        )}
+        <PlayerRoster players={view.players} size="sm" className="gap-x-8" />
+      </main>
+    </>
   );
+}
+
+/** Semilla estable por partida: la misma celebración si la TV se recarga. */
+function celebrationSeed(code: string, rounds: number): number {
+  let hash = rounds;
+  for (const char of code) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash;
 }
 
 /** Mientras la pizarra está abierta, la app usa la escala de TV (texto ≥ 24 px, overscan). */
