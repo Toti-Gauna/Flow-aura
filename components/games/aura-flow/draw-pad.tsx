@@ -188,6 +188,7 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
             {actions}
             {secondsLeft !== null ? (
               <p
+                role="timer"
                 className={cn(
                   "font-display text-title font-semibold tabular-nums",
                   secondsLeft <= 10 && "text-danger",

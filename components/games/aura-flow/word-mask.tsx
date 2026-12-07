@@ -38,6 +38,7 @@ export function WordMask({ text, size = "md", className, ...rest }: WordMaskProp
   const letters = chars.filter((char) => char !== " ").length;
   return (
     <p
+      role="group"
       aria-label={`Palabra de ${letters} ${letters === 1 ? "letra" : "letras"}: ${text.replaceAll("_", "guion ")}`}
       className={cn(
         "flex flex-wrap items-end justify-center font-display font-semibold",

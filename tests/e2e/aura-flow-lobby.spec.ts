@@ -43,7 +43,7 @@ test("TV y celulares: código, QR, presencia, anfitrión de respaldo, reconexió
   await expect(orb(tv, "Caro")).toHaveAccessibleName(/desconectado/);
 
   // La TV expulsa con el control remoto (teclado).
-  await tv.getByRole("button", { name: "Caro: opciones" }).focus();
+  await tv.getByRole("button", { name: /Caro.*opciones/ }).focus();
   await tv.keyboard.press("Enter");
   await expect(tv.getByRole("button", { name: "Cancelar" })).toBeFocused();
   await tv.keyboard.press("ArrowRight");

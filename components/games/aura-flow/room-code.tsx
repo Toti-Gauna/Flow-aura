@@ -11,6 +11,7 @@ export function RoomCode({ code, size = "xl", className }: RoomCodeProps) {
   const letters = Array.from(code);
   return (
     <p
+      role="group"
       className={cn("flex gap-2", size === "xl" && "gap-3", className)}
       aria-label={`Código de sala: ${letters.join(" ")}`}
     >

@@ -3,7 +3,7 @@
 Juego de dibujo y adivinanza **cooperativo**: la TV es la pizarra y los celulares son los
 controles. Prompt de producto completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md).
 
-> Estado: **G6 — Contenido y meta** completa: packs de palabras en tres idiomas y Kids, resultados con votación y timelapse, galería local y reglas de XP, logros y misiones listas para el Aura Hub. Robustez y seguridad llegan en G7.
+> Estado: **G6 — Contenido y meta** completa: packs de palabras en tres idiomas y Kids, resultados con votación y timelapse, galería local y reglas de XP, logros y misiones listas para el Aura Hub. Con G7 se suman robustez y seguridad: freno a la fuerza bruta, tokens firmados, moderación de nombres, pruebas de carga, accesibilidad y regulador de cuadros. El despliegue llega en G8.
 
 ## Arquitectura
 
@@ -131,6 +131,11 @@ sinónimo de una sea otra palabra o su plural).
 - **Logros** (_Primer trazo_, _Pincel de oro_: 10 rondas resueltas en menos de 20 s dibujando, _Equipazo_, _Maratonista_, _Lectura de mente_), **misión semanal** (3 partidas) y **cosméticos** (tintas, estelas, marcos y packs temáticos del pase de temporada; sin ventajas de juego).
 - Hoy el servicio registra cada partida en sus logs (`telemetry.ts`, sin nombres ni palabras escritas). Acreditar XP a cuentas espera a Auth (fase 9) y al motor de gamificación con el Aura Hub (fase 10).
 
+### Rendimiento
+
+- **Regulador de cuadros** (`fps-governor.ts`): mide en tramos de 500 ms; si la pantalla sostiene menos de 45 fps durante 2 s, todos los lienzos y la celebración bajan un tier (nunca vuelven a subir en la misma visita). Una pausa larga (pestaña oculta) no cuenta como lentitud. Con `?tier=` en la URL el tier queda fijo y el regulador no actúa.
+- **Memoria estable:** una prueba juega 20 rondas con trazos y gente que entra y sale, y verifica que la sala no acumula conexiones, tokens, anti-spam ni trazos; la revancha suelta los dibujos y el historial.
+
 ### Jugar en la red local
 
 `pnpm dev:all` y abrir la pizarra en la compu. Si se abrió como `localhost`, el QR apunta a la IP de
@@ -168,8 +173,10 @@ Reglas implementadas:
 
 - El servidor decide aciertos, puntaje, turnos y tiempos. Los mensajes fuera de fase o de rol se rechazan con un código de error.
 - **La vista se redacta por cliente:** la TV nunca recibe la palabra antes de REVEAL; las opciones solo las ve quien dibuja. Lo verifica un test de propiedades (fuzz) en cada paso.
-- Tokens de reconexión opacos de 192 bits guardados en el servidor; se invalidan al salir o ser expulsado.
+- **Tokens de reconexión firmados** con HMAC-SHA256 (`engine/tokens.ts`): 96 bits aleatorios + 96 bits de firma que atan el token a la sala y al rol (jugador o pantalla). Un token inventado o de otra sala se descarta antes de buscarlo, con comparación en tiempo constante. La sala además los registra para revocarlos al salir o ser expulsado. El secreto sale de `TOKEN_SECRET` (obligatorio en producción).
 - La pantalla anfitriona también tiene token: sin él nadie puede volver a conectarse como TV (que puede expulsar, cambiar ajustes y empezar).
+- **Fuerza bruta de códigos** (`engine/join-guard.ts`): cada código inexistente o token inválido cuenta como fallo para la IP de origen (detrás de Fly.io, `Fly-Client-IP` con `TRUST_PROXY=true`). Con 8 fallos en un minuto, esa IP queda bloqueada 5 minutos (`too_many_attempts`); el celular muestra "Demasiados intentos". Con 20⁴ códigos, recorrerlos es inviable.
+- **Moderación:** intentos y **nombres** pasan por el filtro de insultos (es/en/pt, también con letras separadas: "F.U.C.K"); un nombre ofensivo se reemplaza por "Jugador N". Los **códigos de sala** que formen una mala palabra se descartan al generarlos.
 
 ### Demo estática (GitHub Pages)
 
@@ -208,19 +215,23 @@ Mensajes JSON con campo `type`, validados con zod en ambos extremos.
 | `pong`, `error`, `room.closed`                                                                         | Reloj, errores tipados, cierre de sala                     |
 
 - **Coordenadas** enteras de 0 a 32767 en un lienzo lógico 16:9; hasta 256 puntos por lote; cada lote con `seq` para detectar pérdidas y duplicados.
-- **Checkpoint** del tablero al entrar o reconectar, al deshacer o limpiar, y cada 5 s durante el dibujo si cambió.
+- **Checkpoint** del tablero al entrar o reconectar, al deshacer o limpiar, y cada 5 s durante el dibujo si cambió (este último solo a la TV).
+- **Relay:** la TV recibe cada lote apenas llega (30 Hz); los celulares de quienes adivinan, de a dos lotes unidos (~15 Hz, nunca más de 70 ms de espera).
 - **Reloj:** cada vista trae `serverNow` y `phaseEndsAt`; el cliente corrige su desfase con eso (y con `ping`/`pong`).
 
 ## Límites
 
-| Límite                              | Valor                                  |
-| ----------------------------------- | -------------------------------------- |
-| Jugadores por sala                  | 2 a 8                                  |
-| Mensaje                             | 16 KB (`maxPayload`)                   |
-| Rate limit por conexión             | ráfaga de 120, 60 mensajes/s           |
-| Trazos por ronda / puntos por trazo | 2 000 / 20 000                         |
-| Sala inactiva                       | se cierra a las 4 h                    |
-| Heartbeat                           | ping cada 15 s; sin respuesta se corta |
+| Límite                              | Valor                                   |
+| ----------------------------------- | --------------------------------------- |
+| Jugadores por sala                  | 2 a 8                                   |
+| Mensaje                             | 16 KB (`maxPayload`)                    |
+| Rate limit por conexión             | ráfaga de 120, 60 mensajes/s            |
+| Intentos de entrada fallidos por IP | 8 por minuto; después, 5 min de bloqueo |
+| Intentos de adivinanza              | 3 por segundo por jugador               |
+| Tráfico por sala (8 jugadores)      | ~32 KB/s dibujando sin pausa (tope 40)  |
+| Trazos por ronda / puntos por trazo | 2 000 / 20 000                          |
+| Sala inactiva                       | se cierra a las 4 h                     |
+| Heartbeat                           | ping cada 15 s; sin respuesta se corta  |
 
 ## Desarrollo
 
@@ -254,10 +265,28 @@ En desarrollo el servicio acepta orígenes de la red local, así se puede jugar 
 | `tests/unit/aura-flow/meta.test.ts`               | Eventos, XP con tope diario, invitados, logros y semana de la misión    |
 | `tests/unit/aura-flow/results-gallery.test.ts`    | Más rápido, mejor dibujo con desempate, galería local y sus límites     |
 | `tests/e2e/aura-flow-game.spec.ts`                | Partida completa, votación, timelapse, guardar y abrir la galería       |
+| `tests/unit/aura-flow/security.test.ts`           | HMAC contra `node:crypto`, tokens, fuerza bruta, nombres, configuración |
+| `tests/unit/aura-flow/phone-relay.test.ts`        | Unión de lotes y relay a ~15 Hz hacia los celulares                     |
+| `tests/unit/aura-flow/fps-governor.test.ts`       | Regulador de cuadros y bajada de tiers                                  |
+| `realtime-server` (8 celulares)                   | WebSocket real: partida completa con 8 jugadores y reconexiones         |
+| `gateway` (estabilidad)                           | 20 rondas con entradas y salidas sin que crezca la memoria de la sala   |
+| `tests/e2e/aura-flow-a11y.spec.ts`                | axe (WCAG 2.1 AA) en TV y celular; también en partida y resultados      |
+| `tests/e2e/aura-flow-performance.spec.ts`         | El regulador baja el tier con cuadros lentos en un navegador real       |
+| `scripts/load-test.ts`                            | Carga: tráfico por sala y latencia con salas completas                  |
 
 Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 ms**, unos 197 bytes por lote.
 
+**Carga** (`pnpm load:test`, 20 salas × 9 conexiones, quien dibuja sin pausa a 30 Hz con 8 puntos por lote y el resto adivinando): **~32 KB/s por sala** (tope 40 KB/s) y trazo → TV **p95 2,3 ms** en localhost. El script falla si alguna sala supera el tope.
+
 Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta el punto hasta que la TV lo muestra, incluidos el lote de 33 ms y la interpolación): **p50 50 ms, p95 91 ms**.
+
+## Decisiones de la G7
+
+- **HMAC en TypeScript puro** (`crypto/hmac.ts`, verificado contra `node:crypto`): el `Gateway` corre igual en Node y dentro del navegador (demo sin servidor), y Web Crypto solo es asíncrono. Reemplaza la decisión de la G1 de usar tokens opacos: ahora además de registrarse, se firman.
+- **El freno cuenta fallos, no entradas:** quien entra bien no consume cupo, y un bloqueo no castiga a quien comparte la red con alguien que sí acierta.
+- **Presupuesto de tráfico:** sacamos el `drawerId` repetido en cada lote, el checkpoint periódico va solo a la TV y los celulares reciben los lotes de a dos. De ~70 a ~32 KB/s por sala sin tocar la latencia de la TV.
+- **axe encontró tres problemas reales:** `aria-label` en párrafos sin rol (código de sala y palabra enmascarada) y botones de jugador cuyo nombre accesible no empezaba con el texto visible (WCAG 2.5.3). Están corregidos.
+- **El regulador nunca sube de tier** en la misma visita: subir y bajar alternadamente se nota más que quedarse en un tier un poco menor.
 
 ## Decisiones de la G6
 

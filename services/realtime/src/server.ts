@@ -1,4 +1,5 @@
 import { createServer, type Server } from "node:http";
+import type { IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { WebSocketServer, type WebSocket } from "ws";
@@ -14,7 +15,21 @@ export interface RealtimeServerOptions extends OriginPolicy {
   port: number;
   heartbeatMs?: number;
   sweepMs?: number;
+  /** Detrás de un proxy (Fly.io): la IP del cliente sale de `Fly-Client-IP` / `X-Forwarded-For`. */
+  trustProxy?: boolean;
   gateway?: Partial<GatewayOptions>;
+}
+
+/** IP del cliente, para frenar la fuerza bruta de códigos por origen. */
+export function clientAddress(req: IncomingMessage, trustProxy: boolean): string {
+  if (trustProxy) {
+    const fly = req.headers["fly-client-ip"];
+    if (typeof fly === "string" && fly) return fly.trim();
+    const forwarded = req.headers["x-forwarded-for"];
+    const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.socket.remoteAddress ?? "desconocido";
 }
 
 export interface RealtimeServer {
@@ -45,10 +60,11 @@ export function createRealtimeServer(options: RealtimeServerOptions): RealtimeSe
       isOriginAllowed(origin || undefined, options),
   });
 
-  wss.on("connection", (ws) => {
+  wss.on("connection", (ws, req) => {
     alive.set(ws, true);
     const connection: Connection = {
       id: secureId(),
+      remote: clientAddress(req, options.trustProxy ?? false),
       send(message) {
         if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(message));
       },

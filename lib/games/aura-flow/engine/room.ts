@@ -8,6 +8,7 @@ import type {
   ServerMessage,
   SettingsPatch,
   Stroke,
+  StrokeChunk,
 } from "../protocol";
 import {
   canDraw,
@@ -21,8 +22,11 @@ import {
   type RoomState,
   type Transition,
 } from "../state-machine";
+import { PhoneRelay } from "./phone-relay";
 import { TokenBucket } from "./token-bucket";
+import { TokenSigner } from "./tokens";
 import { CloseCode, type Connection, type EngineDeps, type TimerHandle } from "./types";
+import { timingSafeEqual } from "../crypto/hmac";
 
 type Member = { kind: "board" } | { kind: "player"; playerId: string };
 
@@ -43,6 +47,7 @@ export class Room {
   private readonly playerConnections = new Map<string, Connection>();
   private readonly tokens = new Map<string, string>();
   private readonly boardToken: string;
+  private readonly signer: TokenSigner;
   private phaseTimer: TimerHandle | null = null;
   private checkpointTimer: TimerHandle | null = null;
   private checkpointedVersion = 0;
@@ -52,6 +57,8 @@ export class Room {
   private readonly guessBuckets = new Map<string, TokenBucket>();
   /** Dibujo final de cada ronda de la partida (no anuladas), ya codificado para la red. */
   private readonly drawings = new Map<number, Stroke[]>();
+  /** Lotes de trazo hacia los celulares de quienes adivinan, de a dos (ver `phone-relay`). */
+  private readonly phoneRelay: PhoneRelay;
 
   constructor(
     readonly code: string,
@@ -59,7 +66,9 @@ export class Room {
     settings: SettingsPatch = {},
   ) {
     this.state = createRoomState(code, deps.newSeed(), settings);
-    this.boardToken = deps.newToken();
+    this.signer = new TokenSigner(deps.tokenSecret);
+    this.phoneRelay = new PhoneRelay((chunk) => this.relayToPhones(chunk), deps);
+    this.boardToken = this.signer.issue("board", code, deps.newToken());
     this.lastActivityAt = deps.now();
     this.scheduleCheckpoint();
   }
@@ -76,6 +85,18 @@ export class Room {
     return this.lastActivityAt;
   }
 
+  /** Tamaño de las estructuras en memoria (diagnóstico y pruebas de estabilidad). */
+  get footprint() {
+    return {
+      members: this.members.size,
+      tokens: this.tokens.size,
+      guessBuckets: this.guessBuckets.size,
+      drawings: this.drawings.size,
+      strokes: this.board.strokeCount,
+      history: this.state.history.length,
+    };
+  }
+
   // ── Entrada a la sala ─────────────────────────────────────────────────────
 
   /**
@@ -83,7 +104,10 @@ export class Room {
    * (recarga, caída de red) hay que presentar el que se entregó en el `welcome`.
    */
   attachBoard(conn: Connection, token: string | null = null): boolean {
-    if (token !== null && token !== this.boardToken) {
+    if (
+      token !== null &&
+      !(this.signer.verify(token, "board", this.code) && timingSafeEqual(token, this.boardToken))
+    ) {
       this.sendError(conn, "invalid_token", "La pantalla no pertenece a esta sala");
       return false;
     }
@@ -97,7 +121,7 @@ export class Room {
       token: this.boardToken,
     });
     this.sendState(conn);
-    conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
+    this.sendSync(conn);
     return true;
   }
 
@@ -107,19 +131,22 @@ export class Room {
     const ok = this.apply({ type: "player.join", playerId, name, color }, conn, (transition) => {
       // Registrar la conexión antes de difundir el estado, para que el nuevo jugador lo reciba.
       if (transition.error) return;
-      const token = this.deps.newToken();
+      const token = this.signer.issue("player", this.code, this.deps.newToken());
       this.tokens.set(token, playerId);
       this.members.set(conn, { kind: "player", playerId });
       this.playerConnections.set(playerId, conn);
       conn.send({ type: "welcome", role: "player", code: this.code, playerId, token });
-      conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
+      this.sendSync(conn);
     });
     return ok;
   }
 
   resume(conn: Connection, token: string): boolean {
     this.touch();
-    const playerId = this.tokens.get(token);
+    // Primero la firma: un token inventado o de otra sala ni siquiera se busca.
+    const playerId = this.signer.verify(token, "player", this.code)
+      ? this.tokens.get(token)
+      : undefined;
     if (!playerId || !this.state.players.some((p) => p.id === playerId)) {
       this.sendError(conn, "invalid_token", "La sesión expiró: volvé a entrar con el código");
       return false;
@@ -132,7 +159,7 @@ export class Room {
     this.members.set(conn, { kind: "player", playerId });
     this.playerConnections.set(playerId, conn);
     conn.send({ type: "welcome", role: "player", code: this.code, playerId, token });
-    conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
+    this.sendSync(conn);
     const changed = this.state.players.find((p) => p.id === playerId)?.connected === false;
     if (changed) this.apply({ type: "player.connection", playerId, connected: true }, conn);
     else this.sendState(conn);
@@ -252,7 +279,11 @@ export class Room {
       case "stroke.chunk": {
         const result = this.board.append(message.chunk);
         if (result === "accepted") {
-          this.broadcast({ type: "stroke.relay", drawerId: playerId, chunk: message.chunk }, conn);
+          // La TV, al instante; los celulares, de a dos lotes.
+          for (const [member, info] of this.members) {
+            if (info.kind === "board") member.send({ type: "stroke.relay", chunk: message.chunk });
+          }
+          this.phoneRelay.push(message.chunk);
         } else if (result === "rejected") {
           this.sendError(conn, "stroke_rejected", "Trazo inválido o tablero lleno");
         }
@@ -278,6 +309,7 @@ export class Room {
   close(reason: "idle" | "shutdown"): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.phoneRelay.dispose();
     if (this.phaseTimer !== null) this.deps.clearTimer(this.phaseTimer);
     if (this.checkpointTimer !== null) this.deps.clearTimer(this.checkpointTimer);
     for (const conn of [...this.members.keys()]) {
@@ -362,6 +394,7 @@ export class Room {
 
   private evict(playerId: string, kicked: boolean): void {
     for (const [token, id] of this.tokens) if (id === playerId) this.tokens.delete(token);
+    this.guessBuckets.delete(playerId);
     const conn = this.playerConnections.get(playerId);
     this.playerConnections.delete(playerId);
     if (conn) {
@@ -390,8 +423,17 @@ export class Room {
   private scheduleCheckpoint(): void {
     this.checkpointTimer = this.deps.setTimer(() => {
       if (this.disposed) return;
+      // Red de seguridad para la TV (la pantalla que todos miran). Los celulares reciben el
+      // tablero completo al entrar, reconectarse, deshacer o limpiar; mandárselo también
+      // cada 5 s multiplicaba el tráfico de la sala sin necesidad (WebSocket no pierde lotes).
       if (this.state.phase === "DRAWING" && this.board.version !== this.checkpointedVersion) {
-        this.broadcastCheckpoint("sync");
+        this.checkpointedVersion = this.board.version;
+        const message = {
+          type: "board.checkpoint",
+          reason: "sync",
+          strokes: this.board.snapshot(),
+        } as const;
+        for (const [conn, member] of this.members) if (member.kind === "board") conn.send(message);
       }
       this.scheduleCheckpoint();
     }, this.deps.checkpointIntervalMs);
@@ -419,6 +461,7 @@ export class Room {
   }
 
   private broadcastState(): void {
+    this.phoneRelay.flush();
     const now = this.deps.now();
     for (const [conn, member] of this.members) {
       conn.send({ type: "room.state", view: viewFor(this.state, this.viewerOf(member), now) });
@@ -431,10 +474,27 @@ export class Room {
   }
 
   private broadcast(message: ServerMessage, except?: Connection): void {
+    // Lo pendiente sale antes que cualquier otro mensaje (fin de trazo, checkpoint, eventos).
+    this.phoneRelay.flush();
     for (const conn of this.members.keys()) if (conn !== except) conn.send(message);
   }
 
+  private sendSync(conn: Connection): void {
+    this.phoneRelay.flush();
+    conn.send({ type: "board.checkpoint", reason: "sync", strokes: this.board.snapshot() });
+  }
+
+  private relayToPhones(chunk: StrokeChunk): void {
+    const drawerId = this.state.round?.drawerId;
+    for (const [conn, member] of this.members) {
+      if (member.kind === "player" && member.playerId !== drawerId) {
+        conn.send({ type: "stroke.relay", chunk });
+      }
+    }
+  }
+
   private deliver(to: Audience, message: GameEventMessage): void {
+    this.phoneRelay.flush();
     if (to.kind === "all") this.broadcast(message);
     else this.playerConnections.get(to.id)?.send(message);
   }

@@ -27,7 +27,7 @@ Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación t�
 | G4  | Adivinanza avanzada (sinónimos, plurales, artículos) y ajuste de reglas       | Completa  |
 | G5  | Motion, FX y sonido                                                           | Completa  |
 | G6  | Contenido y meta (packs de palabras, resultados, gamificación)                | Completa  |
-| G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Pendiente |
+| G7  | Robustez y seguridad (moderación, fuerza bruta, carga, e2e multi-dispositivo) | Completa  |
 | G8  | Lanzamiento (despliegue del servicio realtime, documentación)                 | Pendiente |
 
 Para más adelante:

@@ -127,6 +127,74 @@ describe("servicio realtime (WebSocket real)", () => {
     for (const client of [board, drawer, back, ...phones]) client.transport.close();
   });
 
+  it("8 celulares reales juegan una partida completa con reconexiones en plena ronda", async () => {
+    const board = await connect(url);
+    board.send({ type: "room.create", settings: { rounds: 8 } });
+    const { code } = await waitFor(board, "welcome");
+    let phones = await Promise.all(Array.from({ length: 8 }, () => connect(url)));
+    phones.forEach((phone, i) => phone.send({ type: "join", code, name: `P${i}`, color: i }));
+    await waitFor(board, "room.state", (m) => m.view.players.length === 8);
+    const idOf = (phone: TestClient) => phone.last("welcome")!.playerId!;
+
+    phones[0]!.send({ type: "game.start" });
+    for (let round = 0; round < 8; round++) {
+      const choosing = await waitFor(
+        board,
+        "room.state",
+        (m) => m.view.phase === "CHOOSING" && m.view.roundsPlayed === round,
+        5_000,
+      );
+      const drawerId = choosing.view.round!.drawerId;
+      let drawer = phones.find((p) => idOf(p) === drawerId)!;
+      drawer.send({ type: "word.choose", index: 0 });
+      const drawing = await waitFor(
+        drawer,
+        "room.state",
+        (m) => m.view.phase === "DRAWING" && m.view.round?.word != null,
+      );
+      const word = drawing.view.round!.word!;
+      for (let seq = 0; seq < 10; seq++) {
+        drawer.send({
+          type: "stroke.chunk",
+          chunk: { strokeId: `r${round}`, seq, tool: "pen", color: 1, size: 2, points: [seq, seq] },
+        });
+      }
+      drawer.send({ type: "stroke.end", strokeId: `r${round}` });
+      await waitFor(board, "stroke.ended", (m) => m.strokeId === `r${round}`);
+
+      if (round === 2 || round === 5) {
+        // Se cae el socket de quien dibuja y de un adivinador; vuelven con su token.
+        const guesser = phones.find((p) => p !== drawer)!;
+        const back = await Promise.all(
+          [drawer, guesser].map(async (lost) => {
+            const { token } = lost.last("welcome")!;
+            lost.transport.close();
+            const fresh = await connect(url);
+            fresh.send({ type: "resume", code, token: token! });
+            await waitFor(fresh, "welcome");
+            return [lost, fresh] as const;
+          }),
+        );
+        phones = phones.map((p) => back.find(([lost]) => lost === p)?.[1] ?? p);
+        drawer = phones.find((p) => idOf(p) === drawerId)!;
+        // El dibujo de la ronda sigue entero para quien vuelve.
+        expect(drawer.last("board.checkpoint")!.strokes).toHaveLength(1);
+        await waitFor(board, "room.state", (m) => m.view.players.every((p) => p.connected));
+        expect(board.last("room.state")!.view.phase).toBe("DRAWING");
+      }
+
+      // Acierta alguien distinto cada ronda (el anti-spam limita 3 intentos/s por persona).
+      const solver = phones.filter((p) => p !== drawer)[round % 7]!;
+      solver.send({ type: "guess", text: word });
+      await waitFor(board, "guess.solved", () => board.all("guess.solved").length === round + 1);
+    }
+
+    const results = await waitFor(board, "room.state", (m) => m.view.phase === "RESULTS", 5_000);
+    expect(results.view.result).toMatchObject({ solvedCount: 8, roundsPlayed: 8 });
+    expect(results.view.players).toHaveLength(8);
+    for (const client of [board, ...phones]) client.transport.close();
+  });
+
   it("un cierre del servidor por expulsión es definitivo: el transporte no reconecta", async () => {
     const board = await connect(url);
     board.send({ type: "room.create" });

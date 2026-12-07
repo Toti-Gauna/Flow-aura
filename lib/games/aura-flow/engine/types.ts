@@ -7,6 +7,8 @@ import type { Word } from "../words";
 /** Una conexión de cliente, independiente del transporte (WebSocket real o memoria). */
 export interface Connection {
   readonly id: string;
+  /** Origen de la conexión para el freno de fuerza bruta (la IP); si falta, la conexión. */
+  readonly remote?: string;
   send(message: ServerMessage): void;
   close(code?: number, reason?: string): void;
 }
@@ -24,7 +26,10 @@ export interface EngineDeps {
   checkpointIntervalMs: number;
   newSeed(): Seed;
   newId(): string;
+  /** Entropía para tokens: hex aleatorio de al menos 24 caracteres. */
   newToken(): string;
+  /** Secreto con el que se firman los tokens de reconexión (HMAC-SHA256). */
+  tokenSecret: string;
   newRoomCode(): string;
   /**
    * Fin de una partida (resultado autoritativo). Punto de integración con el motor de

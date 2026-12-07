@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { DEFAULT_TIMINGS } from "@/lib/games/aura-flow/constants";
+import type { Room } from "@/lib/games/aura-flow/engine/room";
 import type { GameReport } from "@/lib/games/aura-flow/meta/events";
 import type { StrokeChunk } from "@/lib/games/aura-flow/protocol";
 import { createMemoryHub, type MemoryHub } from "@/lib/games/aura-flow/realtime/memory-transport";
@@ -94,7 +95,9 @@ describe("gateway + transporte en memoria", () => {
     await flush();
     expect(board.all("stroke.relay").map((m) => m.chunk.seq)).toEqual([0, 1]);
     expect(board.all("stroke.ended")).toHaveLength(1);
-    expect(guessers[0]!.all("stroke.relay")).toHaveLength(2);
+    // Los celulares reciben los dos lotes unidos en uno (vista previa a ~15 Hz).
+    expect(guessers[0]!.all("stroke.relay").map((m) => m.chunk.seq)).toEqual([1]);
+    expect(guessers[0]!.all("stroke.relay")[0]!.chunk.points).toHaveLength(8);
     expect(drawer.all("stroke.relay")).toHaveLength(0);
 
     guessers[0]!.send({ type: "stroke.chunk", chunk: chunk(0, "intruso") });
@@ -307,3 +310,55 @@ async function nextDrawing(room: Awaited<ReturnType<typeof setupRoom>>) {
   await flush();
   return { drawer, guessers: room.phones.filter((p) => p !== drawer) };
 }
+
+describe("estabilidad", () => {
+  it("20 rondas con entradas y salidas: la memoria de la sala no crece", async () => {
+    const room = await setupRoom(3);
+    room.phones[0]!.send({ type: "settings.update", settings: { rounds: 20 } });
+    await flush();
+    const footprints: Room["footprint"][] = [];
+    const server = hub.gateway.getRoom(room.code)!;
+    for (let i = 0; i < 20; i++) {
+      const { drawer, guessers } = i === 0 ? await toDrawing(room) : await nextDrawing(room);
+      for (let s = 0; s < 12; s++) {
+        drawer.send({ type: "stroke.chunk", chunk: chunk(0, `r${i}-${s}`) });
+        drawer.send({ type: "stroke.end", strokeId: `r${i}-${s}` });
+      }
+      await flush();
+      expect(server.footprint.strokes).toBe(12);
+      // Alguien entra y se va en cada ronda.
+      const visitor = new TestClient(hub.connect());
+      visitor.send({ type: "join", code: room.code, name: `Visita ${i}`, color: 3 });
+      await flush();
+      visitor.send({ type: "guess", text: "visita" });
+      visitor.send({ type: "leave" });
+      await flush();
+      guessers[i % guessers.length]!.send({ type: "guess", text: drawer.view.round!.word! });
+      await flush();
+      await clock.advance(T.revealMs);
+      footprints.push(server.footprint);
+    }
+    expect(room.board.view.phase).toBe("RESULTS");
+    const last = footprints.at(-1)!;
+    // En resultados el último dibujo sigue en el tablero hasta la revancha.
+    expect(last).toMatchObject({
+      members: 4,
+      tokens: 3,
+      guessBuckets: 3,
+      strokes: 12,
+      history: 20,
+    });
+    expect(last.drawings).toBe(20);
+    // Lo que depende de la cantidad de personas quedó igual desde la primera ronda.
+    for (const footprint of footprints) {
+      expect(footprint.tokens).toBe(3);
+      expect(footprint.members).toBe(4);
+      expect(footprint.guessBuckets).toBeLessThanOrEqual(3);
+    }
+
+    // La revancha suelta los dibujos y el historial de la partida anterior.
+    room.phones[0]!.send({ type: "game.start" });
+    await flush();
+    expect(server.footprint).toMatchObject({ drawings: 0, history: 0, strokes: 0 });
+  });
+});

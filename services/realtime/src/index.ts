@@ -9,8 +9,10 @@ async function main() {
     port: config.port,
     production: config.production,
     allowedOrigins: config.allowedOrigins,
+    trustProxy: config.trustProxy,
     gateway: {
       roomIdleMs: config.roomIdleMs,
+      ...(config.tokenSecret ? { tokenSecret: config.tokenSecret } : {}),
       onGameEnded: (report) => console.info(JSON.stringify(gameSummary(report))),
     },
   });

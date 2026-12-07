@@ -23,7 +23,14 @@ import { BoardModel } from "../stroke/board-model";
 export type ClientStage = "connecting" | "entry" | "joining" | "in-room" | "ended";
 
 export type EndReason =
-  "kicked" | "left" | "room_closed" | "room_not_found" | "replaced" | "abuse" | "connection_lost";
+  | "kicked"
+  | "left"
+  | "room_closed"
+  | "room_not_found"
+  | "replaced"
+  | "abuse"
+  | "blocked"
+  | "connection_lost";
 
 export interface ClientError {
   code: ErrorCode;
@@ -438,6 +445,7 @@ export class AuraFlowClient {
       return;
     }
     if (pending === "resume") {
+      if (error.code === "too_many_attempts") return this.end("blocked");
       if (this.state.code) store.remove(storageKeys.player(this.state.code));
       if (error.code === "room_not_found") return this.end("room_not_found");
       // Token vencido (por ejemplo, la persona salió desde otro dispositivo): volver a entrar.
@@ -448,6 +456,7 @@ export class AuraFlowClient {
     if (pending === "join") {
       this.pendingProfile = null;
       if (error.code === "room_not_found") return this.end("room_not_found");
+      if (error.code === "too_many_attempts") return this.end("blocked");
       this.update({ stage: "entry", error });
       this.events.emit({ type: "error", error });
       return;

@@ -4,9 +4,11 @@ import {
   MAX_MESSAGE_BYTES,
   ROOM_IDLE_MS,
 } from "../constants";
+import { isBlockedText } from "../moderation";
 import { ClientMessageSchema, type ServerMessage, type SettingsPatch } from "../protocol";
 import { secureId, secureRoomCode, secureSeed, secureToken } from "../random";
 import type { Word } from "../words";
+import { DEFAULT_JOIN_GUARD, JoinGuard, type JoinGuardOptions } from "./join-guard";
 import { Room } from "./room";
 import { TokenBucket } from "./token-bucket";
 import { CloseCode, type Connection, type EngineDeps } from "./types";
@@ -17,6 +19,7 @@ export interface GatewayOptions extends EngineDeps {
   words?: readonly Word[];
   roomIdleMs: number;
   rateLimit: { capacity: number; refillPerSecond: number; maxViolations: number };
+  joinGuard: JoinGuardOptions;
 }
 
 export interface Session {
@@ -37,9 +40,11 @@ export function defaultGatewayOptions(overrides: Partial<GatewayOptions> = {}): 
     newSeed: secureSeed,
     newId: secureId,
     newToken: secureToken,
+    tokenSecret: secureToken(),
     newRoomCode: secureRoomCode,
     roomIdleMs: ROOM_IDLE_MS,
     rateLimit: { capacity: 120, refillPerSecond: 60, maxViolations: 200 },
+    joinGuard: DEFAULT_JOIN_GUARD,
     ...overrides,
   };
 }
@@ -52,9 +57,11 @@ export function defaultGatewayOptions(overrides: Partial<GatewayOptions> = {}): 
 export class Gateway {
   private readonly rooms = new Map<string, Room>();
   readonly options: GatewayOptions;
+  readonly joinGuard: JoinGuard;
 
   constructor(options: Partial<GatewayOptions> = {}) {
     this.options = defaultGatewayOptions(options);
+    this.joinGuard = new JoinGuard(this.options.joinGuard);
     if (this.options.words?.length === 0)
       throw new Error("Aura Flow necesita al menos una palabra");
   }
@@ -70,7 +77,8 @@ export class Gateway {
   createRoom(settings: SettingsPatch = {}): Room {
     for (let attempt = 0; attempt < 50; attempt++) {
       const code = this.options.newRoomCode();
-      if (this.rooms.has(code)) continue;
+      // Ni repetidos ni códigos que formen una mala palabra en la TV.
+      if (this.rooms.has(code) || isBlockedText(code)) continue;
       const room = new Room(code, this.options, settings);
       this.rooms.set(code, room);
       return room;
@@ -81,6 +89,7 @@ export class Gateway {
   /** Cierra salas inactivas. Devuelve cuántas cerró. */
   sweep(): number {
     const now = this.options.now();
+    this.joinGuard.sweep(now);
     let closed = 0;
     for (const [code, room] of this.rooms) {
       if (now - room.lastActivity >= this.options.roomIdleMs) {
@@ -143,14 +152,29 @@ export class Gateway {
         case "join":
         case "resume": {
           if (room) return error("already_in_room", "Esta conexión ya está en una sala");
+          const now = this.options.now();
+          const origin = conn.remote ?? conn.id;
+          const wait = this.joinGuard.retryAfter(origin, now);
+          if (wait > 0) {
+            return error(
+              "too_many_attempts",
+              `Demasiados intentos: probá de nuevo en ${Math.ceil(wait / 60_000)} min`,
+            );
+          }
           const target = this.rooms.get(message.code);
-          if (!target) return error("room_not_found", "No existe una sala con ese código");
+          if (!target) {
+            this.joinGuard.fail(origin, now);
+            return error("room_not_found", "No existe una sala con ese código");
+          }
           if (message.type === "board.attach") {
             if (target.attachBoard(conn, message.token)) room = target;
+            else this.joinGuard.fail(origin, now);
           } else if (message.type === "join") {
             if (target.join(conn, message.name, message.color)) room = target;
           } else if (target.resume(conn, message.token)) {
             room = target;
+          } else {
+            this.joinGuard.fail(origin, now);
           }
           return;
         }

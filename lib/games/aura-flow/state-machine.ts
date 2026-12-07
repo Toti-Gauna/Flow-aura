@@ -263,7 +263,16 @@ export function sanitizeName(raw: string, fallbackNumber: number): string {
     .trim()
     .slice(0, MAX_NAME_LENGTH)
     .trim();
-  return clean || `Jugador ${fallbackNumber}`;
+  // Los nombres se ven en la TV de todos: uno ofensivo se reemplaza por el genérico.
+  // También con los separadores quitados dentro de cada palabra ("F.U.C.K").
+  const squeezed = clean
+    .split(" ")
+    .map((word) => word.replace(/[^\p{L}\p{N}]+/gu, ""))
+    .join(" ");
+  if (!clean || isBlockedText(clean) || isBlockedText(squeezed)) {
+    return `Jugador ${fallbackNumber}`;
+  }
+  return clean;
 }
 
 function uniqueName(name: string, players: readonly Player[], selfId?: string): string {

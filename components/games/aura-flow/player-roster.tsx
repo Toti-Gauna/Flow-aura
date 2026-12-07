@@ -55,13 +55,14 @@ export function PlayerRoster({
                 type="button"
                 onClick={() => onSelect(player)}
                 aria-pressed={selectedId === player.id}
-                aria-label={`${player.name}: opciones`}
                 className={cn(
                   "rounded-xl p-2 transition-colors duration-(--duration-fast) hover:bg-white/5",
                   selectedId === player.id && "bg-white/8",
                 )}
               >
                 {orb}
+                {/* El nombre accesible empieza con lo que se ve (WCAG 2.5.3). */}
+                <span className="sr-only">: opciones</span>
               </button>
             ) : (
               orb

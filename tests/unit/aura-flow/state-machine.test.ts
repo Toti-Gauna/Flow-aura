@@ -523,6 +523,9 @@ describe("propiedades (fuzz)", () => {
           { type: "player.leave", playerId: anyId },
           { type: "player.kick", by: BOARD, playerId: anyId },
           { type: "player.join", playerId: `n${joined++}`, name: "Nuevo", color: rand(8) },
+          { type: "drawing.vote", playerId: anyId, round: rand(8) },
+          { type: "game.start", by: { kind: "player", id: anyId } },
+          { type: "profile.update", playerId: anyId, name: "Otro nombre", color: rand(8) },
           {
             type: "settings.update",
             by: BOARD,
@@ -558,6 +561,12 @@ describe("propiedades (fuzz)", () => {
           expect(RoomViewSchema.safeParse(board).success).toBe(true);
         }
         if (s.phase === "LOBBY" || s.phase === "RESULTS") expect(s.round).toBeNull();
+        // Historial y votos: solo rondas jugadas, votos solo en RESULTS y de jugadores reales.
+        expect(s.history.map((r) => r.index)).toEqual(s.history.map((_, i) => i));
+        if (s.phase !== "RESULTS") expect(Object.keys(s.votes)).toHaveLength(0);
+        for (const round of Object.values(s.votes)) {
+          expect(s.history.some((r) => r.index === round && r.outcome !== "voided")).toBe(true);
+        }
       }
     }
     // El fuzz solo sirve si recorre todas las fases.

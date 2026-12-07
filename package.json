@@ -23,7 +23,8 @@
     "build-storybook": "storybook build",
     "check": "pnpm lint && pnpm typecheck && pnpm words:check && pnpm test && pnpm build",
     "prepare": "husky",
-    "words:check": "tsx scripts/words-check.ts"
+    "words:check": "tsx scripts/words-check.ts",
+    "load:test": "tsx scripts/load-test.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

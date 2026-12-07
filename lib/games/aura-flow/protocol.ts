@@ -268,6 +268,7 @@ export const ErrorCodeSchema = z.enum([
   "stroke_rejected",
   "guess_blocked",
   "bad_vote",
+  "too_many_attempts",
 ]);
 
 /** Eventos de juego: disparan animaciones; el estado completo llega en `room.state`. */
@@ -327,7 +328,8 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("error"), code: ErrorCodeSchema, message: z.string() }),
   z.object({ type: z.literal("room.state"), view: RoomViewSchema }),
   z.object({ type: z.literal("room.closed"), reason: z.enum(["idle", "shutdown"]) }),
-  z.object({ type: z.literal("stroke.relay"), drawerId: IdSchema, chunk: StrokeChunkSchema }),
+  // Sin `drawerId`: la vista ya dice quién dibuja, y este mensaje viaja 30 veces por segundo.
+  z.object({ type: z.literal("stroke.relay"), chunk: StrokeChunkSchema }),
   z.object({ type: z.literal("stroke.ended"), strokeId: z.string() }),
   z.object({
     type: z.literal("board.checkpoint"),

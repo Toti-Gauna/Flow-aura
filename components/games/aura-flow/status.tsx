@@ -74,6 +74,10 @@ const ENDED_COPY: Record<EndReason, { title: string; body: string }> = {
     body: "Tu lugar en la sala sigue en la otra pestaña o dispositivo.",
   },
   abuse: { title: "Conexión cortada", body: "Se enviaron demasiados mensajes seguidos." },
+  blocked: {
+    title: "Demasiados intentos",
+    body: "Se probaron muchos códigos que no existen. Esperá unos minutos y volvé a intentar.",
+  },
   connection_lost: { title: "Se perdió la conexión", body: "Volvé a entrar para seguir jugando." },
 };
 

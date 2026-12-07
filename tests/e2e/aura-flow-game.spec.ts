@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { drawStroke, join, openPhone, openTv } from "./aura-flow-helpers";
+import { audit, drawStroke, join, openPhone, openTv } from "./aura-flow-helpers";
 
 /**
  * Una partida completa con dispositivos reales: elegir palabra, intentos con "¡Casi!",
@@ -24,7 +24,7 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
   baseURL,
 }) => {
   test.setTimeout(150_000);
-  const { tv, code } = await openTv(browser, baseURL!);
+  const { tv, code } = await openTv(browser, baseURL!, { tier: "high" });
   const ana = await openPhone(browser, baseURL!, code);
   await join(ana, "Ana", "Cian");
   const beto = await openPhone(browser, baseURL!, code);
@@ -54,6 +54,9 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
     await expect(tv.locator("[data-board-canvas=board]")).not.toHaveAttribute("data-strokes", "0");
 
     if (round === 0) {
+      await audit(tv, "TV · ronda en juego");
+      await audit(chooser, "celular · pad de dibujo");
+      await audit(guesser, "celular · adivinar");
       // La TV muestra la palabra enmascarada; nadie más que quien dibuja la ve.
       await expect(tv.getByTestId("board-word")).not.toContainText(word);
       await input.fill("dinosaurio");
@@ -99,6 +102,8 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
   await expect(tv.getByRole("button", { name: "Revancha" })).toBeVisible();
   // Victoria: celebración (3D con WebGL en el tier high, 2D si no hay WebGL).
   await expect(tv.locator("[data-celebration]")).toBeAttached();
+  await audit(tv, "TV · resultados");
+  await audit(ana, "celular · resultados");
 
   // Timelapse del mejor dibujo, voto desde el celular y momentos de la partida.
   await expect(tv.locator("[data-timelapse]")).toBeAttached();
