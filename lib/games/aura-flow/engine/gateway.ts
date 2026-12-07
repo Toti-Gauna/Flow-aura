@@ -6,12 +6,15 @@ import {
 } from "../constants";
 import { ClientMessageSchema, type ServerMessage, type SettingsPatch } from "../protocol";
 import { secureId, secureRoomCode, secureSeed, secureToken } from "../random";
-import { STARTER_WORDS_ES_AR } from "../words";
+import type { Word } from "../words";
 import { Room } from "./room";
 import { TokenBucket } from "./token-bucket";
 import { CloseCode, type Connection, type EngineDeps } from "./types";
+import { wordsForSettings } from "../words/packs";
 
 export interface GatewayOptions extends EngineDeps {
+  /** Lista fija de palabras para todas las salas (tests y Storybook). */
+  words?: readonly Word[];
   roomIdleMs: number;
   rateLimit: { capacity: number; refillPerSecond: number; maxViolations: number };
 }
@@ -28,7 +31,7 @@ export function defaultGatewayOptions(overrides: Partial<GatewayOptions> = {}): 
     now: () => Date.now(),
     setTimer: (callback, ms) => setTimeout(callback, ms),
     clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-    words: STARTER_WORDS_ES_AR,
+    wordsFor: overrides.words ? () => overrides.words! : wordsForSettings,
     timings: DEFAULT_TIMINGS,
     checkpointIntervalMs: CHECKPOINT_INTERVAL_MS,
     newSeed: secureSeed,
@@ -52,7 +55,8 @@ export class Gateway {
 
   constructor(options: Partial<GatewayOptions> = {}) {
     this.options = defaultGatewayOptions(options);
-    if (this.options.words.length === 0) throw new Error("Aura Flow necesita al menos una palabra");
+    if (this.options.words?.length === 0)
+      throw new Error("Aura Flow necesita al menos una palabra");
   }
 
   get roomCount(): number {

@@ -9,6 +9,8 @@ export interface Word {
   difficulty: Difficulty;
   /** Otras formas que cuentan como acierto (regionalismos, sinónimos). */
   synonyms?: readonly string[];
+  /** Alcohol, armas, violencia, muerte: nunca en partidas Kids. */
+  sensitive?: boolean;
 }
 
 /**
@@ -57,5 +59,3 @@ export function pickReplacement(
   );
   return [options[0] ?? current, next];
 }
-
-export { STARTER_WORDS_ES_AR } from "./starter-es-ar";

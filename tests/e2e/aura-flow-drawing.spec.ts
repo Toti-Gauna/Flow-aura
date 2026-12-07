@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { join, openPhone, openTv } from "./aura-flow-helpers";
+import { drawStroke, join, openPhone, openTv } from "./aura-flow-helpers";
 
 /**
  * Motor de dibujo con dispositivos reales: quien dibuja traza en su celular y la TV (y quien
@@ -45,16 +45,6 @@ function latencies(drawer: Sample[], tv: Sample[]): number[] {
 function percentile(values: number[], p: number): number {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)]!;
-}
-
-async function drawStroke(page: Page, pad: Locator, path: [number, number][]): Promise<void> {
-  const box = (await pad.boundingBox())!;
-  const at = ([x, y]: [number, number]) => [box.x + x * box.width, box.y + y * box.height] as const;
-  const [first, ...rest] = path;
-  await page.mouse.move(...at(first!));
-  await page.mouse.down();
-  for (const point of rest) await page.mouse.move(...at(point), { steps: 12 });
-  await page.mouse.up();
 }
 
 const count = async (canvas: Locator, attribute: "data-points" | "data-strokes") =>

@@ -44,9 +44,14 @@ export default function AuraFlowPage() {
             </span>
           </Link>
         </nav>
-        <Link href="/" className={buttonStyles({ variant: "ghost" })}>
-          Volver a Flow Aura
-        </Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/games/aura-flow/gallery" className={buttonStyles({ variant: "secondary" })}>
+            Galería de dibujos
+          </Link>
+          <Link href="/" className={buttonStyles({ variant: "ghost" })}>
+            Volver a Flow Aura
+          </Link>
+        </div>
       </main>
     </div>
   );

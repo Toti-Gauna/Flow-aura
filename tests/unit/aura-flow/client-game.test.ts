@@ -37,9 +37,9 @@ afterEach(() => {
   hub.dispose();
 });
 
-function open(intent: Intent) {
+function open(intent: Intent, transport = hub.connect()) {
   const client = new AuraFlowClient({
-    transport: hub.connect(),
+    transport,
     store: createMemoryStore(),
     intent,
     now: () => clock.now,
@@ -142,5 +142,53 @@ describe("ronda de adivinanza", () => {
     await clock.advance(DEFAULT_TIMINGS.revealMs);
     expect(tv.getState().view!.round!.index).toBe(1);
     expect(tv.getState().feed).toHaveLength(0);
+  });
+});
+
+describe("resultados en el cliente", () => {
+  it("pide cada dibujo una sola vez, vota y los olvida al revanchar", async () => {
+    const tv = open({ kind: "board" });
+    await flush();
+    const code = tv.getState().code!;
+    const sent: string[] = [];
+    const spy = hub.connect();
+    const send = spy.send.bind(spy);
+    spy.send = (message) => {
+      sent.push(message.type);
+      return send(message);
+    };
+    const phones: AuraFlowClient[] = [];
+    for (const name of ["Ana", "Beto"]) {
+      const phone = open({ kind: "player", code }, phones.length === 0 ? spy : undefined);
+      await flush();
+      phone.join({ name, color: 1 });
+      await flush();
+      phones.push(phone);
+    }
+    tv.updateSettings({ rounds: 2 });
+    tv.startGame();
+    await flush();
+    for (let i = 0; i < 2; i++) {
+      await clock.advance(DEFAULT_TIMINGS.roundIntroMs);
+      const drawerId = tv.getState().view!.round!.drawerId;
+      const drawer = phones.find((p) => p.getState().playerId === drawerId)!;
+      drawer.send({ type: "word.choose", index: 0 });
+      await flush();
+      await clock.advance(120_000);
+      await clock.advance(DEFAULT_TIMINGS.revealMs);
+    }
+    const phone = phones[0]!;
+    expect(phone.getState().view!.phase).toBe("RESULTS");
+    phone.requestDrawing(0);
+    phone.requestDrawing(0);
+    expect(phone.vote(1)).toBe(true);
+    await flush();
+    expect(sent.filter((type) => type === "drawing.get")).toHaveLength(1);
+    expect(phone.getState().drawings[0]).toEqual([]);
+    expect(phone.getState().view!.yourVote).toBe(1);
+
+    tv.startGame();
+    await flush();
+    expect(phone.getState().drawings).toEqual({});
   });
 });

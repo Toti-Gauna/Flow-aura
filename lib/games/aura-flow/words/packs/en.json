@@ -1,0 +1,4688 @@
+{
+  "id": "en",
+  "idioma": "en",
+  "nombre": "Base",
+  "kids": false,
+  "palabras": [
+    {
+      "id": "en:cat",
+      "texto": "cat",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": ["kitty"],
+      "sensible": false
+    },
+    {
+      "id": "en:dog",
+      "texto": "dog",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": ["puppy"],
+      "sensible": false
+    },
+    {
+      "id": "en:fish",
+      "texto": "fish",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cow",
+      "texto": "cow",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:horse",
+      "texto": "horse",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:duck",
+      "texto": "duck",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:chicken",
+      "texto": "chicken",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": ["hen"],
+      "sensible": false
+    },
+    {
+      "id": "en:pig",
+      "texto": "pig",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sheep",
+      "texto": "sheep",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mouse",
+      "texto": "mouse",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rabbit",
+      "texto": "rabbit",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": ["bunny"],
+      "sensible": false
+    },
+    {
+      "id": "en:bird",
+      "texto": "bird",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:butterfly",
+      "texto": "butterfly",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:spider",
+      "texto": "spider",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bee",
+      "texto": "bee",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:frog",
+      "texto": "frog",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:turtle",
+      "texto": "turtle",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lion",
+      "texto": "lion",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:elephant",
+      "texto": "elephant",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:monkey",
+      "texto": "monkey",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bear",
+      "texto": "bear",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:snake",
+      "texto": "snake",
+      "categoria": "animals",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:penguin",
+      "texto": "penguin",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dolphin",
+      "texto": "dolphin",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:whale",
+      "texto": "whale",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:shark",
+      "texto": "shark",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:crocodile",
+      "texto": "crocodile",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": ["alligator"],
+      "sensible": false
+    },
+    {
+      "id": "en:owl",
+      "texto": "owl",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:parrot",
+      "texto": "parrot",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:octopus",
+      "texto": "octopus",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bat",
+      "texto": "bat",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:kangaroo",
+      "texto": "kangaroo",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:zebra",
+      "texto": "zebra",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:camel",
+      "texto": "camel",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:giraffe",
+      "texto": "giraffe",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:flamingo",
+      "texto": "flamingo",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:squirrel",
+      "texto": "squirrel",
+      "categoria": "animals",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:platypus",
+      "texto": "platypus",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:chameleon",
+      "texto": "chameleon",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:seahorse",
+      "texto": "seahorse",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:jellyfish",
+      "texto": "jellyfish",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:firefly",
+      "texto": "firefly",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:peacock",
+      "texto": "peacock",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hedgehog",
+      "texto": "hedgehog",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:armadillo",
+      "texto": "armadillo",
+      "categoria": "animals",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bread",
+      "texto": "bread",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cheese",
+      "texto": "cheese",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:egg",
+      "texto": "egg",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:milk",
+      "texto": "milk",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:apple",
+      "texto": "apple",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:banana",
+      "texto": "banana",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:orange",
+      "texto": "orange",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:grapes",
+      "texto": "grapes",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:strawberry",
+      "texto": "strawberry",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:watermelon",
+      "texto": "watermelon",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lemon",
+      "texto": "lemon",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tomato",
+      "texto": "tomato",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:carrot",
+      "texto": "carrot",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pizza",
+      "texto": "pizza",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:ice-cream",
+      "texto": "ice cream",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cake",
+      "texto": "cake",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cookie",
+      "texto": "cookie",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": ["biscuit"],
+      "sensible": false
+    },
+    {
+      "id": "en:soup",
+      "texto": "soup",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:burger",
+      "texto": "burger",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": ["hamburger"],
+      "sensible": false
+    },
+    {
+      "id": "en:salad",
+      "texto": "salad",
+      "categoria": "food",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pancake",
+      "texto": "pancake",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:popcorn",
+      "texto": "popcorn",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sandwich",
+      "texto": "sandwich",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hot-dog",
+      "texto": "hot dog",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pineapple",
+      "texto": "pineapple",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:peach",
+      "texto": "peach",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cherry",
+      "texto": "cherry",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:avocado",
+      "texto": "avocado",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:corn",
+      "texto": "corn",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sushi",
+      "texto": "sushi",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:donut",
+      "texto": "donut",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": ["doughnut"],
+      "sensible": false
+    },
+    {
+      "id": "en:taco",
+      "texto": "taco",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:noodles",
+      "texto": "noodles",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:french-fries",
+      "texto": "french fries",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": ["fries", "chips"],
+      "sensible": false
+    },
+    {
+      "id": "en:cupcake",
+      "texto": "cupcake",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pretzel",
+      "texto": "pretzel",
+      "categoria": "food",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lasagna",
+      "texto": "lasagna",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:burrito",
+      "texto": "burrito",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:smoothie",
+      "texto": "smoothie",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:omelette",
+      "texto": "omelette",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": ["omelet"],
+      "sensible": false
+    },
+    {
+      "id": "en:meatball",
+      "texto": "meatball",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:gingerbread-man",
+      "texto": "gingerbread man",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fortune-cookie",
+      "texto": "fortune cookie",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:corn-dog",
+      "texto": "corn dog",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:birthday-cake",
+      "texto": "birthday cake",
+      "categoria": "food",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:table",
+      "texto": "table",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:chair",
+      "texto": "chair",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bed",
+      "texto": "bed",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:door",
+      "texto": "door",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:window",
+      "texto": "window",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lamp",
+      "texto": "lamp",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:clock",
+      "texto": "clock",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:key",
+      "texto": "key",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cup",
+      "texto": "cup",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": ["mug"],
+      "sensible": false
+    },
+    {
+      "id": "en:glass",
+      "texto": "glass",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:plate",
+      "texto": "plate",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:spoon",
+      "texto": "spoon",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fork",
+      "texto": "fork",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:knife",
+      "texto": "knife",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pan",
+      "texto": "pan",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fridge",
+      "texto": "fridge",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": ["refrigerator"],
+      "sensible": false
+    },
+    {
+      "id": "en:tv",
+      "texto": "tv",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": ["television"],
+      "sensible": false
+    },
+    {
+      "id": "en:pillow",
+      "texto": "pillow",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:blanket",
+      "texto": "blanket",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:towel",
+      "texto": "towel",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:soap",
+      "texto": "soap",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:comb",
+      "texto": "comb",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mirror",
+      "texto": "mirror",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:broom",
+      "texto": "broom",
+      "categoria": "home",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:washing-machine",
+      "texto": "washing machine",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:microwave",
+      "texto": "microwave",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:blender",
+      "texto": "blender",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:toaster",
+      "texto": "toaster",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:vacuum-cleaner",
+      "texto": "vacuum cleaner",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": ["vacuum"],
+      "sensible": false
+    },
+    {
+      "id": "en:fan",
+      "texto": "fan",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:iron",
+      "texto": "iron",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hanger",
+      "texto": "hanger",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:shower",
+      "texto": "shower",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bathtub",
+      "texto": "bathtub",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": ["bath"],
+      "sensible": false
+    },
+    {
+      "id": "en:toilet",
+      "texto": "toilet",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:faucet",
+      "texto": "faucet",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": ["tap"],
+      "sensible": false
+    },
+    {
+      "id": "en:curtain",
+      "texto": "curtain",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:carpet",
+      "texto": "carpet",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": ["rug"],
+      "sensible": false
+    },
+    {
+      "id": "en:ladder",
+      "texto": "ladder",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:flowerpot",
+      "texto": "flowerpot",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:teapot",
+      "texto": "teapot",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:flashlight",
+      "texto": "flashlight",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": ["torch"],
+      "sensible": false
+    },
+    {
+      "id": "en:padlock",
+      "texto": "padlock",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:toothbrush",
+      "texto": "toothbrush",
+      "categoria": "home",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rolling-pin",
+      "texto": "rolling pin",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fire-extinguisher",
+      "texto": "fire extinguisher",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:doorbell",
+      "texto": "doorbell",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:doormat",
+      "texto": "doormat",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wardrobe",
+      "texto": "wardrobe",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": ["closet"],
+      "sensible": false
+    },
+    {
+      "id": "en:fireplace",
+      "texto": "fireplace",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:remote-control",
+      "texto": "remote control",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:alarm-clock",
+      "texto": "alarm clock",
+      "categoria": "home",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:house",
+      "texto": "house",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": ["home"],
+      "sensible": false
+    },
+    {
+      "id": "en:school",
+      "texto": "school",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hospital",
+      "texto": "hospital",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:beach",
+      "texto": "beach",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:park",
+      "texto": "park",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:church",
+      "texto": "church",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:castle",
+      "texto": "castle",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bridge",
+      "texto": "bridge",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:farm",
+      "texto": "farm",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:zoo",
+      "texto": "zoo",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cinema",
+      "texto": "cinema",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": ["movie theater"],
+      "sensible": false
+    },
+    {
+      "id": "en:bakery",
+      "texto": "bakery",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bank",
+      "texto": "bank",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:library",
+      "texto": "library",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:museum",
+      "texto": "museum",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:stadium",
+      "texto": "stadium",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:airport",
+      "texto": "airport",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:city",
+      "texto": "city",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:street",
+      "texto": "street",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tower",
+      "texto": "tower",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tent",
+      "texto": "tent",
+      "categoria": "places",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lighthouse",
+      "texto": "lighthouse",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:supermarket",
+      "texto": "supermarket",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pharmacy",
+      "texto": "pharmacy",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:gym",
+      "texto": "gym",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:circus",
+      "texto": "circus",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:theater",
+      "texto": "theater",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": ["theatre"],
+      "sensible": false
+    },
+    {
+      "id": "en:restaurant",
+      "texto": "restaurant",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hotel",
+      "texto": "hotel",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pyramid",
+      "texto": "pyramid",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:maze",
+      "texto": "maze",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": ["labyrinth"],
+      "sensible": false
+    },
+    {
+      "id": "en:gas-station",
+      "texto": "gas station",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": ["petrol station"],
+      "sensible": false
+    },
+    {
+      "id": "en:balcony",
+      "texto": "balcony",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:basement",
+      "texto": "basement",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:attic",
+      "texto": "attic",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:highway",
+      "texto": "highway",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": ["motorway"],
+      "sensible": false
+    },
+    {
+      "id": "en:mall",
+      "texto": "mall",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": ["shopping mall"],
+      "sensible": false
+    },
+    {
+      "id": "en:factory",
+      "texto": "factory",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:office",
+      "texto": "office",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:laboratory",
+      "texto": "laboratory",
+      "categoria": "places",
+      "dificultad": 2,
+      "sinonimos": ["lab"],
+      "sensible": false
+    },
+    {
+      "id": "en:skyscraper",
+      "texto": "skyscraper",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:observatory",
+      "texto": "observatory",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:aquarium",
+      "texto": "aquarium",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cathedral",
+      "texto": "cathedral",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:igloo",
+      "texto": "igloo",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:windmill",
+      "texto": "windmill",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pier",
+      "texto": "pier",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:campsite",
+      "texto": "campsite",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:treehouse",
+      "texto": "treehouse",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:roundabout",
+      "texto": "roundabout",
+      "categoria": "places",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:soccer",
+      "texto": "soccer",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": ["football"],
+      "sensible": false
+    },
+    {
+      "id": "en:ball",
+      "texto": "ball",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:goal",
+      "texto": "goal",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tennis",
+      "texto": "tennis",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:basketball",
+      "texto": "basketball",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:swimming",
+      "texto": "swimming",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:medal",
+      "texto": "medal",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:trophy",
+      "texto": "trophy",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:racket",
+      "texto": "racket",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pool",
+      "texto": "pool",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": ["swimming pool"],
+      "sensible": false
+    },
+    {
+      "id": "en:skateboard",
+      "texto": "skateboard",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:skates",
+      "texto": "skates",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:ski",
+      "texto": "ski",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": ["skiing"],
+      "sensible": false
+    },
+    {
+      "id": "en:surfing",
+      "texto": "surfing",
+      "categoria": "sports",
+      "dificultad": 1,
+      "sinonimos": ["surf"],
+      "sensible": false
+    },
+    {
+      "id": "en:volleyball",
+      "texto": "volleyball",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rugby",
+      "texto": "rugby",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hockey",
+      "texto": "hockey",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:golf",
+      "texto": "golf",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:boxing",
+      "texto": "boxing",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": true
+    },
+    {
+      "id": "en:karate",
+      "texto": "karate",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:gymnastics",
+      "texto": "gymnastics",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:chess",
+      "texto": "chess",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:ping-pong",
+      "texto": "ping pong",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": ["table tennis"],
+      "sensible": false
+    },
+    {
+      "id": "en:referee",
+      "texto": "referee",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:goalkeeper",
+      "texto": "goalkeeper",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:helmet",
+      "texto": "helmet",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rowing",
+      "texto": "rowing",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:climbing",
+      "texto": "climbing",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:marathon",
+      "texto": "marathon",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:weights",
+      "texto": "weights",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": ["dumbbells"],
+      "sensible": false
+    },
+    {
+      "id": "en:podium",
+      "texto": "podium",
+      "categoria": "sports",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fencing",
+      "texto": "fencing",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:javelin",
+      "texto": "javelin",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pole-vault",
+      "texto": "pole vault",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:triathlon",
+      "texto": "triathlon",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wrestling",
+      "texto": "wrestling",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:skydiving",
+      "texto": "skydiving",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:archery",
+      "texto": "archery",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:penalty-kick",
+      "texto": "penalty kick",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": ["penalty"],
+      "sensible": false
+    },
+    {
+      "id": "en:red-card",
+      "texto": "red card",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:figure-skating",
+      "texto": "figure skating",
+      "categoria": "sports",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:doctor",
+      "texto": "doctor",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:teacher",
+      "texto": "teacher",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:firefighter",
+      "texto": "firefighter",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": ["fireman"],
+      "sensible": false
+    },
+    {
+      "id": "en:police-officer",
+      "texto": "police officer",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": ["policeman", "cop"],
+      "sensible": false
+    },
+    {
+      "id": "en:chef",
+      "texto": "chef",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:clown",
+      "texto": "clown",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:painter",
+      "texto": "painter",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mailman",
+      "texto": "mailman",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": ["postman", "mail carrier"],
+      "sensible": false
+    },
+    {
+      "id": "en:dentist",
+      "texto": "dentist",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:nurse",
+      "texto": "nurse",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pilot",
+      "texto": "pilot",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:farmer",
+      "texto": "farmer",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:baker",
+      "texto": "baker",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:king",
+      "texto": "king",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:queen",
+      "texto": "queen",
+      "categoria": "jobs",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:astronaut",
+      "texto": "astronaut",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:carpenter",
+      "texto": "carpenter",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:plumber",
+      "texto": "plumber",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:electrician",
+      "texto": "electrician",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mechanic",
+      "texto": "mechanic",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:vet",
+      "texto": "vet",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": ["veterinarian"],
+      "sensible": false
+    },
+    {
+      "id": "en:hairdresser",
+      "texto": "hairdresser",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": ["barber"],
+      "sensible": false
+    },
+    {
+      "id": "en:photographer",
+      "texto": "photographer",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:journalist",
+      "texto": "journalist",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": ["reporter"],
+      "sensible": false
+    },
+    {
+      "id": "en:scientist",
+      "texto": "scientist",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:architect",
+      "texto": "architect",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lawyer",
+      "texto": "lawyer",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:gardener",
+      "texto": "gardener",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fisherman",
+      "texto": "fisherman",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:waiter",
+      "texto": "waiter",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": ["waitress"],
+      "sensible": false
+    },
+    {
+      "id": "en:builder",
+      "texto": "builder",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tailor",
+      "texto": "tailor",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dancer",
+      "texto": "dancer",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:singer",
+      "texto": "singer",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:musician",
+      "texto": "musician",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lifeguard",
+      "texto": "lifeguard",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:detective",
+      "texto": "detective",
+      "categoria": "jobs",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:juggler",
+      "texto": "juggler",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:judge",
+      "texto": "judge",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sculptor",
+      "texto": "sculptor",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:locksmith",
+      "texto": "locksmith",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:beekeeper",
+      "texto": "beekeeper",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:archaeologist",
+      "texto": "archaeologist",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:surgeon",
+      "texto": "surgeon",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:programmer",
+      "texto": "programmer",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": ["coder"],
+      "sensible": false
+    },
+    {
+      "id": "en:ventriloquist",
+      "texto": "ventriloquist",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:acrobat",
+      "texto": "acrobat",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lumberjack",
+      "texto": "lumberjack",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:weather-forecaster",
+      "texto": "weather forecaster",
+      "categoria": "jobs",
+      "dificultad": 3,
+      "sinonimos": ["meteorologist"],
+      "sensible": false
+    },
+    {
+      "id": "en:sun",
+      "texto": "sun",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:moon",
+      "texto": "moon",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:star",
+      "texto": "star",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cloud",
+      "texto": "cloud",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rain",
+      "texto": "rain",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:snow",
+      "texto": "snow",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tree",
+      "texto": "tree",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:flower",
+      "texto": "flower",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:leaf",
+      "texto": "leaf",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mountain",
+      "texto": "mountain",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:river",
+      "texto": "river",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sea",
+      "texto": "sea",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": ["ocean"],
+      "sensible": false
+    },
+    {
+      "id": "en:lake",
+      "texto": "lake",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:island",
+      "texto": "island",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wind",
+      "texto": "wind",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fire",
+      "texto": "fire",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rock",
+      "texto": "rock",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": ["stone"],
+      "sensible": false
+    },
+    {
+      "id": "en:sand",
+      "texto": "sand",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wave",
+      "texto": "wave",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lightning",
+      "texto": "lightning",
+      "categoria": "nature",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:volcano",
+      "texto": "volcano",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cactus",
+      "texto": "cactus",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mushroom",
+      "texto": "mushroom",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:waterfall",
+      "texto": "waterfall",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:desert",
+      "texto": "desert",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:forest",
+      "texto": "forest",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": ["woods"],
+      "sensible": false
+    },
+    {
+      "id": "en:jungle",
+      "texto": "jungle",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cave",
+      "texto": "cave",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:storm",
+      "texto": "storm",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fog",
+      "texto": "fog",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hail",
+      "texto": "hail",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:palm-tree",
+      "texto": "palm tree",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sunflower",
+      "texto": "sunflower",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:rose",
+      "texto": "rose",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:clover",
+      "texto": "clover",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:grass",
+      "texto": "grass",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:seed",
+      "texto": "seed",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:puddle",
+      "texto": "puddle",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:iceberg",
+      "texto": "iceberg",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:comet",
+      "texto": "comet",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:nest",
+      "texto": "nest",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:spider-web",
+      "texto": "spider web",
+      "categoria": "nature",
+      "dificultad": 2,
+      "sinonimos": ["cobweb"],
+      "sensible": false
+    },
+    {
+      "id": "en:eclipse",
+      "texto": "eclipse",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:glacier",
+      "texto": "glacier",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:earthquake",
+      "texto": "earthquake",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tornado",
+      "texto": "tornado",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hurricane",
+      "texto": "hurricane",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:northern-lights",
+      "texto": "northern lights",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": ["aurora"],
+      "sensible": false
+    },
+    {
+      "id": "en:rainbow",
+      "texto": "rainbow",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:geyser",
+      "texto": "geyser",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:oasis",
+      "texto": "oasis",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cliff",
+      "texto": "cliff",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sunset",
+      "texto": "sunset",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sunrise",
+      "texto": "sunrise",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dew",
+      "texto": "dew",
+      "categoria": "nature",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:car",
+      "texto": "car",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bus",
+      "texto": "bus",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:train",
+      "texto": "train",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:plane",
+      "texto": "plane",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["airplane", "aeroplane"],
+      "sensible": false
+    },
+    {
+      "id": "en:boat",
+      "texto": "boat",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["ship"],
+      "sensible": false
+    },
+    {
+      "id": "en:bike",
+      "texto": "bike",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["bicycle"],
+      "sensible": false
+    },
+    {
+      "id": "en:motorcycle",
+      "texto": "motorcycle",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["motorbike"],
+      "sensible": false
+    },
+    {
+      "id": "en:truck",
+      "texto": "truck",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["lorry"],
+      "sensible": false
+    },
+    {
+      "id": "en:taxi",
+      "texto": "taxi",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["cab"],
+      "sensible": false
+    },
+    {
+      "id": "en:rocket",
+      "texto": "rocket",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:subway",
+      "texto": "subway",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": ["underground", "metro"],
+      "sensible": false
+    },
+    {
+      "id": "en:tractor",
+      "texto": "tractor",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:ambulance",
+      "texto": "ambulance",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wheel",
+      "texto": "wheel",
+      "categoria": "transport",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:helicopter",
+      "texto": "helicopter",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:submarine",
+      "texto": "submarine",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sailboat",
+      "texto": "sailboat",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:speedboat",
+      "texto": "speedboat",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:van",
+      "texto": "van",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:scooter",
+      "texto": "scooter",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sled",
+      "texto": "sled",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": ["sleigh"],
+      "sensible": false
+    },
+    {
+      "id": "en:hot-air-balloon",
+      "texto": "hot air balloon",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:police-car",
+      "texto": "police car",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tram",
+      "texto": "tram",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": ["streetcar"],
+      "sensible": false
+    },
+    {
+      "id": "en:canoe",
+      "texto": "canoe",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": ["kayak"],
+      "sensible": false
+    },
+    {
+      "id": "en:raft",
+      "texto": "raft",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:crane",
+      "texto": "crane",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:camper",
+      "texto": "camper",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": ["motorhome"],
+      "sensible": false
+    },
+    {
+      "id": "en:traffic-light",
+      "texto": "traffic light",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:steering-wheel",
+      "texto": "steering wheel",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:anchor",
+      "texto": "anchor",
+      "categoria": "transport",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cable-car",
+      "texto": "cable car",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:blimp",
+      "texto": "blimp",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": ["airship"],
+      "sensible": false
+    },
+    {
+      "id": "en:space-shuttle",
+      "texto": "space shuttle",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:parachute",
+      "texto": "parachute",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:seat-belt",
+      "texto": "seat belt",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:bullet-train",
+      "texto": "bullet train",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:lifeboat",
+      "texto": "lifeboat",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:shopping-cart",
+      "texto": "shopping cart",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": ["trolley"],
+      "sensible": false
+    },
+    {
+      "id": "en:escalator",
+      "texto": "escalator",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:paper-plane",
+      "texto": "paper plane",
+      "categoria": "transport",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:birthday",
+      "texto": "birthday",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:party",
+      "texto": "party",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:picnic",
+      "texto": "picnic",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:guitar",
+      "texto": "guitar",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:drum",
+      "texto": "drum",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:piano",
+      "texto": "piano",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:violin",
+      "texto": "violin",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:camera",
+      "texto": "camera",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:gift",
+      "texto": "gift",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": ["present"],
+      "sensible": false
+    },
+    {
+      "id": "en:balloon",
+      "texto": "balloon",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:candle",
+      "texto": "candle",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:crown",
+      "texto": "crown",
+      "categoria": "culture",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fireworks",
+      "texto": "fireworks",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:carnival",
+      "texto": "carnival",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:parade",
+      "texto": "parade",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:barbecue",
+      "texto": "barbecue",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": ["bbq"],
+      "sensible": false
+    },
+    {
+      "id": "en:snowman",
+      "texto": "snowman",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pumpkin",
+      "texto": "pumpkin",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:jack-o-lantern",
+      "texto": "jack o lantern",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:christmas-tree",
+      "texto": "christmas tree",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:easter-egg",
+      "texto": "easter egg",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:kite",
+      "texto": "kite",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:trumpet",
+      "texto": "trumpet",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:harp",
+      "texto": "harp",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:karaoke",
+      "texto": "karaoke",
+      "categoria": "culture",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:halloween",
+      "texto": "halloween",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:thanksgiving",
+      "texto": "thanksgiving",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:costume-party",
+      "texto": "costume party",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:treasure-hunt",
+      "texto": "treasure hunt",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sandcastle",
+      "texto": "sandcastle",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tooth-fairy",
+      "texto": "tooth fairy",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:road-trip",
+      "texto": "road trip",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:campfire",
+      "texto": "campfire",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:marching-band",
+      "texto": "marching band",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:talent-show",
+      "texto": "talent show",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:prom",
+      "texto": "prom",
+      "categoria": "culture",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:movie",
+      "texto": "movie",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": ["film"],
+      "sensible": false
+    },
+    {
+      "id": "en:actor",
+      "texto": "actor",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": ["actress"],
+      "sensible": false
+    },
+    {
+      "id": "en:ghost",
+      "texto": "ghost",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:robot",
+      "texto": "robot",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:pirate",
+      "texto": "pirate",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dragon",
+      "texto": "dragon",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:princess",
+      "texto": "princess",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:superhero",
+      "texto": "superhero",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:vampire",
+      "texto": "vampire",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:zombie",
+      "texto": "zombie",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:witch",
+      "texto": "witch",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wizard",
+      "texto": "wizard",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:monster",
+      "texto": "monster",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:alien",
+      "texto": "alien",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mermaid",
+      "texto": "mermaid",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fairy",
+      "texto": "fairy",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:unicorn",
+      "texto": "unicorn",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:treasure",
+      "texto": "treasure",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sword",
+      "texto": "sword",
+      "categoria": "movies & series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:director",
+      "texto": "director",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:clapperboard",
+      "texto": "clapperboard",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:red-carpet",
+      "texto": "red carpet",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:premiere",
+      "texto": "premiere",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:villain",
+      "texto": "villain",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:mummy",
+      "texto": "mummy",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:werewolf",
+      "texto": "werewolf",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:ninja",
+      "texto": "ninja",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:knight",
+      "texto": "knight",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cape",
+      "texto": "cape",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:magic-wand",
+      "texto": "magic wand",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:spaceship",
+      "texto": "spaceship",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cowboy",
+      "texto": "cowboy",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sheriff",
+      "texto": "sheriff",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:treasure-map",
+      "texto": "treasure map",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:chest",
+      "texto": "chest",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:car-chase",
+      "texto": "car chase",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:explosion",
+      "texto": "explosion",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:stunt-double",
+      "texto": "stunt double",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:haunted-house",
+      "texto": "haunted house",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:popcorn-bucket",
+      "texto": "popcorn bucket",
+      "categoria": "movies & series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:special-effects",
+      "texto": "special effects",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:slow-motion",
+      "texto": "slow motion",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:trailer",
+      "texto": "trailer",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:spoiler",
+      "texto": "spoiler",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:binge-watching",
+      "texto": "binge watching",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:season-finale",
+      "texto": "season finale",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:subtitles",
+      "texto": "subtitles",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dubbing",
+      "texto": "dubbing",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:soundtrack",
+      "texto": "soundtrack",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:happy-ending",
+      "texto": "happy ending",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:time-travel",
+      "texto": "time travel",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:parallel-universe",
+      "texto": "parallel universe",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:invisibility",
+      "texto": "invisibility",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:teleportation",
+      "texto": "teleportation",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:clone",
+      "texto": "clone",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:blooper",
+      "texto": "blooper",
+      "categoria": "movies & series",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:run",
+      "texto": "run",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:jump",
+      "texto": "jump",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sleep",
+      "texto": "sleep",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:eat",
+      "texto": "eat",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:swim",
+      "texto": "swim",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dance",
+      "texto": "dance",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sing",
+      "texto": "sing",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:read",
+      "texto": "read",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:write",
+      "texto": "write",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cry",
+      "texto": "cry",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:laugh",
+      "texto": "laugh",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:walk",
+      "texto": "walk",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fly",
+      "texto": "fly",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:go-fishing",
+      "texto": "go fishing",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cook",
+      "texto": "cook",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:paint",
+      "texto": "paint",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:clap",
+      "texto": "clap",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hug",
+      "texto": "hug",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wave-hello",
+      "texto": "wave hello",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:push",
+      "texto": "push",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:kick",
+      "texto": "kick",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wash",
+      "texto": "wash",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:drink",
+      "texto": "drink",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:play",
+      "texto": "play",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:draw",
+      "texto": "draw",
+      "categoria": "actions",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sneeze",
+      "texto": "sneeze",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:yawn",
+      "texto": "yawn",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:snore",
+      "texto": "snore",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:whistle",
+      "texto": "whistle",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:shout",
+      "texto": "shout",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": ["yell"],
+      "sensible": false
+    },
+    {
+      "id": "en:knit",
+      "texto": "knit",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sweep",
+      "texto": "sweep",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dig",
+      "texto": "dig",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:climb",
+      "texto": "climb",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:drive",
+      "texto": "drive",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:row",
+      "texto": "row",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:meditate",
+      "texto": "meditate",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:juggle",
+      "texto": "juggle",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:take-a-photo",
+      "texto": "take a photo",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": ["take a picture"],
+      "sensible": false
+    },
+    {
+      "id": "en:catch",
+      "texto": "catch",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hide",
+      "texto": "hide",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:brush-teeth",
+      "texto": "brush teeth",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:comb-hair",
+      "texto": "comb hair",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:water-the-plants",
+      "texto": "water the plants",
+      "categoria": "actions",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:trip",
+      "texto": "trip",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": ["stumble"],
+      "sensible": false
+    },
+    {
+      "id": "en:hiccup",
+      "texto": "hiccup",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tickle",
+      "texto": "tickle",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:channel-surf",
+      "texto": "channel surf",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:nap",
+      "texto": "nap",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": ["take a nap"],
+      "sensible": false
+    },
+    {
+      "id": "en:whisper",
+      "texto": "whisper",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:wink",
+      "texto": "wink",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:queue",
+      "texto": "queue",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": ["wait in line"],
+      "sensible": false
+    },
+    {
+      "id": "en:blink",
+      "texto": "blink",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dream",
+      "texto": "dream",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:forget",
+      "texto": "forget",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:guess",
+      "texto": "guess",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:stretch",
+      "texto": "stretch",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:dive",
+      "texto": "dive",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:handstand",
+      "texto": "handstand",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hitchhike",
+      "texto": "hitchhike",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:sleepwalk",
+      "texto": "sleepwalk",
+      "categoria": "actions",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:love",
+      "texto": "love",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:cold",
+      "texto": "cold",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hot",
+      "texto": "hot",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:night",
+      "texto": "night",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:day",
+      "texto": "day",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:music",
+      "texto": "music",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:summer",
+      "texto": "summer",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:winter",
+      "texto": "winter",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:fear",
+      "texto": "fear",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:happiness",
+      "texto": "happiness",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": ["joy"],
+      "sensible": false
+    },
+    {
+      "id": "en:sadness",
+      "texto": "sadness",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:money",
+      "texto": "money",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:time",
+      "texto": "time",
+      "categoria": "ideas",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:speed",
+      "texto": "speed",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:gravity",
+      "texto": "gravity",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:silence",
+      "texto": "silence",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:hunger",
+      "texto": "hunger",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:thirst",
+      "texto": "thirst",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:surprise",
+      "texto": "surprise",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:jealousy",
+      "texto": "jealousy",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": ["envy"],
+      "sensible": false
+    },
+    {
+      "id": "en:embarrassment",
+      "texto": "embarrassment",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:tiredness",
+      "texto": "tiredness",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:danger",
+      "texto": "danger",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:luck",
+      "texto": "luck",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:secret",
+      "texto": "secret",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:idea",
+      "texto": "idea",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:memory",
+      "texto": "memory",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:echo",
+      "texto": "echo",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:shadow",
+      "texto": "shadow",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:reflection",
+      "texto": "reflection",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:balance",
+      "texto": "balance",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:freedom",
+      "texto": "freedom",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:peace",
+      "texto": "peace",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:future",
+      "texto": "future",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:past",
+      "texto": "past",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:friendship",
+      "texto": "friendship",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:teamwork",
+      "texto": "teamwork",
+      "categoria": "ideas",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:nostalgia",
+      "texto": "nostalgia",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:democracy",
+      "texto": "democracy",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:karma",
+      "texto": "karma",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:deja-vu",
+      "texto": "deja vu",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:infinity",
+      "texto": "infinity",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:energy",
+      "texto": "energy",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:electricity",
+      "texto": "electricity",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:magnetism",
+      "texto": "magnetism",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:evolution",
+      "texto": "evolution",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:internet",
+      "texto": "internet",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:password",
+      "texto": "password",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:horoscope",
+      "texto": "horoscope",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:chaos",
+      "texto": "chaos",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:irony",
+      "texto": "irony",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:patience",
+      "texto": "patience",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:procrastination",
+      "texto": "procrastination",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "en:coincidence",
+      "texto": "coincidence",
+      "categoria": "ideas",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    }
+  ]
+}

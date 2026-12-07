@@ -1,5 +1,6 @@
 import { loadConfig } from "./config";
 import { createRealtimeServer } from "./server";
+import { gameSummary } from "./telemetry";
 
 async function main() {
   const config = loadConfig();
@@ -8,7 +9,10 @@ async function main() {
     port: config.port,
     production: config.production,
     allowedOrigins: config.allowedOrigins,
-    gateway: { roomIdleMs: config.roomIdleMs },
+    gateway: {
+      roomIdleMs: config.roomIdleMs,
+      onGameEnded: (report) => console.info(JSON.stringify(gameSummary(report))),
+    },
   });
 
   const port = await server.start();

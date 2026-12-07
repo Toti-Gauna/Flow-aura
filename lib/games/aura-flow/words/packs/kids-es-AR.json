@@ -1,0 +1,4144 @@
+{
+  "id": "kids-es-AR",
+  "idioma": "es-AR",
+  "nombre": "Kids",
+  "kids": true,
+  "palabras": [
+    {
+      "id": "kids-es-ar:gato",
+      "texto": "gato",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:perro",
+      "texto": "perro",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": ["can", "pichicho"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pez",
+      "texto": "pez",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:vaca",
+      "texto": "vaca",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:caballo",
+      "texto": "caballo",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pato",
+      "texto": "pato",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gallina",
+      "texto": "gallina",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cerdo",
+      "texto": "cerdo",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": ["chancho", "puerco"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:oveja",
+      "texto": "oveja",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:raton",
+      "texto": "ratón",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:conejo",
+      "texto": "conejo",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pajaro",
+      "texto": "pájaro",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": ["ave"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mariposa",
+      "texto": "mariposa",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arana",
+      "texto": "araña",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:abeja",
+      "texto": "abeja",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hormiga",
+      "texto": "hormiga",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rana",
+      "texto": "rana",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tortuga",
+      "texto": "tortuga",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:leon",
+      "texto": "león",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tigre",
+      "texto": "tigre",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:elefante",
+      "texto": "elefante",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:jirafa",
+      "texto": "jirafa",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mono",
+      "texto": "mono",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:oso",
+      "texto": "oso",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:serpiente",
+      "texto": "serpiente",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": ["víbora"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:caracol",
+      "texto": "caracol",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pollito",
+      "texto": "pollito",
+      "categoria": "animales",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pinguino",
+      "texto": "pingüino",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:delfin",
+      "texto": "delfín",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ballena",
+      "texto": "ballena",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tiburon",
+      "texto": "tiburón",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cocodrilo",
+      "texto": "cocodrilo",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": ["caimán", "yacaré"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:buho",
+      "texto": "búho",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": ["lechuza"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:loro",
+      "texto": "loro",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": ["cotorra"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cangrejo",
+      "texto": "cangrejo",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pulpo",
+      "texto": "pulpo",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:murcielago",
+      "texto": "murciélago",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:canguro",
+      "texto": "canguro",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cebra",
+      "texto": "cebra",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:camello",
+      "texto": "camello",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:zorro",
+      "texto": "zorro",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ciervo",
+      "texto": "ciervo",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": ["venado"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gorila",
+      "texto": "gorila",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:flamenco",
+      "texto": "flamenco",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hipopotamo",
+      "texto": "hipopótamo",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rinoceronte",
+      "texto": "rinoceronte",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:dinosaurio",
+      "texto": "dinosaurio",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ardilla",
+      "texto": "ardilla",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:koala",
+      "texto": "koala",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pavo-real",
+      "texto": "pavo real",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:foca",
+      "texto": "foca",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gusano",
+      "texto": "gusano",
+      "categoria": "animales",
+      "dificultad": 2,
+      "sinonimos": ["lombriz"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pan",
+      "texto": "pan",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:queso",
+      "texto": "queso",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:huevo",
+      "texto": "huevo",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:leche",
+      "texto": "leche",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:manzana",
+      "texto": "manzana",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:banana",
+      "texto": "banana",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["plátano"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:naranja",
+      "texto": "naranja",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:uva",
+      "texto": "uva",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:frutilla",
+      "texto": "frutilla",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["fresa"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sandia",
+      "texto": "sandía",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pera",
+      "texto": "pera",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:limon",
+      "texto": "limón",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tomate",
+      "texto": "tomate",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:zanahoria",
+      "texto": "zanahoria",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:papa",
+      "texto": "papa",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["patata"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pizza",
+      "texto": "pizza",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:helado",
+      "texto": "helado",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:torta",
+      "texto": "torta",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["pastel", "tarta"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:galletita",
+      "texto": "galletita",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["galleta"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:chocolate",
+      "texto": "chocolate",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sopa",
+      "texto": "sopa",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:fideos",
+      "texto": "fideos",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["pasta", "tallarines"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hamburguesa",
+      "texto": "hamburguesa",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pollo-asado",
+      "texto": "pollo asado",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pescado-frito",
+      "texto": "pescado frito",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ensalada",
+      "texto": "ensalada",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arroz",
+      "texto": "arroz",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:empanada",
+      "texto": "empanada",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:milanesa",
+      "texto": "milanesa",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:alfajor",
+      "texto": "alfajor",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:medialuna",
+      "texto": "medialuna",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["croissant", "cuernito"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:choripan",
+      "texto": "choripán",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["chori"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pochoclo",
+      "texto": "pochoclo",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["pororó", "palomitas"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:panqueque",
+      "texto": "panqueque",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["crepe"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tostada",
+      "texto": "tostada",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sandwich",
+      "texto": "sándwich",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["sánguche", "emparedado"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pancho",
+      "texto": "pancho",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["hot dog", "perro caliente"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:anana",
+      "texto": "ananá",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["piña"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:durazno",
+      "texto": "durazno",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["melocotón"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cereza",
+      "texto": "cereza",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:palta",
+      "texto": "palta",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["aguacate"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:choclo",
+      "texto": "choclo",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["maíz", "elote"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sushi",
+      "texto": "sushi",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:flan",
+      "texto": "flan",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:churro",
+      "texto": "churro",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ravioles",
+      "texto": "ravioles",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:berenjena",
+      "texto": "berenjena",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pepino",
+      "texto": "pepino",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:huevo-frito",
+      "texto": "huevo frito",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:frutos-secos",
+      "texto": "frutos secos",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:brocoli",
+      "texto": "brócoli",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cebolla",
+      "texto": "cebolla",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ajo",
+      "texto": "ajo",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mermelada",
+      "texto": "mermelada",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:caramelo",
+      "texto": "caramelo",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mesa",
+      "texto": "mesa",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:silla",
+      "texto": "silla",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cama",
+      "texto": "cama",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:puerta",
+      "texto": "puerta",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ventana",
+      "texto": "ventana",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:lampara",
+      "texto": "lámpara",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["velador"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:reloj",
+      "texto": "reloj",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:llave",
+      "texto": "llave",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:taza",
+      "texto": "taza",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:vaso",
+      "texto": "vaso",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:plato",
+      "texto": "plato",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cuchara",
+      "texto": "cuchara",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tenedor",
+      "texto": "tenedor",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cuchillo",
+      "texto": "cuchillo",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:olla",
+      "texto": "olla",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sarten",
+      "texto": "sartén",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:heladera",
+      "texto": "heladera",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["nevera", "refrigerador"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:televisor",
+      "texto": "televisor",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["tele", "televisión"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:almohada",
+      "texto": "almohada",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:frazada",
+      "texto": "frazada",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["manta", "cobija"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:toalla",
+      "texto": "toalla",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:jabon",
+      "texto": "jabón",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:peine",
+      "texto": "peine",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:espejo",
+      "texto": "espejo",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escoba",
+      "texto": "escoba",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:balde",
+      "texto": "balde",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["cubo"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tijera",
+      "texto": "tijera",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["tijeras"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:celular",
+      "texto": "celular",
+      "categoria": "objetos del hogar",
+      "dificultad": 1,
+      "sinonimos": ["teléfono móvil"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:lavarropas",
+      "texto": "lavarropas",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["lavadora"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:microondas",
+      "texto": "microondas",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:licuadora",
+      "texto": "licuadora",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tostadora",
+      "texto": "tostadora",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:aspiradora",
+      "texto": "aspiradora",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ventilador",
+      "texto": "ventilador",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:plancha",
+      "texto": "plancha",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:percha",
+      "texto": "percha",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mesa-de-luz",
+      "texto": "mesa de luz",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["mesita de luz", "mesita de noche"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ducha",
+      "texto": "ducha",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:banadera",
+      "texto": "bañadera",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["bañera", "tina"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:inodoro",
+      "texto": "inodoro",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["váter", "retrete"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:canilla",
+      "texto": "canilla",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["grifo"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:enchufe",
+      "texto": "enchufe",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cortina",
+      "texto": "cortina",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:alfombra",
+      "texto": "alfombra",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escalera",
+      "texto": "escalera",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:maceta",
+      "texto": "maceta",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:regadera",
+      "texto": "regadera",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:colador",
+      "texto": "colador",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pava",
+      "texto": "pava",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["hervidor"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cafetera",
+      "texto": "cafetera",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:candado",
+      "texto": "candado",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:linterna",
+      "texto": "linterna",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:termometro",
+      "texto": "termómetro",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cepillo-de-dientes",
+      "texto": "cepillo de dientes",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sillon",
+      "texto": "sillón",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": ["sofá"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:telefono",
+      "texto": "teléfono",
+      "categoria": "objetos del hogar",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:casa",
+      "texto": "casa",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": ["hogar"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escuela",
+      "texto": "escuela",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": ["colegio"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hospital",
+      "texto": "hospital",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:playa",
+      "texto": "playa",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:parque",
+      "texto": "parque",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:plaza",
+      "texto": "plaza",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:iglesia",
+      "texto": "iglesia",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:castillo",
+      "texto": "castillo",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:puente",
+      "texto": "puente",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:granja",
+      "texto": "granja",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:zoologico",
+      "texto": "zoológico",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": ["zoo"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cine",
+      "texto": "cine",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:panaderia",
+      "texto": "panadería",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:banco",
+      "texto": "banco",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:biblioteca",
+      "texto": "biblioteca",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:museo",
+      "texto": "museo",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estadio",
+      "texto": "estadio",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:aeropuerto",
+      "texto": "aeropuerto",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estacion-de-tren",
+      "texto": "estación de tren",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:puerto",
+      "texto": "puerto",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ciudad",
+      "texto": "ciudad",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:calle",
+      "texto": "calle",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:edificio",
+      "texto": "edificio",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:torre",
+      "texto": "torre",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:carpa",
+      "texto": "carpa",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": ["tienda de campaña"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:jardin",
+      "texto": "jardín",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:faro",
+      "texto": "faro",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:supermercado",
+      "texto": "supermercado",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": ["súper"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:farmacia",
+      "texto": "farmacia",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gimnasio",
+      "texto": "gimnasio",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:circo",
+      "texto": "circo",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:teatro",
+      "texto": "teatro",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:restaurante",
+      "texto": "restaurante",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hotel",
+      "texto": "hotel",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:piramide",
+      "texto": "pirámide",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:laberinto",
+      "texto": "laberinto",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estacion-de-servicio",
+      "texto": "estación de servicio",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": ["gasolinera"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:peluqueria",
+      "texto": "peluquería",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:verduleria",
+      "texto": "verdulería",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:heladeria",
+      "texto": "heladería",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escenario",
+      "texto": "escenario",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:terraza",
+      "texto": "terraza",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sotano",
+      "texto": "sótano",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:altillo",
+      "texto": "altillo",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": ["ático"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:balcon",
+      "texto": "balcón",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:autopista",
+      "texto": "autopista",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:shopping",
+      "texto": "shopping",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": ["centro comercial"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mercado",
+      "texto": "mercado",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:oficina",
+      "texto": "oficina",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:fabrica",
+      "texto": "fábrica",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:laboratorio",
+      "texto": "laboratorio",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cancha",
+      "texto": "cancha",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:futbol",
+      "texto": "fútbol",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pelota",
+      "texto": "pelota",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["balón"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arco",
+      "texto": "arco",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["portería"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tenis",
+      "texto": "tenis",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:basquet",
+      "texto": "básquet",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["básquetbol", "baloncesto"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:natacion",
+      "texto": "natación",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gol",
+      "texto": "gol",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:medalla",
+      "texto": "medalla",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:trofeo",
+      "texto": "trofeo",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["copa"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:raqueta",
+      "texto": "raqueta",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pileta",
+      "texto": "pileta",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["piscina"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:silbato",
+      "texto": "silbato",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:patineta",
+      "texto": "patineta",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["skate"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:patines",
+      "texto": "patines",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:esqui",
+      "texto": "esquí",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": ["ski"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:surf",
+      "texto": "surf",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bicicleta-fija",
+      "texto": "bicicleta fija",
+      "categoria": "deportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:voley",
+      "texto": "vóley",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": ["voleibol"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rugby",
+      "texto": "rugby",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hockey",
+      "texto": "hockey",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:golf",
+      "texto": "golf",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:karate",
+      "texto": "karate",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:judo",
+      "texto": "judo",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gimnasia",
+      "texto": "gimnasia",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ajedrez",
+      "texto": "ajedrez",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ping-pong",
+      "texto": "ping pong",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": ["tenis de mesa"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arbitro",
+      "texto": "árbitro",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": ["referí"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arquero",
+      "texto": "arquero",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": ["portero"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:camiseta",
+      "texto": "camiseta",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:botines",
+      "texto": "botines",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:casco",
+      "texto": "casco",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:palo-de-golf",
+      "texto": "palo de golf",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:remo",
+      "texto": "remo",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escalada",
+      "texto": "escalada",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:buceo",
+      "texto": "buceo",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:salto-en-largo",
+      "texto": "salto en largo",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:maraton",
+      "texto": "maratón",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pesas",
+      "texto": "pesas",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": ["mancuernas"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:carrera-de-autos",
+      "texto": "carrera de autos",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:red-de-voley",
+      "texto": "red de vóley",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:podio",
+      "texto": "podio",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:atleta",
+      "texto": "atleta",
+      "categoria": "deportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:medico",
+      "texto": "médico",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": ["doctor", "doctora"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:maestra",
+      "texto": "maestra",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": ["maestro", "docente"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bombero",
+      "texto": "bombero",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:policia",
+      "texto": "policía",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cocinero",
+      "texto": "cocinero",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": ["chef"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:payaso",
+      "texto": "payaso",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pintor",
+      "texto": "pintor",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cartero",
+      "texto": "cartero",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:dentista",
+      "texto": "dentista",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": ["odontólogo"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:enfermera",
+      "texto": "enfermera",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": ["enfermero"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:piloto",
+      "texto": "piloto",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:granjero",
+      "texto": "granjero",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": ["campesino"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:panadero",
+      "texto": "panadero",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rey",
+      "texto": "rey",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:reina",
+      "texto": "reina",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:vendedor",
+      "texto": "vendedor",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:jugador",
+      "texto": "jugador",
+      "categoria": "profesiones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:astronauta",
+      "texto": "astronauta",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": ["cosmonauta"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:carpintero",
+      "texto": "carpintero",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:plomero",
+      "texto": "plomero",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": ["fontanero"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:electricista",
+      "texto": "electricista",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mecanico",
+      "texto": "mecánico",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:veterinario",
+      "texto": "veterinario",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:peluquero",
+      "texto": "peluquero",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:fotografo",
+      "texto": "fotógrafo",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:periodista",
+      "texto": "periodista",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cientifico",
+      "texto": "científico",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arquitecto",
+      "texto": "arquitecto",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:abogado",
+      "texto": "abogado",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:jardinero",
+      "texto": "jardinero",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pescador",
+      "texto": "pescador",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cajero",
+      "texto": "cajero",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mozo",
+      "texto": "mozo",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": ["camarero", "mesero"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:albanil",
+      "texto": "albañil",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:costurera",
+      "texto": "costurera",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": ["sastre", "modista"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bailarina",
+      "texto": "bailarina",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": ["bailarín"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cantante",
+      "texto": "cantante",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:musico",
+      "texto": "músico",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:futbolista",
+      "texto": "futbolista",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:buzo",
+      "texto": "buzo",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:guardavidas",
+      "texto": "guardavidas",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": ["salvavidas", "socorrista"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:detective",
+      "texto": "detective",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:espia",
+      "texto": "espía",
+      "categoria": "profesiones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sol",
+      "texto": "sol",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:luna",
+      "texto": "luna",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estrella",
+      "texto": "estrella",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:nube",
+      "texto": "nube",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:lluvia",
+      "texto": "lluvia",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:nieve",
+      "texto": "nieve",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arbol",
+      "texto": "árbol",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:flor",
+      "texto": "flor",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hoja",
+      "texto": "hoja",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:montana",
+      "texto": "montaña",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rio",
+      "texto": "río",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mar",
+      "texto": "mar",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:lago",
+      "texto": "lago",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:isla",
+      "texto": "isla",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:viento",
+      "texto": "viento",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:fuego",
+      "texto": "fuego",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:piedra",
+      "texto": "piedra",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": ["roca"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:arena",
+      "texto": "arena",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ola",
+      "texto": "ola",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rayo",
+      "texto": "rayo",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": ["relámpago"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:planeta",
+      "texto": "planeta",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tierra",
+      "texto": "tierra",
+      "categoria": "naturaleza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:volcan",
+      "texto": "volcán",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cactus",
+      "texto": "cactus",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hongo",
+      "texto": "hongo",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": ["seta"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cascada",
+      "texto": "cascada",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:desierto",
+      "texto": "desierto",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bosque",
+      "texto": "bosque",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:selva",
+      "texto": "selva",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": ["jungla"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cueva",
+      "texto": "cueva",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tormenta",
+      "texto": "tormenta",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:niebla",
+      "texto": "niebla",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:granizo",
+      "texto": "granizo",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:palmera",
+      "texto": "palmera",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:girasol",
+      "texto": "girasol",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rosa",
+      "texto": "rosa",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:trebol",
+      "texto": "trébol",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pasto",
+      "texto": "pasto",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": ["césped"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:raiz",
+      "texto": "raíz",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:semilla",
+      "texto": "semilla",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tronco",
+      "texto": "tronco",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:charco",
+      "texto": "charco",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:iceberg",
+      "texto": "iceberg",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cometa",
+      "texto": "cometa",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:calabaza",
+      "texto": "calabaza",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:nido",
+      "texto": "nido",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:telarana",
+      "texto": "telaraña",
+      "categoria": "naturaleza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:auto",
+      "texto": "auto",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["coche", "carro"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:colectivo",
+      "texto": "colectivo",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["bondi", "ómnibus", "micro"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tren",
+      "texto": "tren",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:avion",
+      "texto": "avión",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:barco",
+      "texto": "barco",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["buque"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bicicleta",
+      "texto": "bicicleta",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["bici"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:moto",
+      "texto": "moto",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["motocicleta"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:camion",
+      "texto": "camión",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:taxi",
+      "texto": "taxi",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cohete",
+      "texto": "cohete",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:subte",
+      "texto": "subte",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["metro"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tractor",
+      "texto": "tractor",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ambulancia",
+      "texto": "ambulancia",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rueda",
+      "texto": "rueda",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:avioneta",
+      "texto": "avioneta",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:helicoptero",
+      "texto": "helicóptero",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:submarino",
+      "texto": "submarino",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:velero",
+      "texto": "velero",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:lancha",
+      "texto": "lancha",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:camioneta",
+      "texto": "camioneta",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:monopatin",
+      "texto": "monopatín",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:trineo",
+      "texto": "trineo",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:globo-aerostatico",
+      "texto": "globo aerostático",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:patrullero",
+      "texto": "patrullero",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tranvia",
+      "texto": "tranvía",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:carreta",
+      "texto": "carreta",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:carruaje",
+      "texto": "carruaje",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:kayak",
+      "texto": "kayak",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:canoa",
+      "texto": "canoa",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:balsa",
+      "texto": "balsa",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:grua",
+      "texto": "grúa",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:combi",
+      "texto": "combi",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": ["furgoneta"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:casa-rodante",
+      "texto": "casa rodante",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": ["autocaravana"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:semaforo",
+      "texto": "semáforo",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:volante",
+      "texto": "volante",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ancla",
+      "texto": "ancla",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:remolque",
+      "texto": "remolque",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mate",
+      "texto": "mate",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:asado",
+      "texto": "asado",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tango",
+      "texto": "tango",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gaucho",
+      "texto": "gaucho",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:poncho",
+      "texto": "poncho",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:termo",
+      "texto": "termo",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:parrilla",
+      "texto": "parrilla",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bombilla",
+      "texto": "bombilla",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:alpargata",
+      "texto": "alpargata",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:boina",
+      "texto": "boina",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:kiosco",
+      "texto": "kiosco",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": ["quiosco"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:yerba",
+      "texto": "yerba",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:feriado",
+      "texto": "feriado",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bombo",
+      "texto": "bombo",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cancha-de-futbol",
+      "texto": "cancha de fútbol",
+      "categoria": "cultura argentina",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bandoneon",
+      "texto": "bandoneón",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:obelisco",
+      "texto": "obelisco",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:boleadoras",
+      "texto": "boleadoras",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:truco",
+      "texto": "truco",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:milonga",
+      "texto": "milonga",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pena",
+      "texto": "peña",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:murga",
+      "texto": "murga",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:guitarreada",
+      "texto": "guitarreada",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rancho",
+      "texto": "rancho",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estancia",
+      "texto": "estancia",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pulperia",
+      "texto": "pulpería",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:malambo",
+      "texto": "malambo",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:zamba",
+      "texto": "zamba",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:chacarera",
+      "texto": "chacarera",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:picada",
+      "texto": "picada",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sobremesa",
+      "texto": "sobremesa",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sifon",
+      "texto": "sifón",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:calesita",
+      "texto": "calesita",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": ["carrusel"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:barrilete",
+      "texto": "barrilete",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": ["cometa de papel", "papalote"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:rayuela",
+      "texto": "rayuela",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:figuritas",
+      "texto": "figuritas",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:trompo",
+      "texto": "trompo",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mateada",
+      "texto": "mateada",
+      "categoria": "cultura argentina",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pelicula",
+      "texto": "película",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": ["peli"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:camara",
+      "texto": "cámara",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:actor",
+      "texto": "actor",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": ["actriz"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:fantasma",
+      "texto": "fantasma",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:robot",
+      "texto": "robot",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pirata",
+      "texto": "pirata",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:dragon",
+      "texto": "dragón",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:princesa",
+      "texto": "princesa",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:superheroe",
+      "texto": "superhéroe",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:vampiro",
+      "texto": "vampiro",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:zombi",
+      "texto": "zombi",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": ["zombie"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bruja",
+      "texto": "bruja",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mago",
+      "texto": "mago",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:monstruo",
+      "texto": "monstruo",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:extraterrestre",
+      "texto": "extraterrestre",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": ["alien", "marciano"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sirena",
+      "texto": "sirena",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hada",
+      "texto": "hada",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:unicornio",
+      "texto": "unicornio",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tesoro",
+      "texto": "tesoro",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:espada",
+      "texto": "espada",
+      "categoria": "cine y series",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:director",
+      "texto": "director",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:claqueta",
+      "texto": "claqueta",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:alfombra-roja",
+      "texto": "alfombra roja",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estreno",
+      "texto": "estreno",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:villano",
+      "texto": "villano",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:momia",
+      "texto": "momia",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hombre-lobo",
+      "texto": "hombre lobo",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ninja",
+      "texto": "ninja",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:caballero",
+      "texto": "caballero",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:capa",
+      "texto": "capa",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:varita-magica",
+      "texto": "varita mágica",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:nave-espacial",
+      "texto": "nave espacial",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:vaquero",
+      "texto": "vaquero",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": ["cowboy"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sheriff",
+      "texto": "sheriff",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mapa-del-tesoro",
+      "texto": "mapa del tesoro",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cofre",
+      "texto": "cofre",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:persecucion",
+      "texto": "persecución",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:explosion",
+      "texto": "explosión",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:doble-de-riesgo",
+      "texto": "doble de riesgo",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:castillo-embrujado",
+      "texto": "castillo embrujado",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:boleteria",
+      "texto": "boletería",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:butaca",
+      "texto": "butaca",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pantalla-gigante",
+      "texto": "pantalla gigante",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:disfraz",
+      "texto": "disfraz",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mascara",
+      "texto": "máscara",
+      "categoria": "cine y series",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:correr",
+      "texto": "correr",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:saltar",
+      "texto": "saltar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:dormir",
+      "texto": "dormir",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:comer",
+      "texto": "comer",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:nadar",
+      "texto": "nadar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bailar",
+      "texto": "bailar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cantar",
+      "texto": "cantar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:leer",
+      "texto": "leer",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escribir",
+      "texto": "escribir",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:llorar",
+      "texto": "llorar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:reir",
+      "texto": "reír",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:caminar",
+      "texto": "caminar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:volar",
+      "texto": "volar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pescar",
+      "texto": "pescar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cocinar",
+      "texto": "cocinar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:pintar",
+      "texto": "pintar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:aplaudir",
+      "texto": "aplaudir",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:abrazar",
+      "texto": "abrazar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:saludar",
+      "texto": "saludar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:empujar",
+      "texto": "empujar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:patear",
+      "texto": "patear",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:lavar",
+      "texto": "lavar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:beber",
+      "texto": "beber",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": ["tomar"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:jugar",
+      "texto": "jugar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:dibujar",
+      "texto": "dibujar",
+      "categoria": "acciones",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:estornudar",
+      "texto": "estornudar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:bostezar",
+      "texto": "bostezar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:roncar",
+      "texto": "roncar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:silbar",
+      "texto": "silbar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:gritar",
+      "texto": "gritar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tejer",
+      "texto": "tejer",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:barrer",
+      "texto": "barrer",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:planchar",
+      "texto": "planchar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:cavar",
+      "texto": "cavar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:escalar",
+      "texto": "escalar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": ["trepar"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:esquiar",
+      "texto": "esquiar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:patinar",
+      "texto": "patinar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:manejar",
+      "texto": "manejar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": ["conducir"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:remar",
+      "texto": "remar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:meditar",
+      "texto": "meditar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:ducharse",
+      "texto": "ducharse",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:hacer-malabares",
+      "texto": "hacer malabares",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:sacar-una-foto",
+      "texto": "sacar una foto",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": ["fotografiar"],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:atrapar",
+      "texto": "atrapar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:esconderse",
+      "texto": "esconderse",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:peinarse",
+      "texto": "peinarse",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:maquillarse",
+      "texto": "maquillarse",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:mudarse",
+      "texto": "mudarse",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:regar",
+      "texto": "regar",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "kids-es-ar:tocar-el-timbre",
+      "texto": "tocar el timbre",
+      "categoria": "acciones",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    }
+  ]
+}

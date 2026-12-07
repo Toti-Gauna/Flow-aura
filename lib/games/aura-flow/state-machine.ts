@@ -20,6 +20,7 @@ import type {
   Phase,
   RoomView,
   RoundOutcome,
+  RoundRecord,
   Settings,
   SettingsPatch,
 } from "./protocol";
@@ -58,6 +59,8 @@ export interface Round {
   points: number;
   cheatReports: string[];
   outcome: RoundOutcome | null;
+  /** Milisegundos desde el inicio del dibujo hasta el acierto. */
+  solveMs: number | null;
 }
 
 export interface Team {
@@ -86,6 +89,10 @@ export interface RoomState {
   lastDrawerId: string | null;
   drawerGraceEndsAt: number | null;
   result: GameResult | null;
+  /** Rondas jugadas en esta partida (para resultados, votación y timelapse). */
+  history: RoundRecord[];
+  /** Voto del mejor dibujo de cada jugador: índice de ronda. */
+  votes: Record<string, number>;
   joinSeq: number;
   seed: Seed;
 }
@@ -116,6 +123,7 @@ export type Command =
   | { type: "guess"; playerId: string; text: string }
   | { type: "hint.use"; playerId: string }
   | { type: "cheat.report"; playerId: string }
+  | { type: "drawing.vote"; playerId: string; round: number }
   | { type: "tick" };
 
 export interface MachineContext {
@@ -209,6 +217,8 @@ export function createRoomState(code: string, seed: Seed, patch: SettingsPatch =
     lastDrawerId: null,
     drawerGraceEndsAt: null,
     result: null,
+    history: [],
+    votes: {},
     joinSeq: 0,
     seed: seed >>> 0,
   };
@@ -335,6 +345,7 @@ function enterRoundIntro(state: RoomState, ctx: MachineContext): Transition {
     points: 0,
     cheatReports: [],
     outcome: null,
+    solveMs: null,
   };
   const next = updatePlayer(state, drawer.id, { timesDrawn: drawer.timesDrawn + 1 });
   return ok(
@@ -395,6 +406,19 @@ function enterReveal(state: RoomState, ctx: MachineContext, outcome: RoundOutcom
   if (outcome === "unsolved") {
     team = { ...team, sparks: Math.max(0, team.sparks - 1), combo: 0 };
   }
+  const record: RoundRecord | null = round.word && {
+    index: round.index,
+    drawerId: round.drawerId,
+    word: round.word.text,
+    category: round.word.category,
+    difficulty: round.word.difficulty,
+    outcome,
+    solvedBy: round.solvedBy,
+    solveMs: round.solveMs,
+    points: round.points,
+    hintsUsed: round.hintsUsed,
+    passed: round.passed,
+  };
   return ok(
     {
       ...state,
@@ -404,6 +428,7 @@ function enterReveal(state: RoomState, ctx: MachineContext, outcome: RoundOutcom
       team,
       roundsPlayed: state.roundsPlayed + 1,
       drawerGraceEndsAt: null,
+      history: record ? [...state.history, record] : state.history,
     },
     {
       events: [
@@ -434,9 +459,10 @@ function endGame(state: RoomState): Transition {
     playedCount: team.playedCount,
     bestCombo: team.bestCombo,
     roundsPlayed: state.roundsPlayed,
+    rounds: state.history,
   };
   return ok(
-    { ...state, phase: "RESULTS", phaseEndsAt: null, round: null, result },
+    { ...state, phase: "RESULTS", phaseEndsAt: null, round: null, result, votes: {} },
     { events: [{ to: ALL, msg: { type: "game.ended", result } }] },
   );
 }
@@ -460,9 +486,10 @@ function restartRound(
 
 function solveRound(state: RoomState, ctx: MachineContext, solverId: string, text: string) {
   const round = state.round!;
+  const remainingMs = Math.max(0, (state.phaseEndsAt ?? ctx.now) - ctx.now);
   const points = scoreSolvedRound({
     difficulty: round.word!.difficulty,
-    remainingMs: Math.max(0, (state.phaseEndsAt ?? ctx.now) - ctx.now),
+    remainingMs,
     totalMs: round.drawMs,
     combo: state.team.combo,
     hintsUsed: round.hintsUsed,
@@ -471,7 +498,12 @@ function solveRound(state: RoomState, ctx: MachineContext, solverId: string, tex
   const combo = state.team.combo + 1;
   const next: RoomState = {
     ...state,
-    round: { ...round, solvedBy: solverId, points },
+    round: {
+      ...round,
+      solvedBy: solverId,
+      points,
+      solveMs: Math.max(0, round.drawMs - remainingMs),
+    },
     team: {
       ...state.team,
       aura: state.team.aura + points,
@@ -622,6 +654,8 @@ export function reduce(state: RoomState, command: Command, ctx: MachineContext):
           result: null,
           round: null,
           lastDrawerId: null,
+          history: [],
+          votes: {},
           players: state.players.map((p) => ({ ...p, timesDrawn: 0 })),
         },
         ctx,
@@ -742,6 +776,18 @@ export function reduce(state: RoomState, command: Command, ctx: MachineContext):
         : merge(reported, ok(next));
     }
 
+    case "drawing.vote": {
+      if (state.phase !== "RESULTS") return fail(state, "bad_phase", "Se vota al final");
+      if (!findPlayer(state, command.playerId))
+        return fail(state, "unknown_player", "Jugador desconocido");
+      const record = state.history.find((r) => r.index === command.round);
+      if (!record || record.outcome === "voided") {
+        return fail(state, "bad_vote", "Esa ronda no tiene dibujo para votar");
+      }
+      if (state.votes[command.playerId] === command.round) return ok(state);
+      return ok({ ...state, votes: { ...state.votes, [command.playerId]: command.round } });
+    }
+
     case "tick": {
       let next = state;
       if (next.drawerGraceEndsAt !== null && ctx.now >= next.drawerGraceEndsAt) {
@@ -841,5 +887,18 @@ export function viewFor(state: RoomState, viewer: Viewer, now: number): RoomView
     roundsPlayed: state.roundsPlayed,
     totalRounds: state.totalRounds,
     result: state.result,
+    votes: voteTally(state.votes),
+    yourVote: viewerId !== null ? (state.votes[viewerId] ?? null) : null,
   };
+}
+
+/** Votos por ronda, de la más votada a la menos. */
+export function voteTally(
+  votes: Readonly<Record<string, number>>,
+): { round: number; count: number }[] {
+  const counts = new Map<number, number>();
+  for (const round of Object.values(votes)) counts.set(round, (counts.get(round) ?? 0) + 1);
+  return [...counts]
+    .map(([round, count]) => ({ round, count }))
+    .sort((a, b) => b.count - a.count || a.round - b.round);
 }

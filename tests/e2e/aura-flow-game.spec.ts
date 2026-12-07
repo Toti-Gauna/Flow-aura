@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { join, openPhone, openTv } from "./aura-flow-helpers";
+import { drawStroke, join, openPhone, openTv } from "./aura-flow-helpers";
 
 /**
  * Una partida completa con dispositivos reales: elegir palabra, intentos con "¡Casi!",
@@ -44,6 +44,14 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
     const word = (await chooser.getByTestId("pad-word").textContent())!.trim();
     expect(word).not.toBe("…");
     const input = guesser.getByLabel("Tu intento");
+    // Un trazo por ronda: hay dibujo para el timelapse y la votación.
+    const pad = chooser.locator("[data-board-canvas=pad]");
+    await drawStroke(chooser, pad, [
+      [0.2, 0.3],
+      [0.5, 0.7],
+      [0.8, 0.3],
+    ]);
+    await expect(tv.locator("[data-board-canvas=board]")).not.toHaveAttribute("data-strokes", "0");
 
     if (round === 0) {
       // La TV muestra la palabra enmascarada; nadie más que quien dibuja la ve.
@@ -91,4 +99,19 @@ test("partida completa: elegir, adivinar en equipo, revelar y resultados", async
   await expect(tv.getByRole("button", { name: "Revancha" })).toBeVisible();
   // Victoria: celebración (3D con WebGL en el tier high, 2D si no hay WebGL).
   await expect(tv.locator("[data-celebration]")).toBeAttached();
+
+  // Timelapse del mejor dibujo, voto desde el celular y momentos de la partida.
+  await expect(tv.locator("[data-timelapse]")).toBeAttached();
+  await ana.getByRole("button", { name: "Votar este dibujo" }).click();
+  await expect(ana.getByRole("button", { name: "Tu voto" })).toBeVisible();
+  await expect(tv.getByRole("definition").filter({ hasText: /1 voto/ })).toBeVisible();
+
+  // Galería local: solo se guarda si el equipo lo pide.
+  await tv.getByRole("button", { name: "Guardar en la galería" }).click();
+  await expect(tv.getByRole("button", { name: "Guardado en la galería" })).toBeVisible();
+  await tv.getByRole("link", { name: "Ver galería" }).click();
+  await expect(tv.getByRole("heading", { name: "Galería" })).toBeVisible();
+  await expect(
+    tv.getByRole("list", { name: "Dibujos guardados" }).getByRole("listitem"),
+  ).toHaveCount(1);
 });

@@ -5,12 +5,7 @@ import { CANVAS_MAX, ROOM_CODE_ALPHABET } from "@/lib/games/aura-flow/constants"
 import type { StrokeChunk } from "@/lib/games/aura-flow/protocol";
 import { nextRandom, secureRoomCode, secureToken } from "@/lib/games/aura-flow/random";
 import { encodePoints } from "@/lib/games/aura-flow/stroke/codec";
-import {
-  pickReplacement,
-  pickWordOptions,
-  STARTER_WORDS_ES_AR,
-  type Word,
-} from "@/lib/games/aura-flow/words";
+import { pickReplacement, pickWordOptions, type Word } from "@/lib/games/aura-flow/words";
 
 const words: Word[] = [
   { id: "a", text: "gato", category: "animales", difficulty: 1 },
@@ -33,13 +28,6 @@ describe("palabras", () => {
   it("al pasar, busca otra palabra de la misma dificultad", () => {
     const [word] = pickReplacement(words, [], words[0]!, 3);
     expect(word.id).toBe("b");
-  });
-
-  it("el pack inicial es-AR tiene ids únicos y las tres dificultades", () => {
-    expect(new Set(STARTER_WORDS_ES_AR.map((w) => w.id)).size).toBe(STARTER_WORDS_ES_AR.length);
-    expect(new Set(STARTER_WORDS_ES_AR.map((w) => w.text)).size).toBe(STARTER_WORDS_ES_AR.length);
-    for (const d of [1, 2, 3])
-      expect(STARTER_WORDS_ES_AR.some((w) => w.difficulty === d)).toBe(true);
   });
 });
 

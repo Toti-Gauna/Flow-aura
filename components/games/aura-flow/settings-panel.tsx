@@ -4,12 +4,14 @@ import type { Settings, SettingsPatch } from "@/lib/games/aura-flow/protocol";
 import {
   DRAW_SECONDS_OPTIONS,
   EXTRA_SECONDS_OPTIONS,
+  LANGUAGE_OPTIONS,
   MODE_OPTIONS,
   ROUND_OPTIONS,
   effectiveDrawSeconds,
   modeLabel,
   roundsLabel,
   stepOption,
+  wordsLabel,
 } from "@/lib/games/aura-flow/settings-options";
 import { cn } from "@/lib/utils/cn";
 
@@ -46,6 +48,8 @@ export function SettingsPanel({
         ) : null}
         <dt className="text-text-secondary">Tiempo para dibujar</dt>
         <dd>{effectiveDrawSeconds(settings)} s</dd>
+        <dt className="text-text-secondary">Palabras</dt>
+        <dd>{wordsLabel(settings)}</dd>
       </dl>
     );
   }
@@ -78,6 +82,29 @@ export function SettingsPanel({
         )}
       </Row>
       {compact ? null : <p className="-mt-3 text-caption text-text-secondary">{description}</p>}
+
+      <Row label="Palabras">
+        {(labelId) => (
+          <div role="group" aria-labelledby={labelId} className="grid grid-cols-4 gap-2">
+            {LANGUAGE_OPTIONS.map((option) => (
+              <Choice
+                key={option.value}
+                pressed={settings.language === option.value}
+                onClick={() => onChange({ language: option.value })}
+              >
+                {option.label}
+              </Choice>
+            ))}
+            <Choice
+              pressed={settings.kidsMode}
+              title="Pack para chicos: sin conceptos abstractos ni temas sensibles"
+              onClick={() => onChange({ kidsMode: !settings.kidsMode })}
+            >
+              Kids
+            </Choice>
+          </div>
+        )}
+      </Row>
 
       <div className={compact ? "grid grid-cols-3 gap-6" : "contents"}>
         {settings.mode !== "marathon" ? (
@@ -214,6 +241,35 @@ function StepButton({
       )}
     >
       <span aria-hidden>{children}</span>
+    </button>
+  );
+}
+
+function Choice({
+  pressed,
+  title,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  title?: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      title={title}
+      onClick={onClick}
+      className={cn(
+        "min-h-12 rounded-md border px-2 font-medium transition-colors duration-(--duration-fast)",
+        pressed
+          ? "border-transparent bg-aura text-bg"
+          : "border-white/10 bg-surface-2 text-text-secondary hover:text-text-primary",
+      )}
+    >
+      {children}
     </button>
   );
 }

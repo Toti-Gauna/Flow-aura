@@ -33,6 +33,7 @@ describe("celebración por tier", () => {
       playedCount: 2,
       bestCombo: 0,
       roundsPlayed: 2,
+      rounds: [],
     };
     expect(deservesCelebration(null)).toBe(false);
     expect(deservesCelebration(result)).toBe(false);

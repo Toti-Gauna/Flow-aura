@@ -3,7 +3,7 @@
 Juego de dibujo y adivinanza **cooperativo**: la TV es la pizarra y los celulares son los
 controles. Prompt de producto completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md).
 
-> Estado: **G4 — Lógica del juego** completa: se juega una partida entera de punta a punta. Motion, FX y sonido llegan en G5.
+> Estado: **G6 — Contenido y meta** completa: packs de palabras en tres idiomas y Kids, resultados con votación y timelapse, galería local y reglas de XP, logros y misiones listas para el Aura Hub. Robustez y seguridad llegan en G7.
 
 ## Arquitectura
 
@@ -31,13 +31,14 @@ memoria es exactamente lo que corre en producción.
 
 ## Pantallas y rutas
 
-| Ruta                     | Pantalla                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `/games/aura-flow`       | Presentación: usar esta pantalla como pizarra o unirse con el celular                        |
-| `/games/aura-flow/board` | TV / pantalla anfitriona: lobby con QR y ajustes, pizarra en vivo durante la ronda, revancha |
-| `/j`                     | Entrada manual del código de 4 letras                                                        |
-| `/j/[code]`              | Celular: nombre y color, sala de espera, pad de dibujo, vista previa de la pizarra, salir    |
-| `/api/aura-flow/lan`     | Solo desarrollo: IPs de la red local para armar el QR cuando la TV abrió `localhost`         |
+| Ruta                       | Pantalla                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `/games/aura-flow`         | Presentación: usar esta pantalla como pizarra o unirse con el celular                        |
+| `/games/aura-flow/board`   | TV / pantalla anfitriona: lobby con QR y ajustes, pizarra en vivo durante la ronda, revancha |
+| `/games/aura-flow/gallery` | Galería de la pantalla: dibujos guardados, timelapse y borrado                               |
+| `/j`                       | Entrada manual del código de 4 letras                                                        |
+| `/j/[code]`                | Celular: nombre y color, sala de espera, pad de dibujo, vista previa de la pizarra, salir    |
+| `/api/aura-flow/lan`       | Solo desarrollo: IPs de la red local para armar el QR cuando la TV abrió `localhost`         |
 
 La TV se maneja solo con flechas y OK: `useSpatialNavigation` (`lib/device/spatial-navigation.ts`)
 mueve el foco al elemento más cercano en cada dirección. Mientras la pizarra está abierta, la app usa
@@ -75,7 +76,7 @@ DrawPad (celular)                                 TV / quien adivina
 
 ### Adivinanza
 
-`judgeGuess` normaliza el intento (minúsculas, sin tildes ni signos, espacios simples y sin artículos al inicio: _el, la, los, las, lo, un, una, unos, unas_) y lo compara con la palabra y sus **sinónimos** (`Word.synonyms`, por ejemplo `colectivo` / `bondi` / `micro`). Acepta el singular o plural simple palabra por palabra (`gatos`, `camiones`, `lápices`). Es **"¡Casi!"** a 1 letra de distancia en palabras de 4 a 7 letras y a 2 en las más largas; las de menos de 4 exigen coincidencia exacta.
+`judgeGuess` normaliza el intento (minúsculas, sin tildes ni signos, espacios simples y sin artículos al inicio en español, inglés y portugués: _el, la, un, the, a, an, o, os, uma…_; solo si después hay otra palabra) y lo compara con la palabra y sus **sinónimos** (`Word.synonyms`, por ejemplo `colectivo` / `bondi` / `micro`). Acepta el singular o plural simple palabra por palabra (`gatos`, `camiones`, `lápices`, `cities`, `limões`, `animais`). Es **"¡Casi!"** a 1 letra de distancia en palabras de 4 a 7 letras y a 2 en las más largas; las de menos de 4 exigen coincidencia exacta.
 
 - El intento correcto **nunca se muestra como texto**: resuelve la ronda y aparece "¡Lo tenemos!" con el nombre de quien acertó.
 - **Filtro de insultos** (`moderation.ts`, es/en/pt): compara palabra por palabra y tolera letras estiradas. Un intento bloqueado no llega a la TV y quien lo mandó recibe un aviso neutro (`guess_blocked`).
@@ -100,6 +101,35 @@ Cada animación orienta, da feedback o festeja; todas respetan `prefers-reduced-
 - **Celebración 3D:** dos mallas instanciadas (partículas de luz del aura y estrellas doradas), cargada con `React.lazy` (three.js no entra en el bundle hasta el final de la partida), 6,5 s y se desmonta. Sin WebGL o si la escena falla, cae a la versión 2D (canvas). Las partículas son deterministas por sala y partida.
 - **Temporizador circular** en la TV que late en los últimos 10 segundos.
 - **Sonido** (`lib/games/aura-flow/audio`): tonos sintetizados con Web Audio, sin samples (pentatónica, seno y triángulo). Cues: tinta, tictac de los últimos 10 s, entrada al lobby, pista, casi, acierto, tiempo agotado y victoria. La **TV es la banda sonora compartida**; el **celular solo da feedback personal** (acierto a quien acertó y a quien dibuja, "casi" a quien estuvo cerca, tictac a quien dibuja), así ocho celulares no suenan a la vez. Cada dispositivo guarda su mute y su volumen; el audio se habilita con el primer gesto (tap o tecla del control remoto).
+
+### Palabras
+
+Los packs viven en `lib/games/aura-flow/words/packs/*.json` y se validan con zod (`words/schema.ts`):
+
+| Pack    | Palabras | Categorías | Notas                                                        |
+| ------- | -------: | ---------: | ------------------------------------------------------------ |
+| `es-AR` |      808 |         12 | Rioplatense: _bondi, mate, alfajor, colectivo, choclo_…      |
+| `en`    |      585 |         12 |                                                              |
+| `pt-BR` |      596 |         12 |                                                              |
+| Kids    |      517 |         11 | `es-AR` con dificultad ≤ 2, sin conceptos ni temas sensibles |
+
+Cada palabra tiene id estable, categoría, dificultad 1–3, **sinónimos** y una marca `sensible`
+(nunca entra en Kids). En inglés y portugués, Kids filtra el pack base con la misma regla.
+El idioma y Kids se eligen en los ajustes del lobby.
+
+`pnpm words:check` (parte de `pnpm check`) valida mínimos por pack y por categoría, ids únicos,
+minúsculas, sinónimos repetidos, duplicados con y sin tildes y choques entre palabras (que un
+sinónimo de una sea otra palabra o su plural).
+
+### Resultados, galería y meta
+
+- **Historial de la partida:** cada ronda queda registrada (`GameResult.rounds`: palabra, quién dibujó y acertó, tiempo, pistas, si se pasó). Con eso la TV muestra **momentos**: el acierto más rápido, el mayor combo y el **mejor dibujo, votado por el equipo** desde los celulares (`drawing.vote`; un voto por persona, se puede cambiar).
+- **Timelapse:** la sala guarda el dibujo final de cada ronda hasta la revancha (máximo 40). En resultados, la TV vuelve a trazar el mejor dibujo de principio a fin en ~6 s y en bucle; el celular pide los dibujos para votar (`drawing.get`, uno por vez).
+- **Galería local:** solo se guarda si el equipo toca **"Guardar en la galería"**, con el aviso "Se guarda solo en esta pantalla". Vive en `localStorage` de la TV (24 dibujos, ~1,5 MB) y no viaja a ningún servidor. `/games/aura-flow/gallery` los muestra con timelapse y permite borrarlos.
+- **Eventos de gamificación** (`lib/games/aura-flow/meta/`): el servidor arma un `GameReport` al terminar la partida (`EngineDeps.onGameEnded`) y de ahí salen `AURAFLOW_GAME_COMPLETED`, `AURAFLOW_WORD_SOLVED`, `AURAFLOW_PERFECT_ROUND` (sin pistas, sin pasar, en menos de 20 s) y `AURAFLOW_STARS_EARNED`. Nunca los calcula el cliente.
+- **XP:** 40 por partida, 10 por palabra, 15 por ronda perfecta y 20 por estrella, con **tope diario de 300**. No cuenta una partida en soledad ni de menos de 2 rondas válidas, ni para quien se fue antes del final. Los invitados juegan igual y ven cuánto XP habrían sumado con una cuenta.
+- **Logros** (_Primer trazo_, _Pincel de oro_: 10 rondas resueltas en menos de 20 s dibujando, _Equipazo_, _Maratonista_, _Lectura de mente_), **misión semanal** (3 partidas) y **cosméticos** (tintas, estelas, marcos y packs temáticos del pase de temporada; sin ventajas de juego).
+- Hoy el servicio registra cada partida en sus logs (`telemetry.ts`, sin nombres ni palabras escritas). Acreditar XP a cuentas espera a Auth (fase 9) y al motor de gamificación con el Aura Hub (fase 10).
 
 ### Jugar en la red local
 
@@ -166,6 +196,7 @@ Mensajes JSON con campo `type`, validados con zod en ambos extremos.
 | `profile.update`, `leave`                             | jugador                  |
 | `word.choose`, `word.pass`, `stroke.*`, `board.clear` | quien dibuja             |
 | `guess`, `hint.use`, `cheat.report`                   | quienes adivinan         |
+| `drawing.vote`, `drawing.get` (en resultados)         | jugadores                |
 
 | Servidor → cliente                                                                                     | Uso                                                        |
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
@@ -173,6 +204,7 @@ Mensajes JSON con campo `type`, validados con zod en ambos extremos.
 | `room.state`                                                                                           | Vista completa redactada (tras cada cambio)                |
 | `stroke.relay`, `stroke.ended`, `board.checkpoint`                                                     | Tablero en vivo y estado completo del dibujo               |
 | `player.*`, `guess.*`, `hint.revealed`, `word.passed`, `cheat.reported`, `round.*`, `game.*`, `kicked` | Eventos para animaciones                                   |
+| `drawing`                                                                                              | Dibujo final de una ronda (timelapse y votación)           |
 | `pong`, `error`, `room.closed`                                                                         | Reloj, errores tipados, cierre de sala                     |
 
 - **Coordenadas** enteras de 0 a 32767 en un lienzo lógico 16:9; hasta 256 puntos por lote; cada lote con `seq` para detectar pérdidas y duplicados.
@@ -218,10 +250,21 @@ En desarrollo el servicio acepta orígenes de la red local, así se puede jugar 
 | `protocol`, `guess-scoring`, `words-random-board` | Contrato, adivinanza, puntaje, palabras, aleatoriedad, tablero          |
 | `tests/unit/aura-flow/audio.test.ts`              | Cues, motor de audio con contexto falso, qué suena en cada pantalla     |
 | `tests/unit/aura-flow/celebration.test.tsx`       | Celebración por tier, partículas deterministas, letras que giran        |
+| `tests/unit/aura-flow/words-packs.test.ts`        | Packs válidos, Kids sin sensibles, validador y elección por ajustes     |
+| `tests/unit/aura-flow/meta.test.ts`               | Eventos, XP con tope diario, invitados, logros y semana de la misión    |
+| `tests/unit/aura-flow/results-gallery.test.ts`    | Más rápido, mejor dibujo con desempate, galería local y sus límites     |
+| `tests/e2e/aura-flow-game.spec.ts`                | Partida completa, votación, timelapse, guardar y abrir la galería       |
 
 Medición local (200 lotes a 30 Hz, 8 puntos por lote): **p50 0,75 ms, p95 1,03 ms**, unos 197 bytes por lote.
 
 Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta el punto hasta que la TV lo muestra, incluidos el lote de 33 ms y la interpolación): **p50 50 ms, p95 91 ms**.
+
+## Decisiones de la G6
+
+- **Packs en JSON, generados desde listas legibles.** Las listas se escriben con un formato compacto (categoría, dificultad, sinónimos, marca de sensible) y se convierten a JSON validado; el JSON es la fuente que usa el juego y la que revisa `pnpm words:check`.
+- **El "mejor dibujo" es del equipo:** lo vota el equipo y no da puntos individuales, para no romper el espíritu cooperativo. Las estadísticas de resultados tampoco rankean personas.
+- **Los dibujos no se persisten en el servidor:** viven en memoria de la sala hasta la revancha. Guardarlos es una decisión explícita y local de la TV.
+- **Las reglas de meta son puras y del servidor,** listas para conectarse al motor de gamificación de Flow Aura. Hasta que existan cuentas (fase 9), nadie acredita XP: se informa como vista previa.
 
 ## Decisiones de la G5
 
@@ -262,4 +305,4 @@ Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta e
 - **Pistas sobre guiones visibles.** La cantidad de letras se ve desde el inicio, así que las pistas revelan letras.
 - **Reportes por mayoría.** Un solo reporte no alcanza para anular la ronda, para evitar abusos.
 
-Pendiente para fases siguientes: filtro de insultos y bloqueo de fuerza bruta de códigos (G7), pack completo de palabras (G6), adaptador multi-pestaña con `BroadcastChannel` (ver `docs/ROADMAP.md`).
+Pendiente para fases siguientes: ver `docs/ROADMAP.md`.

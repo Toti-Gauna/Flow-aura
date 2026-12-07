@@ -1,17 +1,45 @@
 /**
- * Comparación de intentos. Normaliza (minúsculas, sin tildes ni signos, sin artículos al
- * inicio) y acepta la palabra, cualquiera de sus sinónimos y el singular o plural simple.
+ * Comparación de intentos (es, en y pt). Normaliza (minúsculas, sin tildes ni signos, sin
+ * artículos al inicio) y acepta la palabra, cualquiera de sus sinónimos y el singular o
+ * plural simple.
  * Un intento a 1 o 2 letras de distancia (según el largo) es "¡Casi!"; las palabras de
  * menos de 4 letras exigen coincidencia exacta.
  */
 
 export type GuessVerdict = "correct" | "near" | "miss";
 
-/** Artículos que se ignoran al principio del intento ("un auto" = "auto"). */
-const LEADING_ARTICLES = new Set(["el", "la", "los", "las", "lo", "un", "una", "unos", "unas"]);
+/**
+ * Artículos que se ignoran al principio del intento ("un auto" = "auto", "the cat" = "cat",
+ * "o gato" = "gato"). Son los de los tres idiomas de los packs; solo se quitan si después
+ * viene otra palabra, así "as" (la carta) sigue siendo una respuesta posible.
+ */
+const LEADING_ARTICLES = new Set([
+  // es
+  "el",
+  "la",
+  "los",
+  "las",
+  "lo",
+  "un",
+  "una",
+  "unos",
+  "unas",
+  // en
+  "the",
+  "a",
+  "an",
+  // pt
+  "o",
+  "os",
+  "as",
+  "um",
+  "uma",
+  "uns",
+  "umas",
+]);
 
-/** Minúsculas, sin tildes ni signos, espacios simples y sin artículos iniciales. */
-export function normalizeGuess(text: string): string {
+/** Minúsculas, sin tildes ni signos, espacios simples y (si se pide) sin artículos iniciales. */
+export function normalizeGuess(text: string, stripArticles = true): string {
   const tokens = text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -20,7 +48,7 @@ export function normalizeGuess(text: string): string {
     .trim()
     .split(" ")
     .filter(Boolean);
-  while (tokens.length > 1 && LEADING_ARTICLES.has(tokens[0]!)) tokens.shift();
+  while (stripArticles && tokens.length > 1 && LEADING_ARTICLES.has(tokens[0]!)) tokens.shift();
   return tokens.join(" ");
 }
 
@@ -43,16 +71,34 @@ export function editDistance(a: string, b: string, max = Infinity): number {
   return previous[b.length]!;
 }
 
-/** Singular y plural simple del español: gato/gatos, camión/camiones, lápiz/lápices. */
+/**
+ * Singular y plural simple, palabra por palabra (ya sin tildes):
+ * es gato/gatos, camion/camiones, lapiz/lapices · en city/cities · pt pao/paes, leao/leoes,
+ * animal/animais, papel/papeis, trem/trens.
+ */
+const PLURAL_ENDINGS: readonly (readonly [singular: string, plural: string])[] = [
+  ["z", "ces"],
+  ["y", "ies"],
+  ["ao", "oes"],
+  ["ao", "aes"],
+  ["al", "ais"],
+  ["el", "eis"],
+  ["m", "ns"],
+];
+
 function sameWord(a: string, b: string): boolean {
   if (a === b) return true;
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   if (short.length < 3) return false;
   if (long === `${short}s` || long === `${short}es`) return true;
-  return short.endsWith("z") && long === `${short.slice(0, -1)}ces`;
+  return PLURAL_ENDINGS.some(
+    ([singular, plural]) =>
+      short.endsWith(singular) && long === `${short.slice(0, -singular.length)}${plural}`,
+  );
 }
 
-function samePhrase(guess: string, answer: string): boolean {
+/** ¿Dos frases normalizadas son la misma respuesta? (sin espacios, o plural palabra por palabra) */
+export function samePhrase(guess: string, answer: string): boolean {
   if (guess.replaceAll(" ", "") === answer.replaceAll(" ", "")) return true;
   const g = guess.split(" ");
   const a = answer.split(" ");
@@ -71,7 +117,7 @@ export function judgeGuess(guess: string, answers: string | readonly string[]): 
   const g = normalizeGuess(guess);
   if (!g) return "miss";
   const accepted = (typeof answers === "string" ? [answers] : answers)
-    .map(normalizeGuess)
+    .map((answer) => normalizeGuess(answer))
     .filter(Boolean);
   if (accepted.some((answer) => samePhrase(g, answer))) return "correct";
   const near = accepted.some((answer) => {

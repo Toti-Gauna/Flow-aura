@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import type { AuraFlowClient, FeedEntry } from "@/lib/games/aura-flow/client/session";
+import type {
+  AuraFlowClient,
+  AuraFlowClientState,
+  FeedEntry,
+} from "@/lib/games/aura-flow/client/session";
 import { MAX_GUESS_LENGTH } from "@/lib/games/aura-flow/constants";
 import type { RoomView } from "@/lib/games/aura-flow/protocol";
 import { cn } from "@/lib/utils/cn";
@@ -11,16 +15,11 @@ import { AuraOrb } from "./aura-orb";
 import { BoardCanvas } from "./board-canvas";
 import { Button } from "./button";
 import { DrawPad } from "./draw-pad";
-import {
-  AuraMeter,
-  GuessFeed,
-  HintTokens,
-  ResultsSummary,
-  revealMessage,
-  Sparks,
-} from "./game-pieces";
+import { AuraMeter, GuessFeed, HintTokens, revealMessage, Sparks } from "./game-pieces";
+import { LeaveButton } from "./leave-button";
 import { MatchStatus } from "./match-status";
 import { PlayerRoster } from "./player-roster";
+import { PhoneResults } from "./results";
 import { SoundToggle, useGameSounds } from "./sound";
 import { useCountdown } from "./use-aura-flow";
 import { WordMask } from "./word-mask";
@@ -30,11 +29,13 @@ export function PhoneMatch({
   client,
   view,
   feed,
+  drawings,
   error,
 }: {
   client: AuraFlowClient;
   view: RoomView;
   feed: readonly FeedEntry[];
+  drawings: AuraFlowClientState["drawings"];
   error: string | null;
 }) {
   const secondsLeft = useCountdown(client, view.phaseEndsAt);
@@ -112,23 +113,7 @@ export function PhoneMatch({
   }
 
   if (view.phase === "RESULTS") {
-    const isHost = view.you !== null && view.you === view.hostId;
-    return (
-      <div className="flex w-full flex-col items-center gap-10">
-        <ResultsSummary view={view} />
-        {isHost ? (
-          <Button variant="primary" size="lg" onClick={() => client.startGame()}>
-            Revancha
-          </Button>
-        ) : (
-          <p className="text-body text-text-secondary">
-            La TV o el anfitrión pueden pedir revancha.
-          </p>
-        )}
-        <PlayerRoster players={view.players} youId={view.you} size="sm" />
-        <LeaveButton client={client} />
-      </div>
-    );
+    return <PhoneResults client={client} view={view} drawings={drawings} />;
   }
 
   // Presentación de la ronda o elección de palabra de otra persona.
@@ -404,31 +389,5 @@ function useMatchHaptics(client: AuraFlowClient, you: string | null): void {
         else if (event.type === "game.ended") navigator.vibrate([40, 60, 40, 60, 120]);
       }),
     [client, you],
-  );
-}
-
-/** Salir pide confirmación: es definitivo (el lugar en la sala se libera). */
-export function LeaveButton({ client }: { client: AuraFlowClient }) {
-  const [confirming, setConfirming] = useState(false);
-  if (!confirming) {
-    return (
-      <Button variant="ghost" className="self-center" onClick={() => setConfirming(true)}>
-        Salir de la sala
-      </Button>
-    );
-  }
-  return (
-    <div
-      role="group"
-      aria-label="Confirmar salida"
-      className="flex animate-fade-up items-center justify-center gap-3"
-    >
-      <Button variant="ghost" onClick={() => setConfirming(false)}>
-        Quedarme
-      </Button>
-      <Button variant="danger" onClick={() => client.leave()}>
-        Salir
-      </Button>
-    </div>
   );
 }

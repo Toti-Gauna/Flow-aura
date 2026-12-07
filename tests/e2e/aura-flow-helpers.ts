@@ -1,4 +1,4 @@
-import { devices, expect, type Browser, type Page } from "@playwright/test";
+import { devices, expect, type Browser, type Locator, type Page } from "@playwright/test";
 
 /** Dispositivos de los tests de Aura Flow: TV 1920×1080 sin touch y celulares iPhone 14. */
 
@@ -31,4 +31,19 @@ export async function join(phone: Page, name: string, color: string): Promise<vo
   await phone.getByText(color, { exact: true }).click();
   await phone.getByRole("button", { name: "Entrar a la sala" }).click();
   await expect(phone.getByRole("heading", { name: `¡Hola, ${name}!` })).toBeVisible();
+}
+
+/** Traza un recorrido (coordenadas 0…1) sobre el lienzo con el mouse. */
+export async function drawStroke(
+  page: Page,
+  pad: Locator,
+  path: [number, number][],
+): Promise<void> {
+  const box = (await pad.boundingBox())!;
+  const at = ([x, y]: [number, number]) => [box.x + x * box.width, box.y + y * box.height] as const;
+  const [first, ...rest] = path;
+  await page.mouse.move(...at(first!));
+  await page.mouse.down();
+  for (const point of rest) await page.mouse.move(...at(point), { steps: 12 });
+  await page.mouse.up();
 }

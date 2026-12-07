@@ -1,5 +1,5 @@
 import { BoardLog } from "../board-log";
-import { GUESSES_PER_SECOND } from "../constants";
+import { GUESSES_PER_SECOND, MAX_SAVED_DRAWINGS } from "../constants";
 import type {
   CheckpointReason,
   ClientMessage,
@@ -7,6 +7,7 @@ import type {
   GameEventMessage,
   ServerMessage,
   SettingsPatch,
+  Stroke,
 } from "../protocol";
 import {
   canDraw,
@@ -49,6 +50,8 @@ export class Room {
   private disposed = false;
   /** Intentos por jugador: hasta 3 por segundo (anti-spam en la TV). */
   private readonly guessBuckets = new Map<string, TokenBucket>();
+  /** Dibujo final de cada ronda de la partida (no anuladas), ya codificado para la red. */
+  private readonly drawings = new Map<number, Stroke[]>();
 
   constructor(
     readonly code: string,
@@ -210,6 +213,20 @@ export class Room {
       case "leave":
         asPlayer((id) => ({ type: "player.leave", playerId: id }));
         return;
+      case "drawing.vote":
+        asPlayer((id) => ({ type: "drawing.vote", playerId: id, round: message.round }));
+        return;
+      case "drawing.get":
+        if (this.state.phase !== "RESULTS") {
+          this.sendError(conn, "bad_phase", "Los dibujos se ven al final de la partida");
+          return;
+        }
+        conn.send({
+          type: "drawing",
+          round: message.round,
+          strokes: this.drawings.get(message.round) ?? [],
+        });
+        return;
       case "stroke.chunk":
       case "stroke.end":
       case "stroke.undo":
@@ -286,7 +303,7 @@ export class Room {
     if (this.disposed) return false;
     const transition = reduce(this.state, command, {
       now: this.deps.now(),
-      words: this.deps.words,
+      words: this.deps.wordsFor(this.state.settings),
       timings: this.deps.timings,
     });
     beforeBroadcast?.(transition);
@@ -295,7 +312,9 @@ export class Room {
       return false;
     }
     const changed = transition.state !== this.state;
+    const previous = this.state;
     this.state = transition.state;
+    this.trackDrawings(previous, this.state);
 
     for (const event of transition.events) this.deliver(event.to, event.msg);
     for (const playerId of transition.removedPlayerIds)
@@ -307,6 +326,38 @@ export class Room {
     if (changed) this.broadcastState();
     this.reschedule();
     return true;
+  }
+
+  /**
+   * Guarda el dibujo al revelar cada ronda (antes de que la ronda siguiente limpie el
+   * tablero), los descarta al empezar otra partida y avisa el fin de partida a la meta.
+   */
+  private trackDrawings(previous: RoomState, next: RoomState): void {
+    if (previous.phase === next.phase) return;
+    if (
+      next.phase === "ROUND_INTRO" &&
+      (previous.phase === "LOBBY" || previous.phase === "RESULTS")
+    ) {
+      this.drawings.clear();
+    }
+    if (next.phase === "REVEAL" && next.round && next.round.outcome !== "voided") {
+      if (this.board.strokeCount > 0) this.drawings.set(next.round.index, this.board.snapshot());
+      while (this.drawings.size > MAX_SAVED_DRAWINGS) {
+        this.drawings.delete(Math.min(...this.drawings.keys()));
+      }
+    }
+    if (next.phase === "RESULTS" && next.result) {
+      this.deps.onGameEnded?.({
+        code: this.code,
+        endedAt: this.deps.now(),
+        result: next.result,
+        players: next.players.map((p) => ({
+          playerId: p.id,
+          accountId: null,
+          connected: p.connected,
+        })),
+      });
+    }
   }
 
   private evict(playerId: string, kicked: boolean): void {

@@ -44,6 +44,9 @@ export const DEFAULT_TIMINGS: Timings = {
   drawerGraceMs: 10_000,
 };
 
+/** Dibujos finales que guarda una sala para resultados, votación y timelapse. */
+export const MAX_SAVED_DRAWINGS = 40;
+
 /** Intervalo del checkpoint periódico del tablero durante el dibujo. */
 export const CHECKPOINT_INTERVAL_MS = 5_000;
 /** Una sala sin actividad durante este tiempo se cierra. */

@@ -12,7 +12,8 @@ import { AuraOrb } from "./aura-orb";
 import { Button } from "./button";
 import { CodeEntry } from "./code-entry";
 import { JoinForm } from "./join-form";
-import { LeaveButton, PhoneMatch } from "./phone-match";
+import { LeaveButton } from "./leave-button";
+import { PhoneMatch } from "./phone-match";
 import { PlayerRoster } from "./player-roster";
 import { SettingsPanel } from "./settings-panel";
 import { SoundControl } from "./sound";
@@ -123,6 +124,7 @@ export function PhoneScreen({ rawCode }: { rawCode: string }) {
           client={client}
           view={state.view}
           feed={state.feed}
+          drawings={state.drawings}
           error={state.error?.message ?? null}
         />
       );

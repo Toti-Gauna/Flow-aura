@@ -1,5 +1,5 @@
 import { DRAW_SECONDS, EXTRA_SECONDS_MAX, MIN_AUTO_ROUNDS, ROUNDS_PER_PLAYER } from "./constants";
-import type { GameMode, Phase, Settings } from "./protocol";
+import type { GameMode, Language, Phase, Settings } from "./protocol";
 
 /** Opciones y textos de los ajustes de partida, compartidos por la TV y el celular anfitrión. */
 
@@ -8,6 +8,20 @@ export const MODE_OPTIONS: readonly { value: GameMode; label: string; descriptio
   { value: "lightning", label: "Relámpago", description: "40 s por ronda, palabras más fáciles" },
   { value: "marathon", label: "Maratón", description: "Sin límite: hasta perder las 3 chispas" },
 ];
+
+export const LANGUAGE_OPTIONS: readonly { value: Language; label: string }[] = [
+  { value: "es-AR", label: "Español" },
+  { value: "en", label: "English" },
+  { value: "pt-BR", label: "Português" },
+];
+
+/** "Español", "English · Kids"… */
+export function wordsLabel(settings: Pick<Settings, "language" | "kidsMode">): string {
+  const language =
+    LANGUAGE_OPTIONS.find((option) => option.value === settings.language)?.label ??
+    settings.language;
+  return settings.kidsMode ? `${language} · Kids` : language;
+}
 
 export const ROUND_OPTIONS: readonly (number | null)[] = [null, 4, 6, 8, 10, 12, 16, 20];
 

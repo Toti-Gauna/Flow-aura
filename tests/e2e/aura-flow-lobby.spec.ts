@@ -79,11 +79,16 @@ test("la TV se maneja solo con flechas y OK", async ({ browser, baseURL }) => {
     "true",
   );
 
+  // Fila de palabras (idioma y modo Kids) y después la del tiempo.
+  await tv.keyboard.press("ArrowDown");
+  expect(["Español", "English", "Português", "Kids"]).toContain(await focused());
   await tv.keyboard.press("ArrowDown");
   expect(await focused()).toMatch(/^Más /);
   await tv.keyboard.press("Enter");
   await expect(tv.getByText(/^(\+10 s|4)$/)).toBeVisible();
 
+  await tv.keyboard.press("ArrowUp");
+  expect(["Español", "English", "Português", "Kids"]).toContain(await focused());
   await tv.keyboard.press("ArrowUp");
   expect(["Clásico", "Relámpago", "Maratón"]).toContain(await focused());
 });

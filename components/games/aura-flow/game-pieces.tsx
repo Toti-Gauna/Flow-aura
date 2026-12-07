@@ -359,7 +359,7 @@ export function ResultsSummary({
       className={cn("flex flex-col items-center gap-6 text-center", className)}
     >
       {stars !== null ? (
-        <Stars count={stars} className={size === "xl" ? "text-[min(9vw,16vh)]" : "text-7xl"} />
+        <Stars count={stars} className={size === "xl" ? "text-[min(7vw,11vh)]" : "text-7xl"} />
       ) : (
         <p className="font-display text-headline font-semibold">
           {result?.roundsPlayed ?? view.roundsPlayed} rondas

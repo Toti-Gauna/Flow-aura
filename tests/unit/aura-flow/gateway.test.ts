@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { DEFAULT_TIMINGS } from "@/lib/games/aura-flow/constants";
+import type { GameReport } from "@/lib/games/aura-flow/meta/events";
 import type { StrokeChunk } from "@/lib/games/aura-flow/protocol";
 import { createMemoryHub, type MemoryHub } from "@/lib/games/aura-flow/realtime/memory-transport";
 
@@ -255,3 +256,54 @@ describe("gateway + transporte en memoria", () => {
     expect(room.board.last("board.checkpoint")!.strokes).toEqual([]);
   });
 });
+
+describe("resultados: dibujos, votos y reporte", () => {
+  it("guarda el dibujo final de cada ronda, lo entrega en RESULTS y reporta la partida", async () => {
+    const reports: GameReport[] = [];
+    hub.dispose();
+    hub = createMemoryHub({
+      now: () => clock.now,
+      setTimer: clock.setTimer,
+      clearTimer: clock.clearTimer,
+      newSeed: () => 7,
+      onGameEnded: (report) => reports.push(report),
+    });
+    const room = await setupRoom(2);
+    room.phones[0]!.send({ type: "settings.update", settings: { rounds: 2 } });
+    await flush();
+    for (let i = 0; i < 2; i++) {
+      const { drawer, guessers } = i === 0 ? await toDrawing(room) : await nextDrawing(room);
+      drawer.send({ type: "stroke.chunk", chunk: chunk(0, `s${i}`) });
+      drawer.send({ type: "stroke.end", strokeId: `s${i}` });
+      await flush();
+      guessers[0]!.send({ type: "drawing.get", round: i });
+      guessers[0]!.send({ type: "guess", text: drawer.view.round!.word! });
+      await flush();
+      expect(guessers[0]!.errors).toContain("bad_phase");
+      await clock.advance(T.revealMs);
+    }
+    const phone = room.phones[0]!;
+    expect(phone.view.phase).toBe("RESULTS");
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.result.rounds).toHaveLength(2);
+    expect(reports[0]!.players.every((p) => p.connected && p.accountId === null)).toBe(true);
+
+    phone.send({ type: "drawing.get", round: 1 });
+    phone.send({ type: "drawing.get", round: 7 });
+    phone.send({ type: "drawing.vote", round: 1 });
+    await flush();
+    const drawings = phone.all("drawing");
+    expect(drawings[0]).toMatchObject({ round: 1, strokes: [{ strokeId: "s1" }] });
+    expect(drawings[1]).toMatchObject({ round: 7, strokes: [] });
+    expect(room.board.view.votes).toEqual([{ round: 1, count: 1 }]);
+    expect(phone.view.yourVote).toBe(1);
+  });
+});
+
+async function nextDrawing(room: Awaited<ReturnType<typeof setupRoom>>) {
+  await clock.advance(T.roundIntroMs);
+  const drawer = room.byId(room.board.view.round!.drawerId);
+  drawer.send({ type: "word.choose", index: 0 });
+  await flush();
+  return { drawer, guessers: room.phones.filter((p) => p !== drawer) };
+}

@@ -1,0 +1,4776 @@
+{
+  "id": "pt-BR",
+  "idioma": "pt-BR",
+  "nombre": "Base",
+  "kids": false,
+  "palabras": [
+    {
+      "id": "pt-br:gato",
+      "texto": "gato",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cachorro",
+      "texto": "cachorro",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:peixe",
+      "texto": "peixe",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vaca",
+      "texto": "vaca",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cavalo",
+      "texto": "cavalo",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pato",
+      "texto": "pato",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:galinha",
+      "texto": "galinha",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:porco",
+      "texto": "porco",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ovelha",
+      "texto": "ovelha",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rato",
+      "texto": "rato",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:coelho",
+      "texto": "coelho",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:passaro",
+      "texto": "pássaro",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": ["passarinho"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:borboleta",
+      "texto": "borboleta",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aranha",
+      "texto": "aranha",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:abelha",
+      "texto": "abelha",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:formiga",
+      "texto": "formiga",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sapo",
+      "texto": "sapo",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tartaruga",
+      "texto": "tartaruga",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:leao",
+      "texto": "leão",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:elefante",
+      "texto": "elefante",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:macaco",
+      "texto": "macaco",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:urso",
+      "texto": "urso",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cobra",
+      "texto": "cobra",
+      "categoria": "animais",
+      "dificultad": 1,
+      "sinonimos": ["serpente"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pinguim",
+      "texto": "pinguim",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:golfinho",
+      "texto": "golfinho",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:baleia",
+      "texto": "baleia",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tubarao",
+      "texto": "tubarão",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:jacare",
+      "texto": "jacaré",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": ["crocodilo"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:coruja",
+      "texto": "coruja",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:papagaio",
+      "texto": "papagaio",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:polvo",
+      "texto": "polvo",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:morcego",
+      "texto": "morcego",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:canguru",
+      "texto": "canguru",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:zebra",
+      "texto": "zebra",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:camelo",
+      "texto": "camelo",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:girafa",
+      "texto": "girafa",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:flamingo",
+      "texto": "flamingo",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:esquilo",
+      "texto": "esquilo",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tucano",
+      "texto": "tucano",
+      "categoria": "animais",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:capivara",
+      "texto": "capivara",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tamandua",
+      "texto": "tamanduá",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bicho-preguica",
+      "texto": "bicho preguiça",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": ["preguiça"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mico-leao-dourado",
+      "texto": "mico leão dourado",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:camaleao",
+      "texto": "camaleão",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cavalo-marinho",
+      "texto": "cavalo marinho",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:agua-viva",
+      "texto": "água viva",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": ["medusa"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vagalume",
+      "texto": "vagalume",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pavao",
+      "texto": "pavão",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ornitorrinco",
+      "texto": "ornitorrinco",
+      "categoria": "animais",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pao",
+      "texto": "pão",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:queijo",
+      "texto": "queijo",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ovo",
+      "texto": "ovo",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:leite",
+      "texto": "leite",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:maca",
+      "texto": "maçã",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:banana",
+      "texto": "banana",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:laranja",
+      "texto": "laranja",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:uva",
+      "texto": "uva",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:morango",
+      "texto": "morango",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:melancia",
+      "texto": "melancia",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:limao",
+      "texto": "limão",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tomate",
+      "texto": "tomate",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cenoura",
+      "texto": "cenoura",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pizza",
+      "texto": "pizza",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sorvete",
+      "texto": "sorvete",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bolo",
+      "texto": "bolo",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:biscoito",
+      "texto": "biscoito",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": ["bolacha"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sopa",
+      "texto": "sopa",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:hamburguer",
+      "texto": "hambúrguer",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:salada",
+      "texto": "salada",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arroz",
+      "texto": "arroz",
+      "categoria": "comida",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pastel",
+      "texto": "pastel",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pipoca",
+      "texto": "pipoca",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sanduiche",
+      "texto": "sanduíche",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cachorro-quente",
+      "texto": "cachorro quente",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:abacaxi",
+      "texto": "abacaxi",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pessego",
+      "texto": "pêssego",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cereja",
+      "texto": "cereja",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:abacate",
+      "texto": "abacate",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:milho",
+      "texto": "milho",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sushi",
+      "texto": "sushi",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rosquinha",
+      "texto": "rosquinha",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": ["donut"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:batata-frita",
+      "texto": "batata frita",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pudim",
+      "texto": "pudim",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:churros",
+      "texto": "churros",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:acai",
+      "texto": "açaí",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pao-de-queijo",
+      "texto": "pão de queijo",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tapioca",
+      "texto": "tapioca",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:coxinha",
+      "texto": "coxinha",
+      "categoria": "comida",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:feijoada",
+      "texto": "feijoada",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:brigadeiro",
+      "texto": "brigadeiro",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:moqueca",
+      "texto": "moqueca",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:acaraje",
+      "texto": "acarajé",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pamonha",
+      "texto": "pamonha",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:farofa",
+      "texto": "farofa",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:quindim",
+      "texto": "quindim",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:caipirinha",
+      "texto": "caipirinha",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": true
+    },
+    {
+      "id": "pt-br:vitamina-de-banana",
+      "texto": "vitamina de banana",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pe-de-moleque",
+      "texto": "pé de moleque",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:beijinho",
+      "texto": "beijinho",
+      "categoria": "comida",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mesa",
+      "texto": "mesa",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cadeira",
+      "texto": "cadeira",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cama",
+      "texto": "cama",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:porta",
+      "texto": "porta",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:janela",
+      "texto": "janela",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lampada",
+      "texto": "lâmpada",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": ["abajur"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:relogio",
+      "texto": "relógio",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chave",
+      "texto": "chave",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:xicara",
+      "texto": "xícara",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": ["caneca"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:copo",
+      "texto": "copo",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:prato",
+      "texto": "prato",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:colher",
+      "texto": "colher",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:garfo",
+      "texto": "garfo",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:faca",
+      "texto": "faca",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:panela",
+      "texto": "panela",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:geladeira",
+      "texto": "geladeira",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:televisao",
+      "texto": "televisão",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": ["tv"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:travesseiro",
+      "texto": "travesseiro",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cobertor",
+      "texto": "cobertor",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:toalha",
+      "texto": "toalha",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sabonete",
+      "texto": "sabonete",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pente",
+      "texto": "pente",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:espelho",
+      "texto": "espelho",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vassoura",
+      "texto": "vassoura",
+      "categoria": "casa",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:maquina-de-lavar",
+      "texto": "máquina de lavar",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:micro-ondas",
+      "texto": "micro-ondas",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:liquidificador",
+      "texto": "liquidificador",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:torradeira",
+      "texto": "torradeira",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aspirador",
+      "texto": "aspirador",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ventilador",
+      "texto": "ventilador",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ferro-de-passar",
+      "texto": "ferro de passar",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cabide",
+      "texto": "cabide",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chuveiro",
+      "texto": "chuveiro",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:banheira",
+      "texto": "banheira",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:privada",
+      "texto": "privada",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": ["vaso sanitário"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:torneira",
+      "texto": "torneira",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cortina",
+      "texto": "cortina",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tapete",
+      "texto": "tapete",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escada",
+      "texto": "escada",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vaso-de-planta",
+      "texto": "vaso de planta",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chaleira",
+      "texto": "chaleira",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lanterna",
+      "texto": "lanterna",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cadeado",
+      "texto": "cadeado",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escova-de-dente",
+      "texto": "escova de dente",
+      "categoria": "casa",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rolo-de-massa",
+      "texto": "rolo de massa",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:extintor",
+      "texto": "extintor",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:campainha",
+      "texto": "campainha",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:capacho",
+      "texto": "capacho",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:guarda-roupa",
+      "texto": "guarda-roupa",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": ["armário"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lareira",
+      "texto": "lareira",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:controle-remoto",
+      "texto": "controle remoto",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:despertador",
+      "texto": "despertador",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rede-de-dormir",
+      "texto": "rede de dormir",
+      "categoria": "casa",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:casa",
+      "texto": "casa",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escola",
+      "texto": "escola",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:hospital",
+      "texto": "hospital",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:praia",
+      "texto": "praia",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:parque",
+      "texto": "parque",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:igreja",
+      "texto": "igreja",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:castelo",
+      "texto": "castelo",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ponte",
+      "texto": "ponte",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fazenda",
+      "texto": "fazenda",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:zoologico",
+      "texto": "zoológico",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cinema",
+      "texto": "cinema",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:padaria",
+      "texto": "padaria",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:banco",
+      "texto": "banco",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:biblioteca",
+      "texto": "biblioteca",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:museu",
+      "texto": "museu",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:estadio",
+      "texto": "estádio",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aeroporto",
+      "texto": "aeroporto",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cidade",
+      "texto": "cidade",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rua",
+      "texto": "rua",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:torre",
+      "texto": "torre",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:barraca",
+      "texto": "barraca",
+      "categoria": "lugares",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:farol",
+      "texto": "farol",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:supermercado",
+      "texto": "supermercado",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:farmacia",
+      "texto": "farmácia",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:academia",
+      "texto": "academia",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:circo",
+      "texto": "circo",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:teatro",
+      "texto": "teatro",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:restaurante",
+      "texto": "restaurante",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:hotel",
+      "texto": "hotel",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:piramide",
+      "texto": "pirâmide",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:labirinto",
+      "texto": "labirinto",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:posto-de-gasolina",
+      "texto": "posto de gasolina",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:varanda",
+      "texto": "varanda",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:porao",
+      "texto": "porão",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rodovia",
+      "texto": "rodovia",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": ["estrada"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:shopping",
+      "texto": "shopping",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fabrica",
+      "texto": "fábrica",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escritorio",
+      "texto": "escritório",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:laboratorio",
+      "texto": "laboratório",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:favela",
+      "texto": "favela",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:feira",
+      "texto": "feira",
+      "categoria": "lugares",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arranha-ceu",
+      "texto": "arranha-céu",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:observatorio",
+      "texto": "observatório",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aquario",
+      "texto": "aquário",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:catedral",
+      "texto": "catedral",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:iglu",
+      "texto": "iglu",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:moinho",
+      "texto": "moinho",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pier",
+      "texto": "píer",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:acampamento",
+      "texto": "acampamento",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:casa-na-arvore",
+      "texto": "casa na árvore",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rotatoria",
+      "texto": "rotatória",
+      "categoria": "lugares",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:futebol",
+      "texto": "futebol",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bola",
+      "texto": "bola",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:gol",
+      "texto": "gol",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tenis",
+      "texto": "tênis",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:basquete",
+      "texto": "basquete",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:natacao",
+      "texto": "natação",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:medalha",
+      "texto": "medalha",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trofeu",
+      "texto": "troféu",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": ["taça"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:raquete",
+      "texto": "raquete",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:piscina",
+      "texto": "piscina",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:apito",
+      "texto": "apito",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:skate",
+      "texto": "skate",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:patins",
+      "texto": "patins",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:surfe",
+      "texto": "surfe",
+      "categoria": "esportes",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:volei",
+      "texto": "vôlei",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rugbi",
+      "texto": "rúgbi",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:hoquei",
+      "texto": "hóquei",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:golfe",
+      "texto": "golfe",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:boxe",
+      "texto": "boxe",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": true
+    },
+    {
+      "id": "pt-br:carate",
+      "texto": "caratê",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ginastica",
+      "texto": "ginástica",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:xadrez",
+      "texto": "xadrez",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pingue-pongue",
+      "texto": "pingue-pongue",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": ["tênis de mesa"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arbitro",
+      "texto": "árbitro",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": ["juiz de futebol"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:goleiro",
+      "texto": "goleiro",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:capacete",
+      "texto": "capacete",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:remo",
+      "texto": "remo",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escalada",
+      "texto": "escalada",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:maratona",
+      "texto": "maratona",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:halteres",
+      "texto": "halteres",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:podio",
+      "texto": "pódio",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:capoeira",
+      "texto": "capoeira",
+      "categoria": "esportes",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:esgrima",
+      "texto": "esgrima",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lancamento-de-dardo",
+      "texto": "lançamento de dardo",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:salto-com-vara",
+      "texto": "salto com vara",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:triatlo",
+      "texto": "triatlo",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:luta-livre",
+      "texto": "luta livre",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:paraquedismo",
+      "texto": "paraquedismo",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tiro-com-arco",
+      "texto": "tiro com arco",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:penalti",
+      "texto": "pênalti",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cartao-vermelho",
+      "texto": "cartão vermelho",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:frescobol",
+      "texto": "frescobol",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:altinha",
+      "texto": "altinha",
+      "categoria": "esportes",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:medico",
+      "texto": "médico",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": ["doutor"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:professor",
+      "texto": "professor",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": ["professora"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bombeiro",
+      "texto": "bombeiro",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:policial",
+      "texto": "policial",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cozinheiro",
+      "texto": "cozinheiro",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": ["chef"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:palhaco",
+      "texto": "palhaço",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pintor",
+      "texto": "pintor",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:carteiro",
+      "texto": "carteiro",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dentista",
+      "texto": "dentista",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:enfermeiro",
+      "texto": "enfermeiro",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": ["enfermeira"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:piloto",
+      "texto": "piloto",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fazendeiro",
+      "texto": "fazendeiro",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:padeiro",
+      "texto": "padeiro",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rei",
+      "texto": "rei",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rainha",
+      "texto": "rainha",
+      "categoria": "profissões",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:astronauta",
+      "texto": "astronauta",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:carpinteiro",
+      "texto": "carpinteiro",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": ["marceneiro"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:encanador",
+      "texto": "encanador",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:eletricista",
+      "texto": "eletricista",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mecanico",
+      "texto": "mecânico",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:veterinario",
+      "texto": "veterinário",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cabeleireiro",
+      "texto": "cabeleireiro",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fotografo",
+      "texto": "fotógrafo",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:jornalista",
+      "texto": "jornalista",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cientista",
+      "texto": "cientista",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arquiteto",
+      "texto": "arquiteto",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:advogado",
+      "texto": "advogado",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:jardineiro",
+      "texto": "jardineiro",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pescador",
+      "texto": "pescador",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:garcom",
+      "texto": "garçom",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": ["garçonete"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pedreiro",
+      "texto": "pedreiro",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:costureira",
+      "texto": "costureira",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bailarina",
+      "texto": "bailarina",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cantor",
+      "texto": "cantor",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:musico",
+      "texto": "músico",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:salva-vidas",
+      "texto": "salva-vidas",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:detetive",
+      "texto": "detetive",
+      "categoria": "profissões",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:malabarista",
+      "texto": "malabarista",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:juiz",
+      "texto": "juiz",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escultor",
+      "texto": "escultor",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chaveiro",
+      "texto": "chaveiro",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:apicultor",
+      "texto": "apicultor",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arqueologo",
+      "texto": "arqueólogo",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cirurgiao",
+      "texto": "cirurgião",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:programador",
+      "texto": "programador",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ventriloquo",
+      "texto": "ventríloquo",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:acrobata",
+      "texto": "acrobata",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lenhador",
+      "texto": "lenhador",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:meteorologista",
+      "texto": "meteorologista",
+      "categoria": "profissões",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sol",
+      "texto": "sol",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lua",
+      "texto": "lua",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:estrela",
+      "texto": "estrela",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:nuvem",
+      "texto": "nuvem",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chuva",
+      "texto": "chuva",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:neve",
+      "texto": "neve",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arvore",
+      "texto": "árvore",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:flor",
+      "texto": "flor",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:folha",
+      "texto": "folha",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:montanha",
+      "texto": "montanha",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rio",
+      "texto": "rio",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mar",
+      "texto": "mar",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lago",
+      "texto": "lago",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ilha",
+      "texto": "ilha",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vento",
+      "texto": "vento",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fogo",
+      "texto": "fogo",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pedra",
+      "texto": "pedra",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:areia",
+      "texto": "areia",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:onda",
+      "texto": "onda",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:raio",
+      "texto": "raio",
+      "categoria": "natureza",
+      "dificultad": 1,
+      "sinonimos": ["relâmpago"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vulcao",
+      "texto": "vulcão",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cacto",
+      "texto": "cacto",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cogumelo",
+      "texto": "cogumelo",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cachoeira",
+      "texto": "cachoeira",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:deserto",
+      "texto": "deserto",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:floresta",
+      "texto": "floresta",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": ["mata"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:selva",
+      "texto": "selva",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:caverna",
+      "texto": "caverna",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tempestade",
+      "texto": "tempestade",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:neblina",
+      "texto": "neblina",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:granizo",
+      "texto": "granizo",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:palmeira",
+      "texto": "palmeira",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:girassol",
+      "texto": "girassol",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rosa",
+      "texto": "rosa",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trevo",
+      "texto": "trevo",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:grama",
+      "texto": "grama",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:semente",
+      "texto": "semente",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:poca",
+      "texto": "poça",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:iceberg",
+      "texto": "iceberg",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cometa",
+      "texto": "cometa",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ninho",
+      "texto": "ninho",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:teia-de-aranha",
+      "texto": "teia de aranha",
+      "categoria": "natureza",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:eclipse",
+      "texto": "eclipse",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:geleira",
+      "texto": "geleira",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:terremoto",
+      "texto": "terremoto",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tornado",
+      "texto": "tornado",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:furacao",
+      "texto": "furacão",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aurora-boreal",
+      "texto": "aurora boreal",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arco-iris",
+      "texto": "arco-íris",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:geiser",
+      "texto": "gêiser",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:oasis",
+      "texto": "oásis",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:penhasco",
+      "texto": "penhasco",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:por-do-sol",
+      "texto": "pôr do sol",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:nascer-do-sol",
+      "texto": "nascer do sol",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:orvalho",
+      "texto": "orvalho",
+      "categoria": "natureza",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:carro",
+      "texto": "carro",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:onibus",
+      "texto": "ônibus",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trem",
+      "texto": "trem",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aviao",
+      "texto": "avião",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:barco",
+      "texto": "barco",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["navio"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bicicleta",
+      "texto": "bicicleta",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["bike"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:moto",
+      "texto": "moto",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": ["motocicleta"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:caminhao",
+      "texto": "caminhão",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:taxi",
+      "texto": "táxi",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:foguete",
+      "texto": "foguete",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:metro",
+      "texto": "metrô",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trator",
+      "texto": "trator",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ambulancia",
+      "texto": "ambulância",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:roda",
+      "texto": "roda",
+      "categoria": "transporte",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:helicoptero",
+      "texto": "helicóptero",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:submarino",
+      "texto": "submarino",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:veleiro",
+      "texto": "veleiro",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lancha",
+      "texto": "lancha",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:van",
+      "texto": "van",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:patinete",
+      "texto": "patinete",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:treno",
+      "texto": "trenó",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:balao",
+      "texto": "balão",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:viatura",
+      "texto": "viatura",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": ["carro de polícia"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bonde",
+      "texto": "bonde",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:canoa",
+      "texto": "canoa",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:jangada",
+      "texto": "jangada",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:guindaste",
+      "texto": "guindaste",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trailer",
+      "texto": "trailer",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:semaforo",
+      "texto": "semáforo",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:volante",
+      "texto": "volante",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ancora",
+      "texto": "âncora",
+      "categoria": "transporte",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:teleferico",
+      "texto": "teleférico",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dirigivel",
+      "texto": "dirigível",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:onibus-espacial",
+      "texto": "ônibus espacial",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:paraquedas",
+      "texto": "paraquedas",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cinto-de-seguranca",
+      "texto": "cinto de segurança",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trem-bala",
+      "texto": "trem bala",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bote-salva-vidas",
+      "texto": "bote salva-vidas",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:carrinho-de-supermercado",
+      "texto": "carrinho de supermercado",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escada-rolante",
+      "texto": "escada rolante",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aviao-de-papel",
+      "texto": "avião de papel",
+      "categoria": "transporte",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aniversario",
+      "texto": "aniversário",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:festa",
+      "texto": "festa",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:piquenique",
+      "texto": "piquenique",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:violao",
+      "texto": "violão",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tambor",
+      "texto": "tambor",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:piano",
+      "texto": "piano",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:violino",
+      "texto": "violino",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:camera",
+      "texto": "câmera",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:presente",
+      "texto": "presente",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:balao-de-festa",
+      "texto": "balão de festa",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vela",
+      "texto": "vela",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:coroa",
+      "texto": "coroa",
+      "categoria": "cultura",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fogos-de-artificio",
+      "texto": "fogos de artifício",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:carnaval",
+      "texto": "carnaval",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:desfile",
+      "texto": "desfile",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:churrasco",
+      "texto": "churrasco",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:boneco-de-neve",
+      "texto": "boneco de neve",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:abobora",
+      "texto": "abóbora",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:arvore-de-natal",
+      "texto": "árvore de natal",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ovo-de-pascoa",
+      "texto": "ovo de páscoa",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pipa",
+      "texto": "pipa",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trompete",
+      "texto": "trompete",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:harpa",
+      "texto": "harpa",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:samba",
+      "texto": "samba",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pandeiro",
+      "texto": "pandeiro",
+      "categoria": "cultura",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:festa-junina",
+      "texto": "festa junina",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:quadrilha",
+      "texto": "quadrilha",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bumba-meu-boi",
+      "texto": "bumba meu boi",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:frevo",
+      "texto": "frevo",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cavaquinho",
+      "texto": "cavaquinho",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:berimbau",
+      "texto": "berimbau",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:caca-ao-tesouro",
+      "texto": "caça ao tesouro",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:castelo-de-areia",
+      "texto": "castelo de areia",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fada-do-dente",
+      "texto": "fada do dente",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fogueira",
+      "texto": "fogueira",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:roda-de-samba",
+      "texto": "roda de samba",
+      "categoria": "cultura",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:filme",
+      "texto": "filme",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ator",
+      "texto": "ator",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": ["atriz"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fantasma",
+      "texto": "fantasma",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:robo",
+      "texto": "robô",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pirata",
+      "texto": "pirata",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dragao",
+      "texto": "dragão",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:princesa",
+      "texto": "princesa",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:super-heroi",
+      "texto": "super-herói",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vampiro",
+      "texto": "vampiro",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:zumbi",
+      "texto": "zumbi",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bruxa",
+      "texto": "bruxa",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mago",
+      "texto": "mago",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:monstro",
+      "texto": "monstro",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:alienigena",
+      "texto": "alienígena",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": ["ET", "extraterrestre"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sereia",
+      "texto": "sereia",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fada",
+      "texto": "fada",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:unicornio",
+      "texto": "unicórnio",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tesouro",
+      "texto": "tesouro",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:espada",
+      "texto": "espada",
+      "categoria": "filmes e séries",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:diretor",
+      "texto": "diretor",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:claquete",
+      "texto": "claquete",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tapete-vermelho",
+      "texto": "tapete vermelho",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:estreia",
+      "texto": "estreia",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vilao",
+      "texto": "vilão",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mumia",
+      "texto": "múmia",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lobisomem",
+      "texto": "lobisomem",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ninja",
+      "texto": "ninja",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cavaleiro",
+      "texto": "cavaleiro",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:capa",
+      "texto": "capa",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:varinha-magica",
+      "texto": "varinha mágica",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:nave-espacial",
+      "texto": "nave espacial",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cauboi",
+      "texto": "caubói",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:xerife",
+      "texto": "xerife",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mapa-do-tesouro",
+      "texto": "mapa do tesouro",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bau",
+      "texto": "baú",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:perseguicao",
+      "texto": "perseguição",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:explosao",
+      "texto": "explosão",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:duble",
+      "texto": "dublê",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:casa-mal-assombrada",
+      "texto": "casa mal-assombrada",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pipoca-de-cinema",
+      "texto": "pipoca de cinema",
+      "categoria": "filmes e séries",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:efeitos-especiais",
+      "texto": "efeitos especiais",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:camera-lenta",
+      "texto": "câmera lenta",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:spoiler",
+      "texto": "spoiler",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:maratona-de-series",
+      "texto": "maratona de séries",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:final-de-temporada",
+      "texto": "final de temporada",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:legendas",
+      "texto": "legendas",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dublagem",
+      "texto": "dublagem",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trilha-sonora",
+      "texto": "trilha sonora",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:final-feliz",
+      "texto": "final feliz",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:viagem-no-tempo",
+      "texto": "viagem no tempo",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:universo-paralelo",
+      "texto": "universo paralelo",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:invisibilidade",
+      "texto": "invisibilidade",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:teletransporte",
+      "texto": "teletransporte",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:clone",
+      "texto": "clone",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:erro-de-gravacao",
+      "texto": "erro de gravação",
+      "categoria": "filmes e séries",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:correr",
+      "texto": "correr",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pular",
+      "texto": "pular",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dormir",
+      "texto": "dormir",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:comer",
+      "texto": "comer",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:nadar",
+      "texto": "nadar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dancar",
+      "texto": "dançar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cantar",
+      "texto": "cantar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ler",
+      "texto": "ler",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escrever",
+      "texto": "escrever",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chorar",
+      "texto": "chorar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:rir",
+      "texto": "rir",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:andar",
+      "texto": "andar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": ["caminhar"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:voar",
+      "texto": "voar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pescar",
+      "texto": "pescar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cozinhar",
+      "texto": "cozinhar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pintar",
+      "texto": "pintar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:aplaudir",
+      "texto": "aplaudir",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:abracar",
+      "texto": "abraçar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:acenar",
+      "texto": "acenar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:empurrar",
+      "texto": "empurrar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:chutar",
+      "texto": "chutar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lavar",
+      "texto": "lavar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:beber",
+      "texto": "beber",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:brincar",
+      "texto": "brincar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:desenhar",
+      "texto": "desenhar",
+      "categoria": "ações",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:espirrar",
+      "texto": "espirrar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:bocejar",
+      "texto": "bocejar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:roncar",
+      "texto": "roncar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:assobiar",
+      "texto": "assobiar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:gritar",
+      "texto": "gritar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tricotar",
+      "texto": "tricotar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:varrer",
+      "texto": "varrer",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cavar",
+      "texto": "cavar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escalar",
+      "texto": "escalar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dirigir",
+      "texto": "dirigir",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:remar",
+      "texto": "remar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:meditar",
+      "texto": "meditar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fazer-malabarismo",
+      "texto": "fazer malabarismo",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tirar-foto",
+      "texto": "tirar foto",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pegar",
+      "texto": "pegar",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:esconder",
+      "texto": "esconder",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:escovar-os-dentes",
+      "texto": "escovar os dentes",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pentear",
+      "texto": "pentear",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:regar-as-plantas",
+      "texto": "regar as plantas",
+      "categoria": "ações",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tropecar",
+      "texto": "tropeçar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:soluco",
+      "texto": "soluço",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cocegas",
+      "texto": "cócegas",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:zapear",
+      "texto": "zapear",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cochilar",
+      "texto": "cochilar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": ["tirar um cochilo"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sussurrar",
+      "texto": "sussurrar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:piscar",
+      "texto": "piscar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fazer-fila",
+      "texto": "fazer fila",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sonhar",
+      "texto": "sonhar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:esquecer",
+      "texto": "esquecer",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:adivinhar",
+      "texto": "adivinhar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:alongar",
+      "texto": "alongar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:mergulhar",
+      "texto": "mergulhar",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:plantar-bananeira",
+      "texto": "plantar bananeira",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:pedir-carona",
+      "texto": "pedir carona",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sonambular",
+      "texto": "sonambular",
+      "categoria": "ações",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:amor",
+      "texto": "amor",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:frio",
+      "texto": "frio",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:calor",
+      "texto": "calor",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:noite",
+      "texto": "noite",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dia",
+      "texto": "dia",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:musica",
+      "texto": "música",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:verao",
+      "texto": "verão",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:inverno",
+      "texto": "inverno",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:medo",
+      "texto": "medo",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:alegria",
+      "texto": "alegria",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": ["felicidade"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tristeza",
+      "texto": "tristeza",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:dinheiro",
+      "texto": "dinheiro",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:tempo",
+      "texto": "tempo",
+      "categoria": "ideias",
+      "dificultad": 1,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:velocidade",
+      "texto": "velocidade",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:gravidade",
+      "texto": "gravidade",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:silencio",
+      "texto": "silêncio",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:fome",
+      "texto": "fome",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sede",
+      "texto": "sede",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:surpresa",
+      "texto": "surpresa",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:inveja",
+      "texto": "inveja",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:vergonha",
+      "texto": "vergonha",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:cansaco",
+      "texto": "cansaço",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:perigo",
+      "texto": "perigo",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sorte",
+      "texto": "sorte",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:segredo",
+      "texto": "segredo",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ideia",
+      "texto": "ideia",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:lembranca",
+      "texto": "lembrança",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": ["memória"],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:eco",
+      "texto": "eco",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:sombra",
+      "texto": "sombra",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:reflexo",
+      "texto": "reflexo",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:equilibrio",
+      "texto": "equilíbrio",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:liberdade",
+      "texto": "liberdade",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:paz",
+      "texto": "paz",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:futuro",
+      "texto": "futuro",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:passado",
+      "texto": "passado",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:amizade",
+      "texto": "amizade",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:trabalho-em-equipe",
+      "texto": "trabalho em equipe",
+      "categoria": "ideias",
+      "dificultad": 2,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:saudade",
+      "texto": "saudade",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:democracia",
+      "texto": "democracia",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:carma",
+      "texto": "carma",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:deja-vu",
+      "texto": "déjà vu",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:infinito",
+      "texto": "infinito",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:energia",
+      "texto": "energia",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:eletricidade",
+      "texto": "eletricidade",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:magnetismo",
+      "texto": "magnetismo",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:evolucao",
+      "texto": "evolução",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:internet",
+      "texto": "internet",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:senha",
+      "texto": "senha",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:horoscopo",
+      "texto": "horóscopo",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:caos",
+      "texto": "caos",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:ironia",
+      "texto": "ironia",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:paciencia",
+      "texto": "paciência",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:procrastinacao",
+      "texto": "procrastinação",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    },
+    {
+      "id": "pt-br:coincidencia",
+      "texto": "coincidência",
+      "categoria": "ideias",
+      "dificultad": 3,
+      "sinonimos": [],
+      "sensible": false
+    }
+  ]
+}

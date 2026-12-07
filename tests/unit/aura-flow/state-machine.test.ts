@@ -288,6 +288,61 @@ describe("ronda", () => {
   });
 });
 
+describe("historial y votos", () => {
+  function finished(rounds = 2) {
+    const sim = started(3, 42, { rounds });
+    for (let i = 0; i < rounds; i++) {
+      sim.toDrawing(0);
+      if (i === 0) {
+        sim.now += 4_000;
+        sim.ok({ type: "guess", playerId: sim.guesser(), text: sim.round.word!.text });
+      } else {
+        sim.advance(75_000);
+      }
+      sim.advance(T.revealMs);
+    }
+    expect(sim.state.phase).toBe("RESULTS");
+    return sim;
+  }
+
+  it("registra cada ronda con su resultado y tiempo", () => {
+    const sim = finished();
+    const [first, second] = sim.state.result!.rounds;
+    expect(first).toMatchObject({ index: 0, outcome: "solved", solveMs: 4_000, hintsUsed: 0 });
+    expect(first!.solvedBy).not.toBeNull();
+    expect(second).toMatchObject({ index: 1, outcome: "unsolved", solveMs: null, solvedBy: null });
+  });
+
+  it("cada jugador vota un dibujo; puede cambiar el voto", () => {
+    const sim = finished();
+    sim.ok({ type: "drawing.vote", playerId: "p1", round: 0 });
+    sim.ok({ type: "drawing.vote", playerId: "p2", round: 0 });
+    sim.ok({ type: "drawing.vote", playerId: "p3", round: 1 });
+    expect(viewFor(sim.state, BOARD, sim.now).votes).toEqual([
+      { round: 0, count: 2 },
+      { round: 1, count: 1 },
+    ]);
+    sim.ok({ type: "drawing.vote", playerId: "p1", round: 1 });
+    expect(viewFor(sim.state, { kind: "player", id: "p1" }, sim.now).yourVote).toBe(1);
+    expect(viewFor(sim.state, BOARD, sim.now).votes[0]).toEqual({ round: 1, count: 2 });
+  });
+
+  it("solo se vota en RESULTS y a rondas con dibujo", () => {
+    const sim = started(3);
+    expect(sim.err({ type: "drawing.vote", playerId: "p1", round: 0 })).toBe("bad_phase");
+    const done = finished();
+    expect(done.err({ type: "drawing.vote", playerId: "p1", round: 9 })).toBe("bad_vote");
+  });
+
+  it("la revancha borra historial y votos", () => {
+    const sim = finished();
+    sim.ok({ type: "drawing.vote", playerId: "p1", round: 0 });
+    sim.ok({ type: "game.start", by: BOARD });
+    expect(sim.state.history).toEqual([]);
+    expect(viewFor(sim.state, BOARD, sim.now).votes).toEqual([]);
+  });
+});
+
 describe("pistas, pasar y reportes", () => {
   it("la primera pista revela la primera letra; nunca se revela la palabra entera", () => {
     const sim = started();

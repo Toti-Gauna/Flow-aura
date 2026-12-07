@@ -140,6 +140,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("stroke.end"), strokeId: z.string().min(1).max(32) }),
   empty("stroke.undo"),
   empty("board.clear"),
+  // Resultados
+  z.object({ type: z.literal("drawing.vote"), round: z.number().int().min(0).max(10_000) }),
+  z.object({ type: z.literal("drawing.get"), round: z.number().int().min(0).max(10_000) }),
 ]);
 
 // ── Vistas (estado redactado según quién mira) ──────────────────────────────
@@ -185,6 +188,22 @@ export const TeamViewSchema = z.object({
   stars: z.number().int().min(0).max(3).nullable(),
 });
 
+/** Resumen de una ronda jugada (resultados, votación y timelapse). */
+export const RoundRecordSchema = z.object({
+  index: z.number().int().min(0),
+  drawerId: IdSchema,
+  word: z.string(),
+  category: z.string(),
+  difficulty: DifficultySchema,
+  outcome: RoundOutcomeSchema,
+  solvedBy: IdSchema.nullable(),
+  /** Cuánto tardó el equipo en acertar (ms), o null si no se resolvió. */
+  solveMs: z.number().int().min(0).nullable(),
+  points: z.number().int().min(0),
+  hintsUsed: z.number().int().min(0),
+  passed: z.boolean(),
+});
+
 export const GameResultSchema = z.object({
   mode: GameModeSchema,
   aura: z.number().int().min(0),
@@ -194,6 +213,12 @@ export const GameResultSchema = z.object({
   playedCount: z.number().int().min(0),
   bestCombo: z.number().int().min(0),
   roundsPlayed: z.number().int().min(0),
+  rounds: z.array(RoundRecordSchema),
+});
+
+export const VoteTallySchema = z.object({
+  round: z.number().int().min(0),
+  count: z.number().int().min(0),
 });
 
 export const RoomViewSchema = z.object({
@@ -213,6 +238,9 @@ export const RoomViewSchema = z.object({
   roundsPlayed: z.number().int().min(0),
   totalRounds: z.number().int().min(0).nullable(),
   result: GameResultSchema.nullable(),
+  /** Votos del mejor dibujo (solo en RESULTS). */
+  votes: z.array(VoteTallySchema),
+  yourVote: z.number().int().min(0).nullable(),
 });
 
 // ── Servidor → cliente ──────────────────────────────────────────────────────
@@ -239,6 +267,7 @@ export const ErrorCodeSchema = z.enum([
   "bad_choice",
   "stroke_rejected",
   "guess_blocked",
+  "bad_vote",
 ]);
 
 /** Eventos de juego: disparan animaciones; el estado completo llega en `room.state`. */
@@ -305,12 +334,19 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
     reason: CheckpointReasonSchema,
     strokes: z.array(StrokeSchema),
   }),
+  /** Dibujo final de una ronda, a pedido (timelapse, votación, galería). */
+  z.object({
+    type: z.literal("drawing"),
+    round: z.number().int().min(0),
+    strokes: z.array(StrokeSchema),
+  }),
   ...GameEventMessageSchema.options,
 ]);
 
 // ── Tipos ───────────────────────────────────────────────────────────────────
 
 export type GameMode = z.infer<typeof GameModeSchema>;
+export type Language = z.infer<typeof LanguageSchema>;
 export type Phase = z.infer<typeof PhaseSchema>;
 export type RoundOutcome = z.infer<typeof RoundOutcomeSchema>;
 export type Settings = z.infer<typeof SettingsSchema>;
@@ -327,3 +363,5 @@ export type RoundView = z.infer<typeof RoundViewSchema>;
 export type TeamView = z.infer<typeof TeamViewSchema>;
 export type GameResult = z.infer<typeof GameResultSchema>;
 export type PlayerView = z.infer<typeof PlayerViewSchema>;
+export type RoundRecord = z.infer<typeof RoundRecordSchema>;
+export type VoteTally = z.infer<typeof VoteTallySchema>;

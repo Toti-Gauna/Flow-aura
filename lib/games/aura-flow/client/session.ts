@@ -7,6 +7,7 @@ import type {
   RoomView,
   ServerMessage,
   SettingsPatch,
+  Stroke,
 } from "../protocol";
 import { storageKeys, type KeyValueStore } from "./storage";
 import { Emitter, type RealtimeTransport, type TransportStatus } from "../realtime/transport";
@@ -54,6 +55,8 @@ export interface AuraFlowClientState {
   clockOffsetMs: number;
   /** Intentos y sucesos de la ronda en curso (se vacía al cambiar de ronda). */
   feed: readonly FeedEntry[];
+  /** Dibujos finales pedidos con `requestDrawing` (resultados), por índice de ronda. */
+  drawings: Readonly<Record<number, readonly Stroke[]>>;
 }
 
 export type ClientEvent = GameEventMessage | { type: "error"; error: ClientError };
@@ -102,6 +105,7 @@ export class AuraFlowClient {
   private pendingProfile: Profile | null = null;
   private hasPong = false;
   private feedRound: number | null = null;
+  private readonly requestedDrawings = new Set<number>();
   private feedId = 0;
   private running = false;
   private disposed = false;
@@ -121,6 +125,7 @@ export class AuraFlowClient {
       ended: null,
       clockOffsetMs: 0,
       feed: [],
+      drawings: {},
     };
   }
 
@@ -220,6 +225,17 @@ export class AuraFlowClient {
     return this.send({ type: "player.kick", playerId });
   }
 
+  /** Votar el mejor dibujo de la partida (en resultados). */
+  vote(round: number): boolean {
+    return this.send({ type: "drawing.vote", round });
+  }
+
+  /** Pide el dibujo final de una ronda (una vez); llega en `state.drawings`. */
+  requestDrawing(round: number): void {
+    if (round in this.state.drawings || this.requestedDrawings.has(round)) return;
+    if (this.send({ type: "drawing.get", round })) this.requestedDrawings.add(round);
+  }
+
   updateProfile(profile: Partial<Profile>): boolean {
     const saved = this.savedProfile();
     if (saved)
@@ -304,6 +320,7 @@ export class AuraFlowClient {
         this.update({
           view: message.view,
           feed: this.feedFor(message.view),
+          drawings: this.drawingsFor(message.view),
           clockOffsetMs: this.hasPong
             ? this.state.clockOffsetMs
             : message.view.serverNow - this.now(),
@@ -337,6 +354,10 @@ export class AuraFlowClient {
       case "board.checkpoint":
         this.board.applyCheckpoint(message.reason, message.strokes);
         return;
+      case "drawing":
+        this.requestedDrawings.delete(message.round);
+        this.update({ drawings: { ...this.state.drawings, [message.round]: message.strokes } });
+        return;
       default:
         this.pushFeed(message);
         this.events.emit(message);
@@ -348,6 +369,13 @@ export class AuraFlowClient {
     if (round === this.feedRound) return this.state.feed;
     this.feedRound = round;
     return [];
+  }
+
+  /** Los dibujos pedidos valen para los resultados de una partida: se descartan al salir. */
+  private drawingsFor(view: RoomView): AuraFlowClientState["drawings"] {
+    if (view.phase === "RESULTS") return this.state.drawings;
+    this.requestedDrawings.clear();
+    return Object.keys(this.state.drawings).length === 0 ? this.state.drawings : {};
   }
 
   private pushFeed(message: GameEventMessage): void {

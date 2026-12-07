@@ -5,6 +5,7 @@ import {
   ResultsSummary,
   Sparks,
 } from "@/components/games/aura-flow/game-pieces";
+import { Highlights } from "@/components/games/aura-flow/results";
 import type { FeedEntry } from "@/lib/games/aura-flow/client/session";
 import type { PlayerView, RoomView, TeamView } from "@/lib/games/aura-flow/protocol";
 import { DEFAULT_SETTINGS } from "@/lib/games/aura-flow/state-machine";
@@ -93,7 +94,10 @@ function resultsView(stars: number | null): RoomView {
       playedCount: 6,
       bestCombo: 4,
       roundsPlayed: 6,
+      rounds: [],
     },
+    votes: [],
+    yourVote: null,
   };
 }
 
@@ -103,4 +107,51 @@ export const Resultados = meta.story({
 
 export const ResultadosMaraton = meta.story({
   render: () => <ResultsSummary view={resultsView(null)} />,
+});
+
+const record = (
+  index: number,
+  word: string,
+  drawerId: string,
+  solvedBy: string | null,
+  solveMs: number | null,
+) => ({
+  index,
+  drawerId,
+  word,
+  category: "animales",
+  difficulty: 1 as const,
+  outcome: solvedBy ? ("solved" as const) : ("unsolved" as const),
+  solvedBy,
+  solveMs,
+  points: solvedBy ? 120 : 0,
+  hintsUsed: 0,
+  passed: false,
+});
+
+function highlightsView(): RoomView {
+  const view = resultsView(2);
+  return {
+    ...view,
+    result: {
+      ...view.result!,
+      rounds: [
+        record(0, "faro", "a", "b", 9_300),
+        record(1, "mate", "b", "c", 4_200),
+        record(2, "obelisco", "c", null, null),
+      ],
+    },
+    votes: [
+      { round: 0, count: 2 },
+      { round: 1, count: 1 },
+    ],
+  };
+}
+
+export const MomentosDeLaPartida = meta.story({
+  render: () => (
+    <div className="w-[34rem]">
+      <Highlights view={highlightsView()} size="xl" />
+    </div>
+  ),
 });

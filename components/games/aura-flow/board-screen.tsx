@@ -5,7 +5,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
 import { deservesCelebration } from "@/lib/games/aura-flow/celebration";
 import { DEMO_MODE } from "@/lib/games/aura-flow/client/demo";
-import type { AuraFlowClient, FeedEntry, Intent } from "@/lib/games/aura-flow/client/session";
+import type {
+  AuraFlowClient,
+  AuraFlowClientState,
+  FeedEntry,
+  Intent,
+} from "@/lib/games/aura-flow/client/session";
 import {
   displayUrl,
   isLoopback,
@@ -19,10 +24,11 @@ import { AuraBackdrop } from "./aura-backdrop";
 import { BOARD_PHASES, BoardStage } from "./board-stage";
 import { Button } from "./button";
 import { Celebration } from "./celebration";
-import { AuraMeter, ResultsSummary } from "./game-pieces";
+import { AuraMeter } from "./game-pieces";
 import { JoinQr } from "./join-qr";
 import { MatchStatus } from "./match-status";
 import { PlayerRoster } from "./player-roster";
+import { BoardResults } from "./results";
 import { RoomCode } from "./room-code";
 import { SettingsPanel } from "./settings-panel";
 import { SoundToggle, useGameSounds } from "./sound";
@@ -75,7 +81,13 @@ export function BoardScreen() {
       state.view.phase === "LOBBY" ? (
         <BoardLobby client={client} view={state.view} error={state.error?.message ?? null} />
       ) : (
-        <BoardMatch client={client} view={state.view} feed={state.feed} secondsLeft={secondsLeft} />
+        <BoardMatch
+          client={client}
+          view={state.view}
+          feed={state.feed}
+          drawings={state.drawings}
+          secondsLeft={secondsLeft}
+        />
       );
   } else {
     content = (
@@ -282,11 +294,13 @@ function BoardMatch({
   client,
   view,
   feed,
+  drawings,
   secondsLeft,
 }: {
   client: AuraFlowClient;
   view: RoomView;
   feed: readonly FeedEntry[];
+  drawings: AuraFlowClientState["drawings"];
   secondsLeft: number | null;
 }) {
   if (BOARD_PHASES.has(view.phase) && view.round) {
@@ -312,15 +326,7 @@ function BoardMatch({
           <RoomCode code={view.code} size="md" />
         </div>
         {view.phase === "RESULTS" ? (
-          <>
-            <ResultsSummary view={view} size="xl" />
-            <div className="flex items-center gap-6">
-              <Button variant="primary" size="lg" data-autofocus onClick={() => client.startGame()}>
-                Revancha
-              </Button>
-              <SoundToggle />
-            </div>
-          </>
+          <BoardResults client={client} view={view} drawings={drawings} />
         ) : (
           <>
             <MatchStatus view={view} secondsLeft={secondsLeft} size="xl" />

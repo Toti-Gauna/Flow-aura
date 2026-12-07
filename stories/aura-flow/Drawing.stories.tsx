@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { BoardCanvas } from "@/components/games/aura-flow/board-canvas";
 import { DrawPad } from "@/components/games/aura-flow/draw-pad";
+import { DrawingPreview, Timelapse } from "@/components/games/aura-flow/drawing-views";
 import { WordMask } from "@/components/games/aura-flow/word-mask";
 import { CANVAS_MAX } from "@/lib/games/aura-flow/constants";
 import type { ClientMessage, Stroke } from "@/lib/games/aura-flow/protocol";
@@ -183,6 +184,23 @@ export const MascaraDePalabra = meta.story({
       <WordMask text="________" />
       <WordMask text="__e___ ____a" />
       <WordMask text="____ __ ____" size="xl" />
+    </div>
+  ),
+});
+
+export const Timelapse_ = meta.story({
+  name: "Timelapse",
+  render: () => (
+    <div className="w-[48rem]">
+      <Timelapse strokes={demoStrokes()} durationMs={4000} />
+    </div>
+  ),
+});
+
+export const MiniaturaDeGaleria = meta.story({
+  render: () => (
+    <div className="w-64">
+      <DrawingPreview strokes={demoStrokes()} />
     </div>
   ),
 });

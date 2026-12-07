@@ -21,8 +21,9 @@
     "e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "prepare": "husky"
+    "check": "pnpm lint && pnpm typecheck && pnpm words:check && pnpm test && pnpm build",
+    "prepare": "husky",
+    "words:check": "tsx scripts/words-check.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
