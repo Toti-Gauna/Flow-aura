@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CalibrationSession,
   classifyPose,
+  FIST_HOLD_MS,
   GestureTracker,
   pickInDirection,
+  SwipeMeter,
+  thresholdsFrom,
+  THRESHOLD_LIMITS,
+  toCameraSpace,
   type Box,
   type GestureEvent,
   type HandLandmarks,
@@ -56,8 +62,13 @@ const OPEN = hand();
 const FIST = hand({ fingers: ["down", "down", "down", "down"] });
 
 /** Corre una secuencia de cuadros (cada 33 ms) y junta los gestos. */
-function run(tracker: GestureTracker, frames: HandLandmarks[][], start = 0): GestureEvent[] {
-  return frames.flatMap((hands, i) => tracker.update(hands, start + i * 33));
+function run(
+  tracker: GestureTracker,
+  frames: HandLandmarks[][],
+  start = 0,
+  aspect = 1,
+): GestureEvent[] {
+  return frames.flatMap((hands, i) => tracker.update(hands, start + i * 33, aspect));
 }
 
 /** Cuadros de una mano abierta yendo de `from` a `to` (coordenadas de imagen). */
@@ -169,19 +180,85 @@ describe("GestureTracker", () => {
     expect(events).toEqual([{ type: "select" }, { type: "select" }]);
   });
 
-  it("el puño sostenido vuelve, una sola vez", () => {
+  it("el puño sostenido y quieto vuelve, una sola vez, con el avance a la vista", () => {
     const tracker = new GestureTracker();
     const short = run(
       tracker,
-      Array.from({ length: 8 }, () => [FIST]),
+      Array.from({ length: 15 }, () => [FIST]),
     );
     expect(short).toEqual([]);
+    expect(tracker.state.hold).toBeGreaterThan(0.3);
+    expect(tracker.state.hold).toBeLessThan(1);
+    const frames = Math.ceil(FIST_HOLD_MS / 33) + 10;
     const held = run(
       tracker,
-      Array.from({ length: 20 }, () => [FIST]),
-      8 * 33,
+      Array.from({ length: frames }, () => [FIST]),
+      15 * 33,
     );
     expect(held).toEqual([{ type: "back" }]);
+    expect(tracker.state.hold).toBe(0);
+  });
+
+  it("cerrar la mano un momento o mover el puño no vuelve", () => {
+    const quick = new GestureTracker();
+    const blink = [
+      ...Array.from({ length: 16 }, () => [FIST]),
+      ...Array.from({ length: 30 }, () => [OPEN]),
+    ];
+    expect(run(quick, blink)).toEqual([]);
+
+    const moving = new GestureTracker();
+    const frames = Array.from({ length: 60 }, (_, i) => [
+      hand({ x: 0.3 + 0.012 * i, fingers: ["down", "down", "down", "down"] }),
+    ]);
+    expect(run(moving, frames)).toEqual([]);
+  });
+
+  it("también desliza con el índice o con la mano relajada", () => {
+    for (const fingers of [
+      ["up", "down", "down", "down"],
+      ["up", "up", "down", "down"],
+    ] as const) {
+      const tracker = new GestureTracker();
+      const events = run(tracker, [
+        ...slide([0.5, 0.35], [0.5, 0.35], 3, { fingers: [...fingers] }),
+        ...slide([0.5, 0.35], [0.5, 0.5], 6, { fingers: [...fingers] }),
+      ]);
+      expect(events).toEqual([{ type: "move", direction: "down" }]);
+    }
+  });
+
+  it("arriba y abajo piden menos recorrido que los costados", () => {
+    const vertical = run(new GestureTracker(), [
+      ...slide([0.5, 0.5], [0.5, 0.5], 3),
+      ...slide([0.5, 0.5], [0.5, 0.42], 5),
+    ]);
+    expect(vertical).toEqual([{ type: "move", direction: "up" }]);
+    const horizontal = run(new GestureTracker(), [
+      ...slide([0.5, 0.5], [0.5, 0.5], 3),
+      ...slide([0.5, 0.5], [0.42, 0.5], 5),
+    ]);
+    expect(horizontal).toEqual([]);
+  });
+
+  it("corrige la cámara vertical del celular", () => {
+    // Imagen de 3:4 (más alta que ancha): 0,05 de la altura es más que 0,05 del ancho.
+    expect(toCameraSpace({ x: 0.5, y: 0.6 }, 0.75)).toEqual({ x: 0.5, y: expect.closeTo(0.8) });
+    expect(toCameraSpace({ x: 0.5, y: 0.6 }, 4 / 3)).toEqual({ x: expect.closeTo(2 / 3), y: 0.6 });
+    const frames = [...slide([0.5, 0.5], [0.5, 0.5], 3), ...slide([0.5, 0.5], [0.5, 0.551], 5)];
+    expect(run(new GestureTracker(), frames, 0, 1)).toEqual([]);
+    expect(run(new GestureTracker(), frames, 0, 0.75)).toEqual([
+      { type: "move", direction: "down" },
+    ]);
+  });
+
+  it("usa los umbrales calibrados", () => {
+    const tracker = new GestureTracker();
+    const frames = [...slide([0.5, 0.5], [0.5, 0.5], 3), ...slide([0.5, 0.5], [0.44, 0.5], 5)];
+    expect(run(tracker, frames)).toEqual([]);
+    tracker.configure({ swipeX: 0.05 });
+    expect(tracker.swipe.swipeX).toBe(0.05);
+    expect(run(tracker, frames, 2000)).toEqual([{ type: "move", direction: "right" }]);
   });
 
   it("dos manos abiertas deslizándose cambian de sección", () => {
@@ -198,9 +275,101 @@ describe("GestureTracker", () => {
   it("sin manos se reinicia", () => {
     const tracker = new GestureTracker();
     run(tracker, [[OPEN], [OPEN], [OPEN]]);
-    expect(tracker.state).toEqual({ hands: 1, pose: "open" });
+    expect(tracker.state).toEqual({ hands: 1, pose: "open", hold: 0 });
     tracker.update([], 200);
-    expect(tracker.state).toEqual({ hands: 0, pose: "none" });
+    expect(tracker.state).toEqual({ hands: 0, pose: "none", hold: 0 });
+  });
+});
+
+describe("calibración", () => {
+  /** Alimenta la sesión cuadro por cuadro desde `t`. Devuelve el tiempo final. */
+  function feed(session: CalibrationSession, frames: HandLandmarks[][], t: number): number {
+    frames.forEach((hands, i) => session.update(hands, t + i * 33));
+    return t + frames.length * 33;
+  }
+  const still = (n: number, spec: Partial<HandSpec> = {}) =>
+    Array.from({ length: n }, () => [hand(spec)]);
+  const pause = (n = 32) => Array.from({ length: n }, (): HandLandmarks[] => []);
+
+  it("mide un deslizamiento hasta que la mano frena", () => {
+    const meter = new SwipeMeter("right");
+    let amplitude: number | null = null;
+    const points = [
+      ...Array.from({ length: 3 }, () => 0.7),
+      ...Array.from({ length: 7 }, (_, i) => 0.7 - (0.2 * (i + 1)) / 7),
+      ...Array.from({ length: 8 }, () => 0.5),
+    ];
+    points.forEach((x, i) => {
+      amplitude = meter.update({ x, y: 0.5 }, i * 33) ?? amplitude;
+    });
+    expect(amplitude).toBeCloseTo(0.2, 5);
+    // Un movimiento en diagonal no cuenta.
+    const diagonal = new SwipeMeter("right");
+    const results = Array.from({ length: 16 }, (_, i) => {
+      const k = Math.min(1, i / 7);
+      return diagonal.update({ x: 0.7 - 0.1 * k, y: 0.3 + 0.2 * k }, i * 33);
+    });
+    expect(results.every((value) => value === null)).toBe(true);
+  });
+
+  it("los umbrales salen del recorrido medido, dentro de límites", () => {
+    expect(thresholdsFrom({ left: 0.2, right: 0.16, up: 0.1, down: 0.12 })).toEqual({
+      swipeX: expect.closeTo(0.099, 3),
+      swipeY: expect.closeTo(0.0605, 3),
+    });
+    expect(thresholdsFrom({ left: 2, up: 0.001 })).toEqual({
+      swipeX: THRESHOLD_LIMITS.swipeX[1],
+      swipeY: THRESHOLD_LIMITS.swipeY[0],
+    });
+    expect(thresholdsFrom({})).toEqual({ swipeX: 0.11, swipeY: 0.065 });
+  });
+
+  it("recorre los pasos midiendo a la persona", () => {
+    const session = new CalibrationSession();
+    expect(session.view().step).toBe("hand");
+    let t = feed(session, still(30), 0);
+    expect(session.view(t).celebrating).toBe("hand");
+    expect(session.step).toBe("right");
+    t = feed(session, pause(), t);
+
+    t = feed(
+      session,
+      [
+        ...slide([0.7, 0.5], [0.7, 0.5], 3),
+        ...slide([0.7, 0.5], [0.52, 0.5], 6),
+        ...still(8, { x: 0.52 }),
+      ],
+      t,
+    );
+    expect(session.step).toBe("left");
+    expect(session.measured.right).toBeCloseTo(0.18, 5);
+
+    session.skip();
+    session.skip();
+    expect(session.step).toBe("down");
+    t = feed(
+      session,
+      [
+        ...slide([0.5, 0.4], [0.5, 0.4], 3),
+        ...slide([0.5, 0.4], [0.5, 0.5], 5),
+        ...still(8, { y: 0.5 }),
+      ],
+      t,
+    );
+    expect(session.step).toBe("pinch");
+    t = feed(session, pause(), t);
+    t = feed(session, still(14, { pinch: true }), t);
+    expect(session.step).toBe("fist");
+    t = feed(session, pause(), t);
+    t = feed(session, still(10, { fingers: ["down", "down", "down", "down"] }), t);
+    expect(session.view(t).progress).toBeGreaterThan(0.1);
+    expect(session.step).toBe("fist");
+    t = feed(session, still(30, { fingers: ["down", "down", "down", "down"] }), t);
+    expect(session.step).toBe("sections");
+    session.skip();
+    expect(session.done).toBe(true);
+    expect(session.result.swipeX).toBeCloseTo(0.18 * 0.55, 5);
+    expect(session.result.swipeY).toBeCloseTo(0.1 * 0.55, 5);
   });
 });
 

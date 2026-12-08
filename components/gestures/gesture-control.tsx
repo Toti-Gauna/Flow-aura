@@ -1,6 +1,6 @@
 "use client";
 
-import { Hand, Loader2, X } from "lucide-react";
+import { Hand, Loader2, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,17 +9,30 @@ import { usePrefersReducedMotion } from "@/components/motion";
 import { activeSection, NAV_ITEMS } from "@/components/navigation/nav-items";
 import { useToast } from "@/components/ui";
 import { useDeviceTier } from "@/lib/device";
-import { GestureTracker, setGestureMode, type GestureEvent, type Pose } from "@/lib/gestures";
+import {
+  CalibrationSession,
+  DEFAULT_THRESHOLDS,
+  GestureTracker,
+  loadCalibration,
+  saveCalibration,
+  setGestureMode,
+  type CalibrationView,
+  type GestureEvent,
+  type Pose,
+  type SwipeThresholds,
+} from "@/lib/gestures";
 import { cn } from "@/lib/utils/cn";
 
 import { clearGestureFocus, goBack, moveFocus, selectFocused } from "./gesture-actions";
+import { GestureTutorial } from "./gesture-tutorial";
+import { HandGlyph, HoldRing, type HandShape } from "./hand-art";
 import {
   HandCameraError,
   startHandCamera,
   type HandCamera,
   type HandCameraStage,
 } from "./hand-camera";
-import { drawHands } from "./hand-overlay";
+import { drawHands, drawPreview } from "./hand-overlay";
 
 type Status = "off" | "loading" | "on";
 
@@ -60,12 +73,16 @@ function describe(event: GestureEvent): string {
   }
 }
 
-const HELP = [
-  ["✋ ↔ ↕", "Mano abierta, deslizá: mover el foco"],
-  ["🤏", "Pinza (pulgar e índice): seleccionar"],
-  ["✊", "Puño sostenido: volver"],
-  ["🙌 ↔", "Dos manos abiertas: cambiar de sección"],
-] as const;
+const HELP: readonly { shapes: HandShape[]; text: string; two?: boolean }[] = [
+  { shapes: ["open", "point"], text: "Mano abierta o índice, deslizá: mover el foco" },
+  { shapes: ["pinch"], text: "Pinza (pulgar e índice): seleccionar" },
+  { shapes: ["fist"], text: "Puño quieto un segundo: volver" },
+  { shapes: ["open"], two: true, text: "Dos manos abiertas, al costado: cambiar de sección" },
+];
+
+/** Ancho/alto de la imagen de la cámara (4:3 hasta que llegue el primer cuadro). */
+const aspectOf = (video: HTMLVideoElement) =>
+  video.videoWidth > 0 && video.videoHeight > 0 ? video.videoWidth / video.videoHeight : 4 / 3;
 
 /**
  * Control por gestos: un botón prende la cámara y el modelo de manos; un panel muestra la
@@ -81,10 +98,18 @@ export function GestureControl() {
   const toast = useToast();
   const [status, setStatus] = useState<Status>("off");
   const [stage, setStage] = useState<HandCameraStage>({ stage: "camera" });
-  const [pose, setPose] = useState<{ hands: number; pose: Pose }>({ hands: 0, pose: "none" });
+  const [pose, setPose] = useState<{ hands: number; pose: Pose; hold: number }>({
+    hands: 0,
+    pose: "none",
+    hold: 0,
+  });
+  const [tutorial, setTutorial] = useState<CalibrationView | null>(null);
+  const [calibrated, setCalibrated] = useState<SwipeThresholds | null>(null);
+  const session = useRef<CalibrationSession | null>(null);
   const [last, setLast] = useState<{ id: number; label: string } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const previewRef = useRef<HTMLCanvasElement>(null);
   const camera = useRef<HandCamera | null>(null);
   // Encendido pedido y carga en curso: apagar durante la carga cancela el arranque.
   const wanted = useRef(false);
@@ -110,8 +135,43 @@ export function GestureControl() {
     setLast((prev) => ({ id: (prev?.id ?? 0) + 1, label: describe(event) }));
   }, []);
 
+  /** Guarda la calibración (completa o hasta donde se llegó) y la aplica. */
+  const commitCalibration = useCallback((current: CalibrationSession) => {
+    const thresholds = current.result;
+    saveCalibration(thresholds);
+    tracker.current.configure(thresholds);
+    setCalibrated(thresholds);
+  }, []);
+
+  const openTutorial = useCallback(() => {
+    const next = new CalibrationSession();
+    session.current = next;
+    tracker.current.reset();
+    clearGestureFocus();
+    setCalibrated(null);
+    setTutorial(next.view());
+  }, []);
+
+  const closeTutorial = useCallback(() => {
+    const current = session.current;
+    if (current && !current.done) commitCalibration(current);
+    session.current = null;
+    tracker.current.reset();
+    setTutorial(null);
+  }, [commitCalibration]);
+
+  const skipStep = useCallback(() => {
+    const current = session.current;
+    if (!current) return;
+    current.skip();
+    if (current.done) commitCalibration(current);
+    setTutorial(current.view(performance.now()));
+  }, [commitCalibration]);
+
   const stop = useCallback(() => {
     wanted.current = false;
+    session.current = null;
+    setTutorial(null);
     camera.current?.stop();
     camera.current = null;
     tracker.current.reset();
@@ -127,8 +187,11 @@ export function GestureControl() {
     starting.current = true;
     setStatus("loading");
     setStage({ stage: "camera" });
+    const saved = loadCalibration();
+    tracker.current.configure(saved ?? DEFAULT_THRESHOLDS);
     try {
       let shown = "";
+      let shownStep = "";
       const started = await startHandCamera(
         video,
         ({ hands, t }) => {
@@ -141,10 +204,29 @@ export function GestureControl() {
             }
             drawHands(ctx, video, hands, t);
           }
-          const events = tracker.current.update(hands, t);
-          events.forEach(apply);
-          const state = tracker.current.state;
-          const key = `${state.hands}:${state.pose}`;
+          const preview = session.current ? previewRef.current?.getContext("2d") : null;
+          if (preview) drawPreview(preview, video, hands);
+          const aspect = aspectOf(video);
+          const calibrating = session.current;
+          let state = tracker.current.state;
+          if (calibrating) {
+            // Durante la calibración los gestos se miden, no navegan.
+            if (!calibrating.done) {
+              calibrating.update(hands, t, aspect);
+              if (calibrating.done) commitCalibration(calibrating);
+            }
+            const view = calibrating.view(t);
+            const step = `${view.step}:${view.celebrating}:${view.hands}:${view.pose}:${Math.round(view.progress * 30)}`;
+            if (step !== shownStep) {
+              shownStep = step;
+              setTutorial(view);
+            }
+            state = { hands: view.hands, pose: view.pose, hold: 0 };
+          } else {
+            tracker.current.update(hands, t, aspect).forEach(apply);
+            state = tracker.current.state;
+          }
+          const key = `${state.hands}:${state.pose}:${Math.round(state.hold * 30)}`;
           if (key !== shown) {
             shown = key;
             setPose(state);
@@ -160,6 +242,8 @@ export function GestureControl() {
       camera.current = started;
       setGestureMode(true);
       setStatus("on");
+      // La primera vez, el tutorial: enseña los gestos y mide el movimiento de la persona.
+      if (!saved) openTutorial();
     } catch (error) {
       setStatus("off");
       const reason = error instanceof HandCameraError ? error.reason : "unavailable";
@@ -181,7 +265,7 @@ export function GestureControl() {
     } finally {
       starting.current = false;
     }
-  }, [apply, toast]);
+  }, [apply, commitCalibration, openTutorial, toast]);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("gestures") !== "1") return;
@@ -207,17 +291,20 @@ export function GestureControl() {
       {/* Siempre montado: el video que recibe la cámara es siempre el mismo elemento. */}
       <motion.section
         aria-label="Control por gestos"
-        aria-hidden={!open}
+        aria-hidden={!open || tutorial !== null}
         initial={false}
         animate={
-          open
+          open && !tutorial
             ? { opacity: 1, y: 0, scale: 1, visibility: "visible" }
-            : { opacity: 0, y: 16, scale: 0.96, transitionEnd: { visibility: "hidden" } }
+            : open
+              ? // Con el tutorial abierto la cámara se ve en la tarjeta; el video sigue corriendo.
+                { opacity: 0, y: 16, scale: 0.96 }
+              : { opacity: 0, y: 16, scale: 0.96, transitionEnd: { visibility: "hidden" } }
         }
         transition={{ type: "spring", stiffness: 380, damping: 32 }}
         className={cn(
           "glass w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-xl shadow-glow-md",
-          open && "pointer-events-auto",
+          open && !tutorial && "pointer-events-auto",
         )}
       >
         <div className="relative aspect-[4/3] bg-black">
@@ -266,23 +353,59 @@ export function GestureControl() {
               </motion.p>
             )}
           </AnimatePresence>
+          {pose.hold > 0 && (
+            <div role="status" className="absolute inset-0 grid place-items-center bg-black/35">
+              <span className="relative grid size-28 place-items-center">
+                <HoldRing progress={pose.hold} className="absolute inset-0" />
+                <span className="text-caption font-semibold text-text-primary">Volver</span>
+              </span>
+            </div>
+          )}
           <span className="absolute right-2 bottom-2 rounded-full bg-black/60 px-2.5 py-1 text-caption text-text-primary">
             {pose.hands === 0
               ? "Sin manos"
               : `${pose.hands === 2 ? "2 manos · " : ""}${POSE_LABEL[pose.pose]}`}
           </span>
         </div>
-        <ul className="space-y-1.5 bg-black/55 p-3 text-caption text-text-secondary">
-          {HELP.map(([icon, text]) => (
-            <li key={text} className="flex gap-2">
-              <span aria-hidden className="w-14 shrink-0 whitespace-nowrap text-text-primary">
-                {icon}
-              </span>
-              {text}
-            </li>
-          ))}
-        </ul>
+        {!tutorial && (
+          <div className="bg-black/55 p-3">
+            <ul className="space-y-2 text-caption text-text-secondary">
+              {HELP.map(({ shapes, text, two }) => (
+                <li key={text} className="flex items-center gap-2.5">
+                  <span aria-hidden className="flex h-7 w-12 shrink-0 items-center gap-0.5">
+                    {two && <HandGlyph shape="open" mirrored />}
+                    {shapes.map((shape) => (
+                      <HandGlyph key={shape} shape={shape} />
+                    ))}
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={openTutorial}
+              disabled={status !== "on"}
+              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-caption font-semibold text-brand-teal ring-1 ring-brand-teal/40 transition-colors hover:bg-brand-teal/10 disabled:opacity-40"
+            >
+              <SlidersHorizontal aria-hidden className="size-4" />
+              Tutorial y calibración
+            </button>
+          </div>
+        )}
       </motion.section>
+      <AnimatePresence>
+        {tutorial && (
+          <GestureTutorial
+            view={tutorial}
+            previewRef={previewRef}
+            result={calibrated}
+            reduce={reducedMotion}
+            onSkip={skipStep}
+            onClose={closeTutorial}
+          />
+        )}
+      </AnimatePresence>
       <button
         type="button"
         aria-pressed={open}
