@@ -34,3 +34,13 @@ export function auraVars(palette: AuraPalette): AuraVars {
 export function auraStyle(palette: AuraPalette): CSSProperties {
   return auraVars(palette) as CSSProperties;
 }
+
+/**
+ * Placeholder de imagen con el aura (data URL SVG): mientras carga el arte se ve un
+ * degradado oscuro con sus colores, no un bloque gris.
+ */
+export function auraPlaceholder(palette: AuraPalette): `data:image/svg+xml;base64,${string}` {
+  const [a, b, c] = palette;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 12"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}" stop-opacity=".45"/><stop offset=".55" stop-color="${b}" stop-opacity=".25"/><stop offset="1" stop-color="${c}" stop-opacity=".35"/></linearGradient></defs><rect width="8" height="12" fill="#0e0e16"/><rect width="8" height="12" fill="url(#g)"/></svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}

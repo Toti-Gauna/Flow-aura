@@ -28,8 +28,30 @@ arrancar con un mensaje claro. Todos los tipos tienen su esquema zod (`titleSche
 `programSchema`…), así los datos externos se validan en el borde.
 
 Métodos: `getGenres`, `getTitle`, `getTitles` (filtros por tipo, género y kids, orden y
-paginación), `getSeasons`, `getSimilar`, `getFeatured`, `getTop10`, `getHomeRails`, `search`,
-`getChannels` y `getSchedule`.
+paginación), `getSeasons`, `getSimilar`, `getFeatured`, `getBillboard`, `getTop10`,
+`getHomeRails`, `search`, `getChannels` y `getSchedule`.
+
+`getBillboard(limit = 5)` devuelve los títulos completos del destacado de la Home: en el mock,
+los estrenos más populares (o los más populares si no hay estrenos); en TMDB, las tendencias
+de la semana con backdrop. Cada `TitleSummary` trae `previewUrl`, el avance que reproducen el
+hero y la preview de las cards: en el mock es un stream de demostración; en TMDB es `null`,
+porque los avances de TMDB son videos de YouTube y no se pueden reproducir con `<video>`.
+
+## Home
+
+`getHomeFeed(provider)` (`lib/home/feed.ts`) arma la Home en el servidor: destacado, "Seguir
+viendo", "Tu Aura recomienda", Top 10, "En vivo ahora", estrenos, "Porque viste X",
+tendencias, colecciones temáticas (rails `collection` y `genre`, cada una con su página
+`/collection/[id]`), "Jugá en familia", kids y "Próximamente" con fecha de estreno.
+
+- La actividad (`lib/library/demo.ts`) es un perfil demo determinista hasta que haya cuentas
+  (fase 9). Las recomendaciones (`lib/library/recommend.ts`) ponderan los géneros vistos, con
+  más peso para lo más reciente, y suman la puntuación del título.
+- Mi Lista y los recordatorios de "Próximamente" se guardan en `localStorage`
+  (`lib/library/store.ts`) y se sincronizan entre pestañas.
+- "En vivo ahora" se calcula en el cliente con la grilla determinista
+  (`programAt`), así funciona igual en el sitio estático. Al cliente viajan títulos livianos
+  (`compactEpgTitles`, sin sinopsis): la grilla resultante es la misma.
 
 ### Catálogo mock
 
@@ -104,6 +126,10 @@ coincidan con el generador: si cambiás `lib/content/mock/art.ts` o `seeds.ts`, 
 `pnpm content:art`.
 
 Se ven todos en Storybook, en **Contenido / Catálogo y aura**.
+
+`next/image` sirve los SVG sin optimizar (no hace falta `dangerouslyAllowSVG`) y optimiza los
+pósters de TMDB. Mientras cargan, las cards muestran un placeholder con el degradado del aura
+del título (`auraPlaceholder`).
 
 ## Streams de demostración
 

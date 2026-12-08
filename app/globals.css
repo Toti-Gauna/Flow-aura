@@ -65,7 +65,26 @@
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
 }
 
-/* Aura dinámica: se reescribe en runtime con la paleta del título en foco. */
+/*
+ * Aura dinámica: se reescribe en runtime con la paleta del título en foco. Registradas como
+ * <color> para poder transicionarlas: la página se re-tiñe con un fundido, no de golpe.
+ */
+@property --aura-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7b5cff;
+}
+@property --aura-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e040fb;
+}
+@property --aura-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #22d3ee;
+}
+
 @theme inline {
   --color-aura-1: var(--aura-1);
   --color-aura-2: var(--aura-2);
@@ -207,6 +226,34 @@ html[data-device="tv"] {
 
   ::selection {
     background: color-mix(in oklab, var(--aura-1) 55%, transparent);
+  }
+}
+
+/*
+ * Re-tinción de la app: dentro del scope el gradiente de marca sigue al aura (así los CTA
+ * también cambian de color) y el cambio de paleta es un fundido cinematográfico. En `lite`
+ * es instantáneo: animar una variable heredada recalcula estilos de toda la página.
+ */
+[data-aura-scope] {
+  --gradient-aura: linear-gradient(135deg, var(--aura-1) 0%, var(--aura-2) 55%, var(--aura-3) 100%);
+  transition:
+    --aura-1 var(--duration-cinematic) var(--ease-standard),
+    --aura-2 var(--duration-cinematic) var(--ease-standard),
+    --aura-3 var(--duration-cinematic) var(--ease-standard);
+
+  &:where([data-capability="lite"] *) {
+    transition: none;
+  }
+}
+
+/* Hero: la barra del destacado activo se llena en lo que dura el slide (la rotación la
+   dispara el fin de esta animación, así pausarla pausa todo). */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 

@@ -159,6 +159,7 @@ export class TmdbContentProvider implements ContentProvider {
         released <= this.now().getTime() &&
         this.now().getTime() - released < NEW_WINDOW_DAYS * DAY,
       isKids: kids,
+      previewUrl: null,
     };
   }
 
@@ -337,6 +338,19 @@ export class TmdbContentProvider implements ContentProvider {
       if (title) return title;
     }
     return this.live.getFeatured();
+  }
+
+  async getBillboard(limit = 5): Promise<Title[]> {
+    const page = await this.client.get("/trending/all/week", tmdbPageSchema);
+    const titles: Title[] = [];
+    for (const item of page.results) {
+      if (titles.length >= limit) break;
+      const media = this.mediaOf(item, "movie");
+      if (!media || !item.backdrop_path) continue;
+      const title = await this.getTitle(tmdbSlug(media, item.id, (item.title ?? item.name) || ""));
+      if (title) titles.push(title);
+    }
+    return titles.length > 0 ? titles : this.live.getBillboard(limit);
   }
 
   async getTop10(): Promise<TitleSummary[]> {

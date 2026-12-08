@@ -15,19 +15,32 @@ test.beforeEach(async ({ page }) => {
   await expect(focused(page)).toHaveCount(1);
 });
 
-test("arranca con foco en el primer póster y las flechas recorren los rails", async ({ page }) => {
-  const top10 = rail(page, "top10");
-  await expect(top10.locator('[data-focused="true"]')).toBeFocused();
+/** Del destacado baja a los rails: primero los segmentos de progreso, después "Seguir viendo". */
+async function toRails(page: Page) {
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("group", { name: "Elegir destacado" }).locator('[data-focused="true"]'),
+  ).toHaveCount(1);
+  await page.keyboard.press("ArrowDown");
+  await expect(rail(page, "continue").locator('[data-focused="true"]')).toBeFocused();
+}
+
+test("arranca en el destacado y las flechas recorren los rails", async ({ page }) => {
+  await expect(page.getByRole("link", { name: "Ver ficha" })).toBeFocused();
+  await toRails(page);
   const first = await focused(page).getAttribute("href");
 
   await page.keyboard.press("ArrowRight");
   await expect(focused(page)).not.toHaveAttribute("href", first!);
-  await expect(top10.locator('[data-focused="true"]')).toHaveCount(1);
+  await expect(rail(page, "continue").locator('[data-focused="true"]')).toHaveCount(1);
 
   await page.keyboard.press("ArrowDown");
-  await expect(rail(page, "new").locator('[data-focused="true"]')).toBeFocused();
+  await expect(rail(page, "for-you").locator('[data-focused="true"]')).toBeFocused();
+  // En TV el rail anuncia el título enfocado en su encabezado.
+  await expect(rail(page, "for-you").locator("[aria-live]")).not.toBeEmpty();
 
   // Al volver, el rail recuerda el último póster enfocado.
+  await page.keyboard.press("ArrowRight");
   const second = await focused(page).getAttribute("href");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowUp");
@@ -35,6 +48,8 @@ test("arranca con foco en el primer póster y las flechas recorren los rails", a
 });
 
 test("el foco queda dentro del área segura y sigue visible al avanzar", async ({ page }) => {
+  await toRails(page);
+  await page.keyboard.press("ArrowDown");
   for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(600);
   const box = await focused(page).boundingBox();
@@ -45,19 +60,20 @@ test("el foco queda dentro del área segura y sigue visible al avanzar", async (
   expect(box!.x + box!.width).toBeLessThanOrEqual(1920 * 0.95);
 });
 
-test("← lleva al menú lateral, que se expande, y → vuelve al póster", async ({ page }) => {
+test("← lleva al menú lateral, que se expande, y → vuelve al destacado", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Principal" });
-  const poster = await focused(page).getAttribute("href");
+  const cta = await focused(page).getAttribute("href");
   await page.keyboard.press("ArrowLeft");
   await expect(nav).toHaveAttribute("data-expanded", "true");
   await expect(nav.getByRole("link", { name: "Inicio" })).toBeFocused();
 
   await page.keyboard.press("ArrowRight");
   await expect(nav).toHaveAttribute("data-expanded", "false");
-  await expect(focused(page)).toHaveAttribute("href", poster!);
+  await expect(focused(page)).toHaveAttribute("href", cta!);
 });
 
 test("Enter abre la ficha y Back vuelve con el foco restaurado", async ({ page }) => {
+  await toRails(page);
   await page.keyboard.press("ArrowDown");
   const poster = await focused(page).getAttribute("href");
   await page.keyboard.press("Enter");

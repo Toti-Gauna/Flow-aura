@@ -1,0 +1,382 @@
+"use client";
+
+import { Info, Volume2, VolumeX } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import Image from "next/image";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { usePageAura } from "@/components/aura";
+import { usePrefersReducedMotion } from "@/components/motion";
+import { FocusableButton, FocusableLink } from "@/components/tv";
+import { Badge, buttonVariants, iconButtonVariants } from "@/components/ui";
+import { auraGlow, auraPlaceholder } from "@/lib/aura";
+import type { Title } from "@/lib/content/types";
+import { useCapability, useDeviceTier } from "@/lib/device";
+import { durationSec, easing } from "@/lib/motion/tokens";
+import { cn } from "@/lib/utils/cn";
+
+import { useGenreNames } from "../catalog-context";
+import { TYPE_LABEL, topQuality } from "../format";
+import { MyListButton } from "../library-actions";
+import { isPlayableVideo, trailerDelay, useTrailerPolicy } from "../trailer-policy";
+import { TrailerVideo } from "../trailer-video";
+import { MaskReveal } from "./mask-reveal";
+
+/** Duración de cada destacado. */
+export const HERO_SLIDE_MS = 8000;
+/** El trailer reemplaza al arte a los 3 s. */
+export const HERO_TRAILER_MS = 3000;
+
+export interface HeroBillboardProps {
+  titles: readonly Title[];
+}
+
+const subscribeNothing = () => () => {};
+const isClient = () => true;
+const isServer = () => false;
+
+/**
+ * Billboard de la Home. Rota los destacados cada 8 s (barra de progreso; se pausa con hover,
+ * foco, sonido activado, pestaña oculta o fuera de pantalla). Fondo en capas con parallax
+ * (scroll y mouse), título con reveal por máscara y trailer en crossfade a los 3 s según el
+ * tier del equipo. La página toma el aura del destacado.
+ */
+export function HeroBillboard({ titles }: HeroBillboardProps) {
+  const [index, setIndex] = useState(0);
+  const [engaged, setEngaged] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [trailerFor, setTrailerFor] = useState<number | null>(null);
+  const [visibleFor, setVisibleFor] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduce = usePrefersReducedMotion();
+  const device = useDeviceTier();
+  const lite = useCapability() === "lite";
+  const policy = useTrailerPolicy();
+  const title = titles[index] ?? titles[0];
+
+  usePageAura(title?.palette ?? null);
+
+  const paused = engaged || hidden || !muted;
+  // La barra arranca recién al hidratar: si terminara antes, nadie escucharía su `animationend`.
+  const hydrated = useSyncExternalStore(subscribeNothing, isClient, isServer);
+  const autoRotate = hydrated && titles.length > 1 && !reduce;
+  const trailerWait =
+    title && isPlayableVideo(title.previewUrl)
+      ? trailerDelay(
+          policy === "long-focus" && !engaged ? "never" : policy,
+          HERO_TRAILER_MS,
+          HERO_TRAILER_MS,
+        )
+      : null;
+
+  const trailerOn = trailerWait !== null && !hidden && trailerFor === index;
+  const trailerVisible = trailerOn && visibleFor === index;
+
+  useEffect(() => {
+    if (trailerWait === null || hidden) return;
+    const timer = setTimeout(() => setTrailerFor(index), trailerWait);
+    return () => clearTimeout(timer);
+  }, [index, trailerWait, hidden]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    let offscreen = false;
+    const update = () => setHidden(offscreen || document.visibilityState === "hidden");
+    const observer = new IntersectionObserver(([entry]) => {
+      offscreen = !entry?.isIntersecting;
+      update();
+    });
+    observer.observe(section);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  if (!title) return null;
+  const go = (next: number) => setIndex((next + titles.length) % titles.length);
+
+  return (
+    <section
+      ref={sectionRef}
+      aria-roledescription="carrusel"
+      aria-label="Destacados"
+      data-focus-row
+      onPointerEnter={(event) => event.pointerType === "mouse" && setEngaged(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setEngaged(false)}
+      onFocus={() => setEngaged(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEngaged(false);
+      }}
+      className="relative isolate -mt-[max(env(safe-area-inset-top),1rem)] h-[72svh] min-h-[28rem] overflow-hidden tv:-mt-(--safe-y) tv:-mr-(--safe-x) tv:-ml-[calc(var(--tv-nav-collapsed)+1.5rem)] tv:h-[66vh] tv:min-h-0 desktop:-mt-16 desktop:h-[min(82vh,56rem)]"
+    >
+      <HeroBackdrop
+        title={title}
+        parallax={!reduce && !lite && device !== "tv"}
+        pointer={device === "desktop"}
+        preload={index === 0}
+      >
+        {trailerWait !== null && title.previewUrl && (
+          <TrailerVideo
+            key={title.slug}
+            src={title.previewUrl}
+            active={trailerOn}
+            muted={muted}
+            onPlaying={() => setVisibleFor(index)}
+            onError={() => setVisibleFor(null)}
+            className="absolute inset-0 size-full"
+          />
+        )}
+      </HeroBackdrop>
+
+      <div className="absolute inset-0 bg-linear-to-r from-bg/90 via-bg/45 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-bg to-transparent" />
+
+      <div className="relative flex h-full flex-col justify-end gap-4 px-(--page-inset) pb-16 tv:pr-(--safe-x) tv:pb-14 tv:pl-[calc(var(--tv-nav-collapsed)+1.5rem)] desktop:pb-24">
+        <AnimatePresence mode="wait">
+          <HeroCopy key={title.slug} title={title} reduce={reduce} />
+        </AnimatePresence>
+        <div className="flex flex-wrap items-center gap-3">
+          <FocusableLink
+            href={`/title/${title.slug}`}
+            focusKey="hero:primary"
+            initialFocus
+            className={cn(
+              buttonVariants({ variant: "primary" }),
+              "data-[focused=true]:shadow-glow-lg",
+            )}
+          >
+            <Info aria-hidden />
+            Ver ficha
+          </FocusableLink>
+          <MyListButton slug={title.slug} name={title.name} focusKey="hero:my-list" />
+          {trailerVisible && (
+            <FocusableButton
+              focusKey="hero:mute"
+              aria-label={muted ? "Activar sonido del trailer" : "Silenciar trailer"}
+              aria-pressed={!muted}
+              onClick={() => setMuted((value) => !value)}
+              className={cn(iconButtonVariants({ variant: "ghost" }), "ml-auto")}
+            >
+              {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+            </FocusableButton>
+          )}
+        </div>
+        {titles.length > 1 && (
+          <HeroProgress
+            count={titles.length}
+            index={index}
+            names={titles.map((item) => item.name)}
+            running={autoRotate && !paused}
+            animated={autoRotate}
+            onSelect={go}
+            onDone={() => go(index + 1)}
+          />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
+  const genres = useGenreNames(title.genres, 2);
+  const quality = topQuality(title);
+  const meta = [
+    String(title.year),
+    TYPE_LABEL[title.type],
+    title.type === "series"
+      ? `${title.seasonCount} ${title.seasonCount === 1 ? "temporada" : "temporadas"}`
+      : title.durationMinutes
+        ? `${Math.floor(title.durationMinutes / 60)} h ${title.durationMinutes % 60} min`
+        : null,
+    ...genres,
+  ].filter(Boolean);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, y: reduce ? 0 : -8 }}
+      transition={{
+        duration: reduce ? durationSec.reduced : durationSec.base,
+        ease: easing.standard,
+      }}
+      className="flex max-w-2xl flex-col gap-3 tv:max-w-[60%]"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        {title.isNew && <Badge variant="new">Nuevo</Badge>}
+        <Badge>{title.maturity}</Badge>
+        {quality && <Badge variant="quality">{quality}</Badge>}
+      </div>
+      <h2 className="font-display text-display text-balance text-text-primary tv:text-headline">
+        <MaskReveal text={title.name} />
+      </h2>
+      <p className="text-caption text-text-secondary">{meta.join(" · ")}</p>
+      {title.tagline && <p className="text-lead text-aura-1">{title.tagline}</p>}
+      <p className="line-clamp-2 max-w-xl text-body text-text-secondary mobile:line-clamp-3">
+        {title.synopsis}
+      </p>
+    </motion.div>
+  );
+}
+
+/**
+ * Fondo en tres capas: arte (se mueve lento), luz del aura (a contramano) y viñeta. Con
+ * scroll el arte baja más despacio que la página; en desktop además sigue al mouse.
+ */
+function HeroBackdrop({
+  title,
+  parallax,
+  pointer,
+  preload,
+  children,
+}: {
+  title: Title;
+  parallax: boolean;
+  pointer: boolean;
+  preload: boolean;
+  children?: React.ReactNode;
+}) {
+  const { scrollY } = useScroll();
+  const scrollShift = useTransform(scrollY, [0, 800], [0, parallax ? 160 : 0]);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const artX = useSpring(
+    useTransform(mouseX, (v) => v * 14),
+    { stiffness: 80, damping: 20 },
+  );
+  const artY = useSpring(
+    useTransform(mouseY, (v) => v * 10),
+    { stiffness: 80, damping: 20 },
+  );
+  const glowX = useSpring(
+    useTransform(mouseX, (v) => v * -24),
+    { stiffness: 60, damping: 18 },
+  );
+  const glowY = useSpring(
+    useTransform(mouseY, (v) => v * -16),
+    { stiffness: 60, damping: 18 },
+  );
+
+  useEffect(() => {
+    if (!parallax || !pointer) return;
+    const onMove = (event: PointerEvent) => {
+      mouseX.set(event.clientX / window.innerWidth - 0.5);
+      mouseY.set(event.clientY / window.innerHeight - 0.5);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [parallax, pointer, mouseX, mouseY]);
+
+  return (
+    <motion.div aria-hidden style={{ y: scrollShift }} className="absolute inset-0 -z-10">
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={title.slug}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: durationSec.cinematic, ease: easing.standard }}
+          className="absolute inset-0"
+        >
+          <motion.div
+            style={parallax ? { x: artX, y: artY } : undefined}
+            className="absolute -inset-6"
+          >
+            <Image
+              src={title.images.backdrop}
+              alt=""
+              fill
+              sizes="100vw"
+              preload={preload}
+              placeholder={auraPlaceholder(title.palette)}
+              className="object-cover object-[70%_center]"
+            />
+            {children}
+          </motion.div>
+          <motion.div
+            style={{
+              backgroundImage: auraGlow(title.palette, 0.5),
+              ...(parallax ? { x: glowX, y: glowY } : {}),
+            }}
+            className="absolute -inset-10 mix-blend-screen"
+          />
+        </motion.div>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/**
+ * Indicador de destacados: un segmento por título; el activo se llena en 8 s y al terminar
+ * pasa al siguiente. Cada segmento es un botón (también navegable en TV).
+ */
+function HeroProgress({
+  count,
+  index,
+  names,
+  running,
+  animated,
+  onSelect,
+  onDone,
+}: {
+  count: number;
+  index: number;
+  names: readonly string[];
+  running: boolean;
+  animated: boolean;
+  onSelect: (index: number) => void;
+  onDone: () => void;
+}) {
+  return (
+    <div role="group" aria-label="Elegir destacado" className="flex items-center gap-2 pt-2">
+      {Array.from({ length: count }, (_, i) => (
+        <FocusableButton
+          key={i}
+          focusKey={`hero:slide-${i}`}
+          remember={false}
+          aria-label={`Destacado ${i + 1} de ${count}: ${names[i]}`}
+          aria-current={i === index ? "true" : undefined}
+          onClick={() => onSelect(i)}
+          className="group/dot flex h-6 items-center rounded-full px-0.5 outline-offset-2"
+        >
+          <span
+            className={cn(
+              "relative block h-1 overflow-hidden rounded-full bg-white/25 transition-[width] duration-(--duration-base) group-data-[focused=true]/dot:bg-white/50",
+              i === index ? "w-12 tv:w-16" : "w-4 tv:w-6",
+            )}
+          >
+            {i === index && (
+              <span
+                key={index}
+                onAnimationEnd={onDone}
+                style={
+                  animated
+                    ? {
+                        animation: `hero-progress ${HERO_SLIDE_MS}ms linear forwards`,
+                        animationPlayState: running ? "running" : "paused",
+                      }
+                    : undefined
+                }
+                className={cn(
+                  "absolute inset-0 origin-left rounded-full bg-aura",
+                  animated ? "scale-x-0" : "scale-x-100",
+                )}
+              />
+            )}
+          </span>
+        </FocusableButton>
+      ))}
+    </div>
+  );
+}

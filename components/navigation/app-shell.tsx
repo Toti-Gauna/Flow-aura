@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AuraScope } from "@/components/aura";
 import { FocusRoot } from "@/components/tv";
 import { cn } from "@/lib/utils/cn";
 
@@ -16,7 +17,7 @@ import { TvSideNav } from "./tv-side-nav";
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <FocusRoot sections={SECTION_HREFS} home={HOME_HREF}>
-      <div
+      <AuraScope
         className={cn(
           "[--page-inset:1rem] [--rail-inset:var(--page-inset)] desktop:[--page-inset:max(var(--safe-x),3rem)]",
           "[--tv-nav-collapsed:calc(var(--safe-x)+5.5rem)] [--tv-nav-expanded:calc(var(--safe-x)+18rem)] tv:[--rail-inset:0rem]",
@@ -27,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main"
           className={cn(
-            "min-h-dvh pt-[max(env(safe-area-inset-top),1rem)] pb-[calc(5rem+env(safe-area-inset-bottom))]",
+            "min-h-dvh overflow-x-clip pt-[max(env(safe-area-inset-top),1rem)] pb-[calc(5rem+env(safe-area-inset-bottom))]",
             "desktop:pt-16 desktop:pb-16",
             "tv:py-(--safe-y) tv:pr-(--safe-x) tv:pl-[calc(var(--tv-nav-collapsed)+1.5rem)]",
           )}
@@ -35,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
         <BottomTabBar />
-      </div>
+      </AuraScope>
     </FocusRoot>
   );
 }

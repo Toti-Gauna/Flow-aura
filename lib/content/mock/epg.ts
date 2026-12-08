@@ -8,6 +8,40 @@ import { createRandom, type Random } from "./random";
  * verano), así la grilla arranca a las 00:00 locales.
  */
 
+/** Lo que la grilla necesita de cada título del catálogo. */
+export type EpgTitle = Pick<
+  Title,
+  | "slug"
+  | "name"
+  | "synopsis"
+  | "type"
+  | "isKids"
+  | "genres"
+  | "durationMinutes"
+  | "seasonCount"
+  | "comingSoon"
+>;
+
+/**
+ * Versión liviana para armar la grilla en el cliente (sin sinopsis: la programación sale
+ * idéntica, solo cambia el texto descriptivo de cada programa).
+ */
+export function compactEpgTitles(titles: readonly EpgTitle[]): EpgTitle[] {
+  return titles.map(
+    ({ slug, name, type, isKids, genres, durationMinutes, seasonCount, comingSoon }) => ({
+      slug,
+      name,
+      synopsis: "",
+      type,
+      isKids,
+      genres,
+      durationMinutes,
+      seasonCount,
+      comingSoon,
+    }),
+  );
+}
+
 export const ARGENTINA_OFFSET_MINUTES = -180;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -116,7 +150,7 @@ const DURATIONS: Record<ChannelCategory, readonly number[]> = {
 };
 
 /** Qué títulos del catálogo puede emitir cada tipo de canal. */
-function eligible(category: ChannelCategory, titles: readonly Title[]): Title[] {
+function eligible(category: ChannelCategory, titles: readonly EpgTitle[]): EpgTitle[] {
   const playable = titles.filter((title) => !title.comingSoon);
   switch (category) {
     case "Cine":
@@ -137,7 +171,7 @@ function eligible(category: ChannelCategory, titles: readonly Title[]): Title[] 
 const roundTo = (minutes: number, step: number) =>
   Math.max(step, Math.round(minutes / step) * step);
 
-function nextSlot(category: ChannelCategory, catalog: readonly Title[], random: Random): Slot {
+function nextSlot(category: ChannelCategory, catalog: readonly EpgTitle[], random: Random): Slot {
   const titles = eligible(category, catalog);
   const useCatalog =
     titles.length > 0 && random.chance(category === "Cine" || category === "Series" ? 0.85 : 0.4);
@@ -176,7 +210,7 @@ function nextSlot(category: ChannelCategory, catalog: readonly Title[], random: 
 export function daySchedule(
   channel: { id: string; slug: string; category: ChannelCategory },
   dayKey: string,
-  catalog: readonly Title[],
+  catalog: readonly EpgTitle[],
 ): Program[] {
   const random = createRandom(`epg:${channel.slug}:${dayKey}`);
   const start = localMidnight(dayKey).getTime();
@@ -200,6 +234,19 @@ export function daySchedule(
     cursor = finish;
   }
   return programs;
+}
+
+/** Programa que se emite en un instante (la grilla cubre el día local completo). */
+export function programAt(
+  channel: { id: string; slug: string; category: ChannelCategory },
+  at: Date,
+  catalog: readonly EpgTitle[],
+): Program | null {
+  const now = at.getTime();
+  const program = daySchedule(channel, localDayKey(at), catalog).find(
+    (item) => Date.parse(item.startsAt) <= now && now < Date.parse(item.endsAt),
+  );
+  return program ? { ...program, isLive: true } : null;
 }
 
 /** Días locales que toca un rango (inclusive). */

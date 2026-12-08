@@ -151,6 +151,14 @@ export class MockContentProvider implements ContentProvider {
     return pick;
   }
 
+  /** Billboard: los estrenos más populares (o los más populares, si no hay estrenos). */
+  async getBillboard(limit = 5): Promise<Title[]> {
+    const byPopularity = [...this.playable()].sort((a, b) => b.popularity - a.popularity);
+    const fresh = byPopularity.filter((title) => title.isNew);
+    const pool = fresh.length > 0 ? fresh : byPopularity;
+    return pool.slice(0, Math.max(1, limit));
+  }
+
   async getTop10(): Promise<TitleSummary[]> {
     return this.summaries(
       [...this.playable()].sort((a, b) => b.popularity - a.popularity).slice(0, 10),

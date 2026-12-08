@@ -21,7 +21,7 @@ Fuente de verdad: bloque `@theme static` de `app/globals.css`. Espejo en TS: `li
 
 ## Aura dinámica
 
-`--aura-1`, `--aura-2`, `--aura-3` arrancan con los colores de marca y se reescriben en runtime con la paleta del título en foco. Los utilities `bg-aura-1`, `text-aura-2`, etc. y `shadow-glow-*` las consumen. `--gradient-aura` es el gradiente de marca (utilities `bg-aura` y `text-aura`).
+`--aura-1`, `--aura-2`, `--aura-3` arrancan con los colores de marca y se reescriben en runtime con la paleta del título en foco (`components/aura`; detalle en [ARCHITECTURE.md](ARCHITECTURE.md#home-y-medios)). Están registradas con `@property` para que el cambio se interpole en 900 ms, y dentro del `AuraScope` `--gradient-aura` se arma con ellas. Los utilities `bg-aura-1`, `text-aura-2`, etc. y `shadow-glow-*` las consumen. `--gradient-aura` es el gradiente de marca (utilities `bg-aura` y `text-aura`).
 
 ## Radios y sombras
 
@@ -77,3 +77,20 @@ Viven en `components/ui` (barrel `components/ui/index.ts`), con Radix como primi
 | `ProgressBar`      | `thin/md/lg`, determinada o indeterminada.                                                   |
 | `Kbd`              | Teclas y botones del control remoto.                                                         |
 | `EmptyState`       | Ícono, título, descripción y acciones; entra con `Enter`.                                    |
+
+### Cards de medios
+
+En `components/media` (stories en **Medios / Home**). Todas comparten `CardShell`: escala
+1 → 1.08 con spring al enfocar o pasar el mouse, tilt 3D en desktop, glow del aura y contorno
+de foco visible.
+
+| Card                   | Uso                                                                 |
+| ---------------------- | ------------------------------------------------------------------- |
+| `PosterCard`           | Póster 2:3 con badges de calidad y estreno; `fluid` para grillas.   |
+| `LandscapeCard`        | Backdrop 16:9 con el nombre.                                        |
+| `Top10Card`            | Número gigante con contorno del aura detrás del póster.             |
+| `ContinueWatchingCard` | Backdrop, barra de progreso y "Faltan 23 min" o el episodio.        |
+| `ChannelCard`          | Canal en vivo: programa actual, horario y progreso que avanza solo. |
+| `CollectionCard`       | Tres pósters en abanico sobre el degradado de la colección.         |
+| `UpcomingCard`         | Póster, fecha de estreno y botón "Recordarme".                      |
+| `GameCard`             | Acceso a un juego de la plataforma (Aura Flow).                     |

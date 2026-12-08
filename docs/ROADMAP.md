@@ -6,7 +6,7 @@
 | 2   | Design system + tokens de motion                            | Completa  |
 | 3   | Capa de datos (Prisma, seed, ContentProvider, paleta aura)  | Completa  |
 | 4   | Device tiers + navegación (incl. foco espacial TV)          | Completa  |
-| 5   | Home, rails, cards, hero + re-tinción aura                  | Pendiente |
+| 5   | Home, rails, cards, hero + re-tinción aura                  | Completa  |
 | 6   | Detalle, búsqueda, Mi Lista, Kids                           | Pendiente |
 | 7   | Player custom + TV en vivo + EPG                            | Pendiente |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Pendiente |
@@ -24,9 +24,8 @@
 ### Fase 3: para más adelante
 
 - `ContentProvider` sobre la base de datos (hoy el seed copia el mock a Postgres, pero la app lee del proveedor). Tiene sentido cuando haya catálogo editable o ingesta propia.
-- Arte del mock con `next/image`: los SVG necesitan `dangerouslyAllowSVG` con CSP, o generar versiones raster (AVIF/WebP) en `content:art`. Se decide en la fase 5, con las cards.
 - Progreso por episodio: `WatchProgress` guarda el episodio actual por título; si hace falta historial por episodio, sumar una tabla (fase 7, player).
-- Logos y mapas de profundidad de TMDB (`/images`) para el hero 2.5D (fases 5 y 8).
+- Logos y mapas de profundidad de TMDB (`/images`) para el hero 2.5D (fase 8).
 - Cache compartida de paletas y respuestas de TMDB (Redis o la base) para varias instancias; hoy es en memoria por proceso.
 - Cartas coleccionables con arte propio (hoy reusan el póster y la paleta del título).
 
@@ -37,7 +36,16 @@
 - Pausar la navegación espacial mientras hay un diálogo abierto y atrapar el foco del control dentro de él (hoy Back no navega con un diálogo abierto, pero las flechas siguen activas).
 - Migrar la navegación por foco propia de Aura Flow (`lib/device/spatial-navigation.ts`) a Norigin.
 - Salir de la app con Back en Inicio (Tizen `application.exit`, webOS `close`) al empaquetar (fase 12).
-- Cards y rails definitivos de la Home: hoy `PosterTile` y `CatalogRails` son la versión mínima para probar la navegación (fase 5).
+
+### Fase 5: para más adelante
+
+- Top 10 con números en 3D y parallax con mapa de profundidad en el hero (fase 8).
+- Botón "Reproducir" en el hero, las cards y "Seguir viendo", con el progreso real del player (fase 7).
+- Avances de TMDB: son videos de YouTube (`previewUrl` es `null`); hace falta un reproductor embebido o avances propios (fase 7).
+- Actividad, recomendaciones, Mi Lista y recordatorios por cuenta y perfil (fase 9); hoy son un perfil demo y `localStorage`. Avisar cuando se estrena un título recordado (notificaciones push, fase 11).
+- Pantalla de Mi Lista con los títulos guardados, y `PersonCard`/rail de elenco en el detalle (fase 6).
+- "En vivo ahora" con una grilla real (API de EPG) en lugar de la determinista (fase 7).
+- Presupuesto de JS inicial (< 170 KB gzip): hoy la Home carga ~285 KB gzip (sin contar los polyfills `nomodule`) y `/live`, solo con el shell de la fase 4, ~234 KB. React + Next ocupan ~122 KB, motion ~58 KB, Radix + toasts ~54 KB, `@tanstack/react-virtual` ~13 KB y la Home ~11 KB. Para la fase 11: `LazyMotion` con `m` y features cargadas a demanda, toasts y diálogos de Radix diferidos hasta el primer uso, y medir el presupuesto en CI.
 
 ## Aura Flow (juego cooperativo TV + celulares)
 
@@ -58,7 +66,7 @@ Para más adelante:
 
 - Grosor según la presión del lápiz (hoy depende solo de la velocidad).
 - Acreditar XP, logros y misiones de Aura Flow a cuentas (fase 9, Auth) y mostrarlos en el Aura Hub (fase 10). Las reglas ya están en `lib/games/aura-flow/meta/`.
-- Rail "Jugá en familia" en la Home (fase 5) y entrada desde el Aura Hub (fase 10).
+- Entrada desde el Aura Hub (fase 10). El rail "Jugá en familia" de la Home ya lleva al lobby.
 - Cosméticos aplicados en el juego (tintas y estelas) cuando exista el inventario de la cuenta.
 - Escalar el servicio realtime a varias máquinas: enrutar cada código de sala a la máquina que la hospeda (por ejemplo, `fly-replay` por prefijo de código) o mover el estado de sala a un almacén compartido.
 - Conservar las salas en un despliegue (hoy se cierran con aviso).

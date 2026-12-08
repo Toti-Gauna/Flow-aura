@@ -23,6 +23,8 @@ lib/aura               color (OKLab/OKLCH), contraste AA, extracción, gradiente
 lib/db                 cliente Prisma (driver adapter pg), generado en lib/db/generated
 prisma/                schema, migraciones y seed idempotente
 lib/gamification       definiciones de logros, misiones y pase (datos del seed)
+lib/home               feed de la Home (secciones tipadas) a partir del ContentProvider
+lib/library            actividad demo, recomendaciones y Mi Lista/recordatorios (localStorage)
 ```
 
 `lib/aura/index.ts` no exporta `server.ts`: así ningún import del cliente arrastra sharp.
@@ -41,6 +43,30 @@ components/tv          navegación espacial (Norigin): FocusRoot, FocusableRail,
 components/navigation  AppShell: barra superior (desktop), tab bar (mobile), menú lateral (TV)
 app/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /title/[slug]
 ```
+
+## Home y medios
+
+```
+components/media       Rail (virtualizado), cards, CardShell, preview, hero, trailers
+  ├─ card-shell.tsx      link + foco TV + escala con spring, tilt 3D (desktop), glow del aura,
+  │                      prefetch a los 300 ms y preview a los 450 ms
+  ├─ rail.tsx            @tanstack/react-virtual horizontal; flechas en desktop, scroll-snap y
+  │                      arrastre en mobile, contenedor de foco en TV; precarga la fila siguiente
+  ├─ preview/            una preview por pantalla: popover (desktop), hoja (mobile, mantener
+  │                      apretado) o línea de info en el encabezado del rail (TV)
+  ├─ hero/               billboard rotativo, parallax en capas y reveal del título
+  └─ trailer-video.tsx   mp4/webm nativo; HLS/DASH con Shaka Player cargado a demanda
+components/aura        AuraScope y la tienda de tinte: foco > página > marca
+components/home        secciones de la Home y su skeleton
+```
+
+El aura se re-tiñe sin re-render: `components/aura/tint-store.ts` escribe `--aura-1/2/3` en el
+`AuraScope` del shell y CSS las interpola (registradas con `@property`). La card enfocada o con
+hover manda; al soltarla vuelve el aura de la página (la del destacado o la del título) tras
+220 ms, así recorrer un rail no parpadea. En `lite` el cambio es instantáneo.
+
+Los avances se reproducen según la capacidad (`features.trailers`): automáticos en `cinematic`
+y `balanced`, solo con foco largo en `lite` y nunca con movimiento reducido.
 
 La plataforma se decide antes del primer pintado y vive en atributos de `<html>`: el servidor renderiza las tres navegaciones y el CSS muestra la que corresponde, sin salto de layout. Detalle de TV, teclas y Back en [TV.md](TV.md).
 

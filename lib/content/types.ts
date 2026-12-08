@@ -50,6 +50,11 @@ export const titleSummarySchema = z.object({
   score: z.number().min(0).max(10),
   isNew: z.boolean(),
   isKids: z.boolean(),
+  /**
+   * Video corto que se puede reproducir en una preview (HLS, DASH o MP4). `null` si el
+   * origen solo ofrece trailers embebidos (TMDB enlaza a YouTube).
+   */
+  previewUrl: z.string().nullable(),
 });
 export type TitleSummary = z.infer<typeof titleSummarySchema>;
 
@@ -178,6 +183,8 @@ export interface ContentProvider {
   getSeasons(slug: string): Promise<Season[]>;
   getSimilar(slug: string, limit?: number): Promise<TitleSummary[]>;
   getFeatured(): Promise<Title>;
+  /** Destacados del hero de la Home (rotan en el cliente). Al menos uno. */
+  getBillboard(limit?: number): Promise<Title[]>;
   getTop10(): Promise<TitleSummary[]>;
   getHomeRails(): Promise<Rail[]>;
   search(query: string, limit?: number): Promise<TitleSummary[]>;

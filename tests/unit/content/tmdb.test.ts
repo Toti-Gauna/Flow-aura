@@ -295,6 +295,18 @@ describe("TmdbContentProvider", () => {
     expect(rails[0]?.kind).toBe("top10");
   });
 
+  it("el billboard usa las tendencias con fondo y, si no hay, el mock", async () => {
+    const { tmdb } = provider({
+      "/trending/all/week": page([item(7, { backdrop_path: null }), item(603)]),
+      "/movie/603": MOVIE,
+    });
+    const billboard = await tmdb.getBillboard(3);
+    expect(billboard.map((title) => title.name)).toEqual(["Ciudad de cristal"]);
+
+    const empty = provider({ "/trending/all/week": page([]) });
+    expect((await empty.tmdb.getBillboard(2)).length).toBe(2);
+  });
+
   it("delega la TV en vivo en el proveedor mock", async () => {
     const { tmdb, calls } = provider({});
     const channels = await tmdb.getChannels();

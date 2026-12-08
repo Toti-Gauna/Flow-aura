@@ -1,0 +1,44 @@
+import type { TitleSummary } from "@/lib/content/types";
+
+export interface WatchEpisode {
+  season: number;
+  number: number;
+  name: string;
+}
+
+/** Un título a medio ver: alimenta "Seguir viendo" y las recomendaciones. */
+export interface ContinueWatching {
+  title: TitleSummary;
+  /** Episodio en curso (series); `null` en películas y especiales. */
+  episode: WatchEpisode | null;
+  durationMinutes: number;
+  positionMinutes: number;
+}
+
+/** Avance 0–1. */
+export function watchProgress(
+  entry: Pick<ContinueWatching, "durationMinutes" | "positionMinutes">,
+) {
+  if (entry.durationMinutes <= 0) return 0;
+  return Math.min(1, Math.max(0, entry.positionMinutes / entry.durationMinutes));
+}
+
+export function remainingMinutes(
+  entry: Pick<ContinueWatching, "durationMinutes" | "positionMinutes">,
+): number {
+  return Math.max(0, Math.ceil(entry.durationMinutes - entry.positionMinutes));
+}
+
+/** "Faltan 23 min", "Faltan 1 h 5 min", "Falta 1 min". */
+export function formatRemaining(minutes: number): string {
+  if (minutes <= 1) return "Falta 1 min";
+  if (minutes < 60) return `Faltan ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `Faltan ${hours} h` : `Faltan ${hours} h ${rest} min`;
+}
+
+/** "T2 · E5" para series; vacío en películas. */
+export function episodeLabel(episode: WatchEpisode | null): string {
+  return episode ? `T${episode.season} · E${episode.number}` : "";
+}

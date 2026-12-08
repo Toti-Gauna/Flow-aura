@@ -148,6 +148,7 @@ function buildEntry(seed: TitleSeed, index: number): CatalogEntry {
     releaseDate: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
     cast: castFor(seed, random),
     trailerUrl: demoStream(hashString(`trailer:${slug}`)),
+    previewUrl: demoStream(hashString(`trailer:${slug}`)),
     streamUrl: seed.comingSoon ? null : demoStream(hashString(slug)),
     comingSoon: seed.comingSoon,
     popularity: Math.round((seed.isNew ? 60 : 0) + random.next() * (seed.isNew ? 40 : 90)),

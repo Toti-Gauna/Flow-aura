@@ -3,8 +3,9 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageAura } from "@/components/aura";
 import { BackButton } from "@/components/media/back-button";
-import { CatalogRails } from "@/components/media/catalog-rails";
+import { TitleRail } from "@/components/media/title-rail";
 import { Badge } from "@/components/ui/badge";
 import { auraGlow, auraStyle } from "@/lib/aura";
 import { getContentProvider } from "@/lib/content";
@@ -60,6 +61,7 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
 
   return (
     <article style={auraStyle(title.palette)} className="flex flex-col gap-10 pb-8">
+      <PageAura palette={title.palette} />
       <header
         data-focus-row
         className="relative isolate flex min-h-[60dvh] flex-col justify-end gap-5 overflow-hidden px-(--rail-inset) pt-24 pb-8 tv:min-h-[62dvh] tv:pt-8"
@@ -69,7 +71,7 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
             src={title.images.backdrop}
             alt=""
             fill
-            priority
+            preload
             sizes="100vw"
             className="[mask-image:linear-gradient(to_bottom,black_40%,transparent)] object-cover opacity-80"
           />
@@ -100,12 +102,7 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
         </div>
       </header>
       {similar.length > 0 && (
-        <CatalogRails
-          rails={[
-            { id: "similar", kind: "collection", title: "Más títulos como este", items: similar },
-          ]}
-          autoFocusFirst={false}
-        />
+        <TitleRail id="similar" title="Más títulos como este" items={similar} />
       )}
     </article>
   );

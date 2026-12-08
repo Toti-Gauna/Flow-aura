@@ -34,3 +34,30 @@ test("tocar un póster abre la ficha del título", async ({ page }) => {
   await expect(page).toHaveURL(href!);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
+
+test("mantener apretado un póster abre la preview en una hoja inferior", async ({ page }) => {
+  await page.goto("/home");
+  const card = page
+    .locator('section[aria-labelledby="rail-for-you-title"] li[data-rail-item] a')
+    .first();
+  await card.scrollIntoViewIfNeeded();
+  const box = (await card.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await card.dispatchEvent("pointerdown", {
+    pointerType: "touch",
+    isPrimary: true,
+    clientX: x,
+    clientY: y,
+  });
+  await page.waitForTimeout(700);
+  await card.dispatchEvent("pointerup", {
+    pointerType: "touch",
+    isPrimary: true,
+    clientX: x,
+    clientY: y,
+  });
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("link", { name: "Ver ficha" })).toBeVisible();
+  await expect(page).toHaveURL(/\/home$/);
+});
