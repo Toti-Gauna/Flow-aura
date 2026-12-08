@@ -7,7 +7,7 @@
 | 3   | Capa de datos (Prisma, seed, ContentProvider, paleta aura)  | Completa  |
 | 4   | Device tiers + navegación (incl. foco espacial TV)          | Completa  |
 | 5   | Home, rails, cards, hero + re-tinción aura                  | Completa  |
-| 6   | Detalle, búsqueda, Mi Lista, Kids                           | Pendiente |
+| 6   | Detalle, búsqueda, Mi Lista, Kids                           | Completa  |
 | 7   | Player custom + TV en vivo + EPG                            | Pendiente |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Pendiente |
 | 9   | Auth + perfiles + activación por código en TV               | Pendiente |
@@ -31,7 +31,6 @@
 
 ### Fase 4: para más adelante
 
-- Mega-menú de categorías en la barra superior de desktop (fase 6, con búsqueda y géneros).
 - Pantalla de Ajustes para forzar plataforma y capacidad (la API ya existe: `setDeviceOverride`, `setCapabilityOverride`).
 - Pausar la navegación espacial mientras hay un diálogo abierto y atrapar el foco del control dentro de él (hoy Back no navega con un diálogo abierto, pero las flechas siguen activas).
 - Migrar la navegación por foco propia de Aura Flow (`lib/device/spatial-navigation.ts`) a Norigin.
@@ -43,9 +42,18 @@
 - Botón "Reproducir" en el hero, las cards y "Seguir viendo", con el progreso real del player (fase 7).
 - Avances de TMDB: son videos de YouTube (`previewUrl` es `null`); hace falta un reproductor embebido o avances propios (fase 7).
 - Actividad, recomendaciones, Mi Lista y recordatorios por cuenta y perfil (fase 9); hoy son un perfil demo y `localStorage`. Avisar cuando se estrena un título recordado (notificaciones push, fase 11).
-- Pantalla de Mi Lista con los títulos guardados, y `PersonCard`/rail de elenco en el detalle (fase 6).
 - "En vivo ahora" con una grilla real (API de EPG) en lugar de la determinista (fase 7).
 - Presupuesto de JS inicial (< 170 KB gzip): hoy la Home carga ~285 KB gzip (sin contar los polyfills `nomodule`) y `/live`, solo con el shell de la fase 4, ~234 KB. React + Next ocupan ~122 KB, motion ~58 KB, Radix + toasts ~54 KB, `@tanstack/react-virtual` ~13 KB y la Home ~11 KB. Para la fase 11: `LazyMotion` con `m` y features cargadas a demanda, toasts y diálogos de Radix diferidos hasta el primer uso, y medir el presupuesto en CI.
+
+### Fase 6: para más adelante
+
+- Ficha de persona (`/person/[id]`) con filmografía y foto de TMDB; hoy el elenco lleva a la búsqueda por nombre con un avatar de iniciales.
+- Reacciones y conteos por cuenta (fase 9): hoy la reacción se guarda en el dispositivo y los conteos son una base estable por título.
+- Progreso real de los logros vinculados en la ficha (fase 10); hoy se muestra el primer nivel de cada familia que suma.
+- Búsqueda en el servidor (o un índice por partes) cuando el catálogo pase de unos cientos de títulos: hoy el índice entero viaja con `/search` (~216 títulos con el mock y con TMDB).
+- Kids: ficha y reproducción dentro de Kids cuando exista el player (fase 7); perfiles Kids por cuenta y PIN sincronizado (fase 9). Hoy el control parental vive en el dispositivo.
+- Ordenar Mi Lista con el control remoto agarrando la tarjeta (hoy, en TV, con los botones subir y bajar).
+- Trampa de foco del control remoto dentro de los diálogos (ver fase 4): el teclado numérico de Kids pone el foco al abrirse, pero las flechas pueden salir del diálogo.
 
 ## Aura Flow (juego cooperativo TV + celulares)
 

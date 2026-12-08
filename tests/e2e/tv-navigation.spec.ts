@@ -78,10 +78,11 @@ test("Enter abre la ficha y Back vuelve con el foco restaurado", async ({ page }
   const poster = await focused(page).getAttribute("href");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(poster!);
-  await expect(page.getByRole("button", { name: "Volver" })).toBeFocused();
+  // La acción principal recibe el foco: el tráiler si el título tiene, si no "Volver".
+  await expect(focused(page)).toHaveAccessibleName(/^(Ver tráiler|Volver)$/);
 
   await page.keyboard.press("ArrowDown");
-  await expect(rail(page, "similar").locator('[data-focused="true"]')).toBeFocused();
+  await expect(focused(page)).toHaveAccessibleName(/No es para mí|Me gusta|Me encanta/);
 
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/home$/);

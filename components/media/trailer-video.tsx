@@ -14,6 +14,11 @@ export interface TrailerVideoProps {
   onPlaying?: () => void;
   /** No se pudo reproducir: queda el arte. */
   onError?: () => void;
+  /**
+   * Tráiler a pedido (modal de la ficha): controles nativos, sonido y sin loop. Sin esto es
+   * decorativo: oculto a los lectores de pantalla y sin interacción.
+   */
+  controls?: { label: string };
 }
 
 interface ShakaPlayer {
@@ -39,6 +44,7 @@ export function TrailerVideo({
   className,
   onPlaying,
   onError,
+  controls,
 }: TrailerVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
@@ -111,14 +117,17 @@ export function TrailerVideo({
     // eslint-disable-next-line jsx-a11y/media-has-caption
     <video
       ref={ref}
-      aria-hidden
+      aria-hidden={controls ? undefined : true}
+      aria-label={controls?.label}
+      controls={Boolean(controls)}
       muted={muted}
       playsInline
-      loop
+      loop={!controls}
       preload="none"
-      tabIndex={-1}
+      tabIndex={controls ? undefined : -1}
       className={cn(
-        "pointer-events-none object-cover opacity-0 transition-opacity duration-(--duration-cinematic) ease-(--ease-standard)",
+        "object-cover opacity-0 transition-opacity duration-(--duration-cinematic) ease-(--ease-standard)",
+        !controls && "pointer-events-none",
         visible && "opacity-100",
         className,
       )}

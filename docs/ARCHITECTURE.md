@@ -42,6 +42,7 @@ lib/device             plataforma y capacidad
 components/tv          navegación espacial (Norigin): FocusRoot, FocusableRail, OverscanSafeArea
 components/navigation  AppShell: barra superior (desktop), tab bar (mobile), menú lateral (TV)
 app/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /title/[slug]
+app/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
 ```
 
 ## Home y medios
@@ -58,6 +59,12 @@ components/media       Rail (virtualizado), cards, CardShell, preview, hero, tra
   └─ trailer-video.tsx   mp4/webm nativo; HLS/DASH con Shaka Player cargado a demanda
 components/aura        AuraScope y la tienda de tinte: foco > página > marca
 components/home        secciones de la Home y su skeleton
+components/detail      ficha: tráiler, episodios por temporada, elenco, ficha técnica, reacciones, logros
+components/search      MegaSearch: campo con sugerencias y voz, filtros, teclado de TV, géneros 3D
+components/library     Mi Lista reordenable (Reorder de motion + botones para TV)
+components/kids        Kids: mascota, estantes, puerta para adultos y control parental
+lib/search             motor de búsqueda sin servidor, índice armado en el build, URL de filtros
+lib/kids               control parental en el dispositivo (PIN como hash, límite de edad)
 ```
 
 El aura se re-tiñe sin re-render: `components/aura/tint-store.ts` escribe `--aura-1/2/3` en el

@@ -58,6 +58,17 @@ export const titleSummarySchema = z.object({
 });
 export type TitleSummary = z.infer<typeof titleSummarySchema>;
 
+/**
+ * Idiomas disponibles (códigos ISO 639-1, como `es` o `en`) y audiodescripción. La ficha los
+ * muestra y la búsqueda filtra por idioma de audio.
+ */
+export const languagesSchema = z.object({
+  audio: z.array(z.string()),
+  subtitles: z.array(z.string()),
+  audioDescription: z.boolean(),
+});
+export type TitleLanguages = z.infer<typeof languagesSchema>;
+
 export const titleSchema = titleSummarySchema.extend({
   tagline: z.string().nullable(),
   synopsis: z.string(),
@@ -66,6 +77,7 @@ export const titleSchema = titleSummarySchema.extend({
   seasonCount: z.number().int().nonnegative(),
   releaseDate: z.iso.date(),
   cast: z.array(personSchema),
+  languages: languagesSchema,
   trailerUrl: z.string().nullable(),
   /** Stream HLS/DASH de la película o del primer episodio. */
   streamUrl: z.string().nullable(),
@@ -191,6 +203,8 @@ export interface ContentProvider {
   getChannels(): Promise<Channel[]>;
   getSchedule(channelSlug: string, range: TimeRange): Promise<Program[]>;
 }
+
+export { pickSummary } from "./summary";
 
 /** Reduce un título completo a su versión de tarjeta. */
 export function toSummary(title: Title): TitleSummary {

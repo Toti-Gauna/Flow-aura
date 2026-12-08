@@ -94,3 +94,23 @@ de foco visible.
 | `CollectionCard`       | Tres pósters en abanico sobre el degradado de la colección.         |
 | `UpcomingCard`         | Póster, fecha de estreno y botón "Recordarme".                      |
 | `GameCard`             | Acceso a un juego de la plataforma (Aura Flow).                     |
+
+### Ficha, búsqueda y Kids
+
+Stories en **Catálogo / Ficha, búsqueda y Kids**.
+
+| Componente      | Uso                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `EpisodeList`   | Selector de temporada con indicador animado (`layoutId`) y episodios con progreso.   |
+| `CastRail`      | Elenco con avatar de iniciales; cada persona abre la búsqueda por su nombre.         |
+| `TechSheet`     | Datos del título, idiomas, subtítulos y audiodescripción.                            |
+| `Reactions`     | "No es para mí", "Me gusta", "Me encanta", con conteo.                               |
+| `TrailerButton` | Abre el tráiler con sonido y controles en un diálogo.                                |
+| `SearchBox`     | Combobox con sugerencias (flechas, Enter, Escape) y micrófono si hay Web Speech API. |
+| `TvKeyboard`    | Teclado en pantalla para buscar con el control remoto.                               |
+| `GenreExplorer` | Tarjetas de género que se inclinan en 3D con el puntero y tiñen el aura.             |
+| `Mascot`        | Auri, la mascota de Kids: mira al puntero, parpadea y salta al tocarla.              |
+| `ParentalGate`  | PIN o cuenta para adultos con teclado numérico (también responde al teclado físico). |
+
+Kids usa su propio lenguaje: fondo violeta y azul, bordes de color por estante, esquinas de
+1.75 rem y tipografía más grande. Con movimiento reducido, la mascota se queda quieta.

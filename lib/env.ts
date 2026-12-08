@@ -20,6 +20,9 @@ const schema = z.object({
     .string()
     .regex(/^[A-Z]{2}$/, "Código de país ISO de 2 letras")
     .optional(),
+  /** Otra URL base para la API y las imágenes de TMDB (un proxy propio o pruebas). */
+  TMDB_API_URL: z.url().optional(),
+  TMDB_IMAGES_URL: z.url().optional(),
   AUTH_SECRET: z.string().min(16).optional(),
   REDIS_URL: z.string().min(1).optional(),
   /** Servicio realtime de Aura Flow (ws:// o wss://). Por defecto, ws://localhost:4001. */

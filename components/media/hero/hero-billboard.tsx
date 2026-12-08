@@ -159,7 +159,7 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
             <Info aria-hidden />
             Ver ficha
           </FocusableLink>
-          <MyListButton slug={title.slug} name={title.name} focusKey="hero:my-list" />
+          <MyListButton title={title} focusKey="hero:my-list" />
           {trailerVisible && (
             <FocusableButton
               focusKey="hero:mute"

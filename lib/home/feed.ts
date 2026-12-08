@@ -76,6 +76,7 @@ export async function getHomeFeed(provider: ContentProvider): Promise<HomeFeed> 
       "Para toda la familia",
       "landscape",
       findRail(rails, "kids")?.items ?? [],
+      { href: "/kids", label: "Entrar a Kids" },
     ),
     upcoming.length > 0
       ? { kind: "coming-soon", id: "coming-soon", title: "Próximamente", items: upcoming }
@@ -105,8 +106,11 @@ function titlesSection(
   title: string,
   card: "poster" | "landscape",
   items: readonly TitleSummary[],
+  more?: { href: string; label: string },
 ): HomeSection | null {
-  return items.length > 0 ? { kind: "titles", id, title, card, items: items.slice(0, 20) } : null;
+  return items.length > 0
+    ? { kind: "titles", id, title, card, items: items.slice(0, 20), ...(more && { more }) }
+    : null;
 }
 
 function collectionsSection(rails: readonly Rail[]): HomeSection | null {

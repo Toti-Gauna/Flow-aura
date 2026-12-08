@@ -1,17 +1,20 @@
-import { Bookmark } from "lucide-react";
 import type { Metadata } from "next";
 
-import { SectionPlaceholder } from "@/components/navigation";
+import { MyList } from "@/components/library/my-list";
+import { getContentProvider } from "@/lib/content";
 
 export const metadata: Metadata = { title: "Mi Lista" };
 
-export default function MyListPage() {
+/**
+ * Mi Lista vive en el dispositivo (hasta las cuentas de la fase 9). El catálogo viaja con la
+ * página para mostrar títulos guardados antes de que se guardara su tarjeta.
+ */
+export default async function MyListPage() {
+  const { items } = await getContentProvider().getTitles({ pageSize: 500 });
   return (
-    <SectionPlaceholder
-      title="Mi Lista"
-      icon={Bookmark}
-      heading="Tu lista está vacía"
-      description="Guardá películas y series para verlas cuando quieras."
-    />
+    <div className="flex flex-col gap-6 px-(--page-inset) pt-6 pb-8 tv:px-0 tv:pt-0 desktop:pt-10">
+      <h1 className="font-display text-display font-semibold">Mi Lista</h1>
+      <MyList catalog={items} />
+    </div>
   );
 }

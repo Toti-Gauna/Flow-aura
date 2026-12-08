@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
+import { CategoriesMenu } from "./categories-menu";
 import { activeSection, HOME_HREF, NAV_ITEMS } from "./nav-items";
 import { useScrolled } from "./use-scrolled";
 
@@ -49,6 +50,7 @@ export function TopNav() {
               </Link>
             </li>
           ))}
+          <CategoriesMenu />
         </ul>
       </nav>
     </header>

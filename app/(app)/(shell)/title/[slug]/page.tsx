@@ -4,12 +4,30 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { PageAura } from "@/components/aura";
+import { CastRail } from "@/components/detail/cast-rail";
+import { EpisodeList } from "@/components/detail/episode-list";
+import { MoreLikeThis } from "@/components/detail/more-like-this";
+import { Reactions } from "@/components/detail/reactions";
+import { RelatedAchievements } from "@/components/detail/related-achievements";
+import { TechSheet } from "@/components/detail/tech-sheet";
+import { TrailerButton } from "@/components/detail/trailer-button";
 import { BackButton } from "@/components/media/back-button";
-import { TitleRail } from "@/components/media/title-rail";
+import { releaseLabel } from "@/components/media/format";
+import { MyListButton, ReminderButton } from "@/components/media/library-actions";
 import { Badge } from "@/components/ui/badge";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { auraGlow, auraStyle } from "@/lib/aura";
 import { getContentProvider } from "@/lib/content";
 import { genreName } from "@/lib/content/mock/genres";
+import { pickSummary } from "@/lib/content/summary";
+import { relatedAchievements } from "@/lib/gamification/related";
+import { getDemoActivity } from "@/lib/library/demo";
+import {
+  episodeLabel,
+  formatRemaining,
+  remainingMinutes,
+  watchProgress,
+} from "@/lib/library/types";
 
 /** Las fichas del catálogo se generan en el build (también en el sitio estático). */
 export async function generateStaticParams() {
@@ -36,12 +54,16 @@ function TitleSkeleton() {
   return (
     <div
       aria-hidden
-      className="flex min-h-[60dvh] flex-col justify-end gap-5 px-(--rail-inset) pb-8"
+      className="flex min-h-[70dvh] flex-col justify-end gap-5 px-(--rail-inset) pb-8"
     >
       <div className="h-6 w-48 animate-pulse rounded-md bg-surface-2" />
       <div className="h-14 w-2/3 max-w-xl animate-pulse rounded-lg bg-surface-2" />
       <div className="h-5 w-80 animate-pulse rounded-md bg-surface-2" />
       <div className="h-20 w-full max-w-2xl animate-pulse rounded-lg bg-surface-2" />
+      <div className="flex gap-3">
+        <div className="h-12 w-40 animate-pulse rounded-full bg-surface-2" />
+        <div className="h-12 w-36 animate-pulse rounded-full bg-surface-2" />
+      </div>
     </div>
   );
 }
@@ -49,61 +71,125 @@ function TitleSkeleton() {
 async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["params"] }) {
   const { slug } = await params;
   const content = getContentProvider();
-  const [title, similar] = await Promise.all([
+  const [title, similar, activity] = await Promise.all([
     content.getTitle(slug),
     content.getSimilar(slug, 16),
+    getDemoActivity(content),
   ]);
   if (!title) notFound();
+  const seasons =
+    title.type === "series"
+      ? (await content.getSeasons(slug)).filter((season) => season.episodes.length > 0)
+      : [];
 
+  const watching = activity.find((entry) => entry.title.slug === slug) ?? null;
   const runtime = title.durationMinutes
     ? `${title.durationMinutes} min`
     : `${title.seasonCount} ${title.seasonCount === 1 ? "temporada" : "temporadas"}`;
 
   return (
-    <article style={auraStyle(title.palette)} className="flex flex-col gap-10 pb-8">
+    <article style={auraStyle(title.palette)} className="flex flex-col gap-12 pb-8">
       <PageAura palette={title.palette} />
       <header
         data-focus-row
-        className="relative isolate flex min-h-[60dvh] flex-col justify-end gap-5 overflow-hidden px-(--rail-inset) pt-24 pb-8 tv:min-h-[62dvh] tv:pt-8"
+        className="relative isolate flex min-h-[72dvh] flex-col justify-end gap-5 overflow-hidden px-(--rail-inset) pt-24 pb-8 tv:min-h-[70dvh] tv:pt-8"
       >
-        <div aria-hidden className="absolute inset-0 -z-10">
+        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
           <Image
             src={title.images.backdrop}
             alt=""
             fill
             preload
             sizes="100vw"
-            className="[mask-image:linear-gradient(to_bottom,black_40%,transparent)] object-cover opacity-80"
+            className="origin-[70%_30%] [mask-image:linear-gradient(to_bottom,black_45%,transparent)] object-cover opacity-85 motion-safe:animate-hero-drift"
           />
           <div
             className="absolute inset-0 bg-linear-to-r from-bg via-bg/70 to-transparent"
             style={{ backgroundImage: auraGlow(title.palette, 0.35) }}
           />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-bg to-transparent" />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {title.isNew && <Badge variant="new">Nuevo</Badge>}
+        <div className="flex flex-wrap gap-2 motion-safe:animate-fade-up">
+          {title.comingSoon && <Badge variant="new">Próximamente</Badge>}
+          {title.isNew && !title.comingSoon && <Badge variant="new">Nuevo</Badge>}
           {title.qualities.map((quality) => (
             <Badge key={quality} variant="quality">
               {quality}
             </Badge>
           ))}
           <Badge variant="neutral">{title.maturity}</Badge>
+          {title.languages.audioDescription && <Badge variant="neutral">AD</Badge>}
+          {title.languages.subtitles.length > 0 && <Badge variant="neutral">CC</Badge>}
         </div>
-        <h1 className="max-w-3xl font-display text-display font-semibold text-balance">
-          {title.name}
+        <h1 className="max-w-3xl font-display text-display font-semibold text-balance motion-safe:animate-fade-up">
+          {title.images.logo ? (
+            <Image
+              src={title.images.logo}
+              alt={title.name}
+              width={480}
+              height={160}
+              className="h-auto max-h-40 w-auto max-w-[min(32rem,80vw)] object-contain object-left"
+            />
+          ) : (
+            title.name
+          )}
         </h1>
         {title.tagline && <p className="text-lead text-aura-1">{title.tagline}</p>}
         <p className="text-body text-text-secondary">
           {[String(title.year), ...title.genres.map(genreName), runtime].join(" · ")}
         </p>
+        {watching && (
+          <div className="flex max-w-md flex-col gap-2">
+            <p className="text-body text-text-primary">
+              <span className="text-text-secondary">Seguís en </span>
+              {watching.episode
+                ? `${episodeLabel(watching.episode)} · ${watching.episode.name}`
+                : "la película"}
+              <span className="text-text-secondary">
+                {" "}
+                · {formatRemaining(remainingMinutes(watching))}
+              </span>
+            </p>
+            <ProgressBar
+              value={watchProgress(watching) * 100}
+              label={`Progreso de ${title.name}`}
+              size="thin"
+            />
+          </div>
+        )}
         <p className="max-w-2xl text-body text-text-primary">{title.synopsis}</p>
-        <div className="flex gap-3">
-          <BackButton />
+        <div className="flex flex-wrap gap-3">
+          {title.trailerUrl && <TrailerButton url={title.trailerUrl} name={title.name} />}
+          {title.comingSoon && (
+            <ReminderButton
+              slug={title.slug}
+              name={title.name}
+              release={releaseLabel(title.releaseDate)}
+              focusKey="detail:reminder"
+            />
+          )}
+          <MyListButton title={pickSummary(title)} focusKey="detail:my-list" variant="label" />
+          <BackButton initialFocus={!title.trailerUrl} />
         </div>
+        <Reactions slug={title.slug} name={title.name} />
       </header>
-      {similar.length > 0 && (
-        <TitleRail id="similar" title="Más títulos como este" items={similar} />
+      {seasons.length > 0 && (
+        <EpisodeList
+          seasons={seasons}
+          watching={watching}
+          backdrop={title.images.backdrop}
+          palette={title.palette}
+        />
       )}
+      <CastRail cast={title.cast} />
+      <div
+        data-focus-row
+        className="grid gap-12 px-(--rail-inset) desktop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      >
+        <TechSheet title={title} />
+        <RelatedAchievements achievements={relatedAchievements(title)} />
+      </div>
+      <MoreLikeThis items={similar} />
     </article>
   );
 }

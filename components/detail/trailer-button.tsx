@@ -1,0 +1,71 @@
+"use client";
+
+import { Play } from "lucide-react";
+import { useState } from "react";
+
+import { TrailerVideo } from "@/components/media/trailer-video";
+import { FocusableButton } from "@/components/tv";
+import { buttonVariants, Dialog, DialogContent } from "@/components/ui";
+import { cn } from "@/lib/utils/cn";
+
+/** Id de un video de YouTube (watch?v=, youtu.be/ o embed/), o null si la URL es de otro lado. */
+export function youtubeId(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") return parsed.pathname.slice(1) || null;
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      if (parsed.pathname === "/watch") return parsed.searchParams.get("v");
+      const embed = /^\/embed\/([\w-]+)/.exec(parsed.pathname);
+      return embed?.[1] ?? null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/**
+ * "Ver tráiler": abre un diálogo con el video con sonido y controles. Los tráilers de TMDB
+ * son de YouTube y se embeben con el dominio sin cookies; el resto va al reproductor propio.
+ */
+export function TrailerButton({ url, name }: { url: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const youtube = youtubeId(url);
+  return (
+    <>
+      <FocusableButton
+        focusKey="detail:trailer"
+        initialFocus
+        onClick={() => setOpen(true)}
+        className={cn(buttonVariants({ variant: "primary" }), "data-[focused=true]:shadow-glow-md")}
+      >
+        <Play aria-hidden className="fill-current" />
+        Ver tráiler
+      </FocusableButton>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent title={`Tráiler: ${name}`} className="max-w-4xl tv:max-w-6xl">
+          <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
+            {youtube ? (
+              <iframe
+                title={`Tráiler de ${name}`}
+                src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                className="absolute inset-0 size-full"
+              />
+            ) : (
+              <TrailerVideo
+                src={url}
+                active={open}
+                muted={false}
+                controls={{ label: `Tráiler de ${name}` }}
+                className="absolute inset-0 size-full"
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

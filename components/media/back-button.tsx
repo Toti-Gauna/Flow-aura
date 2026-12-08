@@ -10,15 +10,18 @@ import { cn } from "@/lib/utils/cn";
 /** Volver a la pantalla anterior (o a Inicio si se entró directo a esta URL). */
 export function BackButton({
   fallback = "/home",
+  initialFocus = true,
   className,
 }: {
   fallback?: string;
+  /** TV: recibe el foco al llegar (si la pantalla no tiene otra acción principal). */
+  initialFocus?: boolean;
   className?: string;
 }) {
   const router = useRouter();
   const { ref } = useTvFocusable<HTMLButtonElement>({
     focusKey: "detail:back",
-    initialFocus: true,
+    initialFocus,
   });
   return (
     <button

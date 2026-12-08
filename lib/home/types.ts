@@ -41,6 +41,8 @@ export type HomeSection =
       title: string;
       card: "poster" | "landscape";
       items: TitleSummary[];
+      /** Link al final del encabezado ("Entrar a Kids"). */
+      more?: { href: string; label: string };
     }
   | { kind: "top10"; id: string; title: string; items: TitleSummary[] }
   | { kind: "live"; id: string; title: string; lineup: LiveLineup }

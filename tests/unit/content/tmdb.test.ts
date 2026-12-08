@@ -222,7 +222,8 @@ describe("TmdbContentProvider", () => {
     const title = await tmdb.getTitle("serie-1399-reinos-del-sur");
     expect(title).toMatchObject({ type: "series", maturity: "+13", seasonCount: 2 });
     expect(title?.genres).toEqual(["ciencia-ficcion", "fantasia"]);
-    expect(title?.images.poster).toBe("");
+    // Sin póster en TMDB: arte de reemplazo propio.
+    expect(title?.images.poster).toBe("/content/placeholder-poster.svg");
 
     const seasons = await tmdb.getSeasons("serie-1399-reinos-del-sur");
     expect(seasons.map((s) => s.number)).toEqual([1, 2]);
@@ -241,7 +242,7 @@ describe("TmdbContentProvider", () => {
   it("descubre películas y series intercaladas con los filtros traducidos", async () => {
     const { tmdb, calls } = provider({
       "/discover/movie": page([item(1), item(2)]),
-      "/discover/tv": page([{ ...TV, genre_ids: [10765] }]),
+      "/discover/tv": page([{ ...TV, poster_path: "/tv.jpg", genre_ids: [10765] }]),
     });
     const result = await tmdb.getTitles({ genre: "fantasia", kids: true });
     expect(result.items.map((t) => t.id)).toEqual(["tmdb-movie-1", "tmdb-tv-1399", "tmdb-movie-2"]);
@@ -266,10 +267,12 @@ describe("TmdbContentProvider", () => {
       "/search/multi": page([
         { ...item(5), media_type: "movie" },
         { id: 77, media_type: "person", name: "Alguien" },
-        { ...TV, media_type: "tv", genre_ids: [] },
+        { ...TV, media_type: "tv", poster_path: "/tv.jpg", genre_ids: [] },
+        { ...item(6), media_type: "movie", poster_path: null },
       ]),
     });
     const results = await tmdb.search("algo");
+    // Las personas y los títulos sin póster no se muestran.
     expect(results.map((t) => t.type)).toEqual(["movie", "series"]);
     expect(await tmdb.search("  ")).toEqual([]);
   });
@@ -332,5 +335,87 @@ describe("createContentProvider", () => {
 
   it("CONTENT_PROVIDER=tmdb sin clave falla con un mensaje claro", () => {
     expect(() => createContentProvider({ CONTENT_PROVIDER: "tmdb" })).toThrow(/TMDB_API_KEY/);
+  });
+});
+
+describe("TmdbClient: cache y reintentos", () => {
+  const schema = z.object({ ok: z.boolean() });
+
+  it("no repite pedidos iguales y reintenta los 429 respetando Retry-After", async () => {
+    let calls = 0;
+    const fetcher: typeof fetch = async () => {
+      calls++;
+      if (calls === 1) {
+        return new Response("{}", { status: 429, headers: { "retry-after": "0" } });
+      }
+      return Response.json({ ok: true });
+    };
+    const client = new TmdbClient({ apiKey: "k", fetcher, retryDelayMs: 0 });
+    await expect(client.get("/x", schema)).resolves.toEqual({ ok: true });
+    await expect(client.get("/x", schema)).resolves.toEqual({ ok: true });
+    expect(calls).toBe(2);
+  });
+
+  it("después de los reintentos falla con TmdbError y no cachea el error", async () => {
+    let calls = 0;
+    const fetcher: typeof fetch = async () => {
+      calls++;
+      return new Response("{}", { status: calls <= 4 ? 503 : 200 });
+    };
+    const client = new TmdbClient({ apiKey: "k", fetcher, retryDelayMs: 0 });
+    await expect(client.get("/y", z.object({}))).rejects.toBeInstanceOf(TmdbError);
+    expect(calls).toBe(4);
+    await expect(client.get("/y", z.object({}))).resolves.toEqual({});
+  });
+
+  it("limita los pedidos simultáneos", async () => {
+    let active = 0;
+    let peak = 0;
+    const fetcher: typeof fetch = async () => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      active--;
+      return Response.json({ ok: true });
+    };
+    const client = new TmdbClient({ apiKey: "k", fetcher, concurrency: 2 });
+    await Promise.all(Array.from({ length: 6 }, (_, i) => client.get(`/z${i}`, schema)));
+    expect(peak).toBe(2);
+  });
+
+  it("cachea en disco sin la clave en el nombre del archivo", async () => {
+    const { mkdtemp, readdir, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = await mkdtemp(join(tmpdir(), "tmdb-cache-"));
+    let calls = 0;
+    const fetcher: typeof fetch = async () => {
+      calls++;
+      return Response.json({ ok: true });
+    };
+    await new TmdbClient({ apiKey: "clave-a", fetcher, cacheDir: dir }).get("/w", schema);
+    // Otro proceso (otro worker del build) con otra clave lee lo mismo del disco.
+    await new TmdbClient({ apiKey: "clave-b", fetcher, cacheDir: dir }).get("/w", schema);
+    expect(calls).toBe(1);
+    const files = await readdir(dir);
+    expect(files).toHaveLength(1);
+    expect(files[0]).not.toContain("clave");
+    expect(
+      await new TmdbClient({ apiKey: "k", fetcher, cacheDir: dir }).remember(
+        "aura:x",
+        async () => 7,
+      ),
+    ).toBe(7);
+    await rm(dir, { recursive: true });
+  });
+
+  it("usa otra URL base para la API y las imágenes", () => {
+    const client = new TmdbClient({
+      apiKey: "k",
+      apiUrl: "http://localhost:9999/3/",
+      imagesUrl: "http://localhost:9999/img",
+    });
+    expect(client.url("/movie/1")).toMatch(/^http:\/\/localhost:9999\/3\/movie\/1\?/);
+    expect(client.image("/p.jpg", "w500")).toBe("http://localhost:9999/img/w500/p.jpg");
   });
 });

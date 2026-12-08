@@ -10,6 +10,7 @@ import {
   type Quality,
   type Season,
   type Title,
+  type TitleLanguages,
 } from "../types";
 import { artColors } from "./art";
 import type { GenreId } from "./genres";
@@ -76,6 +77,25 @@ function castFor(seed: TitleSeed, random: Random): Person[] {
     const character = random.pick(FIRST_NAMES);
     return { name, role: primary === "animacion" ? `Voz de ${character}` : character };
   });
+}
+
+/** Idioma original: mitad producciones locales, el resto sobre todo en inglés. */
+const ORIGINAL_LANGUAGES = ["es", "es", "es", "es", "es", "en", "en", "en", "en", "pt"] as const;
+
+/** Audio original + doblaje latino; subtítulos y audiodescripción según el título. */
+function languagesFor(seed: TitleSeed, random: Random): TitleLanguages {
+  const original = seed.kids ? "es" : random.pick(ORIGINAL_LANGUAGES);
+  const audio = unique([original, "es", ...(random.next() < 0.35 ? ["en"] : [])]);
+  const subtitles = unique([
+    "es",
+    ...(random.next() < 0.7 ? ["en"] : []),
+    ...(random.next() < 0.4 ? ["pt"] : []),
+  ]);
+  return { audio, subtitles, audioDescription: seed.kids || random.next() < 0.4 };
+}
+
+function unique<T>(items: readonly T[]): T[] {
+  return [...new Set(items)];
 }
 
 function episodeLength(seed: TitleSeed, random: Random): number {
@@ -147,6 +167,7 @@ function buildEntry(seed: TitleSeed, index: number): CatalogEntry {
     seasonCount,
     releaseDate: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
     cast: castFor(seed, random),
+    languages: languagesFor(seed, createRandom(`languages:${slug}`)),
     trailerUrl: demoStream(hashString(`trailer:${slug}`)),
     previewUrl: demoStream(hashString(`trailer:${slug}`)),
     streamUrl: seed.comingSoon ? null : demoStream(hashString(slug)),

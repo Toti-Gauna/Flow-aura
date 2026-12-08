@@ -23,6 +23,7 @@ export const tmdbListItemSchema = z.object({
   vote_average: z.number().optional().default(0),
   popularity: z.number().optional().default(0),
   adult: z.boolean().optional().default(false),
+  original_language: z.string().optional(),
 });
 export type TmdbListItem = z.infer<typeof tmdbListItemSchema>;
 
@@ -33,6 +34,11 @@ export const tmdbPageSchema = z.object({
   total_results: z.number(),
 });
 export type TmdbPage = z.infer<typeof tmdbPageSchema>;
+
+const spokenLanguagesSchema = z
+  .array(z.object({ iso_639_1: z.string() }))
+  .optional()
+  .default([]);
 
 const castSchema = z.object({ name: z.string(), character: z.string().optional().default("") });
 
@@ -52,6 +58,7 @@ const videosSchema = z
 export const tmdbMovieSchema = tmdbListItemSchema.extend({
   genres: z.array(tmdbGenreSchema).optional().default([]),
   runtime: z.number().nullish(),
+  spoken_languages: spokenLanguagesSchema,
   tagline: nullableString,
   credits: z.object({ cast: z.array(castSchema) }).optional(),
   videos: videosSchema,
@@ -72,6 +79,7 @@ export const tmdbTvSchema = tmdbListItemSchema.extend({
   genres: z.array(tmdbGenreSchema).optional().default([]),
   tagline: nullableString,
   number_of_seasons: z.number().optional().default(0),
+  spoken_languages: spokenLanguagesSchema,
   episode_run_time: z.array(z.number()).optional().default([]),
   seasons: z
     .array(
@@ -102,6 +110,7 @@ export const tmdbSeasonSchema = z.object({
       name: z.string(),
       overview: z.string().optional().default(""),
       runtime: z.number().nullish(),
+      spoken_languages: spokenLanguagesSchema,
       still_path: nullableString,
     }),
   ),

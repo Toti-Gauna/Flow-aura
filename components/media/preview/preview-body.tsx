@@ -79,7 +79,7 @@ export function PreviewBody({ item, onNavigate }: { item: PreviewItem; onNavigat
               compact
             />
           ) : (
-            <MyListButton slug={title.slug} name={title.name} />
+            <MyListButton title={title} />
           )}
         </div>
         {item.note && <p className="text-caption text-aura-1">{item.note}</p>}

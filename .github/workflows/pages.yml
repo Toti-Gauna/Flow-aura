@@ -4,6 +4,10 @@ name: Pages
 # AURA_FLOW_REALTIME_URL es una demo: la TV y los "celulares" son ventanas del mismo
 # navegador. Con ella (wss://… del servicio realtime), se juega con celulares de verdad
 # (ver docs/AURA_FLOW.md).
+#
+# Catálogo: sin el secreto TMDB_API_KEY se publica el catálogo demo. Con él, pósters, nombres
+# y fichas salen de TMDB al momento del build (variables opcionales TMDB_LANGUAGE y
+# TMDB_REGION; ver docs/CONTENT.md). La cache de TMDB se guarda entre builds.
 
 on:
   push:
@@ -33,10 +37,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: pages
         uses: actions/configure-pages@v5
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache/tmdb
+          key: tmdb-${{ github.run_id }}
+          restore-keys: tmdb-
       - run: pnpm build:pages
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_REALTIME_URL: ${{ vars.AURA_FLOW_REALTIME_URL }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TMDB_LANGUAGE: ${{ vars.TMDB_LANGUAGE }}
+          TMDB_REGION: ${{ vars.TMDB_REGION }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

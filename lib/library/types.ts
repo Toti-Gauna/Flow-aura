@@ -42,3 +42,21 @@ export function formatRemaining(minutes: number): string {
 export function episodeLabel(episode: WatchEpisode | null): string {
   return episode ? `T${episode.season} · E${episode.number}` : "";
 }
+
+/**
+ * Progreso de un episodio según lo que se está viendo: los anteriores al actual cuentan como
+ * vistos, el actual tiene su avance y los siguientes, nada.
+ */
+export function episodeProgress(
+  entry: Pick<ContinueWatching, "episode" | "durationMinutes" | "positionMinutes"> | null,
+  season: number,
+  episode: number,
+): number {
+  const current = entry?.episode;
+  if (!entry || !current) return 0;
+  if (season < current.season || (season === current.season && episode < current.number)) {
+    return 1;
+  }
+  if (season === current.season && episode === current.number) return watchProgress(entry);
+  return 0;
+}

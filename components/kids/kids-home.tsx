@@ -1,0 +1,236 @@
+"use client";
+
+import { Lock, LogOut, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+
+import { MyListButton } from "@/components/media/library-actions";
+import { Rail } from "@/components/media/rail";
+import { useRail } from "@/components/media/rail-context";
+import { FocusableButton, useTvFocusable } from "@/components/tv";
+import { Dialog, DialogContent } from "@/components/ui";
+import { auraPlaceholder, auraStyle } from "@/lib/aura";
+import type { TitleSummary } from "@/lib/content/types";
+import { allowedInKids, useParentalSettings } from "@/lib/kids/parental";
+import { useLibraryList } from "@/lib/library/store";
+import { cn } from "@/lib/utils/cn";
+
+import { Mascot } from "./mascot";
+import { ParentalGate, ParentalSettings } from "./parental-gate";
+
+/** Un título de Kids: la tarjeta más lo que muestra su ficha. */
+export interface KidsTitle extends TitleSummary {
+  synopsis: string;
+  runtime: string;
+}
+
+export interface KidsShelf {
+  id: string;
+  title: string;
+  genre: string | null;
+}
+
+/** Colores de cada estante (Kids no toma el aura de cada título: es siempre colorido). */
+const SHELF_COLORS = ["#ff7a59", "#4cc9f0", "#f72585", "#80ed99", "#ffd166", "#9b5de5"];
+
+type Gate = "exit" | "settings" | null;
+
+/**
+ * Kids: estantes coloridos, la mascota y tarjetas grandes que abren una ficha simple (sin
+ * tráiler automático). Salir o cambiar el control parental pide el PIN o una cuenta.
+ */
+export function KidsHome({
+  titles,
+  shelves,
+}: {
+  titles: readonly KidsTitle[];
+  shelves: readonly KidsShelf[];
+}) {
+  const { limit } = useParentalSettings();
+  const myList = useLibraryList("myList");
+  const router = useRouter();
+  const [gate, setGate] = useState<Gate>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selected, setSelected] = useState<KidsTitle | null>(null);
+
+  const allowed = useMemo(
+    () => titles.filter((title) => allowedInKids(title, limit)),
+    [titles, limit],
+  );
+  const rails = useMemo(() => {
+    const saved = myList.flatMap((slug) => allowed.filter((title) => title.slug === slug));
+    const list = [
+      { id: "kids-my-list", title: "Mi lista", items: saved },
+      ...shelves.map((shelf) => ({
+        id: shelf.id,
+        title: shelf.title,
+        items: shelf.genre
+          ? allowed.filter((title) => title.genres.includes(shelf.genre!))
+          : [...allowed].sort((a, b) => b.score - a.score).slice(0, 16),
+      })),
+    ];
+    // Un estante de género con uno o dos títulos se ve vacío: queda para cuando haya más.
+    return list.filter((rail) => rail.items.length >= (rail.id === "kids-my-list" ? 1 : 3));
+  }, [allowed, myList, shelves]);
+
+  return (
+    <div className="flex flex-col gap-8 pb-12">
+      <header
+        data-focus-row
+        className="flex items-center gap-3 px-(--page-inset) pt-[max(env(safe-area-inset-top),1rem)] tv:px-0 tv:pt-0"
+      >
+        <p className="font-display text-title font-bold tracking-tight">
+          <span className="text-[#ffd166]">Flow</span> <span className="text-[#4cc9f0]">Aura</span>{" "}
+          <span className="rounded-full bg-[#f72585] px-3 py-0.5 text-body text-white">Kids</span>
+        </p>
+        <div className="ml-auto flex gap-2">
+          <FocusableButton
+            focusKey="kids:parents"
+            onClick={() => setGate("settings")}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
+          >
+            <Lock aria-hidden className="size-4" />
+            Padres
+          </FocusableButton>
+          <FocusableButton
+            focusKey="kids:exit"
+            onClick={() => setGate("exit")}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
+          >
+            <LogOut aria-hidden className="size-4" />
+            Salir
+          </FocusableButton>
+        </div>
+      </header>
+
+      <section
+        data-focus-row
+        aria-label="Bienvenida"
+        className="flex flex-col gap-4 px-(--page-inset) tv:px-0 desktop:flex-row desktop:items-end desktop:justify-between"
+      >
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-display font-bold text-balance text-white">
+            ¡Hola! ¿Qué vemos?
+          </h1>
+          <p className="flex items-center gap-2 text-lead text-white/80">
+            <Sparkles aria-hidden className="size-5 text-[#ffd166]" />
+            {allowed.length} historias para descubrir
+          </p>
+        </div>
+        <Mascot />
+      </section>
+
+      {rails.map((rail, index) => (
+        <div
+          key={rail.id}
+          style={{ "--shelf": SHELF_COLORS[index % SHELF_COLORS.length] } as React.CSSProperties}
+        >
+          <Rail
+            id={rail.id}
+            title={rail.title}
+            items={rail.items}
+            getKey={(title) => title.slug}
+            estimateWidth={312}
+            renderItem={(title, position) => (
+              <KidsCard
+                title={title}
+                initialFocus={index === 0 && position === 0}
+                onOpen={() => setSelected(title)}
+              />
+            )}
+          />
+        </div>
+      ))}
+
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        {selected && (
+          <DialogContent
+            title={selected.name}
+            description={selected.runtime}
+            className="max-w-xl rounded-[2rem] border-4 border-[#ffd166] bg-[#24124a]/95"
+          >
+            <div
+              style={auraStyle(selected.palette)}
+              className="relative aspect-video overflow-hidden rounded-3xl"
+            >
+              <Image
+                src={selected.images.backdrop}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 36rem, 90vw"
+                placeholder={auraPlaceholder(selected.palette)}
+                className="object-cover"
+              />
+            </div>
+            <p className="text-lead text-white/90">{selected.synopsis}</p>
+            <div className="flex flex-wrap gap-3">
+              <MyListButton title={selected} focusKey="kids:detail:my-list" variant="label" />
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      <ParentalGate
+        open={gate !== null}
+        onOpenChange={(open) => !open && setGate(null)}
+        title={gate === "exit" ? "Salir de Kids" : "Control parental"}
+        onPass={() => {
+          const target = gate;
+          setGate(null);
+          if (target === "exit") router.push("/home");
+          else setSettingsOpen(true);
+        }}
+      />
+      <ParentalSettings open={settingsOpen} onOpenChange={setSettingsOpen} />
+    </div>
+  );
+}
+
+function KidsCard({
+  title,
+  initialFocus,
+  onOpen,
+}: {
+  title: KidsTitle;
+  initialFocus: boolean;
+  onOpen: () => void;
+}) {
+  const rail = useRail();
+  const { ref } = useTvFocusable<HTMLButtonElement>({
+    focusKey: rail ? `${rail.railId}:${title.slug}` : undefined,
+    initialFocus,
+  });
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onOpen}
+      aria-label={`${title.name}, ${title.runtime}`}
+      className={cn(
+        "group/kid relative block aspect-video w-72 overflow-hidden rounded-[1.75rem] border-4 border-(--shelf) bg-surface-2 text-left outline-none tv:w-80",
+        "transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.04] hover:-rotate-1 motion-reduce:transition-none motion-reduce:hover:transform-none",
+        "focus-visible:scale-[1.06] focus-visible:shadow-[0_0_0_6px_white] data-[focused=true]:scale-[1.08] data-[focused=true]:shadow-[0_0_0_6px_white]",
+      )}
+    >
+      <Image
+        src={title.images.backdrop}
+        alt=""
+        fill
+        sizes="20rem"
+        placeholder={auraPlaceholder(title.palette)}
+        className="object-cover"
+      />
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/80 to-transparent"
+      />
+      <span
+        aria-hidden
+        className="absolute inset-x-4 bottom-3 line-clamp-2 font-display text-lead leading-tight font-bold text-white drop-shadow tv:text-title"
+      >
+        {title.name}
+      </span>
+    </button>
+  );
+}

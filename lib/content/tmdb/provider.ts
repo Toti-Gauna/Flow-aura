@@ -20,7 +20,7 @@ import type {
   TitleQuery,
   TitleSummary,
 } from "../types";
-import { TmdbClient, tmdbImage, type TmdbClientOptions } from "./client";
+import { TmdbClient, type TmdbClientOptions } from "./client";
 import { mapTmdbGenres, TMDB_KIDS_GENRES, toTmdbGenre } from "./genres";
 import {
   tmdbMovieSchema,
@@ -99,7 +99,15 @@ export interface TmdbProviderOptions extends TmdbClientOptions {
   /** TMDB no tiene TV en vivo: canales y grilla salen de este proveedor (el mock). */
   live?: ContentProvider;
   now?: () => Date;
+  /** Arte de reemplazo para títulos sin póster o sin fondo en TMDB. */
+  placeholders?: { poster: string; backdrop: string };
 }
+
+/** Rutas del arte de reemplazo (en `public/`), sin el base path. */
+export const TMDB_PLACEHOLDERS = {
+  poster: "/content/placeholder-poster.svg",
+  backdrop: "/content/placeholder-backdrop.svg",
+} as const;
 
 const NEW_WINDOW_DAYS = 60;
 const DAY = 86_400_000;
@@ -112,18 +120,20 @@ export class TmdbContentProvider implements ContentProvider {
   private readonly extractPalettes: boolean;
   private readonly live: ContentProvider;
   private readonly now: () => Date;
+  private readonly placeholders: { poster: string; backdrop: string };
 
   constructor(options: TmdbProviderOptions) {
     this.client = new TmdbClient(options);
+    this.placeholders = options.placeholders ?? TMDB_PLACEHOLDERS;
     this.extractPalettes = options.extractPalettes ?? true;
     this.live = options.live ?? new MockContentProvider({ now: options.now });
     this.now = options.now ?? (() => new Date());
   }
 
   private palette(posterPath: string | null | undefined): Promise<AuraPalette> {
-    const url = tmdbImage(posterPath, "w185");
+    const url = this.client.image(posterPath, "w185");
     if (!this.extractPalettes || !url) return Promise.resolve(DEFAULT_AURA);
-    return auraFromUrl(url);
+    return this.client.remember(`aura:${url}`, () => auraFromUrl(url));
   }
 
   private mediaOf(item: TmdbListItem, fallback: Media): Media | null {
@@ -147,8 +157,8 @@ export class TmdbContentProvider implements ContentProvider {
       genres: mapTmdbGenres(item.genre_ids),
       palette: await this.palette(item.poster_path),
       images: {
-        poster: tmdbImage(item.poster_path, "w500") ?? "",
-        backdrop: tmdbImage(item.backdrop_path, "w1280") ?? "",
+        poster: this.client.image(item.poster_path, "w500") ?? this.placeholders.poster,
+        backdrop: this.client.image(item.backdrop_path, "w1280") ?? this.placeholders.backdrop,
         logo: null,
         depthMap: null,
       },
@@ -167,9 +177,10 @@ export class TmdbContentProvider implements ContentProvider {
     items: readonly TmdbListItem[],
     fallback: Media,
   ): Promise<TitleSummary[]> {
+    // En rails y listas solo van títulos con póster: sin arte, la tarjeta no dice nada.
     const usable = items.flatMap((item) => {
       const media = this.mediaOf(item, fallback);
-      return media ? [{ item, media }] : [];
+      return media && item.poster_path ? [{ item, media }] : [];
     });
     return mapLimit(usable, 8, ({ item, media }) => this.summary(item, media));
   }
@@ -239,6 +250,19 @@ export class TmdbContentProvider implements ContentProvider {
         name: person.name,
         role: person.character,
       })),
+      // TMDB informa los idiomas hablados, no las pistas de audio ni los subtítulos del
+      // servicio: se muestran como audio y el resto queda vacío.
+      languages: {
+        audio: [
+          ...new Set(
+            [data.original_language, ...data.spoken_languages.map((l) => l.iso_639_1)].filter(
+              (code): code is string => Boolean(code),
+            ),
+          ),
+        ],
+        subtitles: [],
+        audioDescription: false,
+      },
       trailerUrl: this.trailer(data.videos),
       streamUrl: demoStream(ref.id),
       comingSoon: Date.parse(releaseDate) > this.now().getTime(),
@@ -316,7 +340,7 @@ export class TmdbContentProvider implements ContentProvider {
         name: episode.name,
         synopsis: episode.overview,
         durationMinutes: episode.runtime ?? fallbackRuntime,
-        still: tmdbImage(episode.still_path, "w780"),
+        still: this.client.image(episode.still_path, "w780"),
         streamUrl: demoStream(episode.id),
       })),
     }));

@@ -70,16 +70,97 @@ tendencias, colecciones temáticas (rails `collection` y `genre`, cada una con s
 
 Opcional. Con `TMDB_API_KEY` (clave v3 o token de lectura v4; el token va como `Bearer`) el
 catálogo sale de la API de TMDB en `TMDB_LANGUAGE` (por defecto `es-MX`) y con estrenos y
-calificaciones de `TMDB_REGION` (por defecto `AR`).
+calificaciones de `TMDB_REGION` (por defecto `AR`): pósters, fondos, nombres, sinopsis,
+elenco, temporadas e idiomas. El aura de cada título se extrae de su póster.
 
-- Slugs estables con el id: `pelicula-603-…`, `serie-1399-…`.
-- Respuestas validadas con zod; un 404 se traduce en `null`, el resto de los errores se propaga.
+#### Cómo conectar la clave
+
+1. Pedí una clave en [themoviedb.org](https://www.themoviedb.org/settings/api) (cuenta
+   gratuita). Sirve la "API Key" (v3) o el "API Read Access Token" (v4).
+2. **En tu máquina:** copiá `.env.example` a `.env.local` y completá `TMDB_API_KEY=…`.
+   `pnpm dev`, `pnpm build` y `pnpm build:pages` pasan a usar TMDB.
+3. **En GitHub Pages:** en el repositorio, _Settings → Secrets and variables → Actions_:
+   - secreto `TMDB_API_KEY` con la clave;
+   - opcionales, como variables: `TMDB_LANGUAGE` (`es-MX`) y `TMDB_REGION` (`AR`).
+
+   El próximo push a `main` (o _Run workflow_ en **Pages**) publica el sitio con TMDB. Sin el
+   secreto se publica el catálogo demo, sin cambiar nada más.
+
+La clave nunca llega al navegador: TMDB se consulta en el servidor o, en el sitio estático,
+durante el build. CI (`ci.yml`) usa siempre el mock, para que los tests sean deterministas.
+
+#### Qué hace la app con TMDB
+
+- **Slugs estables** con el id: `pelicula-603-…`, `serie-1399-…`.
+- **Respuestas validadas con zod**; un 404 se traduce en `null`, el resto de los errores se
+  propaga.
+- **Cache y límites.** Pedidos iguales se resuelven una vez (en memoria); como máximo 8 a la
+  vez; los 429 y 5xx se reintentan respetando `Retry-After`. Durante el build las respuestas
+  y las auras se guardan en `.next/cache/tmdb` (12 h): los workers de Next no repiten pedidos
+  y el workflow de Pages conserva esa carpeta entre builds.
+- **Sin póster no hay tarjeta.** Los rails y listas omiten títulos sin póster; una ficha sin
+  arte usa `public/content/placeholder-*.svg`.
+- **Sitio estático con catálogo cerrado.** TMDB tiene cientos de miles de títulos y el sitio
+  estático solo puede tener las fichas que genera el build. `ClosedCatalogProvider`
+  (`lib/content/closed-catalog.ts`) fija el conjunto (Home, destacados, Top 10 y las primeras
+  5 páginas de películas, series y kids, unos 200 títulos) y filtra similares y búsquedas a
+  ese conjunto: ningún link queda roto. Con servidor (`pnpm build` + `pnpm start`) las fichas
+  fuera de ese conjunto se generan a pedido.
+- **Búsqueda.** El índice se arma en el build con el catálogo disponible, así que busca
+  dentro de esos títulos (ver [Búsqueda](#búsqueda)).
 - TMDB no tiene video ni TV en vivo: los streams son de demostración y los canales y la
-  grilla vienen del mock.
-- **Atribución obligatoria.** El proveedor expone `attribution` con el aviso _"Este producto
-  usa la API de TMDB, pero no está avalado ni certificado por TMDB."_ La UI debe mostrarlo
-  (pie de página y Ajustes, fase 5) cuando el proveedor activo es TMDB. No se usa el logo de
-  TMDB en el repositorio.
+  grilla vienen del mock. Los tráilers de TMDB son de YouTube.
+- TMDB informa los idiomas hablados de cada título, no las pistas de audio ni los subtítulos
+  del servicio: la ficha los muestra como audio.
+- **Atribución obligatoria.** El pie de cada pantalla muestra _"Este producto usa la API de
+  TMDB, pero no está avalado ni certificado por TMDB."_ con un link a TMDB. No se usa el logo
+  de TMDB en el repositorio.
+
+#### Probar sin clave
+
+`TMDB_API_URL` y `TMDB_IMAGES_URL` cambian las URLs base de la API y de las imágenes (sirven
+para un proxy propio o para un TMDB falso local). Así se verificó el build estático con datos
+"de TMDB": 216 fichas, ningún link roto y un segundo build sin ningún pedido a la API.
+
+## Ficha del título
+
+`/title/[slug]` (`app/(app)/(shell)/title/[slug]/page.tsx`) se genera en el build. Hero con el
+backdrop (acercamiento lento, sin movimiento si se pide reducirlo), "Ver tráiler" (YouTube
+embebido sin cookies para TMDB, el reproductor propio para el mock), Mi Lista, "Recordarme" en
+los próximos estrenos, reacciones (`lib/library/reactions.ts`), "Seguís en…" con el progreso
+del perfil demo, temporadas y episodios (`components/detail/episode-list.tsx`, con progreso
+por episodio), elenco, ficha técnica y logros que suma (`lib/gamification/related.ts`).
+
+La ficha técnica muestra idiomas de audio, subtítulos y audiodescripción
+(`Title.languages`). En el mock salen de una semilla por título; con TMDB, el audio viene de
+`original_language` y `spoken_languages`, y subtítulos y audiodescripción quedan vacíos porque
+TMDB no los informa.
+
+## Búsqueda
+
+`/search` corre entera en el navegador, también en el sitio estático: el servidor arma el
+índice en el build (`buildSearchIndex`, `lib/search/build.ts`) y lo pasa a la página.
+`createSearchEngine` (`lib/search/engine.ts`) busca por nombre, elenco y género, sin tildes y
+con errores de tipeo (1 error desde 4 letras, 2 desde 8), y sugiere títulos, personas y
+géneros. La URL refleja la búsqueda (`?q=`, `genre`, `type`, `decade`, `audio`;
+`lib/search/params.ts`) y las búsquedas confirmadas van a "Búsquedas recientes".
+
+- Voz: Web Speech API (`lib/search/voice.ts`), en `es-AR`. Sin soporte, no aparece el
+  micrófono.
+- TV: teclado en pantalla en lugar del campo de texto.
+- Sin texto ni filtros: "Explorar por género" con el arte del título más popular de cada uno.
+- El mega-menú "Categorías" de desktop lleva a la búsqueda filtrada.
+
+## Mi Lista y Kids
+
+Mi Lista (`/my-list`) se ordena arrastrando la manija, con el teclado (Espacio agarra, flechas
+mueven, Escape cancela; `Reorder` de motion) o con los botones subir y bajar. Con un filtro
+activo, el orden nuevo se aplica sin mover lo oculto (`mergeOrder`).
+
+Kids (`/kids`) tiene su propio layout, sin la navegación principal, sin previews ni tráilers
+automáticos. Salir y el control parental piden el PIN o, si no hay, una cuenta para adultos
+(`lib/kids/parental.ts`: el PIN se guarda como hash; el límite es "solo infantiles" o "hasta
++13"). En TV, Back no sale de Kids.
 
 ## Aura: paleta de cada título
 

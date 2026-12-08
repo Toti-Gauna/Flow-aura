@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MockContentProvider, type TitleSummary } from "@/lib/content";
+import { catalog } from "@/lib/content/mock/catalog";
 import {
   episodeLabel,
   formatRemaining,
@@ -101,6 +102,46 @@ describe("listas del dispositivo", () => {
     resetLibraryCache();
     expect(libraryItems("myList")).toEqual(["escarcha"]);
     expect(libraryItems("reminders")).toEqual([]);
+  });
+
+  it("reordena, mueve y recuerda búsquedas", async () => {
+    const store = await import("@/lib/library/store");
+    window.localStorage.clear();
+    store.resetLibraryCache();
+    for (const slug of ["a", "b", "c"]) store.toggleInLibrary("myList", slug);
+    expect(store.libraryItems("myList")).toEqual(["c", "b", "a"]);
+    store.reorderLibrary("myList", ["a", "c", "x"]);
+    expect(store.libraryItems("myList")).toEqual(["a", "c", "b"]);
+    store.moveInLibrary("myList", "b", -1);
+    expect(store.libraryItems("myList")).toEqual(["a", "b", "c"]);
+    store.moveInLibrary("myList", "a", -1);
+    expect(store.libraryItems("myList")).toEqual(["a", "b", "c"]);
+
+    for (let i = 0; i < 10; i++) store.rememberSearch(`busqueda ${i}`);
+    store.rememberSearch("BUSQUEDA 3");
+    const recent = store.libraryItems("recentSearches");
+    expect(recent).toHaveLength(store.RECENT_SEARCHES_MAX);
+    expect(recent[0]).toBe("BUSQUEDA 3");
+    expect(recent.filter((item) => item.toLowerCase() === "busqueda 3")).toHaveLength(1);
+    store.rememberSearch("   ");
+    expect(store.libraryItems("recentSearches")[0]).toBe("BUSQUEDA 3");
+  });
+
+  it("reordena una lista filtrada sin mover al resto", async () => {
+    const { mergeOrder } = await import("@/lib/library/store");
+    expect(mergeOrder(["a", "b", "c", "d", "e"], ["d", "b"])).toEqual(["a", "d", "c", "b", "e"]);
+    expect(mergeOrder(["a", "b"], ["x", "b"])).toEqual(["a", "b"]);
+    expect(mergeOrder(["a", "b"], [])).toEqual(["a", "b"]);
+  });
+
+  it("guarda la tarjeta del título al agregarlo", async () => {
+    const store = await import("@/lib/library/store");
+    window.localStorage.clear();
+    store.resetLibraryCache();
+    const title = catalog()[0]!.title;
+    store.toggleInLibrary("myList", title.slug, title);
+    store.resetLibraryCache();
+    expect(store.rememberedTitle(title.slug)?.name).toBe(title.name);
   });
 
   it("ignora datos corruptos", async () => {

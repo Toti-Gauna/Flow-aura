@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
+
 import { CARD_ESTIMATE } from "@/components/media/card-sizes";
 import { ContinueWatchingCard, Top10Card, UpcomingCard } from "@/components/media/cards";
 import { CollectionCard } from "@/components/media/collection-card";
@@ -7,6 +9,7 @@ import { GameCard } from "@/components/media/game-card";
 import { ChannelCard } from "@/components/media/live-cards";
 import { Rail, type RailImage } from "@/components/media/rail";
 import { TitleRail } from "@/components/media/title-rail";
+import { FocusableLink } from "@/components/tv";
 import type { HomeSection } from "@/lib/home/types";
 
 export interface HomeSectionProps {
@@ -44,6 +47,18 @@ export function HomeSectionRail({ section, preloadNext, eager = false }: HomeSec
           items={section.items}
           card={section.card}
           eagerItems={eager ? EAGER_ITEMS : 0}
+          action={
+            section.more && (
+              <FocusableLink
+                href={section.more.href}
+                focusKey={`${section.id}:more`}
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-body text-aura-1 transition-colors hover:bg-white/8 data-[focused=true]:bg-aura-1 data-[focused=true]:text-bg"
+              >
+                {section.more.label}
+                <ChevronRight aria-hidden className="size-4" />
+              </FocusableLink>
+            )
+          }
         />
       );
     case "top10":

@@ -35,6 +35,8 @@ export interface FocusRootProps {
   sections: readonly string[];
   /** Sección de inicio: Back no sale de acá. */
   home: string;
+  /** Hay menú lateral: Back en una sección lo enfoca antes de ir a Inicio. */
+  menu?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ export interface FocusRootProps {
  * en una pantalla interna vuelve atrás; en una sección, primero lleva el foco al menú y
  * después a Inicio. Fuera de TV no hace nada: mouse, touch y Tab funcionan como siempre.
  */
-export function FocusRoot({ children, sections, home }: FocusRootProps) {
+export function FocusRoot({ children, sections, home, menu = true }: FocusRootProps) {
   const tv = useDeviceTier() === "tv";
   const router = useRouter();
   const pathname = normalizePath(usePathname());
@@ -67,7 +69,7 @@ export function FocusRoot({ children, sections, home }: FocusRootProps) {
         else router.push(home);
         return;
       }
-      if (!SpatialNavigation.getCurrentFocusKey()?.startsWith("nav:")) {
+      if (menu && !SpatialNavigation.getCurrentFocusKey()?.startsWith("nav:")) {
         void setFocus(navFocusKey(pathname));
         return;
       }
@@ -75,7 +77,7 @@ export function FocusRoot({ children, sections, home }: FocusRootProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [tv, pathname, router, sections, home]);
+  }, [tv, pathname, router, sections, home, menu]);
 
   return children;
 }
