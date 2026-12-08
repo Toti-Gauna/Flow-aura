@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { isHex } from "@/lib/aura/color";
+import { deltaE, hexToRgb, isHex, rgbToOklab } from "@/lib/aura/color";
 import { auraFromImage } from "@/lib/aura/server";
 import { artSeeds, backdropSvg, channelLogoSvg, posterSvg } from "@/lib/content/mock/art";
 import { catalog } from "@/lib/content/mock/catalog";
@@ -12,6 +12,12 @@ import { CHANNELS } from "@/lib/content/mock/channels";
 import palettes from "@/lib/content/mock/palettes.json";
 
 const publicDir = join(process.cwd(), "public");
+const lab = (hex: string) => rgbToOklab(hexToRgb(hex));
+/**
+ * Tolerancia entre máquinas: libvips rasteriza el SVG con diferencias de ±1 por canal según
+ * la versión y la CPU, y dos colores casi empatados en población pueden cambiar de orden.
+ */
+const SAME_COLOR = 0.01;
 const read = (path: string) => readFileSync(join(publicDir, path), "utf8");
 
 /** Si falla: correr `pnpm content:art` y commitear el resultado. */
@@ -43,7 +49,14 @@ describe("arte y paletas commiteados", () => {
     const sample = artSeeds().filter((_, i) => i % 15 === 0);
     for (const seed of sample) {
       const palette = await auraFromImage(Buffer.from(posterSvg(seed)));
-      expect(palette).toEqual(palettes.titles[seed.slug as keyof typeof palettes.titles]);
+      const stored = palettes.titles[seed.slug as keyof typeof palettes.titles];
+      expect(palette).toHaveLength(stored.length);
+      for (const color of stored) {
+        const closest = Math.min(...palette.map((other) => deltaE(lab(color), lab(other))));
+        expect(closest, `${seed.slug}: ${color} no está en ${palette.join(", ")}`).toBeLessThan(
+          SAME_COLOR,
+        );
+      }
     }
   });
 });
