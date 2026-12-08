@@ -52,6 +52,9 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TMDB_LANGUAGE: ${{ vars.TMDB_LANGUAGE }}
           TMDB_REGION: ${{ vars.TMDB_REGION }}
+      # Sin el runtime de MediaPipe en el sitio, el control por gestos no arranca.
+      - name: Verificar el runtime de los gestos
+        run: test -s out/mediapipe/wasm/vision_wasm_internal.js && test -s out/mediapipe/wasm/vision_wasm_internal.wasm
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

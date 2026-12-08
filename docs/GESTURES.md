@@ -37,10 +37,17 @@ components/gestures     cámara, modelo y UI
   └─ gesture-control.tsx  botón, panel, avisos y el ciclo de cuadros (requestAnimationFrame)
 ```
 
-- **Modelo:** `@mediapipe/tasks-vision`. El WASM se sirve desde el propio sitio
-  (`public/mediapipe/wasm`, copiado en `postinstall` por `scripts/copy-mediapipe.mjs`, fuera
-  de git) y el modelo `hand_landmarker.task` (float16, ~7,8 MB) se baja de
-  `storage.googleapis.com` la primera vez. Nada de la cámara sale del navegador.
+- **Runtime y modelo:** `@mediapipe/tasks-vision` (WASM con SIMD: Chrome, Edge, Firefox y
+  Safari 16.4 o más). El WASM (~15 MB) se sirve desde el propio sitio
+  (`public/mediapipe/wasm`, fuera de git): lo copia `scripts/copy-mediapipe.mjs` al instalar y
+  antes de `build` y `build:pages`, y el workflow de Pages falla si no quedó en `out/`. Si el
+  sitio no lo tiene, se usa jsDelivr con la misma versión (`MEDIAPIPE_VERSION`, verificada
+  contra `package.json` en los tests). El modelo `hand_landmarker.task` (float16, ~7,8 MB) se
+  baja una vez de `storage.googleapis.com` y el panel muestra el avance. Nada de la cámara
+  sale del navegador.
+- **GPU y CPU:** se prueba primero la GPU y después la CPU; cada intento tiene 15 s
+  para arrancar. Si la GPU falla en plena detección (pasa en algunos Safari), se cambia a CPU sin
+  cortar.
 - **Deslizamientos:** cuentan si el centro de la palma recorre al menos el 14 % de la imagen
   en menos de 320 ms. Después hay una pausa de 380 ms y, durante 700 ms, se ignora el sentido
   contrario (la mano que vuelve a su lugar no deshace el movimiento). Las poses necesitan
@@ -50,7 +57,7 @@ components/gestures     cámara, modelo y UI
   busca entre los elementos enfocables visibles (dentro del diálogo, si hay uno abierto) y
   marca el elegido con `data-gesture-focus` (contorno teal con brillo).
 - **Errores:** sin permiso, sin cámara o sin modelo, un aviso lo explica y el botón vuelve a
-  su estado inicial.
+  su estado inicial. La causa queda en la consola (`Gestos: …`).
 
 ## Pruebas
 

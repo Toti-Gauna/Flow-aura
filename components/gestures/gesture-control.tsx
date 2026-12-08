@@ -13,7 +13,12 @@ import { GestureTracker, setGestureMode, type GestureEvent, type Pose } from "@/
 import { cn } from "@/lib/utils/cn";
 
 import { clearGestureFocus, goBack, moveFocus, selectFocused } from "./gesture-actions";
-import { HandCameraError, startHandCamera, type HandCamera } from "./hand-camera";
+import {
+  HandCameraError,
+  startHandCamera,
+  type HandCamera,
+  type HandCameraStage,
+} from "./hand-camera";
 import { drawHands } from "./hand-overlay";
 
 type Status = "off" | "loading" | "on";
@@ -27,6 +32,20 @@ const POSE_LABEL: Record<Pose, string> = {
 };
 
 const ARROW = { up: "↑", down: "↓", left: "←", right: "→" } as const;
+
+/** Qué se ve mientras carga: pedir la cámara, bajar el modelo (con avance) y arrancarlo. */
+function stageLabel(stage: HandCameraStage): string {
+  switch (stage.stage) {
+    case "camera":
+      return "Pidiendo la cámara…";
+    case "model":
+      return stage.progress === null
+        ? "Bajando el modelo de manos…"
+        : `Bajando el modelo de manos… ${Math.round(stage.progress * 100)} %`;
+    case "starting":
+      return "Preparando el reconocimiento…";
+  }
+}
 
 function describe(event: GestureEvent): string {
   switch (event.type) {
@@ -61,6 +80,7 @@ export function GestureControl() {
   const pathname = usePathname();
   const toast = useToast();
   const [status, setStatus] = useState<Status>("off");
+  const [stage, setStage] = useState<HandCameraStage>({ stage: "camera" });
   const [pose, setPose] = useState<{ hands: number; pose: Pose }>({ hands: 0, pose: "none" });
   const [last, setLast] = useState<{ id: number; label: string } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -106,27 +126,32 @@ export function GestureControl() {
     if (!video || camera.current || starting.current) return;
     starting.current = true;
     setStatus("loading");
+    setStage({ stage: "camera" });
     try {
       let shown = "";
-      const started = await startHandCamera(video, ({ hands, t }) => {
-        const canvas = canvasRef.current;
-        const ctx = canvas?.getContext("2d");
-        if (canvas && ctx) {
-          if (canvas.width !== video.videoWidth && video.videoWidth > 0) {
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
+      const started = await startHandCamera(
+        video,
+        ({ hands, t }) => {
+          const canvas = canvasRef.current;
+          const ctx = canvas?.getContext("2d");
+          if (canvas && ctx) {
+            if (canvas.width !== video.videoWidth && video.videoWidth > 0) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+            }
+            drawHands(ctx, video, hands, t);
           }
-          drawHands(ctx, video, hands, t);
-        }
-        const events = tracker.current.update(hands, t);
-        events.forEach(apply);
-        const state = tracker.current.state;
-        const key = `${state.hands}:${state.pose}`;
-        if (key !== shown) {
-          shown = key;
-          setPose(state);
-        }
-      });
+          const events = tracker.current.update(hands, t);
+          events.forEach(apply);
+          const state = tracker.current.state;
+          const key = `${state.hands}:${state.pose}`;
+          if (key !== shown) {
+            shown = key;
+            setPose(state);
+          }
+        },
+        setStage,
+      );
       // Lo apagaron mientras cargaba.
       if (!wanted.current) {
         started.stop();
@@ -149,7 +174,9 @@ export function GestureControl() {
         description:
           reason === "denied"
             ? "Habilitá la cámara para este sitio en el navegador y probá de nuevo."
-            : "Probá de nuevo en un rato o desde otro dispositivo.",
+            : reason === "model"
+              ? "Revisá la conexión y probá de nuevo. Hace falta un navegador actualizado (en iPhone, iOS 16.4 o más)."
+              : "Probá de nuevo en un rato o desde otro dispositivo.",
       });
     } finally {
       starting.current = false;
@@ -206,12 +233,23 @@ export function GestureControl() {
             className="absolute inset-0 size-full -scale-x-100 object-cover"
           />
           {status === "loading" && (
-            <p className="absolute inset-0 grid place-items-center bg-black/60 text-caption text-text-secondary">
+            <div
+              role="status"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 text-caption text-text-secondary"
+            >
               <span className="flex items-center gap-2">
-                <Loader2 aria-hidden className="size-4 animate-spin" />
-                Preparando cámara y modelo…
+                <Loader2 aria-hidden className="size-4 animate-spin text-brand-teal" />
+                {stageLabel(stage)}
               </span>
-            </p>
+              {stage.stage === "model" && stage.progress !== null && (
+                <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+                  <span
+                    className="block h-full rounded-full bg-linear-to-r from-brand-teal to-brand-cyan transition-[width] duration-(--duration-fast)"
+                    style={{ width: `${Math.round(stage.progress * 100)}%` }}
+                  />
+                </span>
+              )}
+            </div>
           )}
           <AnimatePresence>
             {last && (
