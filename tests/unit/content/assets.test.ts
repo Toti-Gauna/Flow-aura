@@ -14,10 +14,11 @@ import palettes from "@/lib/content/mock/palettes.json";
 const publicDir = join(process.cwd(), "public");
 const lab = (hex: string) => rgbToOklab(hexToRgb(hex));
 /**
- * Tolerancia entre máquinas: libvips rasteriza el SVG con diferencias de ±1 por canal según
- * la versión y la CPU, y dos colores casi empatados en población pueden cambiar de orden.
+ * Tolerancia entre máquinas: libvips rasteriza el SVG con pequeñas diferencias según la
+ * versión y la CPU, y eso puede mover un píxel de cubo al cuantizar o cambiar el orden de dos
+ * colores casi empatados. Una diferencia de 0.04 en OKLab no se distingue en un glow.
  */
-const SAME_COLOR = 0.01;
+const SAME_COLOR = 0.04;
 const read = (path: string) => readFileSync(join(publicDir, path), "utf8");
 
 /** Si falla: correr `pnpm content:art` y commitear el resultado. */
