@@ -5,14 +5,20 @@
  *   public/content/channels/<slug>.svg    (logos)
  *   lib/content/mock/palettes.json        (paleta extraída de cada póster)
  *
- * La paleta se extrae del póster rasterizado con sharp: el mismo camino que usa el
- * proveedor TMDB con arte real. Uso: `pnpm content:art`.
+ * La paleta se extrae del arte del póster (sin textos) rasterizado con sharp: el mismo
+ * camino que usa el proveedor TMDB con arte real. Uso: `pnpm content:art`.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { auraFromImage } from "@/lib/aura/server";
-import { artSeeds, backdropSvg, channelLogoSvg, posterSvg } from "@/lib/content/mock/art";
+import {
+  artSeeds,
+  backdropSvg,
+  channelLogoSvg,
+  posterArtSvg,
+  posterSvg,
+} from "@/lib/content/mock/art";
 import { CHANNELS } from "@/lib/content/mock/channels";
 
 const root = process.cwd();
@@ -25,10 +31,9 @@ async function main() {
   const palettes: Record<string, readonly string[]> = {};
 
   for (const seed of artSeeds()) {
-    const poster = posterSvg(seed);
-    await writeFile(out("posters", `${seed.slug}.svg`), poster);
+    await writeFile(out("posters", `${seed.slug}.svg`), posterSvg(seed));
     await writeFile(out("backdrops", `${seed.slug}.svg`), backdropSvg(seed));
-    palettes[seed.slug] = await auraFromImage(Buffer.from(poster));
+    palettes[seed.slug] = await auraFromImage(Buffer.from(posterArtSvg(seed)));
   }
   for (const channel of CHANNELS) {
     await writeFile(

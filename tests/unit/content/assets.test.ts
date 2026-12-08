@@ -6,7 +6,13 @@ import { describe, expect, it } from "vitest";
 
 import { deltaE, hexToRgb, isHex, rgbToOklab } from "@/lib/aura/color";
 import { auraFromImage } from "@/lib/aura/server";
-import { artSeeds, backdropSvg, channelLogoSvg, posterSvg } from "@/lib/content/mock/art";
+import {
+  artSeeds,
+  backdropSvg,
+  channelLogoSvg,
+  posterArtSvg,
+  posterSvg,
+} from "@/lib/content/mock/art";
 import { catalog } from "@/lib/content/mock/catalog";
 import { CHANNELS } from "@/lib/content/mock/channels";
 import palettes from "@/lib/content/mock/palettes.json";
@@ -14,9 +20,8 @@ import palettes from "@/lib/content/mock/palettes.json";
 const publicDir = join(process.cwd(), "public");
 const lab = (hex: string) => rgbToOklab(hexToRgb(hex));
 /**
- * Tolerancia entre máquinas: libvips rasteriza el SVG con pequeñas diferencias según la
- * versión y la CPU, y eso puede mover un píxel de cubo al cuantizar o cambiar el orden de dos
- * colores casi empatados. Una diferencia de 0.04 en OKLab no se distingue en un glow.
+ * Margen entre máquinas para el rasterizado del SVG (el arte no lleva texto, así que no
+ * depende de las fuentes instaladas). Una diferencia de 0.04 en OKLab no se distingue en un glow.
  */
 const SAME_COLOR = 0.04;
 const read = (path: string) => readFileSync(join(publicDir, path), "utf8");
@@ -46,10 +51,10 @@ describe("arte y paletas commiteados", () => {
     }
   });
 
-  it("la paleta guardada es la que sale de extraer el póster con sharp", async () => {
+  it("la paleta guardada es la que sale de extraer el arte del póster con sharp", async () => {
     const sample = artSeeds().filter((_, i) => i % 15 === 0);
     for (const seed of sample) {
-      const palette = await auraFromImage(Buffer.from(posterSvg(seed)));
+      const palette = await auraFromImage(Buffer.from(posterArtSvg(seed)));
       const stored = palettes.titles[seed.slug as keyof typeof palettes.titles];
       expect(palette).toHaveLength(stored.length);
       for (const color of stored) {

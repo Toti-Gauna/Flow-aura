@@ -202,10 +202,28 @@ const TYPE_LABEL: Record<TitleType, string> = {
   special: "ESPECIAL",
 };
 
+const POSTER_W = 400;
+const POSTER_H = 600;
+
+/**
+ * Solo el arte del póster, sin textos: de acá sale el aura. El texto se rasteriza con las
+ * fuentes de cada sistema, así que dejarlo afuera hace que la paleta no dependa de la máquina.
+ */
+export function posterArtSvg(seed: ArtSeed): string {
+  const look = lookFor(seed);
+  return frame(
+    look,
+    POSTER_W,
+    POSTER_H,
+    motifShapes(look, POSTER_W, POSTER_H),
+    `<rect width="${POSTER_W}" height="${POSTER_H}" fill="url(#fade)"/>`,
+  );
+}
+
 /** Póster 2:3 (400×600) con el nombre del título. */
 export function posterSvg(seed: ArtSeed): string {
-  const w = 400;
-  const h = 600;
+  const w = POSTER_W;
+  const h = POSTER_H;
   const look = lookFor(seed);
   const lines = wrapTitle(seed.name.toUpperCase());
   const longest = Math.max(...lines.map((line) => line.length));
