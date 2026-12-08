@@ -2,7 +2,11 @@
 
 Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop y TV**, con 3D, motion graphics y gamificación. Una sola base de código Next.js.
 
-> Estado: plataforma en **Fase 3 — Capa de datos** (fases 1 a 3 completas) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+> Estado: plataforma con las **fases 1 a 6** completas más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
+
+> Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños. Las marcas pertenecen a sus titulares.
 
 ## Stack
 
@@ -23,8 +27,10 @@ pnpm dev          # http://localhost:3000, sin variables de entorno
 ```
 
 Variables opcionales en [`.env.example`](.env.example). Sin ninguna, el catálogo es el mock
-local (120 títulos y 20 canales con arte propio). Con `TMDB_API_KEY` se usa TMDB, y con
-`DATABASE_URL` se puede migrar y sembrar Postgres: ver [docs/CONTENT.md](docs/CONTENT.md).
+local (120 títulos y 20 canales con arte propio). Con `TMDB_API_KEY` (o con el snapshot
+versionado, `TMDB_SNAPSHOT=content/tmdb`, sin clave) se usa TMDB, y con `DATABASE_URL` se
+puede migrar y sembrar Postgres: ver [docs/CONTENT.md](docs/CONTENT.md). El control por gestos
+está en [docs/GESTURES.md](docs/GESTURES.md).
 
 ## Scripts
 
@@ -40,12 +46,13 @@ local (120 títulos y 20 canales con arte propio). Con `TMDB_API_KEY` se usa TMD
 | `pnpm check`                             | lint + typecheck + palabras + test + build       |
 | `pnpm dev:realtime` / `dev:all`          | Servicio realtime de Aura Flow (solo / con Next) |
 | `pnpm build:realtime` / `start:realtime` | Bundle y arranque del servicio realtime          |
-| `pnpm build:pages`                       | Sitio estático de Aura Flow en `out/` (Pages)    |
+| `pnpm build:pages`                       | Sitio estático en `out/` (GitHub Pages)          |
 | `pnpm words:check`                       | Valida los packs de palabras de Aura Flow        |
 | `pnpm load:test`                         | Prueba de carga del servicio realtime            |
 | `pnpm db:migrate` / `db:deploy`          | Migraciones de Prisma (desarrollo / producción)  |
 | `pnpm db:seed` / `db:studio`             | Seed idempotente / explorador de datos           |
 | `pnpm content:art`                       | Regenera el arte mock y sus paletas aura         |
+| `pnpm tmdb:snapshot [--prune]`           | Graba las respuestas de TMDB en `content/tmdb`   |
 
 Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya instalado, apuntalo con `PW_CHROMIUM_PATH=/ruta/a/chromium`; en local o CI usá `pnpm exec playwright install chromium`.
 
@@ -53,13 +60,14 @@ Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya ins
 
 ```
 app/            rutas (marketing, auth, app, api)
-components/     ui · media · player · three · motion · gamification · tv
-lib/            content · device · motion · design · aura · gamification · utils
+components/     ui · media · brand · gestures · player · three · motion · gamification · tv
+lib/            content · device · motion · design · aura · brand · gestures · gamification · utils
+content/tmdb/   snapshot de respuestas de TMDB (catálogo real sin clave)
 prisma/         esquema, migraciones y seed
 services/       realtime (WebSocket de Aura Flow)
 stories/        Storybook (Foundations, design system y catálogo con auras)
 tests/          unit (Vitest) · e2e (Playwright)
-docs/           arquitectura, contenido, design system, motion, TV, gamificación, roadmap
+docs/           arquitectura, contenido, design system, motion, TV, gestos, gamificación, roadmap
 ```
 
 ## Aura Flow

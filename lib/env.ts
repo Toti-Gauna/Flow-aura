@@ -9,7 +9,7 @@ const schema = z.object({
   NEXT_PUBLIC_APP_URL: z.url().optional(),
   DATABASE_URL: z.string().min(1).optional(),
   TMDB_API_KEY: z.string().min(1).optional(),
-  /** Origen del catálogo. Sin valor: TMDB si hay TMDB_API_KEY, si no el mock local. */
+  /** Origen del catálogo. Sin valor: TMDB si hay clave o snapshot, si no el mock local. */
   CONTENT_PROVIDER: z.enum(["mock", "tmdb"]).optional(),
   /** Idioma de TMDB (por defecto es-MX) y país para estrenos y calificaciones (AR). */
   TMDB_LANGUAGE: z
@@ -23,6 +23,13 @@ const schema = z.object({
   /** Otra URL base para la API y las imágenes de TMDB (un proxy propio o pruebas). */
   TMDB_API_URL: z.url().optional(),
   TMDB_IMAGES_URL: z.url().optional(),
+  /**
+   * Carpeta con el snapshot de TMDB versionado (por ejemplo, `content/tmdb`). Con ella, el
+   * catálogo de TMDB funciona sin clave: es lo que publica GitHub Pages.
+   */
+  TMDB_SNAPSHOT: z.string().min(1).optional(),
+  /** `1` graba el snapshot (`pnpm tmdb:snapshot`): cada respuesta nueva se guarda ahí. */
+  TMDB_SNAPSHOT_RECORD: z.enum(["0", "1"]).optional(),
   AUTH_SECRET: z.string().min(16).optional(),
   REDIS_URL: z.string().min(1).optional(),
   /** Servicio realtime de Aura Flow (ws:// o wss://). Por defecto, ws://localhost:4001. */

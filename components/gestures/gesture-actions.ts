@@ -1,0 +1,107 @@
+import { SpatialNavigation } from "@/components/tv/spatial";
+import { pickInDirection, type Direction } from "@/lib/gestures";
+
+const FOCUSABLE = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled]):not([type=hidden])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+  "[role=option]",
+].join(",");
+
+const MARK = "data-gesture-focus";
+
+function visible(node: HTMLElement): boolean {
+  if (node.closest("[aria-hidden='true'],[inert],[data-gesture-ui],.flow-intro")) return false;
+  const rect = node.getBoundingClientRect();
+  if (rect.width < 4 || rect.height < 4) return false;
+  const style = getComputedStyle(node);
+  return style.visibility !== "hidden" && style.display !== "none";
+}
+
+/** Lo que se puede enfocar ahora: dentro del diálogo abierto, si hay uno. */
+function candidates(): HTMLElement[] {
+  const modal = document.querySelector<HTMLElement>("[aria-modal='true']");
+  const scope: ParentNode = modal ?? document;
+  return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+}
+
+export function gestureTarget(): HTMLElement | null {
+  const marked = document.querySelector<HTMLElement>(`[${MARK}]`);
+  if (marked?.isConnected && visible(marked)) return marked;
+  const active = document.activeElement;
+  return active instanceof HTMLElement && active !== document.body && visible(active)
+    ? active
+    : null;
+}
+
+function mark(node: HTMLElement, smooth: boolean): void {
+  document.querySelectorAll(`[${MARK}]`).forEach((other) => other.removeAttribute(MARK));
+  node.setAttribute(MARK, "");
+  node.focus({ preventScroll: true });
+  node.scrollIntoView({ block: "center", inline: "center", behavior: smooth ? "smooth" : "auto" });
+}
+
+export function clearGestureFocus(): void {
+  document.querySelectorAll(`[${MARK}]`).forEach((node) => node.removeAttribute(MARK));
+}
+
+/**
+ * Mueve el foco en una dirección. En TV lo hace Norigin (la misma navegación que el control
+ * remoto); en el resto, la navegación espacial por geometría de lib/gestures sobre los
+ * elementos enfocables visibles. Sin foco previo, arranca por el primero de la pantalla.
+ */
+export function moveFocus(direction: Direction, tv: boolean, smooth: boolean): void {
+  // Sin foco previo, el primer gesto solo elige dónde arrancar.
+  if (tv) {
+    void SpatialNavigation.navigateByDirection(direction, {});
+    return;
+  }
+  const all = candidates();
+  const current = gestureTarget();
+  if (!current || !all.includes(current)) {
+    const onScreen = all.filter((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= window.innerHeight;
+    });
+    // Arranca por el contenido (el hero, el primer póster), no por la barra de navegación.
+    const content = onScreen.filter((node) => node.closest("main"));
+    const pool = content.length > 0 ? content : onScreen.length > 0 ? onScreen : all;
+    const first = pool.sort((a, b) => {
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      return ra.top * 2 + ra.left - (rb.top * 2 + rb.left);
+    })[0];
+    if (first) mark(first, smooth);
+    return;
+  }
+  const others = all.filter((node) => node !== current);
+  const index = pickInDirection(
+    current.getBoundingClientRect(),
+    others.map((node) => node.getBoundingClientRect()),
+    direction,
+  );
+  const next = others[index];
+  if (next) mark(next, smooth);
+}
+
+/** Seleccionar: el click del elemento enfocado. */
+export function selectFocused(): boolean {
+  const target = gestureTarget();
+  if (!target) return false;
+  target.click();
+  return true;
+}
+
+/** Volver: cierra el diálogo abierto (Escape) o va a la pantalla anterior. */
+export function goBack(back: () => void): void {
+  const modal = document.querySelector("[aria-modal='true']");
+  if (modal) {
+    const target = document.activeElement ?? document.body;
+    target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return;
+  }
+  back();
+}

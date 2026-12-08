@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { FlowLogo } from "@/components/brand/flow-logo";
 import { MyListButton } from "@/components/media/library-actions";
 import { Rail } from "@/components/media/rail";
 import { useRail } from "@/components/media/rail-context";
@@ -80,8 +81,8 @@ export function KidsHome({
         data-focus-row
         className="flex items-center gap-3 px-(--page-inset) pt-[max(env(safe-area-inset-top),1rem)] tv:px-0 tv:pt-0"
       >
-        <p className="font-display text-title font-bold tracking-tight">
-          <span className="text-[#ffd166]">Flow</span> <span className="text-[#4cc9f0]">Aura</span>{" "}
+        <p className="flex items-center gap-3 font-display text-title font-bold tracking-tight">
+          <FlowLogo title="Flow Aura" className="h-8 w-auto tv:h-10" />
           <span className="rounded-full bg-[#f72585] px-3 py-0.5 text-body text-white">Kids</span>
         </p>
         <div className="ml-auto flex gap-2">

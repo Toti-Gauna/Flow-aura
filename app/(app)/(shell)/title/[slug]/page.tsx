@@ -103,10 +103,12 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
             sizes="100vw"
             className="origin-[70%_30%] [mask-image:linear-gradient(to_bottom,black_45%,transparent)] object-cover opacity-85 motion-safe:animate-hero-drift"
           />
+          {/* Dos capas: el glow del aura (inline) pisaría el degradé si fueran una sola. */}
           <div
-            className="absolute inset-0 bg-linear-to-r from-bg via-bg/70 to-transparent"
+            className="absolute inset-0 mix-blend-screen"
             style={{ backgroundImage: auraGlow(title.palette, 0.35) }}
           />
+          <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/75 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-bg to-transparent" />
         </div>
         <div className="flex flex-wrap gap-2 motion-safe:animate-fade-up">

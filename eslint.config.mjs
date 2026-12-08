@@ -32,6 +32,8 @@ const eslintConfig = defineConfig([
     "storybook-static/**",
     "services/realtime/dist/**",
     "lib/db/generated/**",
+    // Runtime de MediaPipe copiado en postinstall (scripts/copy-mediapipe.mjs).
+    "public/mediapipe/**",
     "playwright-report/**",
     "test-results/**",
     "coverage/**",

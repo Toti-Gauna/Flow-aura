@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
 import { UIProvider } from "@/components/ui/provider";
+import { introBootScript } from "@/lib/brand/intro";
 import { deviceBootScript } from "@/lib/device/boot";
-import { fontSans } from "@/lib/fonts";
+import { fontDisplay, fontSans } from "@/lib/fonts";
 
 import "./globals.css";
 
@@ -30,12 +31,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es-AR"
       data-device="desktop"
       data-capability="high"
-      className={fontSans.variable}
+      className={`${fontSans.variable} ${fontDisplay.variable}`}
       suppressHydrationWarning
     >
       <head>
         {/* Plataforma y capacidad antes del primer pintado: cada layout sale bien de entrada. */}
         <script dangerouslySetInnerHTML={{ __html: deviceBootScript() }} />
+        {/* Si corre la intro de marca (data-intro), sin que se vea un cuadro de más. */}
+        <script dangerouslySetInnerHTML={{ __html: introBootScript() }} />
       </head>
       <body>
         <a

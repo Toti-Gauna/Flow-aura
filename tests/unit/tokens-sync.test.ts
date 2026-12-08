@@ -36,7 +36,7 @@ describe("tokens: CSS (@theme) y TypeScript son equivalentes", () => {
 
   it("el gradiente aura usa los colores de marca", () => {
     const gradient = cssVar("gradient-aura").toLowerCase();
-    for (const brand of [color.brandViolet, color.brandMagenta, color.brandCyan]) {
+    for (const brand of [color.brandTeal, color.brandCyan, color.brandViolet]) {
       expect(gradient).toContain(brand);
     }
   });

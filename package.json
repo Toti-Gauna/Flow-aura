@@ -26,6 +26,7 @@
     "words:check": "tsx scripts/words-check.ts",
     "load:test": "tsx scripts/load-test.ts",
     "content:art": "tsx scripts/content-art.ts",
+    "tmdb:snapshot": "tsx scripts/tmdb-snapshot.ts",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -34,6 +35,7 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.3.0",
     "@noriginmedia/norigin-spatial-navigation": "3.4.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",

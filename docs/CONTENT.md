@@ -8,10 +8,10 @@ y cómo se carga la base.
 La UI nunca habla con una fuente concreta: pide datos a un `ContentProvider`
 (`lib/content/types.ts`). Hay dos implementaciones con la misma interfaz:
 
-| Proveedor             | Cuándo se usa                                  | Qué trae                                                             |
-| --------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
-| `MockContentProvider` | Por defecto, sin variables                     | 120 títulos, 20 canales con grilla, arte propio, auras precalculadas |
-| `TmdbContentProvider` | Con `TMDB_API_KEY` (o `CONTENT_PROVIDER=tmdb`) | Catálogo real de TMDB; TV en vivo delegada en el mock                |
+| Proveedor             | Cuándo se usa                                                    | Qué trae                                                             |
+| --------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `MockContentProvider` | Por defecto, sin variables                                       | 120 títulos, 20 canales con grilla, arte propio, auras precalculadas |
+| `TmdbContentProvider` | Con `TMDB_API_KEY` o `TMDB_SNAPSHOT` (o `CONTENT_PROVIDER=tmdb`) | Catálogo real de TMDB; TV en vivo delegada en el mock                |
 
 ```ts
 import { getContentProvider } from "@/lib/content";
@@ -23,8 +23,8 @@ const now = await content.getSchedule("cine-brillo", { from, to });
 ```
 
 `createContentProvider(env)` elige según el entorno: `CONTENT_PROVIDER` manda; si no está,
-usa TMDB cuando hay clave y el mock cuando no. `CONTENT_PROVIDER=tmdb` sin clave falla al
-arrancar con un mensaje claro. Todos los tipos tienen su esquema zod (`titleSchema`,
+usa TMDB cuando hay clave o snapshot y el mock cuando no. `CONTENT_PROVIDER=tmdb` sin clave
+ni snapshot falla al arrancar con un mensaje claro. Todos los tipos tienen su esquema zod (`titleSchema`,
 `programSchema`…), así los datos externos se validan en el borde.
 
 Métodos: `getGenres`, `getTitle`, `getTitles` (filtros por tipo, género y kids, orden y
@@ -83,8 +83,9 @@ elenco, temporadas e idiomas. El aura de cada título se extrae de su póster.
    - secreto `TMDB_API_KEY` con la clave;
    - opcionales, como variables: `TMDB_LANGUAGE` (`es-MX`) y `TMDB_REGION` (`AR`).
 
-   El próximo push a `main` (o _Run workflow_ en **Pages**) publica el sitio con TMDB. Sin el
-   secreto se publica el catálogo demo, sin cambiar nada más.
+   El secreto es opcional: el workflow de Pages ya publica con TMDB desde el snapshot del
+   repositorio (ver [Snapshot](#snapshot-catálogo-real-sin-clave)). Con el secreto, lo que falte
+   en el snapshot se pide a la API durante el build.
 
 La clave nunca llega al navegador: TMDB se consulta en el servidor o, en el sitio estático,
 durante el build. CI (`ci.yml`) usa siempre el mock, para que los tests sean deterministas.
@@ -115,6 +116,27 @@ durante el build. CI (`ci.yml`) usa siempre el mock, para que los tests sean det
 - **Atribución obligatoria.** El pie de cada pantalla muestra _"Este producto usa la API de
   TMDB, pero no está avalado ni certificado por TMDB."_ con un link a TMDB. No se usa el logo
   de TMDB en el repositorio.
+
+#### Snapshot: catálogo real sin clave
+
+`content/tmdb/` guarda las respuestas de TMDB que usa el build (unas 5.000, ~9 MB), ya
+validadas y recortadas por los esquemas zod. Con `TMDB_SNAPSHOT=content/tmdb` el cliente lee
+primero de ahí (sin vencimiento), después de la cache de 12 h y, solo si hay clave, de la
+red; sin clave, lo que no está en el snapshot se trata como 404. Así el sitio de Pages tiene
+portadas, fondos, logos y nombres reales sin ningún secreto, y cada build da lo mismo.
+
+- **Claves de archivo** (`cacheKey()` en `lib/content/tmdb/client.ts`): ruta + parámetros
+  ordenados, sin `api_key`, y con las fechas de `discover` (`.gte`/`.lte`) normalizadas, para
+  que un snapshot grabado otro día siga sirviendo.
+- **Tamaño acotado:** de cada serie se guardan las últimas 8 temporadas y hasta 40 episodios
+  por temporada (los programas diarios tienen miles).
+- **Logos de título:** las fichas piden `images` con logos en español, inglés o sin idioma;
+  `pickLogo()` elige el primero horizontal (relación ≥ 1,2). El hero y la ficha lo muestran
+  en lugar del nombre tipográfico.
+- **Actualizarlo:** con la clave en el entorno o en `.env.local`, `pnpm tmdb:snapshot` corre
+  `build:pages` grabando cada respuesta nueva; `pnpm tmdb:snapshot --prune` arranca de cero
+  (mueve el snapshot viejo a `.next/cache/tmdb`) y deja solo lo que el build usa hoy.
+  Después, `git add content/tmdb` y commit. La clave nunca se escribe en los archivos.
 
 #### Probar sin clave
 

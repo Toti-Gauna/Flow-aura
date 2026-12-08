@@ -44,3 +44,21 @@ Los overlays de Radix que animan por `data-state` (tooltip, toast) usan keyframe
 - Los elementos compartidos entre pantallas usan `layoutId` (póster → hero de detalle → player).
 - Cada animación orienta, da feedback o deleita; si no cumple ninguna, se elimina.
 - `prefers-reduced-motion`: desplazamientos reemplazados por fades de 120 ms, sin parallax, partículas ni autoplay.
+
+## Intro de marca
+
+`components/brand/flow-intro.tsx`, ~3,8 s, una vez por sesión al entrar al shell:
+
+1. Líneas guía y el wireframe del logo se dibujan (`pathLength`) con sus nodos.
+2. Los trazos engordan hasta el logo lleno y el play entra con un spring.
+3. Un barrido de luz enmascarado recorre el logo, salen partículas del play y aparece "aura"
+   letra por letra.
+4. Salida con blur y escala hacia la app.
+
+Cualquier tecla, toque o el botón "Saltar intro" la corta (salida corta de 250 ms). El script
+de arranque (`lib/brand/intro.ts`) la omite con movimiento reducido, en navegadores
+automatizados y si ya se vio en la sesión; `?intro=1` la fuerza y `?intro=0` la omite. En
+`lite` no hay blur ni partículas.
+
+El hero muestra el logo del título (TMDB) con un barrido de recorte + blur en lugar del texto,
+y el fondo deriva lentamente (`animate-hero-drift`, solo sin movimiento reducido).

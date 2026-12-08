@@ -218,8 +218,12 @@ function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
         <Badge>{title.maturity}</Badge>
         {quality && <Badge variant="quality">{quality}</Badge>}
       </div>
-      <h2 className="font-display text-display text-balance text-text-primary tv:text-headline">
-        <MaskReveal text={title.name} />
+      <h2 className="font-display text-display font-semibold tracking-tight text-balance text-text-primary tv:text-headline">
+        {title.images.logo ? (
+          <HeroLogo src={title.images.logo} name={title.name} reduce={reduce} />
+        ) : (
+          <MaskReveal text={title.name} />
+        )}
       </h2>
       <p className="text-caption text-text-secondary">{meta.join(" · ")}</p>
       {title.tagline && <p className="text-lead text-aura-1">{title.tagline}</p>}
@@ -227,6 +231,40 @@ function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
         {title.synopsis}
       </p>
     </motion.div>
+  );
+}
+
+/**
+ * Logo oficial del título (TMDB) en lugar del nombre: entra con un barrido de máscara de
+ * izquierda a derecha y un desenfoque que se aclara, con una sombra suave para leerse sobre
+ * cualquier fondo.
+ */
+function HeroLogo({ src, name, reduce }: { src: string; name: string; reduce: boolean }) {
+  return (
+    <motion.span
+      className="block"
+      initial={
+        reduce
+          ? { opacity: 0 }
+          : { opacity: 0, clipPath: "inset(0 100% 0 0)", filter: "blur(10px)" }
+      }
+      animate={
+        reduce ? { opacity: 1 } : { opacity: 1, clipPath: "inset(0 0% 0 0)", filter: "blur(0px)" }
+      }
+      transition={{
+        duration: reduce ? durationSec.reduced : 0.9,
+        ease: easing.emphasized,
+        delay: 0.1,
+      }}
+    >
+      <Image
+        src={src}
+        alt={name}
+        width={500}
+        height={200}
+        className="h-auto max-h-28 w-auto max-w-[min(30rem,80vw)] object-contain object-left drop-shadow-[0_4px_24px_rgb(0_0_0/0.65)] tv:max-h-36 desktop:max-h-40"
+      />
+    </motion.span>
   );
 }
 
@@ -300,7 +338,7 @@ function HeroBackdrop({
               sizes="100vw"
               preload={preload}
               placeholder={auraPlaceholder(title.palette)}
-              className="object-cover object-[70%_center]"
+              className="object-cover object-[70%_center] motion-safe:animate-hero-drift"
             />
             {children}
           </motion.div>

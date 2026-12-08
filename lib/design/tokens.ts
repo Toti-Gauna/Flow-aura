@@ -10,6 +10,7 @@ export const color = {
   surface2: "#151522",
   textPrimary: "#f5f5fa",
   textSecondary: "#a1a1b5",
+  brandTeal: "#00ddb3",
   brandViolet: "#7b5cff",
   brandMagenta: "#e040fb",
   brandCyan: "#22d3ee",
@@ -28,7 +29,7 @@ export const radius = {
 } as const;
 
 /** Aura por defecto (marca). En runtime se reemplaza por la paleta del título. */
-export const defaultAura = [color.brandViolet, color.brandMagenta, color.brandCyan] as const;
+export const defaultAura = [color.brandTeal, color.brandCyan, color.brandViolet] as const;
 
 export type ColorToken = keyof typeof color;
 export type RadiusToken = keyof typeof radius;

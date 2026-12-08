@@ -21,7 +21,7 @@ export interface ContentProviderOverrides {
 
 /**
  * Elige el proveedor según el entorno. Sin configuración usa el mock local: `pnpm dev`
- * funciona sin variables. `CONTENT_PROVIDER=tmdb` exige `TMDB_API_KEY`.
+ * funciona sin variables. `CONTENT_PROVIDER=tmdb` exige `TMDB_API_KEY` o `TMDB_SNAPSHOT`.
  * Uso en servidor (el adaptador TMDB extrae el aura con sharp).
  */
 export function createContentProvider(
@@ -30,12 +30,15 @@ export function createContentProvider(
 ): ContentProvider {
   const assetBase = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   const mock = new MockContentProvider({ assetBase, now: overrides.now });
-  const choice = env.CONTENT_PROVIDER ?? (env.TMDB_API_KEY ? "tmdb" : "mock");
+  const choice = env.CONTENT_PROVIDER ?? (env.TMDB_API_KEY || env.TMDB_SNAPSHOT ? "tmdb" : "mock");
   if (choice === "mock") return mock;
-  if (!env.TMDB_API_KEY) {
+  if (!env.TMDB_API_KEY && !env.TMDB_SNAPSHOT) {
     throw new Error(
-      "CONTENT_PROVIDER=tmdb necesita TMDB_API_KEY (clave v3 o token de lectura v4).",
+      "CONTENT_PROVIDER=tmdb necesita TMDB_API_KEY (clave v3 o token de lectura v4) o TMDB_SNAPSHOT.",
     );
+  }
+  if (env.TMDB_SNAPSHOT_RECORD === "1" && !(env.TMDB_API_KEY && env.TMDB_SNAPSHOT)) {
+    throw new Error("Grabar el snapshot necesita TMDB_API_KEY y TMDB_SNAPSHOT.");
   }
   const staticExport = overrides.staticExport ?? process.env.AURA_FLOW_STATIC_EXPORT === "1";
   const building = overrides.building ?? process.env.NEXT_PHASE === "phase-production-build";
@@ -46,6 +49,14 @@ export function createContentProvider(
     apiUrl: env.TMDB_API_URL,
     imagesUrl: env.TMDB_IMAGES_URL,
     cacheDir: building ? `${process.cwd()}/.next/cache/tmdb` : undefined,
+    snapshot: env.TMDB_SNAPSHOT
+      ? {
+          dir: env.TMDB_SNAPSHOT.startsWith("/")
+            ? env.TMDB_SNAPSHOT
+            : `${process.cwd()}/${env.TMDB_SNAPSHOT}`,
+          mode: env.TMDB_SNAPSHOT_RECORD === "1" ? "record" : "read",
+        }
+      : undefined,
     fetcher: overrides.fetcher,
     now: overrides.now,
     live: mock,

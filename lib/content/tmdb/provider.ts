@@ -109,7 +109,25 @@ export const TMDB_PLACEHOLDERS = {
   backdrop: "/content/placeholder-backdrop.svg",
 } as const;
 
+/** Logos en español, en inglés o sin texto (en ese orden de preferencia). */
+const LOGO_LANGUAGES = "es,en,null";
+
+/**
+ * Logo del título para el hero: primero en español, después en inglés o sin idioma. Los muy
+ * verticales no entran en el espacio del título y se descartan.
+ */
+export function pickLogo(
+  logos: readonly { file_path: string; iso_639_1?: string | null; aspect_ratio: number }[] = [],
+): string | null {
+  const wide = logos.filter((logo) => logo.aspect_ratio >= 1.2);
+  const rank = (code: string | null | undefined) => (code === "es" ? 0 : code === "en" ? 1 : 2);
+  const best = [...wide].sort((a, b) => rank(a.iso_639_1) - rank(b.iso_639_1))[0];
+  return best?.file_path ?? null;
+}
+
 const NEW_WINDOW_DAYS = 60;
+/** Temporadas que se cargan por serie, como máximo (las más recientes). */
+export const MAX_SEASONS = 8;
 const DAY = 86_400_000;
 
 /** Catálogo real desde TMDB. Los streams son de demostración (TMDB no provee video). */
@@ -209,12 +227,14 @@ export class TmdbContentProvider implements ContentProvider {
   ): Promise<{ data: TmdbMovie | TmdbTv; media: Media } | null> {
     if (media === "movie") {
       const data = await this.client.find(`/movie/${id}`, tmdbMovieSchema, {
-        append_to_response: "credits,videos,release_dates",
+        append_to_response: "credits,videos,release_dates,images",
+        include_image_language: LOGO_LANGUAGES,
       });
       return data && { data, media };
     }
     const data = await this.client.find(`/tv/${id}`, tmdbTvSchema, {
-      append_to_response: "credits,videos,content_ratings",
+      append_to_response: "credits,videos,content_ratings,images",
+      include_image_language: LOGO_LANGUAGES,
     });
     return data && { data, media };
   }
@@ -240,6 +260,7 @@ export class TmdbContentProvider implements ContentProvider {
     const isTv = media === "tv" && "number_of_seasons" in data;
     return {
       ...base,
+      images: { ...base.images, logo: this.client.image(pickLogo(data.images?.logos), "w500") },
       maturity: mapCertification(certification) ?? base.maturity,
       tagline: data.tagline || null,
       synopsis: data.overview,
@@ -325,7 +346,11 @@ export class TmdbContentProvider implements ContentProvider {
     if (ref?.media !== "tv") return [];
     const show = await this.client.find(`/tv/${ref.id}`, tmdbTvSchema);
     if (!show) return [];
-    const numbers = show.seasons.map((s) => s.season_number).filter((n) => n > 0);
+    // Las últimas temporadas (sin especiales): una serie de 30 temporadas no carga todas.
+    const numbers = show.seasons
+      .map((s) => s.season_number)
+      .filter((n) => n > 0)
+      .slice(-MAX_SEASONS);
     const seasons = await mapLimit(numbers, 4, (n) =>
       this.client.get(`/tv/${ref.id}/season/${n}`, tmdbSeasonSchema),
     );

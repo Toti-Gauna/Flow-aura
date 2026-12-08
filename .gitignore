@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Cliente de Prisma generado (pnpm install / pnpm db:generate)
 /lib/db/generated
+
+# runtime de MediaPipe (lo copia scripts/copy-mediapipe.mjs en postinstall)
+/public/mediapipe/

@@ -9,9 +9,15 @@ import {
   createContentProvider,
   titleSchema,
 } from "@/lib/content";
-import { TmdbClient, TmdbError, tmdbImage } from "@/lib/content/tmdb/client";
+import { TmdbClient, TmdbError, cacheKey, tmdbImage } from "@/lib/content/tmdb/client";
 import { mapTmdbGenres, toTmdbGenre } from "@/lib/content/tmdb/genres";
-import { interleave, mapCertification, parseTmdbSlug, tmdbSlug } from "@/lib/content/tmdb/provider";
+import {
+  interleave,
+  mapCertification,
+  parseTmdbSlug,
+  pickLogo,
+  tmdbSlug,
+} from "@/lib/content/tmdb/provider";
 
 const NOW = new Date("2026-12-07T12:00:00Z");
 
@@ -65,6 +71,7 @@ const MOVIE = {
       { key: "abc123", site: "YouTube", type: "Trailer" },
     ],
   },
+  images: { logos: [{ file_path: "/logo603.png", iso_639_1: "en", aspect_ratio: 3.2 }] },
   release_dates: {
     results: [
       { iso_3166_1: "US", release_dates: [{ certification: "R" }] },
@@ -209,6 +216,7 @@ describe("TmdbContentProvider", () => {
       cast: [{ name: "Ana Pérez", role: "Luz" }],
     });
     expect(title?.images.poster).toBe("https://image.tmdb.org/t/p/w500/p603.jpg");
+    expect(title?.images.logo).toBe("https://image.tmdb.org/t/p/w500/logo603.png");
     expect(title?.streamUrl).toMatch(/^https:\/\//);
     expect(calls[0]?.url.searchParams.get("append_to_response")).toContain("credits");
   });
@@ -335,6 +343,92 @@ describe("createContentProvider", () => {
 
   it("CONTENT_PROVIDER=tmdb sin clave falla con un mensaje claro", () => {
     expect(() => createContentProvider({ CONTENT_PROVIDER: "tmdb" })).toThrow(/TMDB_API_KEY/);
+  });
+
+  it("con snapshot usa TMDB sin clave, pero grabarlo exige la clave", () => {
+    expect(createContentProvider({ TMDB_SNAPSHOT: "content/tmdb" }).id).toBe("tmdb");
+    expect(() =>
+      createContentProvider({ TMDB_SNAPSHOT: "content/tmdb", TMDB_SNAPSHOT_RECORD: "1" }),
+    ).toThrow(/TMDB_API_KEY/);
+  });
+});
+
+describe("TmdbClient: snapshot", () => {
+  const schema = z.object({ ok: z.boolean() });
+
+  async function tempDir() {
+    const { mkdtemp } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    return mkdtemp(join(tmpdir(), "tmdb-snapshot-"));
+  }
+
+  it("la clave de cache no depende de la clave de la API ni de la fecha del día", () => {
+    expect(
+      cacheKey(
+        "https://x/3/discover/movie?language=es-MX&api_key=abc&page=1&primary_release_date.lte=2026-12-07",
+      ),
+    ).toBe("https://x/3/discover/movie?language=es-MX&page=1&primary_release_date.lte=today");
+    expect(cacheKey("https://x/3/movie/1?language=es-MX&api_key=abc")).toBe(
+      "https://x/3/movie/1?language=es-MX",
+    );
+  });
+
+  it("graba podado por el schema y después se lee sin clave ni red", async () => {
+    const dir = await tempDir();
+    let calls = 0;
+    const fetcher: typeof fetch = async () => {
+      calls++;
+      return Response.json({ ok: true, sobra: "x".repeat(50) });
+    };
+    const recorder = new TmdbClient({ apiKey: "k", fetcher, snapshot: { dir, mode: "record" } });
+    await recorder.get("/discover/movie", schema, { "primary_release_date.lte": "2026-12-07" });
+    await recorder.remember("aura:p", async () => ({ hue: 3 }));
+    const reader = new TmdbClient({ fetcher, snapshot: { dir, mode: "read" } });
+    // Al día siguiente, la misma lista sale del snapshot.
+    await expect(
+      reader.get("/discover/movie", schema, { "primary_release_date.lte": "2026-12-08" }),
+    ).resolves.toEqual({ ok: true });
+    await expect(reader.remember("aura:p", async () => ({ hue: 9 }))).resolves.toEqual({ hue: 3 });
+    expect(calls).toBe(1);
+    const { readdir, readFile, rm } = await import("node:fs/promises");
+    const files = await readdir(dir);
+    const stored = await Promise.all(files.map((f) => readFile(`${dir}/${f}`, "utf8")));
+    expect(stored.join("")).not.toContain("sobra");
+    // Lo que no está en el snapshot, sin clave, es un 404: `find` devuelve null.
+    await expect(reader.find("/movie/99", schema)).resolves.toBeNull();
+    await expect(reader.get("/movie/99", schema)).rejects.toBeInstanceOf(TmdbError);
+    expect(calls).toBe(1);
+    await rm(dir, { recursive: true });
+  });
+
+  it("en modo lectura no escribe en el snapshot", async () => {
+    const dir = await tempDir();
+    const fetcher: typeof fetch = async () => Response.json({ ok: true });
+    await new TmdbClient({ apiKey: "k", fetcher, snapshot: { dir, mode: "read" } }).get(
+      "/x",
+      schema,
+    );
+    const { readdir, rm } = await import("node:fs/promises");
+    expect(await readdir(dir)).toEqual([]);
+    await rm(dir, { recursive: true });
+  });
+});
+
+describe("pickLogo", () => {
+  it("prefiere español, después inglés o sin idioma, y descarta los verticales", () => {
+    expect(
+      pickLogo([
+        { file_path: "/en.png", iso_639_1: "en", aspect_ratio: 3 },
+        { file_path: "/alto.png", iso_639_1: "es", aspect_ratio: 0.8 },
+        { file_path: "/es.png", iso_639_1: "es", aspect_ratio: 2.5 },
+      ]),
+    ).toBe("/es.png");
+    expect(pickLogo([{ file_path: "/null.png", iso_639_1: null, aspect_ratio: 2 }])).toBe(
+      "/null.png",
+    );
+    expect(pickLogo([])).toBeNull();
+    expect(pickLogo()).toBeNull();
   });
 });
 

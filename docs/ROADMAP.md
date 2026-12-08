@@ -55,6 +55,24 @@
 - Ordenar Mi Lista con el control remoto agarrando la tarjeta (hoy, en TV, con los botones subir y bajar).
 - Trampa de foco del control remoto dentro de los diálogos (ver fase 4): el teclado numérico de Kids pone el foco al abrirse, pero las flechas pueden salir del diálogo.
 
+### Pulido premium (entre la 6 y la 7)
+
+Hecho: catálogo real de TMDB en un snapshot versionado (`content/tmdb`, Pages sin secretos),
+logos de título en el hero y la ficha, logo Flow en SVG y paleta teal, fuente display Outfit,
+intro de marca, control por gestos con la cámara ([GESTURES.md](GESTURES.md)) y un video
+promocional hecho con HyperFrames (`docs/media/flow-aura-promo.mp4`).
+
+Para más adelante:
+
+- Refrescar el snapshot de TMDB de forma periódica (workflow programado con el secreto que
+  corra `pnpm tmdb:snapshot --prune` y abra un PR).
+- Gestos: calibración por usuario (distancia a la cámara), scroll continuo con la mano
+  quieta en un borde, y que el modelo se descargue una sola vez y quede cacheado offline
+  (fase 11, junto con la PWA).
+- Gestos en TV: probar en Tizen y webOS con cámara USB; hoy está probado en Chromium.
+- Intro 3D con WebGL en `ultra` (fase 8); la actual es 2D con motion y corre en todos los tiers.
+- Música y efectos para el video promocional (hoy es mudo).
+
 ## Aura Flow (juego cooperativo TV + celulares)
 
 Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación técnica en [AURA_FLOW.md](AURA_FLOW.md).

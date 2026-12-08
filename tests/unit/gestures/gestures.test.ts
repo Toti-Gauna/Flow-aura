@@ -1,0 +1,237 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  classifyPose,
+  GestureTracker,
+  pickInDirection,
+  type Box,
+  type GestureEvent,
+  type HandLandmarks,
+  type Point,
+} from "@/lib/gestures";
+
+type Finger = "up" | "down";
+
+interface HandSpec {
+  x?: number;
+  y?: number;
+  size?: number;
+  fingers?: [Finger, Finger, Finger, Finger];
+  pinch?: boolean;
+}
+
+/**
+ * Mano sintética en coordenadas de imagen (y hacia abajo), con los dedos hacia arriba. La
+ * base del dedo medio está en (x, y) y la muñeca, `size` más abajo.
+ */
+function hand({
+  x = 0.5,
+  y = 0.5,
+  size = 0.1,
+  fingers = ["up", "up", "up", "up"],
+  pinch = false,
+}: HandSpec = {}): HandLandmarks {
+  const p = (dx: number, dy: number): Point => ({ x: x + dx * size, y: y + dy * size });
+  const mcps: [number, number][] = [
+    [-0.35, 0.05],
+    [0, 0],
+    [0.3, 0.05],
+    [0.55, 0.15],
+  ];
+  const points: Point[] = [p(0, 1), p(-0.4, 0.7), p(-0.6, 0.5), p(-0.75, 0.3), p(-0.85, 0.1)];
+  mcps.forEach(([mx, my], i) => {
+    const up = fingers[i] === "up";
+    points.push(
+      p(mx, my),
+      p(mx, my + (up ? -0.5 : -0.35)),
+      p(mx, my + (up ? -0.8 : -0.1)),
+      p(mx, my + (up ? -1.05 : 0.25)),
+    );
+  });
+  if (pinch) points[4] = { ...(points[8] as Point), x: (points[8] as Point).x + 0.005 };
+  return points;
+}
+
+const OPEN = hand();
+const FIST = hand({ fingers: ["down", "down", "down", "down"] });
+
+/** Corre una secuencia de cuadros (cada 33 ms) y junta los gestos. */
+function run(tracker: GestureTracker, frames: HandLandmarks[][], start = 0): GestureEvent[] {
+  return frames.flatMap((hands, i) => tracker.update(hands, start + i * 33));
+}
+
+/** Cuadros de una mano abierta yendo de `from` a `to` (coordenadas de imagen). */
+function slide(
+  from: [number, number],
+  to: [number, number],
+  steps = 6,
+  extra?: Partial<HandSpec>,
+): HandLandmarks[][] {
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const k = i / steps;
+    return [
+      hand({ x: from[0] + (to[0] - from[0]) * k, y: from[1] + (to[1] - from[1]) * k, ...extra }),
+    ];
+  });
+}
+
+describe("classifyPose", () => {
+  it("reconoce mano abierta, puño, pinza e índice", () => {
+    expect(classifyPose(OPEN)).toBe("open");
+    expect(classifyPose(FIST)).toBe("fist");
+    expect(classifyPose(hand({ pinch: true, fingers: ["up", "up", "up", "up"] }))).toBe("pinch");
+    expect(classifyPose(hand({ fingers: ["up", "down", "down", "down"] }))).toBe("point");
+  });
+
+  it("otras formas o manos incompletas no son ninguna pose", () => {
+    expect(classifyPose(hand({ fingers: ["up", "up", "down", "down"] }))).toBe("none");
+    expect(classifyPose(OPEN.slice(0, 10))).toBe("none");
+  });
+
+  it("no depende del tamaño de la mano en la imagen", () => {
+    expect(classifyPose(hand({ size: 0.04 }))).toBe("open");
+    expect(classifyPose(hand({ size: 0.3, fingers: ["down", "down", "down", "down"] }))).toBe(
+      "fist",
+    );
+  });
+});
+
+describe("GestureTracker", () => {
+  it("deslizar la mano abierta mueve el foco (la imagen llega sin espejar)", () => {
+    const tracker = new GestureTracker();
+    // Hacia la derecha de quien está frente a la cámara: la x de la imagen baja.
+    const events = run(tracker, [
+      ...slide([0.7, 0.5], [0.7, 0.5], 3),
+      ...slide([0.7, 0.5], [0.45, 0.5]),
+    ]);
+    expect(events).toEqual([{ type: "move", direction: "right" }]);
+  });
+
+  it("detecta las cuatro direcciones", () => {
+    const cases: [[number, number], [number, number], string][] = [
+      [[0.3, 0.5], [0.55, 0.5], "left"],
+      [[0.5, 0.3], [0.5, 0.55], "down"],
+      [[0.5, 0.7], [0.5, 0.45], "up"],
+    ];
+    for (const [from, to, direction] of cases) {
+      const tracker = new GestureTracker();
+      const events = run(tracker, [...slide(from, from, 3), ...slide(from, to)]);
+      expect(events).toEqual([{ type: "move", direction }]);
+    }
+  });
+
+  it("un movimiento lento o corto no cuenta", () => {
+    const tracker = new GestureTracker();
+    expect(run(tracker, slide([0.7, 0.5], [0.45, 0.5], 40))).toEqual([]);
+    expect(run(new GestureTracker(), slide([0.5, 0.5], [0.45, 0.5]))).toEqual([]);
+  });
+
+  it("la mano que vuelve a su lugar no dispara el gesto contrario", () => {
+    const tracker = new GestureTracker();
+    const out = slide([0.7, 0.5], [0.45, 0.5]);
+    const back = slide([0.45, 0.5], [0.7, 0.5]);
+    const events = run(tracker, [...slide([0.7, 0.5], [0.7, 0.5], 3), ...out, ...back]);
+    expect(events).toEqual([{ type: "move", direction: "right" }]);
+  });
+
+  it("dos deslizamientos seguidos en el mismo sentido cuentan dos veces", () => {
+    const tracker = new GestureTracker();
+    const hold = (x: number, n: number) => slide([x, 0.5], [x, 0.5], n);
+    const events = run(tracker, [
+      ...hold(0.8, 3),
+      ...slide([0.8, 0.5], [0.6, 0.5]),
+      ...hold(0.6, 14),
+      ...slide([0.6, 0.5], [0.4, 0.5]),
+    ]);
+    expect(events).toEqual([
+      { type: "move", direction: "right" },
+      { type: "move", direction: "right" },
+    ]);
+  });
+
+  it("la pinza selecciona una vez hasta soltarla", () => {
+    const tracker = new GestureTracker();
+    const pinch = [hand({ pinch: true })];
+    const events = run(tracker, [
+      [OPEN],
+      pinch,
+      pinch,
+      pinch,
+      pinch,
+      pinch,
+      [OPEN],
+      [OPEN],
+      [OPEN],
+      pinch,
+      pinch,
+      pinch,
+    ]);
+    expect(events).toEqual([{ type: "select" }, { type: "select" }]);
+  });
+
+  it("el puño sostenido vuelve, una sola vez", () => {
+    const tracker = new GestureTracker();
+    const short = run(
+      tracker,
+      Array.from({ length: 8 }, () => [FIST]),
+    );
+    expect(short).toEqual([]);
+    const held = run(
+      tracker,
+      Array.from({ length: 20 }, () => [FIST]),
+      8 * 33,
+    );
+    expect(held).toEqual([{ type: "back" }]);
+  });
+
+  it("dos manos abiertas deslizándose cambian de sección", () => {
+    const tracker = new GestureTracker();
+    const frames = Array.from({ length: 10 }, (_, i) => {
+      const k = Math.max(0, i - 3) / 6;
+      const dx = -0.25 * k;
+      return [hand({ x: 0.3 + dx }), hand({ x: 0.75 + dx })];
+    });
+    expect(run(tracker, frames)).toEqual([{ type: "section", direction: "next" }]);
+    expect(tracker.state.hands).toBe(2);
+  });
+
+  it("sin manos se reinicia", () => {
+    const tracker = new GestureTracker();
+    run(tracker, [[OPEN], [OPEN], [OPEN]]);
+    expect(tracker.state).toEqual({ hands: 1, pose: "open" });
+    tracker.update([], 200);
+    expect(tracker.state).toEqual({ hands: 0, pose: "none" });
+  });
+});
+
+describe("pickInDirection", () => {
+  const box = (left: number, top: number, width = 100, height = 150): Box => ({
+    left,
+    top,
+    width,
+    height,
+  });
+  // Dos filas de pósters: la de arriba en y=0 y la de abajo en y=200.
+  const row1 = [box(0, 0), box(120, 0), box(240, 0)];
+  const row2 = [box(60, 200), box(180, 200), box(300, 200)];
+  const all = [...row1, ...row2];
+
+  it("a los costados se queda en la fila", () => {
+    expect(pickInDirection(row1[1] as Box, all, "right")).toBe(2);
+    expect(pickInDirection(row1[1] as Box, all, "left")).toBe(0);
+    expect(pickInDirection(row1[2] as Box, all.slice(0, 2), "right")).toBe(-1);
+  });
+
+  it("arriba y abajo eligen el más alineado de la otra fila", () => {
+    expect(pickInDirection(row1[1] as Box, all, "down")).toBe(3);
+    expect(pickInDirection(row2[2] as Box, all, "up")).toBe(2);
+    expect(pickInDirection(row1[0] as Box, row1, "up")).toBe(-1);
+  });
+
+  it("prefiere lo que comparte fila aunque haya algo más cerca en diagonal", () => {
+    const from = box(0, 0);
+    const far = box(400, 10);
+    const diagonal = box(130, 180);
+    expect(pickInDirection(from, [diagonal, far], "right")).toBe(1);
+  });
+});

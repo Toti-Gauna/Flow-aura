@@ -2,7 +2,8 @@ import { getContentProvider } from "@/lib/content";
 
 /**
  * Créditos del origen del catálogo al pie de cada pantalla. TMDB exige mostrar su aviso; el
- * catálogo demo aclara que los títulos son ficticios.
+ * catálogo demo aclara que los títulos son ficticios. Además, el aviso de que esto es un
+ * prototipo no oficial.
  */
 export function CatalogCredits() {
   const { attribution } = getContentProvider();
@@ -24,6 +25,10 @@ export function CatalogCredits() {
       ) : (
         <p>Catálogo de demostración: títulos, elencos y arte son ficticios.</p>
       )}
+      <p className="mt-2 text-text-secondary/70">
+        Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños. Las marcas
+        pertenecen a sus titulares.
+      </p>
     </footer>
   );
 }

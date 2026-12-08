@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AuraScope } from "@/components/aura";
+import { GestureControl } from "@/components/gestures/gesture-control";
 import { FocusRoot } from "@/components/tv";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,6 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
         <BottomTabBar />
+        <GestureControl />
       </AuraScope>
     </FocusRoot>
   );

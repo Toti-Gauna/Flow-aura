@@ -11,6 +11,7 @@ Fuente de verdad: bloque `@theme static` de `app/globals.css`. Espejo en TS: `li
 | `surface-2`      | `#151522` |
 | `text-primary`   | `#f5f5fa` |
 | `text-secondary` | `#a1a1b5` |
+| `brand-teal`     | `#00ddb3` |
 | `brand-violet`   | `#7b5cff` |
 | `brand-magenta`  | `#e040fb` |
 | `brand-cyan`     | `#22d3ee` |
@@ -32,10 +33,14 @@ Radios `sm 6 · md 12 · lg 20 · xl 28` px. Sombras `glow-sm/md/lg` teñidas co
 Escala fluida con `clamp()`: `caption`, `body`, `lead`, `title`, `headline`, `display`. En TV (`html[data-device="tv"]`) el tamaño raíz sube al 150 %, de modo que el cuerpo parte de 24 px.
 
 - Texto: **Inter** variable (`next/font/google`), variable CSS `--font-inter`.
-- Display: **pendiente.** General Sans / Clash Display (Fontshare) no pudo descargarse desde el entorno de desarrollo. Mientras tanto `--font-display` cae a Inter. Para activarla:
-  1. Descargar General Sans (variable o Medium/Semibold) desde Fontshare a `public/fonts/`.
-  2. En `lib/fonts.ts` exportar `fontDisplay = localFont({ src: "../public/fonts/GeneralSans-Variable.woff2", variable: "--font-display-loaded", display: "swap" })`.
-  3. En `app/layout.tsx` sumar `fontDisplay.variable` al `className` de `<html>` (y en `.storybook/preview.tsx`).
+- Display: **Outfit** variable (`next/font/google`), geométrica y redondeada como el wordmark de Flow. Expone `--font-display-loaded`, que alimenta `--font-display` (títulos, hero y Kids). Se suma en `app/layout.tsx` y en `.storybook/preview.tsx`.
+
+## Marca
+
+- **Logo:** `components/brand/flow-logo.tsx` dibuja el wordmark "flow" (trazos redondeados y el anillo con el play) y el isotipo en SVG propio, con degradé teal o en un solo color (`variant`, `tone`). La geometría vive en `FLOW_LOGO` y la reusa la intro. `app/icon.svg` es el isotipo.
+- **Paleta:** el teal `#00ddb3` es el color de marca; el aura por defecto es teal, cian y violeta (`defaultAura`).
+- **Intro de entrada:** `FlowIntro` (ver [MOTION.md](MOTION.md#intro-de-marca)).
+- **Aviso:** el pie aclara que es un prototipo de diseño no oficial, sin relación con Flow ni con sus dueños.
 
 ## Vidrio
 

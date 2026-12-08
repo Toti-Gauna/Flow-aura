@@ -65,7 +65,15 @@ components/library     Mi Lista reordenable (Reorder de motion + botones para TV
 components/kids        Kids: mascota, estantes, puerta para adultos y control parental
 lib/search             motor de búsqueda sin servidor, índice armado en el build, URL de filtros
 lib/kids               control parental en el dispositivo (PIN como hash, límite de edad)
+components/brand       logo Flow en SVG propio (wordmark e isotipo) e intro de entrada
+lib/brand              script de arranque de la intro (una vez por sesión) y partículas
+lib/gestures           poses, gestos y vecino espacial (lógica pura)
+components/gestures    cámara + MediaPipe Hand Landmarker, panel y acciones sobre el foco
 ```
+
+La intro se decide como la plataforma: un script inline publica `data-intro` en `<html>` antes
+del primer pintado (no corre con movimiento reducido, en tests ni si ya se vio en la sesión).
+El control por gestos está en [GESTURES.md](GESTURES.md).
 
 El aura se re-tiñe sin re-render: `components/aura/tint-store.ts` escribe `--aura-1/2/3` en el
 `AuraScope` del shell y CSS las interpola (registradas con `@property`). La card enfocada o con

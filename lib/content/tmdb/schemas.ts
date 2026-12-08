@@ -55,6 +55,22 @@ const videosSchema = z
   })
   .optional();
 
+/** Logos del título (`append_to_response=images`): PNG/SVG con fondo transparente. */
+const imagesSchema = z
+  .object({
+    logos: z
+      .array(
+        z.object({
+          file_path: z.string(),
+          iso_639_1: z.string().nullish(),
+          aspect_ratio: z.number().optional().default(1),
+        }),
+      )
+      .optional()
+      .default([]),
+  })
+  .optional();
+
 export const tmdbMovieSchema = tmdbListItemSchema.extend({
   genres: z.array(tmdbGenreSchema).optional().default([]),
   runtime: z.number().nullish(),
@@ -62,6 +78,7 @@ export const tmdbMovieSchema = tmdbListItemSchema.extend({
   tagline: nullableString,
   credits: z.object({ cast: z.array(castSchema) }).optional(),
   videos: videosSchema,
+  images: imagesSchema,
   release_dates: z
     .object({
       results: z.array(
@@ -93,27 +110,36 @@ export const tmdbTvSchema = tmdbListItemSchema.extend({
     .default([]),
   credits: z.object({ cast: z.array(castSchema) }).optional(),
   videos: videosSchema,
+  images: imagesSchema,
   content_ratings: z
     .object({ results: z.array(z.object({ iso_3166_1: z.string(), rating: z.string() })) })
     .optional(),
 });
 export type TmdbTv = z.infer<typeof tmdbTvSchema>;
 
+/**
+ * Episodios por temporada como máximo. TMDB tiene programas diarios con cientos o miles de
+ * episodios en una "temporada": la ficha muestra los primeros y el snapshot no se infla.
+ */
+export const MAX_EPISODES_PER_SEASON = 40;
+
 export const tmdbSeasonSchema = z.object({
   id: z.number(),
   season_number: z.number(),
   name: z.string(),
-  episodes: z.array(
-    z.object({
-      id: z.number(),
-      episode_number: z.number(),
-      name: z.string(),
-      overview: z.string().optional().default(""),
-      runtime: z.number().nullish(),
-      spoken_languages: spokenLanguagesSchema,
-      still_path: nullableString,
-    }),
-  ),
+  episodes: z
+    .array(
+      z.object({
+        id: z.number(),
+        episode_number: z.number(),
+        name: z.string(),
+        overview: z.string().optional().default(""),
+        runtime: z.number().nullish(),
+        spoken_languages: spokenLanguagesSchema,
+        still_path: nullableString,
+      }),
+    )
+    .transform((episodes) => episodes.slice(0, MAX_EPISODES_PER_SEASON)),
 });
 export type TmdbSeason = z.infer<typeof tmdbSeasonSchema>;
 

@@ -15,7 +15,7 @@ import { AA_TEXT, ensureContrast } from "./contrast";
 export type AuraPalette = readonly [string, string, string];
 
 /** Aura de marca, la que se usa cuando no hay arte o no se pudo leer. */
-export const DEFAULT_AURA: AuraPalette = ["#7b5cff", "#e040fb", "#22d3ee"];
+export const DEFAULT_AURA: AuraPalette = ["#00ddb3", "#22d3ee", "#7b5cff"];
 
 /** Fondo contra el que se garantiza el contraste del color primario. */
 export const AURA_BACKGROUND = "#07070b";

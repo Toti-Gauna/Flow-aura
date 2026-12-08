@@ -4,12 +4,12 @@ import { definePreview } from "@storybook/nextjs-vite";
 
 import { UIProvider } from "../components/ui/provider";
 import type { Capability, DeviceTier } from "../lib/device";
-import { fontSans } from "../lib/fonts";
+import { fontDisplay, fontSans } from "../lib/fonts";
 
 import "../app/globals.css";
 
 // Mismas variables de fuente que app/layout.tsx.
-document.documentElement.classList.add(fontSans.variable);
+document.documentElement.classList.add(fontSans.variable, fontDisplay.variable);
 document.documentElement.lang = "es-AR";
 
 export default definePreview({

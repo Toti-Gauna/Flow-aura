@@ -5,9 +5,10 @@ name: Pages
 # navegador. Con ella (wss://… del servicio realtime), se juega con celulares de verdad
 # (ver docs/AURA_FLOW.md).
 #
-# Catálogo: sin el secreto TMDB_API_KEY se publica el catálogo demo. Con él, pósters, nombres
-# y fichas salen de TMDB al momento del build (variables opcionales TMDB_LANGUAGE y
-# TMDB_REGION; ver docs/CONTENT.md). La cache de TMDB se guarda entre builds.
+# Catálogo: pósters, nombres y fichas reales de TMDB, desde el snapshot versionado en
+# content/tmdb (se graba con `pnpm tmdb:snapshot`; no hace falta clave). Con el secreto
+# TMDB_API_KEY, lo que falte en el snapshot se pide a TMDB al momento del build (variables
+# opcionales TMDB_LANGUAGE y TMDB_REGION; ver docs/CONTENT.md).
 
 on:
   push:
@@ -46,6 +47,8 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_REALTIME_URL: ${{ vars.AURA_FLOW_REALTIME_URL }}
+          CONTENT_PROVIDER: tmdb
+          TMDB_SNAPSHOT: content/tmdb
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TMDB_LANGUAGE: ${{ vars.TMDB_LANGUAGE }}
           TMDB_REGION: ${{ vars.TMDB_REGION }}

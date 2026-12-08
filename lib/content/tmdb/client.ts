@@ -8,7 +8,7 @@ export interface TmdbClientOptions {
    * Clave de la API v3 o token de lectura v4. El token (JWT, empieza con "eyJ") va en
    * `Authorization: Bearer`; la clave v3, como parámetro `api_key`.
    */
-  apiKey: string;
+  apiKey?: string;
   /** Idioma de títulos y sinopsis. Por defecto "es-MX" (español latinoamericano). */
   language?: string;
   /** País para estrenos, cartelera y calificaciones. Por defecto "AR". */
@@ -22,6 +22,12 @@ export interface TmdbClientOptions {
    * (y los builds siguientes) no repitan pedidos.
    */
   cacheDir?: string;
+  /**
+   * Snapshot del catálogo versionado en el repo (`content/tmdb`). Se lee antes que la red y
+   * no vence. En modo `record`, cada respuesta nueva se guarda ahí (podada por el schema);
+   * en modo `read`, sin clave de la API, un pedido que no está en el snapshot falla.
+   */
+  snapshot?: { dir: string; mode: "read" | "record" };
   /** Pedidos simultáneos como máximo. Por defecto 8. */
   concurrency?: number;
   /** Espera base entre reintentos (ms). Por defecto 500; los tests la bajan a 0. */
@@ -72,18 +78,20 @@ export class TmdbClient {
   private readonly apiUrl: string;
   private readonly imagesUrl: string;
   private readonly cacheDir: string | undefined;
+  private readonly snapshot: TmdbClientOptions["snapshot"];
   private readonly retryDelayMs: number;
   private readonly run: ReturnType<typeof limiter>;
   private readonly memory = new Map<string, { at: number; value: Promise<unknown> }>();
 
   constructor(options: TmdbClientOptions) {
-    this.apiKey = options.apiKey;
+    this.apiKey = options.apiKey ?? "";
     this.language = options.language ?? "es-MX";
     this.region = options.region ?? "AR";
     this.fetcher = options.fetcher ?? fetch;
     this.apiUrl = (options.apiUrl ?? TMDB_API).replace(/\/$/, "");
     this.imagesUrl = (options.imagesUrl ?? TMDB_IMAGES).replace(/\/$/, "");
     this.cacheDir = options.cacheDir;
+    this.snapshot = options.snapshot;
     this.retryDelayMs = options.retryDelayMs ?? 500;
     this.run = limiter(options.concurrency ?? 8);
   }
@@ -95,7 +103,7 @@ export class TmdbClient {
   url(path: string, params: TmdbParams = {}): string {
     const url = new URL(`${this.apiUrl}${path}`);
     url.searchParams.set("language", this.language);
-    if (!this.bearer) url.searchParams.set("api_key", this.apiKey);
+    if (this.apiKey && !this.bearer) url.searchParams.set("api_key", this.apiKey);
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined) url.searchParams.set(key, String(value));
     }
@@ -119,7 +127,7 @@ export class TmdbClient {
     const url = this.url(path, params);
     const hit = this.memory.get(url);
     if (hit && Date.now() - hit.at < MEMORY_TTL_MS) return schema.parse(await hit.value);
-    const value = this.fetchJson(url, path);
+    const value = this.fetchJson(url, path, schema);
     if (this.memory.size >= MEMORY_MAX) {
       const oldest = this.memory.keys().next().value;
       if (oldest !== undefined) this.memory.delete(oldest);
@@ -149,16 +157,38 @@ export class TmdbClient {
    * cache de disco, si hay. Sin carpeta de cache, lo calcula siempre.
    */
   async remember<T>(key: string, compute: () => Promise<T>): Promise<T> {
-    const cached = await this.readDisk(key);
+    const cached = await this.readCached(key, (value) => value);
     if (cached !== undefined) return cached as T;
     const value = await compute();
-    await this.writeDisk(key, value);
+    await this.store(key, value);
     return value;
   }
 
-  private async fetchJson(url: string, path: string): Promise<unknown> {
-    const cached = await this.readDisk(url);
+  /**
+   * Snapshot primero (no vence) y después la cache del build. Grabando, lo que sale de la
+   * cache también entra al snapshot, pasado por `prune` (el schema del pedido).
+   */
+  private async readCached(key: string, prune: (value: unknown) => unknown): Promise<unknown> {
+    const snapshot = this.snapshot && (await readJson(this.snapshot.dir, key));
+    if (snapshot !== undefined) return snapshot;
+    const cached = this.cacheDir ? await readJson(this.cacheDir, key, DISK_TTL_MS) : undefined;
+    if (cached === undefined) return undefined;
+    if (this.snapshot?.mode !== "record") return cached;
+    const pruned = prune(cached);
+    await writeJson(this.snapshot.dir, key, pruned);
+    return pruned;
+  }
+
+  private async store(key: string, value: unknown): Promise<void> {
+    if (this.snapshot?.mode === "record") await writeJson(this.snapshot.dir, key, value);
+    if (this.cacheDir) await writeJson(this.cacheDir, key, value);
+  }
+
+  private async fetchJson(url: string, path: string, schema: z.ZodType): Promise<unknown> {
+    const cached = await this.readCached(url, (value) => schema.parse(value));
     if (cached !== undefined) return cached;
+    // Sin clave, solo vale lo que está en el snapshot.
+    if (!this.apiKey) throw new TmdbError(404, path);
     for (let attempt = 0; ; attempt++) {
       const response = await this.run(() =>
         this.fetcher(url, {
@@ -179,45 +209,53 @@ export class TmdbClient {
         continue;
       }
       if (!response.ok) throw new TmdbError(response.status, path);
-      const body: unknown = await response.json();
-      await this.writeDisk(url, body);
+      // Se guarda lo que valida el schema: el snapshot queda con los campos que se usan.
+      const body: unknown = schema.parse(await response.json());
+      await this.store(url, body);
       return body;
     }
   }
+}
 
-  private async diskFile(key: string): Promise<string | null> {
-    if (!this.cacheDir) return null;
-    const { createHash } = await import("node:crypto");
-    const { join } = await import("node:path");
-    // Sin la clave de la API en el nombre: la cache no depende de quién la pidió.
-    const clean = key.replace(/([?&])api_key=[^&]*&?/, "$1");
-    return join(this.cacheDir, `${createHash("sha1").update(clean).digest("hex")}.json`);
+/**
+ * Clave de cache estable: sin la clave de la API (la cache no depende de quién la pidió) y
+ * sin la fecha del día en los filtros de `/discover` (un snapshot sirve al día siguiente).
+ */
+export function cacheKey(key: string): string {
+  return key
+    .replace(/([?&])api_key=[^&]*&?/, "$1")
+    .replace(/([?&][\w.]+\.(?:lte|gte))=\d{4}-\d{2}-\d{2}/g, "$1=today")
+    .replace(/[?&]$/, "");
+}
+
+async function fileFor(dir: string, key: string): Promise<string> {
+  const { createHash } = await import("node:crypto");
+  const { join } = await import("node:path");
+  return join(dir, `${createHash("sha1").update(cacheKey(key)).digest("hex")}.json`);
+}
+
+async function readJson(dir: string, key: string, ttlMs?: number): Promise<unknown> {
+  try {
+    const { readFile, stat } = await import("node:fs/promises");
+    const file = await fileFor(dir, key);
+    if (ttlMs !== undefined && Date.now() - (await stat(file)).mtimeMs > ttlMs) return undefined;
+    return JSON.parse(await readFile(file, "utf8")) as unknown;
+  } catch {
+    return undefined;
   }
+}
 
-  private async readDisk(key: string): Promise<unknown> {
-    const file = await this.diskFile(key);
-    if (!file) return undefined;
-    try {
-      const { readFile, stat } = await import("node:fs/promises");
-      const info = await stat(file);
-      if (Date.now() - info.mtimeMs > DISK_TTL_MS) return undefined;
-      return JSON.parse(await readFile(file, "utf8")) as unknown;
-    } catch {
-      return undefined;
-    }
-  }
-
-  private async writeDisk(key: string, body: unknown): Promise<void> {
-    const file = await this.diskFile(key);
-    if (!file) return;
-    try {
-      const { mkdir, writeFile } = await import("node:fs/promises");
-      const { dirname } = await import("node:path");
-      await mkdir(dirname(file), { recursive: true });
-      await writeFile(file, JSON.stringify(body));
-    } catch {
-      // La cache en disco es una optimización: si falla, se sigue sin ella.
-    }
+async function writeJson(dir: string, key: string, value: unknown): Promise<void> {
+  try {
+    const { mkdir, rename, writeFile } = await import("node:fs/promises");
+    const file = await fileFor(dir, key);
+    await mkdir(dir, { recursive: true });
+    // Varios workers del build escriben a la vez: se escribe aparte y se renombra.
+    const temp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}`;
+    await writeFile(temp, JSON.stringify(value));
+    await rename(temp, file);
+  } catch {
+    // La cache en disco es una optimización: si falla, se sigue sin ella.
   }
 }
 

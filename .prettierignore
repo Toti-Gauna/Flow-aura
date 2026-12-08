@@ -10,3 +10,5 @@ AGENTS.md
 services/realtime/dist
 lib/db/generated
 prisma/migrations
+# Respuestas de TMDB grabadas por pnpm tmdb:snapshot (datos generados)
+content/tmdb

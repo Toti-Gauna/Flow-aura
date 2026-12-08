@@ -16,7 +16,8 @@
   --color-text-primary: #f5f5fa;
   --color-text-secondary: #a1a1b5;
 
-  /* Marca */
+  /* Marca: el teal de Flow manda; violeta, magenta y cian acompañan al aura */
+  --color-brand-teal: #00ddb3;
   --color-brand-violet: #7b5cff;
   --color-brand-magenta: #e040fb;
   --color-brand-cyan: #22d3ee;
@@ -72,17 +73,17 @@
 @property --aura-1 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #7b5cff;
+  initial-value: #00ddb3;
 }
 @property --aura-2 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #e040fb;
+  initial-value: #22d3ee;
 }
 @property --aura-3 {
   syntax: "<color>";
   inherits: true;
-  initial-value: #22d3ee;
+  initial-value: #7b5cff;
 }
 
 @theme inline {
@@ -92,10 +93,10 @@
 }
 
 :root {
-  --aura-1: #7b5cff;
-  --aura-2: #e040fb;
-  --aura-3: #22d3ee;
-  --gradient-aura: linear-gradient(135deg, #7b5cff 0%, #e040fb 55%, #22d3ee 100%);
+  --aura-1: #00ddb3;
+  --aura-2: #22d3ee;
+  --aura-3: #7b5cff;
+  --gradient-aura: linear-gradient(135deg, #00ddb3 0%, #22d3ee 55%, #7b5cff 100%);
 
   /* Duraciones de motion */
   --duration-instant: 80ms;
@@ -544,4 +545,21 @@ html[data-device="tv"] {
       transform: scale(1);
     }
   }
+}
+
+/* Intro de marca: el script de arranque decide antes del primer pintado si corre. */
+html:not([data-intro="play"]) .flow-intro {
+  display: none;
+}
+
+/* Control por gestos: el elemento que eligieron las manos (fuera de TV, donde Norigin ya marca el foco). */
+html[data-gestures="on"] [data-gesture-focus] {
+  outline: 3px solid var(--color-brand-teal);
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 8px rgb(0 221 179 / 0.16),
+    0 0 36px rgb(0 221 179 / 0.45);
+  transition:
+    outline-offset var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
 }

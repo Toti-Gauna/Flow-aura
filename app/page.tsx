@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { FlowLogo } from "@/components/brand/flow-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { color, radius } from "@/lib/design/tokens";
 import { duration } from "@/lib/motion/tokens";
@@ -17,7 +18,9 @@ export default function Home() {
         <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
           En construcción
         </p>
-        <h1 className="w-fit text-aura font-display text-display font-semibold">Flow Aura</h1>
+        <h1 className="w-fit">
+          <FlowLogo title="Flow Aura" className="h-20 w-auto sm:h-28" />
+        </h1>
         <p className="max-w-2xl text-lead text-text-secondary">
           En construcción. Esta página es un smoke test visual de los tokens de diseño, la
           tipografía y el movimiento.
