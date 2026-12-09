@@ -20,6 +20,8 @@ export interface AccountProfile {
   kids: boolean;
   /** Tiene PIN: hay que ingresarlo para elegirlo. */
   locked: boolean;
+  /** XP total de gamificación (lo que el servidor tiene sincronizado; el ranking de la casa). */
+  xp?: number;
 }
 
 /** Lo que sabe el cliente de la sesión actual. */

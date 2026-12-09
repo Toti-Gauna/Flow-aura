@@ -3,7 +3,7 @@
 import { ArrowRight, Radio } from "lucide-react";
 import { lazy, Suspense, useRef, useState } from "react";
 
-import { FlowLogo } from "@/components/brand/flow-logo";
+import { AuraLogo } from "@/components/brand/aura-logo";
 import { SceneBoundary, useInView, useSceneMode } from "@/components/three";
 import { FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
@@ -74,8 +74,8 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
 
       <div className="flex max-w-3xl flex-col gap-6 motion-safe:animate-fade-up">
         <h1>
-          <FlowLogo
-            title="Flow Aura"
+          <AuraLogo
+            title="Aura"
             className="h-20 w-auto drop-shadow-[0_0_40px_rgb(0_221_179/0.35)] sm:h-28 tv:h-32"
           />
         </h1>

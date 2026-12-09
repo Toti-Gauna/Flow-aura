@@ -4,13 +4,10 @@ import { DAILY_XP_CAP, capDaily } from "@/lib/games/aura-flow/meta/xp";
 
 import { notifyStoredWrite, scopedKey, subscribeScope, touchesScoped } from "./scope";
 
-export { levelFor, XP_PER_LEVEL } from "./levels";
-
 /**
  * XP de Aura Flow acreditado al perfil activo de una cuenta. Respeta el tope diario y no
- * acredita dos veces la misma partida. Se sincroniza con la cuenta como el resto de los datos
- * del perfil; el motor de gamificación del servidor (fase 10) lo va a validar contra el
- * resultado que informa el servicio realtime.
+ * acredita dos veces la misma partida. Lo acreditado pasa al motor de gamificación (un evento
+ * `aura-flow`), que lleva el XP total, el nivel y los logros.
  */
 export const AURA_XP_KEY = "flow-aura:aura-xp";
 

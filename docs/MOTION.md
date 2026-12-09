@@ -47,12 +47,12 @@ Los overlays de Radix que animan por `data-state` (tooltip, toast) usan keyframe
 
 ## Intro de marca
 
-`components/brand/flow-intro.tsx`, ~3,8 s, una vez por sesión al entrar al shell:
+`components/brand/aura-intro.tsx`, ~3,8 s, una vez por sesión al entrar al shell:
 
 1. Líneas guía y el wireframe del logo se dibujan (`pathLength`) con sus nodos.
 2. Los trazos engordan hasta el logo lleno y el play entra con un spring.
-3. Un barrido de luz enmascarado recorre el logo, salen partículas del play y aparece "aura"
-   letra por letra.
+3. Un barrido de luz enmascarado recorre el logo, salen partículas del play y aparece
+   "streaming" letra por letra.
 4. Salida con blur y escala hacia la app.
 
 Cualquier tecla, toque o el botón "Saltar intro" la corta (salida corta de 250 ms). El script

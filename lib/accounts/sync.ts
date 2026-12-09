@@ -1,3 +1,4 @@
+import { pickRicher } from "@/lib/gamification/engine";
 import {
   activeProfileRef,
   onStoredWrite,
@@ -18,8 +19,9 @@ import type { SyncedEntries } from "./types";
  * - cada escritura de un store se sube agrupada (1,5 s), y al ocultar la pestaña se envía lo
  *   pendiente con `keepalive`.
  *
- * Gana la escritura más nueva por clave (`updatedAt`). La hora de cada clave local se guarda en
- * `flow-aura:sync@<alcance>`.
+ * Gana la escritura más nueva por clave (`updatedAt`), salvo en las claves con su propia regla
+ * (`SYNC_MERGE`: la gamificación se queda con la copia de más progreso). La hora de cada clave
+ * local se guarda en `flow-aura:sync@<alcance>`.
  */
 
 /** Datos de cada perfil: clave base de `localStorage` → nombre en la cuenta. */
@@ -31,6 +33,14 @@ export const PROFILE_SYNC_KEYS: Readonly<Record<string, string>> = {
   "flow-aura:reactions": "reactions",
   "flow-aura:progress": "progress",
   "flow-aura:aura-xp": "aura-xp",
+  "flow-aura:gamification": "gamification",
+};
+
+/** Claves que no siguen "gana la última escritura": dicen qué copia se queda. */
+export const SYNC_MERGE: Readonly<
+  Record<string, (mine: unknown, theirs: unknown, now: number) => "mine" | "theirs">
+> = {
+  gamification: pickRicher,
 };
 
 /** Datos de la cuenta (compartidos por sus perfiles). */
@@ -178,7 +188,21 @@ export function createAccountSync({
         const key = `${base}@${target.local}`;
         const theirs = remote[name];
         const mine = local[name] ?? 0;
-        if (theirs && theirs.updatedAt > mine) {
+        const merge = SYNC_MERGE[name];
+        const ours = merge && theirs ? readJson(key) : null;
+        if (merge && theirs && ours !== null) {
+          if (merge(ours, theirs.value, now()) === "mine") {
+            // La copia local tiene más progreso: sube, aunque la de la cuenta sea más nueva.
+            if (JSON.stringify(ours) !== JSON.stringify(theirs.value)) {
+              const updatedAt = Math.max(mine, theirs.updatedAt + 1);
+              local[name] = updatedAt;
+              queue(target.remote, name, ours, updatedAt);
+            }
+            continue;
+          }
+          if (theirs.updatedAt === mine) continue;
+        }
+        if (theirs && (theirs.updatedAt > mine || (merge && ours !== null))) {
           try {
             storage.setItem(key, JSON.stringify(theirs.value));
             local[name] = theirs.updatedAt;

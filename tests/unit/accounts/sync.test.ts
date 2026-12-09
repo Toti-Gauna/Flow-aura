@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AccountsBackend, SyncedEntries } from "@/lib/accounts";
 import { createAccountSync, type AccountSync } from "@/lib/accounts/sync";
+import { createState, grantXp } from "@/lib/gamification/engine";
 import { notifyStoredWrite, resetScopeCache, setActiveProfileRef } from "@/lib/profiles/scope";
 
 const MORA = { kind: "account", accountId: "cuenta_ana", id: "perfil_mora" } as const;
@@ -174,5 +175,32 @@ describe("sincronización con la cuenta", () => {
     expect(
       JSON.parse(window.localStorage.getItem("flow-aura:my-list@cuenta_ana.perfil_beto")!),
     ).toEqual(["de-beto"]);
+  });
+
+  it("la gamificación se queda con la copia de más progreso, aunque sea más vieja", async () => {
+    const GAME = "flow-aura:gamification@cuenta_ana.perfil_mora";
+    const base = createState("perfil_mora", clock - 86_400_000);
+    const richer = grantXp(base, 900, clock).state;
+    const poorer = grantXp(base, 100, clock).state;
+
+    // La cuenta tiene menos progreso (pero más nuevo): la copia local gana y se sube.
+    server.remote.set("perfil_mora", { gamification: { value: poorer, updatedAt: 2_000_000 } });
+    window.localStorage.setItem(GAME, JSON.stringify(richer));
+    window.localStorage.setItem(
+      "flow-aura:sync@cuenta_ana.perfil_mora",
+      JSON.stringify({ gamification: 900_000 }),
+    );
+    await sync.pull();
+    expect(JSON.parse(window.localStorage.getItem(GAME)!).xp).toBe(richer.xp);
+    await vi.advanceTimersByTimeAsync(1500);
+    const pushed = server.remote.get("perfil_mora")?.gamification;
+    expect((pushed?.value as { xp: number }).xp).toBe(richer.xp);
+    expect(pushed?.updatedAt).toBeGreaterThan(2_000_000);
+
+    // Si la cuenta tiene más progreso, baja aunque la local sea más nueva.
+    const best = grantXp(base, 5000, clock).state;
+    server.remote.set("perfil_mora", { gamification: { value: best, updatedAt: 10 } });
+    await sync.pull();
+    expect(JSON.parse(window.localStorage.getItem(GAME)!).xp).toBe(best.xp);
   });
 });

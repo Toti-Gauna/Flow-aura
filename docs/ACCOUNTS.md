@@ -106,17 +106,20 @@ anda igual sin red) y:
 - gana la escritura más nueva por clave (`updatedAt`, que el servidor no acepta más de un minuto
   en el futuro). La hora de cada clave local se guarda en `flow-aura:sync@<alcance>`.
 
-En la base, `SyncedState` guarda una fila por cuenta, alcance y clave. El XP de Aura Flow también
-actualiza `Profile.xp` y `Profile.level` (250 XP por nivel, `lib/profiles/levels.ts`). Al cerrar
+En la base, `SyncedState` guarda una fila por cuenta, alcance y clave. La clave `gamification` es
+la excepción a "gana la más nueva": el servidor la valida (`parseState`), recorta el XP a lo
+plausible para la edad del perfil, se queda con la copia de más progreso (`pickRicher`) y copia
+el XP y el nivel a `Profile.xp` y `Profile.level` (ver [GAMIFICATION.md](GAMIFICATION.md)). Al cerrar
 sesión con servidor se borran las copias locales de esa cuenta; sin servidor, son la única copia y
 se quedan.
 
 ## XP de Aura Flow
 
 Con un perfil de una cuenta elegido, la pantalla de resultados del celular acredita el XP de la
-partida a ese perfil (`lib/profiles/xp.ts`): respeta el tope diario de 300 XP, no acredita dos
-veces la misma partida y se ve en "Mi cuenta" como nivel. Que el servidor lo valide contra el
-resultado del servicio realtime queda para el motor de gamificación (fase 10).
+partida a ese perfil: respeta el tope diario de 300 XP y no acredita dos veces la misma partida.
+Desde la fase 10 lo registra el motor de gamificación como un evento `aura-flow` y "Mi cuenta"
+muestra el nivel y el rango del Aura del perfil, con un acceso a "Tu Aura". El XP anterior
+(`flow-aura:aura-xp`) se suma una vez al estado nuevo.
 
 ## Pruebas
 

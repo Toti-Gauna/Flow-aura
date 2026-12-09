@@ -325,5 +325,5 @@ export const SEASON_PASS_REWARDS: readonly SeasonPassRewardDef[] = Array.from(
     label: `${kind[0]?.toUpperCase()}${kind.slice(1)} Aurora ${tier}`,
   };
   if (tier % 5 !== 0) return [premium];
-  return [{ tier, premium: false, kind: "xp", label: `+${tier * 10} XP` }, premium];
+  return [{ tier, premium: false, kind: "xp", label: `+${tier * 5} XP` }, premium];
 });

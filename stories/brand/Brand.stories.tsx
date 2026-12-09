@@ -1,15 +1,15 @@
 import { useState } from "react";
 
-import { FlowIntro } from "@/components/brand/flow-intro";
-import { FlowLogo } from "@/components/brand/flow-logo";
+import { AuraIntro } from "@/components/brand/aura-intro";
+import { AuraLogo } from "@/components/brand/aura-logo";
 import { Button } from "@/components/ui/button";
 
 import preview from "../../.storybook/preview";
 
 const meta = preview.meta({
   title: "Marca/Logo e intro",
-  component: FlowLogo,
-  args: { variant: "wordmark", tone: "gradient", title: "Flow Aura", className: "h-24 w-auto" },
+  component: AuraLogo,
+  args: { variant: "wordmark", tone: "gradient", title: "Aura", className: "h-24 w-auto" },
   argTypes: {
     variant: { control: "inline-radio", options: ["wordmark", "mark"] },
     tone: { control: "inline-radio", options: ["gradient", "solid"] },
@@ -27,10 +27,10 @@ export const Isotipo = meta.story({ args: { variant: "mark", className: "size-24
 export const Variantes = meta.story({
   render: () => (
     <div className="flex flex-wrap items-center gap-10">
-      <FlowLogo className="h-20 w-auto" title="Flow" />
-      <FlowLogo className="h-20 w-auto" tone="solid" title="Flow" />
-      <FlowLogo className="size-20" variant="mark" title="Flow" />
-      <FlowLogo className="size-20" variant="mark" tone="solid" title="Flow" />
+      <AuraLogo className="h-20 w-auto" title="Aura" />
+      <AuraLogo className="h-20 w-auto" tone="solid" title="Aura" />
+      <AuraLogo className="size-20" variant="mark" title="Aura" />
+      <AuraLogo className="size-20" variant="mark" tone="solid" title="Aura" />
     </div>
   ),
 });
@@ -48,7 +48,7 @@ function IntroDemo() {
       >
         Repetir intro
       </Button>
-      <FlowIntro key={run} />
+      <AuraIntro key={run} />
     </div>
   );
 }

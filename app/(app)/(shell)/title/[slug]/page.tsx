@@ -14,6 +14,7 @@ import { TrailerButton } from "@/components/detail/trailer-button";
 import { BackButton } from "@/components/media/back-button";
 import { releaseLabel } from "@/components/media/format";
 import { MyListButton, ReminderButton } from "@/components/media/library-actions";
+import { PartyButton } from "@/components/party/party-button";
 import { PlayButton } from "@/components/player/play-button";
 import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -169,10 +170,12 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
           {playable && (
             <PlayButton title={title} demo={watching} focusKey="detail:play" initialFocus />
           )}
+          {playable && <PartyButton title={title} demo={watching} focusKey="detail:party" />}
           {title.trailerUrl && (
             <TrailerButton
               url={title.trailerUrl}
               name={title.name}
+              slug={title.slug}
               variant={playable ? "secondary" : "primary"}
               initialFocus={!playable}
             />

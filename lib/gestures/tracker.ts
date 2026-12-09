@@ -6,6 +6,7 @@ import {
   type Point,
   type Pose,
 } from "./pose";
+import { DEFAULT_TILT, pitchOf, TiltDetector } from "./tilt";
 
 export type Direction = "up" | "down" | "left" | "right";
 
@@ -17,17 +18,31 @@ export type GestureEvent =
   | { type: "section"; direction: "next" | "prev" };
 
 /**
- * Recorrido mínimo de un deslizamiento, en unidades del lado corto de la imagen (así el
- * mismo gesto mide lo mismo con la cámara horizontal o vertical). Lo ajusta la calibración.
+ * Umbrales de los gestos, que ajusta la calibración. Los deslizamientos se miden en
+ * unidades del lado corto de la imagen (así el mismo gesto mide lo mismo con la cámara
+ * horizontal o vertical); la inclinación, en grados.
  */
 export interface SwipeThresholds {
   /** Izquierda/derecha. */
   swipeX: number;
-  /** Arriba/abajo: menor, porque subir y bajar la mano cuesta más que moverla al costado. */
+  /** Arriba/abajo deslizando: menor, porque subir y bajar la mano cuesta más. */
   swipeY: number;
+  /** Arriba/abajo inclinando la mano (grados desde la posición del medio). */
+  tilt: number;
 }
 
-export const DEFAULT_THRESHOLDS: SwipeThresholds = { swipeX: 0.11, swipeY: 0.065 };
+export const DEFAULT_THRESHOLDS: SwipeThresholds = {
+  swipeX: 0.11,
+  swipeY: 0.065,
+  tilt: DEFAULT_TILT,
+};
+
+/**
+ * Cómo se usan las manos. `focus`: los gestos mueven el foco de un elemento al otro.
+ * `pointer`: la mano mueve un puntero por la pantalla, la pinza hace clic e inclinar la
+ * mano desplaza la página (no hay deslizamientos de una mano).
+ */
+export type GestureMode = "focus" | "pointer";
 
 /** Tiempo con el puño cerrado y quieto para volver (ms). */
 export const FIST_HOLD_MS = 1000;
@@ -43,6 +58,7 @@ export interface TrackerOptions extends Partial<SwipeThresholds> {
   stableFrames?: number;
   /** Tiempo con el puño cerrado para volver (ms). */
   fistHoldMs?: number;
+  mode?: GestureMode;
 }
 
 export interface TrackerState {
@@ -50,6 +66,11 @@ export interface TrackerState {
   pose: Pose;
   /** Avance (0–1) del puño sostenido hacia "volver". */
   hold: number;
+  /**
+   * Inclinación de la mano pasada del umbral, de -1 (arriba) a 1 (abajo). En el modo
+   * puntero es la velocidad con la que se desplaza la página.
+   */
+  tilt: number;
 }
 
 interface Sample {
@@ -75,6 +96,13 @@ export const MOVING_POSES: ReadonlySet<Pose> = new Set<Pose>(["open", "point", "
 const FIST_DRIFT = 0.05;
 /** Cuánto tiene que dominar un eje sobre el otro para tomar la dirección. */
 const DOMINANCE = 1.25;
+/**
+ * Más rápido que esto (unidades del lado corto por segundo) la mano se está deslizando, no
+ * inclinando: la inclinación no cuenta (así un deslizamiento no se cuenta dos veces).
+ */
+const STILL_SPEED = 0.25;
+/** Tramo con el que se mide la velocidad de la palma (ms). */
+const SPEED_WINDOW_MS = 120;
 
 /**
  * Lleva un punto de la imagen (0–1 en cada eje) a unidades del lado corto: con la cámara
@@ -121,6 +149,8 @@ export class PoseFilter {
  *
  * - Una mano (abierta, con el índice o relajada) que se desliza rápido mueve el foco en las
  *   cuatro direcciones; arriba y abajo piden menos recorrido.
+ * - Inclinar esa mano (bajar o subir las puntas de los dedos) baja o sube; si se queda
+ *   inclinada, sigue (lib/gestures/tilt.ts).
  * - Dos manos abiertas que se deslizan a los costados cambian de sección.
  * - Pinza (pulgar con índice): seleccionar. Hay que soltarla para volver a seleccionar.
  * - Puño cerrado y quieto durante un segundo: volver (con el avance a la vista).
@@ -132,9 +162,12 @@ export class GestureTracker {
   private readonly returnMs: number;
   private readonly fistHoldMs: number;
   private readonly filter: PoseFilter;
+  private readonly tilt: TiltDetector;
+  private mode: GestureMode;
 
   private samples: Sample[] = [];
-  private mode: 1 | 2 | 0 = 0;
+  /** Manos que deslizan ahora: una (que mueve), dos (secciones) o ninguna. */
+  private group: 1 | 2 | 0 = 0;
   private lastSwipe: { t: number; direction: Direction } | null = null;
   private pinchFired = false;
   private fist: { since: number; anchor: Point } | null = null;
@@ -146,7 +179,10 @@ export class GestureTracker {
     this.thresholds = {
       swipeX: options.swipeX ?? DEFAULT_THRESHOLDS.swipeX,
       swipeY: options.swipeY ?? DEFAULT_THRESHOLDS.swipeY,
+      tilt: options.tilt ?? DEFAULT_THRESHOLDS.tilt,
     };
+    this.tilt = new TiltDetector({ threshold: this.thresholds.tilt });
+    this.mode = options.mode ?? "focus";
     this.swipeWindowMs = options.swipeWindowMs ?? 360;
     this.cooldownMs = options.cooldownMs ?? 380;
     this.returnMs = options.returnMs ?? 700;
@@ -155,7 +191,18 @@ export class GestureTracker {
   }
 
   get state(): TrackerState {
-    return { hands: this.hands, pose: this.filter.pose, hold: this.hold };
+    return { hands: this.hands, pose: this.filter.pose, hold: this.hold, tilt: this.tilt.level };
+  }
+
+  get gestureMode(): GestureMode {
+    return this.mode;
+  }
+
+  setMode(mode: GestureMode): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.samples = [];
+    this.tilt.release();
   }
 
   /** Umbrales actuales (los de la calibración, si hay). */
@@ -165,11 +212,13 @@ export class GestureTracker {
 
   configure(thresholds: Partial<SwipeThresholds>): void {
     this.thresholds = { ...this.thresholds, ...thresholds };
+    this.tilt.configure(this.thresholds.tilt);
   }
 
   reset(): void {
     this.samples = [];
-    this.mode = 0;
+    this.group = 0;
+    this.tilt.reset();
     this.filter.reset();
     this.pinchFired = false;
     this.fist = null;
@@ -179,17 +228,26 @@ export class GestureTracker {
 
   /**
    * Procesa un cuadro (`t` en ms) y devuelve los gestos que completó. `aspect` es ancho/alto
-   * de la imagen de la cámara.
+   * de la imagen de la cámara; `world`, los puntos 3D de cada mano (en el mismo orden), que
+   * miden mejor la inclinación.
    */
-  update(hands: readonly HandLandmarks[], t: number, aspect = 1): GestureEvent[] {
+  update(
+    hands: readonly HandLandmarks[],
+    t: number,
+    aspect = 1,
+    world?: readonly HandLandmarks[],
+  ): GestureEvent[] {
     this.hands = hands.length;
     if (hands.length === 0) {
       this.reset();
       return [];
     }
     // La mano principal es la más cercana a la cámara (la más grande en la imagen).
-    const sorted = [...hands].sort((a, b) => handSize(b) - handSize(a));
+    const sizes = hands.map(handSize);
+    const order = hands.map((_, i) => i).sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0));
+    const sorted = order.map((i) => hands[i] as HandLandmarks);
     const primary = sorted[0] as HandLandmarks;
+    const primaryWorld = world?.[order[0] ?? 0];
     const poses = sorted.slice(0, 2).map(classifyPose);
     const palm = toCameraSpace(palmCenter(primary), aspect);
     const events: GestureEvent[] = [];
@@ -198,15 +256,19 @@ export class GestureTracker {
     events.push(...this.poseEvents(pose, palm, t));
 
     const twoOpen = poses.length === 2 && poses.every((item) => item === "open");
-    const mode: 1 | 2 | 0 = twoOpen ? 2 : MOVING_POSES.has(pose) ? 1 : 0;
-    if (mode !== this.mode) {
+    const group: 1 | 2 | 0 = twoOpen ? 2 : MOVING_POSES.has(pose) ? 1 : 0;
+    if (group !== this.group) {
       this.samples = [];
-      this.mode = mode;
+      this.group = group;
     }
-    if (mode === 0) return events;
+    const pitch = pitchOf(primary, primaryWorld, aspect);
+    if (group === 0) {
+      this.tilt.update(pitch, t, false);
+      return events;
+    }
 
     const centers =
-      mode === 2
+      group === 2
         ? sorted.slice(0, 2).map((hand) => toCameraSpace(palmCenter(hand), aspect))
         : [palm];
     const x = centers.reduce((sum, c) => sum + c.x, 0) / centers.length;
@@ -214,17 +276,37 @@ export class GestureTracker {
     this.samples.push({ t, x, y });
     while ((this.samples[0]?.t ?? t) < t - this.swipeWindowMs) this.samples.shift();
 
+    // Inclinar: con una mano quieta (no deslizándose) y lejos de un deslizamiento reciente.
+    const still =
+      group === 1 &&
+      this.speed(t) < STILL_SPEED &&
+      !(this.lastSwipe && t - this.lastSwipe.t < this.cooldownMs);
+    const tilted = this.tilt.update(pitch, t, still);
+    if (tilted && this.mode === "focus") events.push({ type: "move", direction: tilted });
+
+    // En el modo puntero la mano mueve el puntero: solo dos manos deslizan (secciones).
+    if (group === 1 && this.mode === "pointer") return events;
     const swipe = this.detectSwipe(t);
     if (swipe) {
-      if (mode === 2) {
+      if (group === 2) {
         if (swipe === "left" || swipe === "right") {
           events.push({ type: "section", direction: swipe === "right" ? "next" : "prev" });
         }
-      } else {
+      } else if (!(this.tilt.held && (swipe === "up" || swipe === "down"))) {
+        // Con la mano inclinada, arriba y abajo ya los da la inclinación.
         events.push({ type: "move", direction: swipe });
+        this.tilt.release();
       }
     }
     return events;
+  }
+
+  /** Velocidad de la palma en el último tramo (unidades del lado corto por segundo). */
+  private speed(t: number): number {
+    const last = this.samples[this.samples.length - 1];
+    const first = this.samples.find((sample) => sample.t >= t - SPEED_WINDOW_MS);
+    if (!first || !last || last.t - first.t < 1) return 0;
+    return (Math.hypot(last.x - first.x, last.y - first.y) * 1000) / (last.t - first.t);
   }
 
   private poseEvents(pose: Pose, palm: Point, t: number): GestureEvent[] {

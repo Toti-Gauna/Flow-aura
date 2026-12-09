@@ -9,6 +9,7 @@ import { SpatialNavigation } from "@/components/tv/spatial";
 import { focusGlow } from "@/components/ui/focus";
 import { remoteAction, useDeviceTier } from "@/lib/device";
 import {
+  MIN_TILT,
   palmCenter,
   type CalibrationStep,
   type CalibrationView,
@@ -19,6 +20,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 
 import { GestureDemo, HandGlyph, poseShape, type DemoKind } from "./hand-art";
+import { TiltDemo } from "./hand-side";
 
 const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = {
   hand: {
@@ -33,13 +35,13 @@ const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = 
     title: "Deslizá a la izquierda",
     text: "Ahora hacia tu izquierda. Con un movimiento corto y decidido alcanza.",
   },
-  up: {
-    title: "Subí la mano",
-    text: "Un movimiento corto hacia arriba, con el índice o con la mano abierta. No hace falta levantar el brazo.",
+  "tilt-down": {
+    title: "Bajá las puntas de la mano",
+    text: "Con la palma hacia la pantalla, inclinala un poco hacia adelante, solo con la muñeca: así se baja. Si la dejás inclinada, sigue bajando.",
   },
-  down: {
-    title: "Bajá la mano",
-    text: "Y un movimiento corto hacia abajo.",
+  "tilt-up": {
+    title: "Ahora subí las puntas",
+    text: "Al revés: llevá las puntas hacia vos, como si la palma mirara al techo. Así se sube.",
   },
   pinch: {
     title: "Hacé la pinza",
@@ -69,7 +71,12 @@ const POSE_LABEL: Record<Pose, string> = {
 
 /** La guía del final: todos los gestos, cada uno con su demostración. */
 const GUIDE: readonly { kind: DemoKind; title: string; text: string }[] = [
-  { kind: "right", title: "Mover", text: "Mano abierta o índice: deslizá hacia cualquier lado." },
+  { kind: "right", title: "A los costados", text: "Mano abierta o índice: deslizala." },
+  {
+    kind: "tilt",
+    title: "Bajar y subir",
+    text: "Inclinala: las puntas hacia la pantalla bajan; hacia vos, suben.",
+  },
   { kind: "pinch", title: "Elegir", text: "Pinza: juntá el pulgar con el índice." },
   { kind: "fist", title: "Volver", text: "Puño quieto un segundo." },
   { kind: "sections", title: "Cambiar de sección", text: "Dos manos abiertas, al costado." },
@@ -215,8 +222,8 @@ export function GestureTutorial({
         <p className="text-body text-text-secondary">
           Al costado alcanza con mover la mano un{" "}
           <strong className="text-text-primary">{Math.round(result.swipeX * 100)} %</strong> del
-          cuadro de la cámara; arriba y abajo, un{" "}
-          <strong className="text-text-primary">{Math.round(result.swipeY * 100)} %</strong>.
+          cuadro de la cámara; para bajar y subir, con inclinarla unos{" "}
+          <strong className="text-text-primary">{Math.round(result.tilt)}°</strong>.
         </p>
       )}
     </motion.div>
@@ -344,6 +351,8 @@ export function GestureTutorial({
                 progress={view.progress}
                 celebrating={view.celebrating}
                 pose={view.pose}
+                hands={view.hands}
+                tilt={view.tilt}
                 reduce={reduce}
               />
               <footer className={cn(FOOTER, FOOTER_BOTTOM, "pt-2")}>
@@ -370,12 +379,15 @@ interface StageProps {
   progress: number;
   celebrating: CalibrationStep | null;
   pose: Pose;
+  hands: number;
+  tilt: number;
   reduce: boolean;
 }
 
 /** El escenario de un paso: la demostración, la mano de quien usa la app y el festejo. */
-function Stage({ stageRef, step, progress, celebrating, pose, reduce }: StageProps) {
+function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduce }: StageProps) {
   const held = step === "hand" || step === "fist";
+  const tilting = step === "tilt-down" || step === "tilt-up";
   return (
     <div ref={stageRef} className="relative min-h-0 flex-1 overflow-hidden" style={STAGE_VARS}>
       <AnimatePresence mode="wait">
@@ -388,12 +400,22 @@ function Stage({ stageRef, step, progress, celebrating, pose, reduce }: StagePro
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
         >
-          <GestureDemo kind={step} reduce={reduce} progress={held ? progress : undefined} />
+          {tilting ? (
+            // Inclinar se ve de costado: la mano dibujada copia la inclinación de la tuya.
+            <TiltDemo
+              kind={step === "tilt-down" ? "down" : "up"}
+              reduce={reduce}
+              live={hands > 0 ? { delta: tilt, reach: MIN_TILT } : null}
+            />
+          ) : (
+            <GestureDemo kind={step} reduce={reduce} progress={held ? progress : undefined} />
+          )}
         </motion.div>
       </AnimatePresence>
 
-      {/* La mano de quien usa la app: la mueve placeGhosts en cada cuadro. */}
-      {[0, 1].map((i) => (
+      {/* La mano de quien usa la app: la mueve placeGhosts en cada cuadro (de costado, en
+          los pasos de inclinar, la dibuja la demostración). */}
+      {(tilting ? [] : [0, 1]).map((i) => (
         <div
           key={i}
           data-ghost
@@ -448,7 +470,7 @@ function Guide({ reduce }: { reduce: boolean }) {
   return (
     // `my-auto` (y no `items-center`) centra sin dejar fuera de alcance lo que no entra.
     <div className="relative flex flex-1 flex-col px-[max(1.25rem,var(--safe-x))] py-3">
-      <ul className="mx-auto my-auto grid w-full max-w-6xl grid-cols-2 gap-x-3 gap-y-4 tv:grid-cols-4 tv:gap-6 desktop:grid-cols-4">
+      <ul className="mx-auto my-auto grid w-full max-w-6xl grid-cols-2 gap-x-3 gap-y-4 tv:grid-cols-5 tv:gap-6 desktop:grid-cols-5">
         {GUIDE.map(({ kind, title, text }, i) => (
           <motion.li
             key={kind}

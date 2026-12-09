@@ -7,11 +7,9 @@ import {
   AURA_XP_KEY,
   creditXp,
   dayKey,
-  levelFor,
   remainingToday,
   resetXpCache,
   useProfileXp,
-  XP_PER_LEVEL,
 } from "@/lib/profiles/xp";
 
 const MORA = { kind: "account", accountId: "cuenta_ana", id: "perfil_mora" } as const;
@@ -66,19 +64,5 @@ describe("XP de Aura Flow en el perfil", () => {
     resetXpCache();
     const { result } = renderHook(() => useProfileXp());
     expect(result.current).toEqual({ total: 0, days: {}, games: {} });
-  });
-});
-
-describe("niveles", () => {
-  it(`sube de nivel cada ${XP_PER_LEVEL} XP`, () => {
-    expect(levelFor(0)).toEqual({ level: 1, progress: 0, toNext: XP_PER_LEVEL });
-    expect(levelFor(XP_PER_LEVEL - 1).level).toBe(1);
-    expect(levelFor(XP_PER_LEVEL)).toEqual({ level: 2, progress: 0, toNext: XP_PER_LEVEL });
-    expect(levelFor(XP_PER_LEVEL * 2.5)).toEqual({
-      level: 3,
-      progress: 0.5,
-      toNext: XP_PER_LEVEL / 2,
-    });
-    expect(levelFor(-30).level).toBe(1);
   });
 });

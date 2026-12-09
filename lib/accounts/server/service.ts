@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/lib/db/client";
-import { levelFor } from "@/lib/profiles/levels";
+import { parseState, pickRicher, plausibleXp } from "@/lib/gamification/engine";
 
 import { isAvatarId, isPaletteId, suggestedLook } from "../avatars";
 import { ACTIVATION_POLL_SECONDS, ACTIVATION_TTL_MINUTES, createUserCode } from "../codes";
@@ -52,6 +52,8 @@ const SESSION_REFRESH_MS = 15 * DAY_MS;
 const SEEN_THROTTLE_MS = 5 * 60_000;
 /** Claves sincronizadas por alcance. */
 const MAX_SYNC_KEYS = 20;
+/** Clave sincronizada del estado de gamificación de un perfil. */
+const GAMIFICATION = "gamification";
 
 type UserWithProfiles = {
   id: string;
@@ -65,6 +67,8 @@ type UserWithProfiles = {
     auraColor: string;
     isKid: boolean;
     pin: string | null;
+    createdAt: Date;
+    xp: number;
   }[];
 };
 
@@ -89,6 +93,7 @@ function publicProfile(profile: UserWithProfiles["profiles"][number]): AccountPr
     palette: isPaletteId(profile.auraColor) ? profile.auraColor : "teal",
     kids: profile.isKid,
     locked: profile.pin !== null,
+    xp: profile.xp,
   };
 }
 
@@ -392,16 +397,21 @@ export function createAccountService(deps: ServiceDeps) {
       );
     },
 
-    /** Guarda las claves más nuevas que las de la base (gana la última escritura). */
+    /**
+     * Guarda las claves más nuevas que las de la base (gana la última escritura). La
+     * gamificación se valida con el motor (XP plausible para la edad del perfil, nivel
+     * recalculado) y se queda la copia con más progreso.
+     */
     async pushState(context: SessionContext, scope: string, input: unknown): Promise<void> {
-      if (scope !== "account") ownProfile(context.user, scope);
+      const profile = scope === "account" ? null : ownProfile(context.user, scope);
       const entries = (input as { entries?: unknown } | null)?.entries;
       if (!entries || typeof entries !== "object" || Array.isArray(entries)) {
         throw new AccountError("invalid-input");
       }
       const list = Object.entries(entries as Record<string, unknown>);
       if (list.length > MAX_SYNC_KEYS) throw new AccountError("invalid-input");
-      const latest = now() + 60_000;
+      const at = now();
+      const latest = at + 60_000;
       const valid = list.map(([key, entry]) => {
         const { value, updatedAt } = (entry ?? {}) as { value?: unknown; updatedAt?: unknown };
         if (!syncKeySchema.safeParse(key).success || typeof updatedAt !== "number") {
@@ -411,15 +421,30 @@ export function createAccountService(deps: ServiceDeps) {
         if (JSON.stringify(value).length > SYNC_VALUE_MAX) {
           throw new AccountError("invalid-input", "Un dato es demasiado grande para guardarlo.");
         }
+        let stored = value as object;
+        if (key === GAMIFICATION) {
+          if (!profile) throw new AccountError("invalid-input");
+          const maxXp = plausibleXp(profile.createdAt.getTime(), at);
+          const parsed = parseState(value, at, { maxXp });
+          if (!parsed) throw new AccountError("invalid-input");
+          stored = parsed;
+        }
         // Un reloj adelantado no puede ganarle para siempre a los demás dispositivos.
-        return { key, value: value as object, updatedAt: new Date(Math.min(updatedAt, latest)) };
+        return { key, value: stored, updatedAt: new Date(Math.min(updatedAt, latest)) };
       });
       const existing = await db.syncedState.findMany({
         where: { userId: context.user.id, scope, key: { in: valid.map((item) => item.key) } },
-        select: { key: true, updatedAt: true },
+        select: { key: true, updatedAt: true, value: true },
       });
-      const stored = new Map(existing.map((row) => [row.key, row.updatedAt.getTime()]));
-      const newer = valid.filter((item) => item.updatedAt.getTime() > (stored.get(item.key) ?? -1));
+      const stored = new Map(existing.map((row) => [row.key, row]));
+      const newer = valid.filter((item) => {
+        const current = stored.get(item.key);
+        if (!current) return true;
+        if (item.key === GAMIFICATION) {
+          return pickRicher(item.value, current.value, at) === "mine";
+        }
+        return item.updatedAt.getTime() > current.updatedAt.getTime();
+      });
       await db.$transaction(
         newer.map((item) =>
           db.syncedState.upsert({
@@ -429,13 +454,13 @@ export function createAccountService(deps: ServiceDeps) {
           }),
         ),
       );
-      // El XP de Aura Flow también queda en el perfil (lo leen el Aura Hub y los rankings).
-      const xp = newer.find((item) => item.key === "aura-xp")?.value as { total?: unknown } | null;
-      if (scope !== "account" && xp && typeof xp.total === "number" && xp.total >= 0) {
-        const total = Math.floor(xp.total);
+      // El nivel y el XP también quedan en el perfil (los leen los rankings).
+      const progress = newer.find((item) => item.key === GAMIFICATION)?.value as
+        { xp: number; level: number } | undefined;
+      if (profile && progress) {
         await db.profile.update({
-          where: { id: scope },
-          data: { xp: total, level: levelFor(total).level },
+          where: { id: profile.id },
+          data: { xp: progress.xp, level: progress.level },
         });
       }
     },

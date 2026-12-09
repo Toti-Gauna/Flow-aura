@@ -109,7 +109,7 @@
   },
   "packageManager": "pnpm@10.28.0",
   "license": "UNLICENSED",
-  "description": "Flow Aura: plataforma de streaming premium para mobile, desktop y TV.",
+  "description": "Aura: plataforma de streaming premium para mobile, desktop y TV.",
   "engines": {
     "node": ">=20.9.0",
     "pnpm": ">=10"

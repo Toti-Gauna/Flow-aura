@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Flow Aura — design tokens.
+ * Aura — design tokens.
  * Fuente de verdad: este archivo (@theme). Los espejos en TypeScript
  * (lib/design/tokens.ts, lib/motion/tokens.ts) se validan contra este CSS
  * en tests/unit/tokens-sync.test.ts.
@@ -548,7 +548,7 @@ html[data-device="tv"] {
 }
 
 /* Intro de marca: el script de arranque decide antes del primer pintado si corre. */
-html:not([data-intro="play"]) .flow-intro {
+html:not([data-intro="play"]) .aura-intro {
   display: none;
 }
 

@@ -1,11 +1,13 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 
 import { FIST_HOLD_MS, type CalibrationStep, type Pose } from "@/lib/gestures";
 import { cn } from "@/lib/utils/cn";
+
+import { TiltDemo } from "./hand-side";
 
 /**
  * Manos dibujadas en SVG para el tutorial, la guía y el panel de los gestos. Cada mano es un
@@ -302,14 +304,12 @@ export { Ring as HoldRing };
  * tamaño de la flecha del recorrido.
  */
 
-type Direction4 = "right" | "left" | "up" | "down";
+type Side = "right" | "left";
 
 /** Recorrido de punta a punta (4 claves, como `TIMES`): aparece, cruza y se desvanece. */
-const PATH: Record<Direction4, { left?: string[]; top?: string[] }> = {
+const PATH: Record<Side, { left: string[] }> = {
   right: { left: ["18%", "18%", "82%", "82%"] },
   left: { left: ["82%", "82%", "18%", "18%"] },
-  up: { top: ["74%", "74%", "26%", "26%"] },
-  down: { top: ["26%", "26%", "74%", "74%"] },
 };
 const TIMES = [0, 0.16, 0.8, 1];
 const SWIPE_SECONDS = 1.9;
@@ -320,32 +320,27 @@ const ECHOES = [
   { lag: 0, opacity: 1 },
 ] as const;
 
-const ARROW = { right: ChevronRight, left: ChevronLeft, up: ChevronUp, down: ChevronDown };
-const ARROW_AT: Record<Direction4, CSSProperties> = {
+const ARROW = { right: ChevronRight, left: ChevronLeft };
+const ARROW_AT: Record<Side, CSSProperties> = {
   right: { left: "92%", top: "50%" },
   left: { left: "8%", top: "50%" },
-  up: { left: "50%", top: "10%" },
-  down: { left: "50%", top: "90%" },
 };
 
 const DOTS = "radial-gradient(circle, rgb(0 221 179 / 0.55) 0 2px, transparent 2.6px)";
 
 /** Línea punteada de punta a punta, que avanza en la dirección del gesto, y su flecha. */
-function Trail({ direction, reduce }: { direction: Direction4; reduce: boolean }) {
-  const horizontal = direction === "left" || direction === "right";
-  const forward = direction === "right" || direction === "down";
+function Trail({ direction, reduce }: { direction: Side; reduce: boolean }) {
+  const forward = direction === "right";
   const Arrow = ARROW[direction];
-  const line: CSSProperties = horizontal
-    ? { left: "8%", right: "8%", top: "50%", height: 6, marginTop: -3, backgroundSize: "16px 6px" }
-    : {
-        top: "10%",
-        bottom: "10%",
-        left: "50%",
-        width: 6,
-        marginLeft: -3,
-        backgroundSize: "6px 16px",
-      };
-  const step = horizontal ? ["0px 0px", "16px 0px"] : ["0px 0px", "0px 16px"];
+  const line: CSSProperties = {
+    left: "8%",
+    right: "8%",
+    top: "50%",
+    height: 6,
+    marginTop: -3,
+    backgroundSize: "16px 6px",
+  };
+  const step = ["0px 0px", "16px 0px"];
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <motion.div
@@ -389,7 +384,7 @@ function Traverse({
   two,
   reduce,
 }: {
-  direction: Direction4;
+  direction: Side;
   shape: HandShape;
   two?: boolean;
   reduce: boolean;
@@ -453,7 +448,8 @@ function RingAround({ progress, reduce }: { progress: number | undefined; reduce
 const loop = (reduce: boolean, duration: number) =>
   reduce ? { duration: 0 } : { repeat: Infinity, duration, ease: "easeInOut" as const };
 
-export type DemoKind = CalibrationStep;
+/** Cada paso del tutorial, más `tilt` (bajar y subir, alternados: la guía del final). */
+export type DemoKind = CalibrationStep | "tilt";
 
 export interface GestureDemoProps {
   kind: DemoKind;
@@ -487,9 +483,12 @@ export function GestureDemo({ kind, reduce, progress }: GestureDemoProps) {
     case "right":
     case "left":
       return <Traverse direction={kind} shape="open" reduce={reduce} />;
-    case "up":
-    case "down":
-      return <Traverse direction={kind} shape="point" reduce={reduce} />;
+    case "tilt-down":
+      return <TiltDemo kind="down" reduce={reduce} />;
+    case "tilt-up":
+      return <TiltDemo kind="up" reduce={reduce} />;
+    case "tilt":
+      return <TiltDemo kind="both" reduce={reduce} />;
     case "sections":
       return <Traverse direction="right" shape="open" two reduce={reduce} />;
     case "pinch": {

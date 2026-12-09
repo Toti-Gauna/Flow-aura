@@ -1,6 +1,6 @@
 import type { GenreId } from "../mock/genres";
 
-/** Géneros de TMDB (película y TV) → taxonomía propia de Flow Aura. */
+/** Géneros de TMDB (película y TV) → taxonomía propia de Aura. */
 const FROM_TMDB: Record<number, readonly GenreId[]> = {
   28: ["accion"],
   12: ["aventura"],

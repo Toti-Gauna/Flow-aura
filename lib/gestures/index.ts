@@ -4,7 +4,9 @@
  * cámara y el modelo, en components/gestures. Detalle en docs/GESTURES.md.
  */
 export * from "./calibration";
+export * from "./pointer";
 export * from "./pose";
 export * from "./spatial";
 export * from "./store";
+export * from "./tilt";
 export * from "./tracker";

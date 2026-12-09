@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton } from "@/components/tv";
 import { Chip, EmptyState } from "@/components/ui";
 import { useDeviceTier } from "@/lib/device";
+import { noteSearchResults } from "@/lib/gamification/signals";
 import { clearLibrary, rememberSearch, useLibraryList } from "@/lib/library/store";
 import { createSearchEngine } from "@/lib/search/engine";
 import { filtersFromParams, searchParamsFor } from "@/lib/search/params";
@@ -85,6 +86,11 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
     query.trim() || filters.genre || filters.type || filters.decade || filters.audio,
   );
 
+  // Lo que mostró la búsqueda: empezar uno de esos títulos cumple la misión "Detective".
+  useEffect(() => {
+    if (searching) noteSearchResults(results.slice(0, 24).map((hit) => hit.doc.slug));
+  }, [searching, results]);
+
   const remember = () => {
     if (text.trim()) rememberSearch(text);
   };
@@ -92,6 +98,7 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
   const pick = (suggestion: Suggestion) => {
     rememberSearch(suggestion.label);
     if (suggestion.kind === "title" && suggestion.slug) {
+      noteSearchResults([suggestion.slug]);
       router.push(`/title/${suggestion.slug}`);
     } else if (suggestion.kind === "genre" && suggestion.slug) {
       setText("");

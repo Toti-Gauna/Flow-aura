@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { hashString } from "@/lib/content/mock/random";
+import { track } from "@/lib/gamification/store";
 import { notifyStoredWrite, scopedKey, subscribeScope, touchesScoped } from "@/lib/profiles/scope";
 
 export const REACTIONS = ["dislike", "like", "love"] as const;
@@ -64,6 +65,8 @@ export function react(slug: string, reaction: Reaction): Reaction | null {
   }
   notifyStoredWrite(REACTIONS_KEY);
   listeners.forEach((listener) => listener());
+  // Calificar suma una vez por título (el motor deduplica por el id).
+  if (next) track({ type: "rate", id: `calificar:${slug}`, slug });
   return next;
 }
 

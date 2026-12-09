@@ -12,7 +12,7 @@ const focused = (page: Page) => page.locator('[data-focused="true"]');
 test("la TV muestra un código y entra cuando el celular lo aprueba", async ({ page, context }) => {
   await page.goto("/ingresar");
   await expect(page.locator("html")).toHaveAttribute("data-device", "tv");
-  await expect(page.getByRole("heading", { level: 1, name: "Ingresá a Flow Aura" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ingresá a Aura" })).toBeVisible();
   const code = page.locator("p[aria-live=polite]").filter({ hasText: /^[A-Z]{4}-[A-Z]{4}$/ });
   await expect(code).toBeVisible();
   await expect(page.getByRole("img", { name: /^QR para activar con el código/ })).toBeVisible();

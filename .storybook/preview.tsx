@@ -81,7 +81,7 @@ export default definePreview({
     },
     backgrounds: {
       options: {
-        bg: { name: "Flow Aura · bg", value: "#07070b" },
+        bg: { name: "Aura · bg", value: "#07070b" },
         surface1: { name: "Surface 1", value: "#0e0e16" },
         surface2: { name: "Surface 2", value: "#151522" },
       },

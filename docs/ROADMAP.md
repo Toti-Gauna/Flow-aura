@@ -11,7 +11,7 @@
 | 7   | Player custom + TV en vivo + EPG                            | Completa  |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Completa  |
 | 9   | Auth + perfiles + activación por código en TV               | Completa  |
-| 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Pendiente |
+| 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Completa  |
 | 11  | PWA/offline, i18n, accesibilidad, performance               | Pendiente |
 | 12  | QA final, documentación y empaquetado TV                    | Pendiente |
 
@@ -93,6 +93,34 @@ servidor (Pages), las cuentas viven en el navegador. Detalle en [ACCOUNTS.md](AC
 - Lista de sesiones abiertas (navegadores, no solo TVs) para cerrarlas desde "Mi cuenta".
 - Sincronización en vivo entre dispositivos abiertos al mismo tiempo (hoy se baja al elegir el
   perfil y al volver a la pestaña).
+
+### Fase 10: para más adelante
+
+Hecho: motor de gamificación puro e idempotente (XP, 50 niveles en 6 rangos, racha con
+congeladores, misiones diarias, semanales y de temporada, 60 logros, pase de 50 niveles y
+cartas), Aura Hub en `/aura`, avisos de progreso, "Tu año en Aura" con imagen para compartir,
+Watch Party con relay en el servicio realtime (y entre pestañas sin servicio) y, en gestos,
+inclinar la mano para bajar y subir, modo puntero, bienvenida con la cámara, vista "Cámara +
+mano" y el sandbox `/gestos`. La app pasó a llamarse Aura. Detalle en
+[GAMIFICATION.md](GAMIFICATION.md), [WATCH_PARTY.md](WATCH_PARTY.md) y [GESTURES.md](GESTURES.md).
+
+- Eventos validados por el servidor: hoy el navegador registra los eventos y el servidor
+  valida el estado, se queda con la copia más rica y recorta el XP a lo plausible. Lo ideal
+  es que el player y el servicio realtime informen los eventos y el servidor los aplique con
+  el mismo motor.
+- Aura+ de verdad: hoy el carril premium del pase se habilita al llegar al nivel 10, sin pagos.
+- Equipar lo que se gana en el pase (avatares, marcos, tintas y fondos) en el perfil: hoy
+  quedan desbloqueados en `unlocks`, pero no se aplican.
+- Rankings entre amigos o globales (hoy es el ranking de la casa, con los perfiles del
+  dispositivo o de la cuenta).
+- Watch Party: chat de texto o voz, pasar el control a otro integrante, invitar a contactos,
+  sincronizar audio y subtítulos, y un relay para varias instancias (Redis) en vez de salas
+  en memoria. Sin servicio (Pages), solo funciona entre pestañas del mismo navegador.
+- Wrapped: exportar un video corto y la tarjeta con pósters (hace falta un proxy de imágenes
+  del mismo origen para no ensuciar el canvas) y comparar con el año anterior.
+- Recordatorios de racha con notificaciones push (va con la PWA de la fase 11).
+- Gestos: clic por permanencia en el modo puntero (sin pinza), más juguetes en el sandbox y
+  modo para dos personas.
 
 ### Pulido premium (entre la 6 y la 7)
 

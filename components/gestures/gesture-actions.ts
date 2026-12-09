@@ -14,7 +14,7 @@ const FOCUSABLE = [
 const MARK = "data-gesture-focus";
 
 function visible(node: HTMLElement): boolean {
-  if (node.closest("[aria-hidden='true'],[inert],[data-gesture-ui],.flow-intro")) return false;
+  if (node.closest("[aria-hidden='true'],[inert],[data-gesture-ui],.aura-intro")) return false;
   const rect = node.getBoundingClientRect();
   if (rect.width < 4 || rect.height < 4) return false;
   const style = getComputedStyle(node);
@@ -104,4 +104,62 @@ export function goBack(back: () => void): void {
     return;
   }
   back();
+}
+
+/* ── Modo puntero ───────────────────────────────────────────────────────────────────────
+ * El puntero apunta a un punto de la pantalla (px). Acá sí cuenta el panel de los gestos:
+ * con el puntero también se tocan sus botones.
+ */
+
+function usable(node: HTMLElement): boolean {
+  if (node.closest("[aria-hidden='true'],[inert],.aura-intro")) return false;
+  const modal = document.querySelector("[aria-modal='true']");
+  return !modal || modal.contains(node);
+}
+
+/** Lo que se puede usar debajo de un punto de la pantalla. */
+export function targetAt(x: number, y: number): HTMLElement | null {
+  const hit = document.elementFromPoint(x, y);
+  const node = hit instanceof Element ? hit.closest<HTMLElement>(FOCUSABLE) : null;
+  return node && usable(node) ? node : null;
+}
+
+/** Marca lo que está debajo del puntero (sin mover la página). Devuelve el elemento. */
+export function hoverAt(x: number, y: number): HTMLElement | null {
+  const node = targetAt(x, y);
+  const marked = document.querySelector<HTMLElement>(`[${MARK}]`);
+  if (marked === node) return node;
+  marked?.removeAttribute(MARK);
+  node?.setAttribute(MARK, "");
+  return node;
+}
+
+/** Clic con el puntero: los campos de texto además toman el foco (para escribir). */
+export function clickAt(x: number, y: number): boolean {
+  const node = targetAt(x, y);
+  if (!node) return false;
+  if (node.matches("input,textarea,select")) node.focus({ preventScroll: true });
+  node.click();
+  return true;
+}
+
+function scrollable(node: Element): boolean {
+  const { overflowY } = getComputedStyle(node);
+  return (overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight;
+}
+
+/**
+ * Desplaza lo que está debajo del puntero (`dy` en px, positivo hacia abajo): el primer
+ * contenedor con su propio desplazamiento o, si no hay, la página.
+ */
+export function scrollAt(x: number, y: number, dy: number): void {
+  let node: Element | null = document.elementFromPoint(x, y);
+  while (node && node !== document.body && node !== document.documentElement) {
+    if (scrollable(node)) {
+      node.scrollBy({ top: dy, behavior: "auto" });
+      return;
+    }
+    node = node.parentElement;
+  }
+  window.scrollBy({ top: dy, behavior: "auto" });
 }

@@ -6,7 +6,7 @@
 
 ## 0. ROL Y OBJETIVO
 
-Sos un equipo senior: Staff Fullstack Engineer (realtime), Game Designer, Creative Technologist (Canvas/WebGL), Motion Designer y especialista en UX de TV. Vas a construir **Aura Flow**, un juego de dibujo y adivinanza **cooperativo** para jugar en el living: **la TV es la pizarra** y **los celulares son los controles**. Es un módulo de la plataforma **Flow Aura** (mismo repo, mismo design system, mismo motor de gamificación), pero debe poder jugarse solo con una URL.
+Sos un equipo senior: Staff Fullstack Engineer (realtime), Game Designer, Creative Technologist (Canvas/WebGL), Motion Designer y especialista en UX de TV. Vas a construir **Aura Flow**, un juego de dibujo y adivinanza **cooperativo** para jugar en el living: **la TV es la pizarra** y **los celulares son los controles**. Es un módulo de la plataforma **Aura** (mismo repo, mismo design system, mismo motor de gamificación), pero debe poder jugarse solo con una URL.
 
 **Reglas de originalidad.** El género (dibujar y adivinar) es libre; lo concreto no. No uses el nombre "Pinturillo" ni el de otros juegos del estilo (Pictionary, Gartic, Skribbl, etc.), ni sus logos, mascotas, sonidos, pantallas exactas ni **listas de palabras**. Toda la lista de palabras, la identidad visual y los textos son originales.
 
@@ -65,7 +65,7 @@ Sos un equipo senior: Staff Fullstack Engineer (realtime), Game Designer, Creati
 
 ### Celular (control)
 
-- Ruta `/j/[code]` (corta para el QR). Entra sin login: nombre + color de aura. Si hay sesión de Flow Aura iniciada, usa su perfil y gana XP.
+- Ruta `/j/[code]` (corta para el QR). Entra sin login: nombre + color de aura. Si hay sesión de Aura iniciada, usa su perfil y gana XP.
 - Vista según el rol de la ronda:
   - **Dibujante:** pad de dibujo a pantalla completa (se sugiere horizontal) con proporción 16:9 y una guía tenue de la pizarra de la TV; paleta de 8 colores del aura + borrador, 3 grosores, deshacer, limpiar, ver la palabra todo el tiempo.
   - **Adivinante:** campo de texto grande y teclado abierto, feed de intentos del equipo, ficha de pista, vista previa en miniatura del dibujo.
@@ -190,7 +190,7 @@ Si el jugador tiene sesión, la partida alimenta el motor de eventos existente:
 
 Contenido nuevo para el Aura Hub: logros (por ejemplo "Pincel de oro": 10 rondas resueltas en menos de 20 s), misiones ("Jugá 3 partidas de Aura Flow esta semana"), cosméticos desbloqueables (colores de tinta, estelas, marcos de avatar, packs de palabras temáticos). Sin ventajas pagas dentro de la partida.
 
-En Flow Aura, el juego se lanza desde el Hub y desde un rail "Jugá en familia" del Home. En TV se abre como una pantalla propia (no un overlay) y vuelve al punto de partida con "Atrás".
+En Aura, el juego se lanza desde el Hub y desde un rail "Jugá en familia" del Home. En TV se abre como una pantalla propia (no un overlay) y vuelve al punto de partida con "Atrás".
 
 ---
 

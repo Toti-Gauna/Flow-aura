@@ -15,7 +15,7 @@ import { CatalogCredits } from "@/components/navigation/catalog-credits";
 import { getContentProvider } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: { absolute: "Flow Aura · Tu streaming, con aura propia" },
+  title: { absolute: "Aura · Tu streaming, con aura propia" },
 };
 
 const FEATURES: readonly { icon: LucideIcon; title: string; text: string }[] = [

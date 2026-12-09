@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test.describe("home temporal", () => {
   test("muestra el título de la marca", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/Flow Aura/);
-    await expect(page.getByRole("heading", { level: 1, name: "Flow Aura" })).toBeVisible();
+    await expect(page).toHaveTitle(/Aura/);
+    await expect(page.getByRole("heading", { level: 1, name: "Aura" })).toBeVisible();
   });
 
   test("declara idioma es-AR y color de tema", async ({ page }) => {

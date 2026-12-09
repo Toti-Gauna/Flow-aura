@@ -2,15 +2,25 @@
 
 import { ArrowLeft, LoaderCircle } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
+import { useWatchTracking } from "@/components/gamification/use-watch-tracking";
+import { PartyOverlay } from "@/components/party/party-overlay";
+import { useWatchParty } from "@/components/party/use-watch-party";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
 import { auraGlow } from "@/lib/aura";
 import type { TitleSummary } from "@/lib/content/types";
 import { episodeLabel } from "@/lib/library/types";
-import { findEpisode, nextEpisode, PROGRESS_PARAM, type EpisodeRef } from "@/lib/player/playback";
+import { partyFromSearch, withParty } from "@/lib/party/links";
+import {
+  findEpisode,
+  nextEpisode,
+  PROGRESS_PARAM,
+  watchHref,
+  type EpisodeRef,
+} from "@/lib/player/playback";
 import {
   getProgress,
   isFinished,
@@ -39,6 +49,9 @@ export interface WatchScreenProps {
 export function WatchScreen(props: WatchScreenProps) {
   const hydrated = useHydrated();
   const router = useRouter();
+  // De la navegación (no de `window.location`, que en una navegación del cliente todavía
+  // tiene la URL anterior mientras se dibuja la página nueva).
+  const search = useSearchParams().toString();
   const { slug } = props.title;
   const exit = useCallback(() => {
     if (window.history.length > 1) router.back();
@@ -46,7 +59,7 @@ export function WatchScreen(props: WatchScreenProps) {
   }, [router, slug]);
 
   if (!hydrated) return <WatchSplash title={props.title} />;
-  return <WatchSession {...props} onExit={exit} />;
+  return <WatchSession key={slug} {...props} search={search} onExit={exit} />;
 }
 
 /** Fondo del título con un indicador de carga (antes de hidratar o mientras carga la ruta). */
@@ -79,6 +92,8 @@ export function WatchSplash({
 }
 
 interface Session {
+  /** Watch Party de la URL (`?party=<código>`, `&anfitrion=1` para quien la abrió). */
+  party: { code: string; host: boolean } | null;
   episode: EpisodeRef | null;
   /** Segundo guardado en el dispositivo. */
   start: number;
@@ -92,8 +107,8 @@ const sameEpisode = (record: WatchRecord, episode: EpisodeRef | null) =>
     : record.episode === null;
 
 /** Qué ver y desde dónde: el episodio de la URL, o el último que se vio (o el siguiente). */
-function initialSession(slug: string, episodes: readonly EpisodeRef[]): Session {
-  const query = new URLSearchParams(window.location.search);
+function initialSession(slug: string, episodes: readonly EpisodeRef[], search: string): Session {
+  const query = new URLSearchParams(search);
   const season = Number(query.get("t")) || null;
   const number = Number(query.get("e")) || null;
   const saved = getProgress(slug);
@@ -113,6 +128,7 @@ function initialSession(slug: string, episodes: readonly EpisodeRef[]): Session 
   const known = saved !== null && sameEpisode(saved, episode);
   const percent = Number(query.get(PROGRESS_PARAM));
   return {
+    party: partyFromSearch(search),
     episode,
     start: known ? resumePosition(saved) : 0,
     fraction: !known && percent > 0 && percent < 100 ? percent / 100 : 0,
@@ -124,15 +140,33 @@ function WatchSession({
   streamUrl,
   episodes,
   comingSoon,
+  search,
   onExit,
-}: WatchScreenProps & { onExit: () => void }) {
-  const [session, setSession] = useState(() => initialSession(title.slug, episodes));
-  const { episode } = session;
+}: WatchScreenProps & { search: string; onExit: () => void }) {
+  const router = useRouter();
+  const [session, setSession] = useState(() => initialSession(title.slug, episodes, search));
+  const { episode, party } = session;
   const src = episodes.length > 0 ? (episode?.streamUrl ?? null) : streamUrl;
   const following = episode ? nextEpisode(episodes, episode) : null;
 
+  const part = episode ? `${episode.season}x${episode.number}` : "";
+  const watch = useWatchTracking({
+    slug: title.slug,
+    name: title.name,
+    genres: title.genres,
+    resumed: session.start > 0,
+    part,
+    kind: episode ? "episode" : "movie",
+    seasonFinale:
+      episode !== null &&
+      !episodes.some((other) => other.season === episode.season && other.number > episode.number),
+  });
+  const { progressed } = watch;
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+
   const onProgress = useCallback(
     (position: number, duration: number) => {
+      progressed(position, duration);
       saveProgress({
         slug: title.slug,
         title,
@@ -144,8 +178,15 @@ function WatchSession({
         updatedAt: Date.now(),
       });
     },
-    [title, episode],
+    [title, episode, progressed],
   );
+
+  /** Cambia de episodio sin navegar: el player sigue montado (y en pantalla completa). */
+  const playEpisode = (target: EpisodeRef) => {
+    setSession({ party, episode: target, start: 0, fraction: 0 });
+    const query = `?t=${target.season}&e=${target.number}`;
+    window.history.replaceState(null, "", party ? withParty(query, party.code, party.host) : query);
+  };
 
   const next: NextUp | null =
     following && following.streamUrl
@@ -153,11 +194,7 @@ function WatchSession({
           label: episodeLabel(following),
           name: following.name,
           still: following.still ?? title.images.backdrop,
-          onPlay: () => {
-            setSession({ episode: following, start: 0, fraction: 0 });
-            // Sin navegar: el player sigue montado (y en pantalla completa).
-            window.history.replaceState(null, "", `?t=${following.season}&e=${following.number}`);
-          },
+          onPlay: () => playEpisode(following),
         }
       : null;
 
@@ -187,6 +224,29 @@ function WatchSession({
 
   return (
     <VideoPlayer
+      onVideoElement={setVideo}
+      overlay={
+        party
+          ? ({ controlsVisible }) => (
+              <WatchPartyLayer
+                party={party}
+                title={title}
+                part={part}
+                video={video}
+                controlsVisible={controlsVisible}
+                onPart={(target) => {
+                  const found = parsePart(episodes, target);
+                  if (found) playEpisode(found);
+                }}
+                onTitle={(slug, target) => {
+                  const [season = 1, number = 1] = target.split("x").map(Number);
+                  const at = target ? { season, number } : null;
+                  router.push(withParty(watchHref(slug, at), party.code, false));
+                }}
+              />
+            )
+          : undefined
+      }
       src={src}
       title={title.name}
       subtitle={episode ? `${episodeLabel(episode)} · ${episode.name}` : null}
@@ -197,6 +257,55 @@ function WatchSession({
       next={next}
       onExit={onExit}
       onProgress={onProgress}
+      onWatchTick={watch.tick}
+    />
+  );
+}
+
+/** El episodio de una parte de la Watch Party (`"2x5"`). */
+function parsePart(episodes: readonly EpisodeRef[], part: string): EpisodeRef | null {
+  const [season, number] = part.split("x").map(Number);
+  return season && number ? findEpisode(episodes, season, number) : null;
+}
+
+/** La Watch Party del player: conexión, sincronía y su capa. */
+function WatchPartyLayer({
+  party,
+  title,
+  part,
+  video,
+  controlsVisible,
+  onPart,
+  onTitle,
+}: {
+  party: { code: string; host: boolean };
+  title: TitleSummary;
+  part: string;
+  video: HTMLVideoElement | null;
+  controlsVisible: boolean;
+  onPart: (part: string) => void;
+  onTitle: (slug: string, part: string) => void;
+}) {
+  const { phase, members, reactions, react, hostMember } = useWatchParty({
+    code: party.code,
+    host: party.host,
+    slug: title.slug,
+    name: title.name,
+    part,
+    video,
+    onPart,
+    onTitle,
+  });
+  return (
+    <PartyOverlay
+      code={party.code}
+      host={party.host}
+      phase={phase}
+      members={members}
+      reactions={reactions}
+      hostMember={hostMember}
+      controlsVisible={controlsVisible}
+      onReact={react}
     />
   );
 }

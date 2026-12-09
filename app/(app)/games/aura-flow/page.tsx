@@ -52,7 +52,7 @@ export default function AuraFlowPage() {
             Galería de dibujos
           </Link>
           <Link href="/home" className={buttonVariants({ variant: "ghost" })}>
-            Volver a Flow Aura
+            Volver a Aura
           </Link>
         </div>
       </main>

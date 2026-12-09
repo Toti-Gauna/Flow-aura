@@ -339,7 +339,7 @@ Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta e
 - **Packs en JSON, generados desde listas legibles.** Las listas se escriben con un formato compacto (categoría, dificultad, sinónimos, marca de sensible) y se convierten a JSON validado; el JSON es la fuente que usa el juego y la que revisa `pnpm words:check`.
 - **El "mejor dibujo" es del equipo:** lo vota el equipo y no da puntos individuales, para no romper el espíritu cooperativo. Las estadísticas de resultados tampoco rankean personas.
 - **Los dibujos no se persisten en el servidor:** viven en memoria de la sala hasta la revancha. Guardarlos es una decisión explícita y local de la TV.
-- **Las reglas de meta son puras y del servidor,** listas para conectarse al motor de gamificación de Flow Aura. Desde la fase 9, el celular acredita el XP de la partida al perfil de la cuenta elegido (con el tope diario); a los invitados se les muestra como vista previa.
+- **Las reglas de meta son puras y del servidor,** listas para conectarse al motor de gamificación de Aura. Desde la fase 9, el celular acredita el XP de la partida al perfil de la cuenta elegido (con el tope diario); a los invitados se les muestra como vista previa.
 
 ## Decisiones de la G5
 

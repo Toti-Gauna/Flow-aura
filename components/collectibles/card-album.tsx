@@ -18,7 +18,14 @@ const cardKey = (card: CollectibleCard) => `album:${card.id}`;
  * Álbum de temporada: grilla de cartas en 3D (se inclinan con el puntero; con el control,
  * la enfocada se balancea). Al abrir una se ve grande y se puede dar vuelta.
  */
-export function CardAlbum({ cards }: { cards: CollectibleCard[] }) {
+export function CardAlbum({
+  cards,
+  initialFocus = true,
+}: {
+  cards: CollectibleCard[];
+  /** TV: la primera carta recibe el foco al llegar (no si el álbum va más abajo). */
+  initialFocus?: boolean;
+}) {
   const [selected, setSelected] = useState<CollectibleCard | null>(null);
   const tv = useDeviceTier() === "tv";
   const { collected, total } = albumProgress(cards);
@@ -59,7 +66,7 @@ export function CardAlbum({ cards }: { cards: CollectibleCard[] }) {
           <li key={card.id} data-focus-row>
             <FocusableButton
               focusKey={cardKey(card)}
-              initialFocus={index === 0}
+              initialFocus={initialFocus && index === 0}
               aria-label={cardLabel(card)}
               onClick={() => setSelected(card)}
               className="group/card block w-full rounded-lg outline-offset-4"
@@ -73,7 +80,7 @@ export function CardAlbum({ cards }: { cards: CollectibleCard[] }) {
         ))}
       </ul>
       <p className="text-caption text-text-secondary">
-        Las cartas que faltan se van a ganar con misiones y logros de tu Aura.
+        Las cartas que faltan se ganan con misiones, logros, niveles y el pase de temporada.
       </p>
       <Dialog open={selected !== null} onOpenChange={close}>
         {selected && <CardViewer card={selected} tv={tv} />}
@@ -132,7 +139,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
               </p>
             </div>
             <p className="text-caption tracking-[0.16em] whitespace-nowrap text-white/50 uppercase">
-              Flow Aura · Temporada 1
+              Aura · Temporada 1
             </p>
           </div>
         </div>

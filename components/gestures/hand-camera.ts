@@ -21,17 +21,28 @@ export function wasmSources(): string[] {
   ];
 }
 
+/** Ancho/alto de la imagen de la cámara (4:3 hasta que llegue el primer cuadro). */
+export const aspectOf = (video: HTMLVideoElement) =>
+  video.videoWidth > 0 && video.videoHeight > 0 ? video.videoWidth / video.videoHeight : 4 / 3;
+
 /** Tiempo máximo para que arranque un delegado ya con el modelo bajado (ms). */
 const INIT_TIMEOUT_MS = 15_000;
 
 export interface HandFrame {
+  /** Los 21 puntos de cada mano, en la imagen (0–1, sin espejar). */
   hands: HandLandmarks[];
+  /** Los mismos puntos en 3D (metros, con profundidad), en el mismo orden. */
+  world: HandLandmarks[];
   /** ms (performance.now) */
   t: number;
+  /** Ancho/alto de la imagen de la cámara. */
+  aspect: number;
 }
 
 export interface HandCamera {
   video: HTMLVideoElement;
+  /** La imagen de la cámara: otras vistas (la bienvenida, el sandbox) la muestran también. */
+  stream: MediaStream;
   stop: () => void;
 }
 
@@ -206,7 +217,12 @@ export async function startHandCamera(
       const t = performance.now();
       try {
         const result = current.landmarker.detectForVideo(video, t);
-        onFrame({ hands: result.landmarks, t });
+        onFrame({
+          hands: result.landmarks,
+          world: result.worldLandmarks ?? [],
+          t,
+          aspect: aspectOf(video),
+        });
       } catch (error) {
         fallBackToCpu(error);
       }
@@ -217,6 +233,7 @@ export async function startHandCamera(
 
   return {
     video,
+    stream,
     stop: () => {
       running = false;
       cancelAnimationFrame(frame);

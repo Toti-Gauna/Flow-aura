@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { TitleSummary } from "@/lib/content";
+import { GAMIFICATION_KEY } from "@/lib/gamification/store";
 import {
   PARENTAL_KEY,
   parentalSettings,
@@ -124,7 +125,7 @@ describe("datos por perfil", () => {
     expect(parentalSettings().limit).toBe("kids");
   });
 
-  it("cada escritura avisa (para subirla a la cuenta)", () => {
+  it("cada escritura avisa (para subirla a la cuenta), también la gamificación", () => {
     const writes: string[] = [];
     const off = onStoredWrite((base) => writes.push(base));
     toggleInLibrary("reminders", "estreno");
@@ -132,6 +133,6 @@ describe("datos por perfil", () => {
     saveProgress(record("estreno", 10));
     off();
     toggleInLibrary("myList", "estreno");
-    expect(writes).toEqual([LIBRARY_KEYS.reminders, REACTIONS_KEY, PROGRESS_KEY]);
+    expect(writes).toEqual([LIBRARY_KEYS.reminders, REACTIONS_KEY, GAMIFICATION_KEY, PROGRESS_KEY]);
   });
 });

@@ -3,31 +3,35 @@ import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Geometría del wordmark "flow": trazos redondeados de grosor fijo y la "o" como anillo con
- * play. La comparten el logo y la intro animada, así los dos dibujan lo mismo.
+ * Geometría del wordmark "aura": trazos redondeados de grosor fijo, minúsculas de una sola
+ * altura, y la primera "a" como anillo con play (la marca). La comparten el logo, la intro
+ * animada y sus partículas 3D, así todos dibujan lo mismo.
  */
-export const FLOW_LOGO = {
-  viewBox: "0 0 336 140",
-  width: 336,
+export const AURA_LOGO = {
+  viewBox: "0 0 360 140",
+  width: 360,
   height: 140,
   stroke: 22,
-  /** Trazos de las letras, en orden de escritura. */
+  /** Trazos de las letras, en orden de escritura (el anillo de la primera "a" va aparte). */
   strokes: {
-    fStem: "M28 116 V52 C28 32 40 22 60 22 H66",
-    fBar: "M13 56 H58",
-    l: "M92 22 V116",
-    w: "M228 55 L251 116 L274 62 L297 116 L320 55",
+    a1Stem: "M83 54 V116",
+    u: "M118 54 V84 C118 103 130 116 146 116 C162 116 174 103 174 84",
+    uStem: "M174 54 V116",
+    rStem: "M210 116 V54",
+    rArm: "M210 84 C210 64 222 54 238 54 H244",
+    a2Ring: "M337 85 A31 31 0 1 0 275 85 A31 31 0 1 0 337 85",
+    a2Stem: "M337 54 V116",
   },
-  /** La "o": anillo un poco más fino que las letras, para que respire el play. */
-  ring: { cx: 160, cy: 85, r: 32, stroke: 20 },
-  /** Play dentro de la "o". */
-  play: "M155 75 L155 95 L172 85 Z",
+  /** La primera "a": anillo un poco más fino que las letras, para que respire el play. */
+  ring: { cx: 52, cy: 85, r: 31, stroke: 20 },
+  /** Play dentro del anillo. */
+  play: "M47 75 L47 95 L64 85 Z",
 } as const;
 
-export const FLOW_TEAL = "#00ddb3";
+export const AURA_TEAL = "#00ddb3";
 
-export interface FlowLogoProps {
-  /** `wordmark`: "flow" completo. `mark`: solo el anillo con play (favicon, nav compacta). */
+export interface AuraLogoProps {
+  /** `wordmark`: "aura" completo. `mark`: solo el anillo con play (favicon, nav compacta). */
   variant?: "wordmark" | "mark";
   /** `solid`: un solo color (`currentColor` si se pide). `gradient`: teal con volumen. */
   tone?: "solid" | "gradient";
@@ -36,21 +40,21 @@ export interface FlowLogoProps {
   className?: string;
 }
 
-/** Logo de Flow dibujado en SVG (escala sin pérdida, hereda el color con `tone="solid"`). */
-export function FlowLogo({
+/** Logo de Aura dibujado en SVG (escala sin pérdida, hereda el color con `tone="solid"`). */
+export function AuraLogo({
   variant = "wordmark",
   tone = "gradient",
-  title = "Flow",
+  title = "Aura",
   className,
-}: FlowLogoProps) {
+}: AuraLogoProps) {
   const id = useId().replace(/:/g, "");
   const fill = tone === "gradient" ? `url(#${id}-fill)` : "currentColor";
   const ring = tone === "gradient" ? `url(#${id}-ring)` : "currentColor";
-  const { ring: circle } = FLOW_LOGO;
+  const { ring: circle } = AURA_LOGO;
   const viewBox =
     variant === "mark"
       ? `${circle.cx - circle.r - 12} ${circle.cy - circle.r - 12} ${2 * (circle.r + 12)} ${2 * (circle.r + 12)}`
-      : FLOW_LOGO.viewBox;
+      : AURA_LOGO.viewBox;
   return (
     <svg
       viewBox={viewBox}
@@ -61,7 +65,7 @@ export function FlowLogo({
     >
       {tone === "gradient" && (
         <defs>
-          {/* En coordenadas del dibujo: la barra de la "f" no tiene alto y el gradiente se perdería. */}
+          {/* En coordenadas del dibujo: los trazos rectos no tienen ancho y el gradiente se perdería. */}
           <linearGradient
             id={`${id}-fill`}
             gradientUnits="userSpaceOnUse"
@@ -71,31 +75,30 @@ export function FlowLogo({
             y2="130"
           >
             <stop offset="0%" stopColor="#3ff5cf" />
-            <stop offset="55%" stopColor={FLOW_TEAL} />
+            <stop offset="55%" stopColor={AURA_TEAL} />
             <stop offset="100%" stopColor="#00b894" />
           </linearGradient>
           {/* El anillo gira de claro a oscuro: el volumen del logo original. */}
           <linearGradient
             id={`${id}-ring`}
             gradientUnits="userSpaceOnUse"
-            x1="128"
+            x1="20"
             y1="50"
-            x2="195"
+            x2="87"
             y2="122"
           >
             <stop offset="0%" stopColor="#6dffe6" />
-            <stop offset="45%" stopColor={FLOW_TEAL} />
+            <stop offset="45%" stopColor={AURA_TEAL} />
             <stop offset="100%" stopColor="#00594b" />
           </linearGradient>
         </defs>
       )}
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={FLOW_LOGO.stroke}>
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={AURA_LOGO.stroke}>
         {variant === "wordmark" && (
           <>
-            <path d={FLOW_LOGO.strokes.fStem} stroke={fill} />
-            <path d={FLOW_LOGO.strokes.fBar} stroke={fill} />
-            <path d={FLOW_LOGO.strokes.l} stroke={fill} />
-            <path d={FLOW_LOGO.strokes.w} stroke={fill} />
+            {Object.values(AURA_LOGO.strokes).map((d) => (
+              <path key={d} d={d} stroke={fill} />
+            ))}
           </>
         )}
       </g>
@@ -108,7 +111,7 @@ export function FlowLogo({
         strokeWidth={circle.stroke}
       />
       <path
-        d={FLOW_LOGO.play}
+        d={AURA_LOGO.play}
         fill={variant === "mark" ? ring : fill}
         stroke={variant === "mark" ? ring : fill}
         strokeWidth={5}

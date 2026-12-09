@@ -1,4 +1,4 @@
-// Flow Aura: modelo de datos (sección 10 del prompt maestro).
+// Aura: modelo de datos (sección 10 del prompt maestro).
 // La URL de la base va en prisma.config.ts (DATABASE_URL). El cliente se genera en
 // lib/db/generated (no se versiona) y se conecta con el driver adapter de pg.
 

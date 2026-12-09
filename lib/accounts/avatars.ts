@@ -27,7 +27,7 @@ export const AVATARS = [
 export type AvatarId = (typeof AVATARS)[number]["id"];
 
 export const AURA_PALETTES = [
-  { id: "teal", label: "Flow", colors: ["#00ddb3", "#22d3ee", "#7b5cff"] },
+  { id: "teal", label: "Aurora", colors: ["#00ddb3", "#22d3ee", "#7b5cff"] },
   { id: "violeta", label: "Violeta", colors: ["#a78bfa", "#f472b6", "#60a5fa"] },
   { id: "fuego", label: "Fuego", colors: ["#fb923c", "#f43f5e", "#facc15"] },
   { id: "lima", label: "Lima", colors: ["#a3e635", "#facc15", "#38bdf8"] },

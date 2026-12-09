@@ -1,31 +1,27 @@
 import type { Metadata } from "next";
 
-import { CardAlbum } from "@/components/collectibles/card-album";
-import { ALBUM_SIZE, buildAlbum } from "@/lib/collectibles";
+import { AuraHub } from "@/components/gamification/aura-hub";
+import { ALBUM_SIZE } from "@/lib/collectibles";
 import { getContentProvider } from "@/lib/content";
+import type { DemoTitle } from "@/lib/gamification/demo";
 
-export const metadata: Metadata = { title: "Aura" };
+export const metadata: Metadata = { title: "Tu Aura" };
 
 /**
- * Tu Aura. Por ahora, el álbum de cartas coleccionables de la temporada (fase 8); niveles,
- * misiones y el pase de temporada llegan con la gamificación (fase 10).
+ * Tu Aura (el Aura Hub): nivel, racha, misiones, pase de temporada, logros, álbum de cartas y
+ * ranking de la casa del perfil activo. Los datos viven en el navegador (y en la cuenta): el
+ * servidor solo pasa los títulos del álbum y del historial demo.
  */
 export default async function AuraPage() {
   const { items } = await getContentProvider().getTitles({
     sort: "popularity",
     pageSize: ALBUM_SIZE,
   });
-  const cards = buildAlbum(items);
-  return (
-    <div className="flex flex-col gap-8 px-(--page-inset) pt-6 pb-10 tv:px-0 tv:pt-0 desktop:pt-10">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-display font-semibold">Tu Aura</h1>
-        <p className="max-w-2xl text-lead text-text-secondary">
-          Juntá las cartas de lo más visto de la temporada. Niveles, misiones y el pase de temporada
-          llegan muy pronto.
-        </p>
-      </div>
-      <CardAlbum cards={cards} />
-    </div>
-  );
+  const demoTitles: DemoTitle[] = items.slice(0, 16).map((title) => ({
+    slug: title.slug,
+    name: title.name,
+    type: title.type,
+    genres: title.genres,
+  }));
+  return <AuraHub albumTitles={items} demoTitles={demoTitles} />;
 }

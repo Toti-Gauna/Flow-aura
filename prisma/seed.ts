@@ -1,5 +1,5 @@
 /**
- * Seed de Flow Aura (idempotente: se puede correr las veces que haga falta).
+ * Seed de Aura (idempotente: se puede correr las veces que haga falta).
  *   - 120 títulos con temporadas y episodios (catálogo mock, arte propio)
  *   - 20 canales con 7 días de grilla desde hoy
  *   - 60 logros, 30 misiones, pase de temporada y cartas coleccionables

@@ -10,7 +10,7 @@ import {
   type ShaderMaterial,
 } from "three";
 
-import { FLOW_LOGO } from "@/components/brand/flow-logo";
+import { AURA_LOGO } from "@/components/brand/aura-logo";
 import { particleField } from "@/lib/three/particles";
 
 export interface IntroParticlesProps {
@@ -30,8 +30,8 @@ const logoWidthPx = (viewportPx: number) => Math.min(viewportPx * 0.74, 680);
 
 /** Dibuja el logo en un canvas fuera de pantalla y elige los puntos de llegada. */
 function sampleLogo(): BufferGeometry {
-  const width = FLOW_LOGO.width * RASTER;
-  const height = FLOW_LOGO.height * RASTER;
+  const width = AURA_LOGO.width * RASTER;
+  const height = AURA_LOGO.height * RASTER;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -42,20 +42,20 @@ function sampleLogo(): BufferGeometry {
   context.fillStyle = "#fff";
   context.lineCap = "round";
   context.lineJoin = "round";
-  context.lineWidth = FLOW_LOGO.stroke;
-  for (const d of Object.values(FLOW_LOGO.strokes)) context.stroke(new Path2D(d));
-  const { ring } = FLOW_LOGO;
+  context.lineWidth = AURA_LOGO.stroke;
+  for (const d of Object.values(AURA_LOGO.strokes)) context.stroke(new Path2D(d));
+  const { ring } = AURA_LOGO;
   context.lineWidth = ring.stroke;
   context.beginPath();
   context.arc(ring.cx, ring.cy, ring.r, 0, Math.PI * 2);
   context.stroke();
-  context.fill(new Path2D(FLOW_LOGO.play));
+  context.fill(new Path2D(AURA_LOGO.play));
 
   const image = context.getImageData(0, 0, width, height);
   const field = particleField(
     { data: image.data, width, height, scale: RASTER },
     COUNT,
-    FLOW_LOGO.width * 0.85,
+    AURA_LOGO.width * 0.85,
   );
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(field.targets, 3));
@@ -130,7 +130,7 @@ function Field({ elapsed, onReady }: IntroParticlesProps) {
     if (!material || !field) return;
     const { size, viewport } = state;
     // Unidades del logo a unidades de la escena: el logo 3D tapa exactamente al SVG.
-    const scale = (logoWidthPx(size.width) / FLOW_LOGO.width) * (viewport.width / size.width);
+    const scale = (logoWidthPx(size.width) / AURA_LOGO.width) * (viewport.width / size.width);
     field.scale.setScalar(scale);
     if (offset.current === null) {
       const late = elapsed();

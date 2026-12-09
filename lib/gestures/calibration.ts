@@ -6,6 +6,7 @@ import {
   type Point,
   type Pose,
 } from "./pose";
+import { pitchOf, type TiltDirection } from "./tilt";
 import {
   DEFAULT_THRESHOLDS,
   FIST_HOLD_MS,
@@ -17,21 +18,21 @@ import {
 } from "./tracker";
 
 /**
- * Calibración guiada: la persona prueba cada gesto (mostrar la mano, deslizar en las cuatro
- * direcciones, pinza, puño y dos manos) y se mide su recorrido natural. Los umbrales de
- * deslizamiento quedan en una fracción de ese recorrido: a quien mueve poco la mano le
- * alcanza con poco, y a quien la mueve mucho no le saltan gestos de más.
+ * Calibración guiada: la persona prueba cada gesto (mostrar la mano, deslizar a los
+ * costados, inclinar la mano para bajar y subir, pinza, puño y dos manos) y se mide su
+ * movimiento natural. Los umbrales quedan en una fracción de lo medido: a quien mueve poco
+ * la mano le alcanza con poco, y a quien la mueve mucho no le saltan gestos de más.
  */
 
 export type CalibrationStep =
-  "hand" | "right" | "left" | "up" | "down" | "pinch" | "fist" | "sections";
+  "hand" | "right" | "left" | "tilt-down" | "tilt-up" | "pinch" | "fist" | "sections";
 
 export const CALIBRATION_STEPS: readonly CalibrationStep[] = [
   "hand",
   "right",
   "left",
-  "up",
-  "down",
+  "tilt-down",
+  "tilt-up",
   "pinch",
   "fist",
   "sections",
@@ -39,11 +40,17 @@ export const CALIBRATION_STEPS: readonly CalibrationStep[] = [
 
 /** Qué fracción del recorrido medido alcanza para disparar un deslizamiento. */
 export const CALIBRATION_SHARE = 0.55;
+/** Qué fracción de la inclinación medida alcanza para bajar o subir. */
+export const CALIBRATION_TILT_SHARE = 0.6;
 
-/** Límites de los umbrales calibrados (unidades del lado corto de la imagen). */
+/**
+ * Límites de los umbrales calibrados: deslizamientos en unidades del lado corto de la
+ * imagen, inclinación en grados.
+ */
 export const THRESHOLD_LIMITS: Record<keyof SwipeThresholds, readonly [number, number]> = {
   swipeX: [0.05, 0.16],
   swipeY: [0.035, 0.11],
+  tilt: [10, 30],
 };
 
 /** Recorrido mínimo para contar un deslizamiento de prueba. */
@@ -69,10 +76,17 @@ function average(values: readonly (number | undefined)[]): number | null {
     : null;
 }
 
-/** Umbrales a partir de los recorridos medidos (los ejes sin medir quedan por defecto). */
-export function thresholdsFrom(amplitudes: Partial<Record<Direction, number>>): SwipeThresholds {
+/**
+ * Umbrales a partir de los recorridos y las inclinaciones medidos (lo que no se midió queda
+ * por defecto).
+ */
+export function thresholdsFrom(
+  amplitudes: Partial<Record<Direction, number>>,
+  tilts: Partial<Record<TiltDirection, number>> = {},
+): SwipeThresholds {
   const x = average([amplitudes.left, amplitudes.right]);
   const y = average([amplitudes.up, amplitudes.down]);
+  const tilt = average([tilts.down, tilts.up]);
   return {
     swipeX:
       x === null
@@ -82,6 +96,10 @@ export function thresholdsFrom(amplitudes: Partial<Record<Direction, number>>): 
       y === null
         ? DEFAULT_THRESHOLDS.swipeY
         : clamp(y * CALIBRATION_SHARE, THRESHOLD_LIMITS.swipeY),
+    tilt:
+      tilt === null
+        ? DEFAULT_THRESHOLDS.tilt
+        : clamp(tilt * CALIBRATION_TILT_SHARE, THRESHOLD_LIMITS.tilt),
   };
 }
 
@@ -145,6 +163,67 @@ export class SwipeMeter {
   }
 }
 
+/** Inclinación mínima para contar una de prueba (grados). */
+export const MIN_TILT = 9;
+/** Inclinación sostenida en su punto más alto durante… (ms). */
+const TILT_SETTLE_MS = 260;
+const TILT_WARMUP = 6;
+
+/**
+ * Mide una inclinación de prueba hacia abajo o hacia arriba: aprende la posición del medio
+ * (los primeros cuadros con la mano) y devuelve cuánto se inclinó cuando la mano se detiene
+ * o vuelve.
+ */
+export class TiltMeter {
+  private warmup: number[] = [];
+  private neutral: number | null = null;
+  private smooth: number | null = null;
+  private peak = { value: 0, t: 0 };
+
+  constructor(private readonly direction: TiltDirection) {}
+
+  /** Inclinación actual desde la posición del medio (grados; positivo = puntas abajo). */
+  get delta(): number {
+    return this.neutral === null || this.smooth === null ? 0 : this.smooth - this.neutral;
+  }
+
+  reset(): void {
+    this.warmup = [];
+    this.neutral = null;
+    this.smooth = null;
+    this.peak = { value: 0, t: 0 };
+  }
+
+  update(pitch: number | null, t: number): number | null {
+    if (pitch === null) {
+      this.reset();
+      return null;
+    }
+    this.smooth = this.smooth === null ? pitch : this.smooth + (pitch - this.smooth) * 0.5;
+    if (this.neutral === null) {
+      this.warmup.push(this.smooth);
+      if (this.warmup.length >= TILT_WARMUP) {
+        const sorted = [...this.warmup].sort((a, b) => a - b);
+        this.neutral = sorted[Math.floor(sorted.length / 2)] ?? this.smooth;
+      }
+      return null;
+    }
+    const raw = this.smooth - this.neutral;
+    const value = this.direction === "down" ? raw : -raw;
+    // Sube de a poco al estabilizarse (el suavizado): eso no reinicia la espera.
+    if (value > this.peak.value + 0.5) this.peak = { value, t };
+    else if (value > this.peak.value) this.peak = { value, t: this.peak.t };
+    const returning = value < this.peak.value - MIN_TILT * 0.5;
+    const settled = t - this.peak.t >= TILT_SETTLE_MS;
+    if (this.peak.value >= MIN_TILT && (returning || settled)) {
+      const amplitude = this.peak.value;
+      this.peak = { value: 0, t };
+      return amplitude;
+    }
+    return null;
+  }
+}
+
 export interface CalibrationView {
   step: CalibrationStep | "done";
   index: number;
@@ -155,12 +234,16 @@ export interface CalibrationView {
   celebrating: CalibrationStep | null;
   hands: number;
   pose: Pose;
+  /** Pasos de inclinar: cuánto está inclinada la mano ahora (grados; positivo = abajo). */
+  tilt: number;
 }
 
 /** Sesión de calibración: recibe los cuadros de la cámara y avanza paso a paso. */
 export class CalibrationSession {
   private index = 0;
   private readonly amplitudes: Partial<Record<Direction, number>> = {};
+  private readonly tilts: Partial<Record<TiltDirection, number>> = {};
+  private tiltMeter: TiltMeter | null = null;
   private readonly filter = new PoseFilter(3);
   private meters: SwipeMeter[] = [];
   private holdSince: number | null = null;
@@ -186,8 +269,13 @@ export class CalibrationSession {
     return { ...this.amplitudes };
   }
 
+  /** Inclinaciones medidas hasta ahora (grados). */
+  get measuredTilt(): Partial<Record<TiltDirection, number>> {
+    return { ...this.tilts };
+  }
+
   get result(): SwipeThresholds {
-    return thresholdsFrom(this.amplitudes);
+    return thresholdsFrom(this.amplitudes, this.tilts);
   }
 
   view(t = Number.POSITIVE_INFINITY): CalibrationView {
@@ -199,6 +287,7 @@ export class CalibrationSession {
       celebrating: this.celebrating && t < this.celebrating.until ? this.celebrating.step : null,
       hands: this.hands,
       pose: this.filter.pose,
+      tilt: this.tiltMeter?.delta ?? 0,
     };
   }
 
@@ -210,8 +299,16 @@ export class CalibrationSession {
     this.prepare();
   }
 
-  /** Procesa un cuadro. Devuelve el paso que se completó en este cuadro, si hubo uno. */
-  update(hands: readonly HandLandmarks[], t: number, aspect = 1): CalibrationStep | null {
+  /**
+   * Procesa un cuadro (`world`: los puntos 3D de cada mano, en el mismo orden). Devuelve el
+   * paso que se completó en este cuadro, si hubo uno.
+   */
+  update(
+    hands: readonly HandLandmarks[],
+    t: number,
+    aspect = 1,
+    world?: readonly HandLandmarks[],
+  ): CalibrationStep | null {
     this.hands = hands.length;
     if (this.done) return null;
     if (this.celebrating) {
@@ -223,9 +320,12 @@ export class CalibrationSession {
       this.meters.forEach((meter) => meter.reset());
       this.holdSince = null;
       this.progress = 0;
+      this.tiltMeter?.reset();
       return null;
     }
-    const sorted = [...hands].sort((a, b) => handSize(b) - handSize(a));
+    const sizes = hands.map(handSize);
+    const order = hands.map((_, i) => i).sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0));
+    const sorted = order.map((i) => hands[i] as HandLandmarks);
     const primary = sorted[0] as HandLandmarks;
     const pose = this.filter.update(classifyPose(primary));
     const palm = toCameraSpace(palmCenter(primary), aspect);
@@ -242,6 +342,17 @@ export class CalibrationSession {
       case "fist":
         complete = this.hold(pose === "fist", palm, t, this.fistHoldMs, 0.05);
         break;
+      case "tilt-down":
+      case "tilt-up": {
+        const pitch = pitchOf(primary, world?.[order[0] ?? 0], aspect);
+        // Con el puño o la pinza no se mide (la pose cambia el ángulo de los nudillos).
+        const amplitude = this.tiltMeter?.update(MOVING_POSES.has(pose) ? pitch : null, t);
+        if (amplitude !== null && amplitude !== undefined) {
+          this.tilts[step === "tilt-down" ? "down" : "up"] = amplitude;
+          complete = true;
+        }
+        break;
+      }
       case "sections": {
         const pair = sorted.slice(0, 2);
         if (pair.length < 2 || !pair.every((hand) => classifyPose(hand) === "open")) {
@@ -301,8 +412,14 @@ export class CalibrationSession {
     this.holdAnchor = null;
     this.progress = 0;
     this.filter.reset();
+    this.tiltMeter =
+      step === "tilt-down"
+        ? new TiltMeter("down")
+        : step === "tilt-up"
+          ? new TiltMeter("up")
+          : null;
     this.meters =
-      step === "right" || step === "left" || step === "up" || step === "down"
+      step === "right" || step === "left"
         ? [new SwipeMeter(step)]
         : step === "sections"
           ? [new SwipeMeter("right"), new SwipeMeter("left")]

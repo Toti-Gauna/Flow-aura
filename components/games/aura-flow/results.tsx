@@ -16,6 +16,7 @@ import {
   formatSeconds,
   votableRounds,
 } from "@/lib/games/aura-flow/results";
+import { track } from "@/lib/gamification/store";
 import { useActiveProfile } from "@/lib/profiles";
 import { creditXp, useProfileXp } from "@/lib/profiles/xp";
 import { cn } from "@/lib/utils/cn";
@@ -206,10 +207,22 @@ export function PhoneResults({
   const key = view.result && view.you ? gameKey(view.code, view.you, view.result) : null;
   const credited = key ? ledger.games[key] : undefined;
 
-  // Con un perfil de una cuenta, el XP de la partida se acredita una vez (con el tope diario).
+  const rounds = view.result?.roundsPlayed ?? 0;
+  const hasProfile = profile !== null;
+
+  // El XP de la partida se acredita una vez al perfil del celular (con el tope diario): pasa al
+  // motor de gamificación, que suma nivel, logros y misiones. Con una cuenta, además, queda en
+  // el registro de partidas que se sincroniza.
   useEffect(() => {
-    if (credits && key && xp > 0) creditXp(key, xp);
-  }, [credits, key, xp]);
+    if (!hasProfile || !key || xp <= 0) return;
+    const amount = credits ? creditXp(key, xp) : xp;
+    track({
+      type: "aura-flow",
+      id: `aura-flow:${key}`,
+      rounds: Math.min(20, Math.max(1, rounds)),
+      xp: amount,
+    });
+  }, [credits, hasProfile, key, xp, rounds]);
 
   return (
     <div className="flex w-full flex-col items-center gap-8">
@@ -231,9 +244,16 @@ export function PhoneResults({
             `${profile.name} ya llegó al tope de XP de hoy. Mañana suma de nuevo.`
           )}
         </p>
+      ) : xp > 0 && profile ? (
+        <p
+          role="status"
+          className="rounded-xl border border-brand-violet/30 bg-brand-violet/10 px-4 py-3 text-center text-body"
+        >
+          <strong className="font-semibold">+{xp} XP</strong> para {profile.name}.
+        </p>
       ) : xp > 0 ? (
         <p className="rounded-xl border border-brand-violet/30 bg-brand-violet/10 px-4 py-3 text-center text-body">
-          Con una cuenta de Flow Aura, esta partida te sumaba{" "}
+          Con una cuenta de Aura, esta partida te sumaba{" "}
           <strong className="font-semibold">{xp} XP</strong> y avanzaba tus logros.
         </p>
       ) : null}

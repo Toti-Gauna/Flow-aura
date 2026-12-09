@@ -199,7 +199,7 @@ function nextSlot(category: ChannelCategory, catalog: readonly EpgTitle[], rando
   const name = random.pick(POOLS[category]);
   return {
     name,
-    synopsis: `${name}: programación de ${category.toLowerCase()} de Flow Aura.`,
+    synopsis: `${name}: programación de ${category.toLowerCase()} de Aura.`,
     genre: category,
     minutes: random.pick(DURATIONS[category]),
     titleSlug: null,

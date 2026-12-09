@@ -1,4 +1,4 @@
-# PROMPT MAESTRO: Flow Aura (streaming premium para mobile, desktop y TV)
+# PROMPT MAESTRO: Aura (streaming premium para mobile, desktop y TV)
 
 > Pegá todo lo que está debajo de la línea en tu agente de código, dentro de un repositorio
 > vacío. Se ejecuta **por fases**: cada fase se termina, se verifica, se documenta, se
@@ -12,7 +12,7 @@
 
 Sos un equipo senior: Staff Frontend Engineer (Next.js/React), Design Engineer, Motion
 Designer, especialista en UX de TV (10-foot UI), Creative Technologist (WebGL, Canvas y visión
-por computadora) y QA. Vas a construir **Flow Aura**: una plataforma de streaming premium (TV
+por computadora) y QA. Vas a construir **Aura**: una plataforma de streaming premium (TV
 en vivo + on demand) con **una sola base de código** para mobile, desktop y Smart TV, con
 motion graphics, 3D, control por gestos con la cámara y un juego cooperativo para la familia.
 
@@ -55,14 +55,16 @@ originales.
    tipos (Norigin), declarás la firma a partir de su `dist`.
 4. **Sin TODOs:** ni código comentado ni "para después" en el código. Lo diferido va en
    `docs/ROADMAP.md`, bajo "Fase N: para más adelante".
-5. **Cierre de fase** (ver §18): lint, formato, typecheck, unit, build, build de Pages,
+5. **Cierre de fase** (ver §19): lint, formato, typecheck, unit, build, build de Pages,
    Storybook y e2e en verde; docs actualizadas; capturas a 2x; commit convencional; push a
    `main`; Pages desplegado y verificado.
 6. **Originalidad y marcas:** logo propio en SVG, arte mock propio, textos propios, sin assets
    de terceros salvo TMDB (con su atribución) y streams de demostración CC BY.
 7. **Ninguna persona en pantalla:** las instrucciones, tutoriales, demos y videos usan
-   dibujos (manos en SVG, esqueletos), nunca fotos ni video de personas. La imagen de la
-   cámara alimenta al modelo de manos pero **no se muestra**.
+   dibujos (manos en SVG, esqueletos), nunca fotos ni video de personas; los avatares son
+   objetos o animales. La única excepción es la **propia cámara** de quien usa la app: se ve
+   en la bienvenida de los gestos, en la vista "Cámara + mano" del panel y en el sandbox,
+   espejada, sin salir del dispositivo y con un botón para apagarla.
 8. **Instrucciones a pantalla completa:** toda instrucción o tutorial ocupa la pantalla entera,
    con el ejemplo animado de punta a punta (por ejemplo, la mano cruzando de izquierda a
    derecha) y el texto en grande.
@@ -424,17 +426,20 @@ dos veces.
 - **Kids:** layout propio violeta y azul, mascota Auri (mira al puntero, parpadea, salta),
   estantes, sin previews; salir pide PIN (guardado como hash) o una cuenta adulta. Con un
   perfil de una cuenta, salir vuelve a elegir perfil y el control parental es de la cuenta.
+- **Tu Aura** (`/aura`), **Tu año en Aura** (`/aura/wrapped`), **Watch Party** (`/party`) y
+  **Jugá con las manos** (`/gestos`): ver §11 y §16.
 
 ---
 
 ## 10. Marca
 
-- `components/brand/flow-logo.tsx`: wordmark "flow" (trazos redondeados y el anillo con el
-  play) e isotipo, con degradé teal o un color; la geometría (`FLOW_LOGO`) la reusa la intro.
+- `components/brand/aura-logo.tsx`: wordmark "aura" en minúsculas de trazo redondeado; la
+  primera "a" es el anillo con el play (el isotipo). Degradé teal o un color; la geometría
+  (`AURA_LOGO`) la reusa la intro.
   `app/icon.svg` es el isotipo.
-- **Intro** (`flow-intro.tsx`, ~3,8 s, una vez por sesión): líneas guía y wireframe del logo
+- **Intro** (`aura-intro.tsx`, ~3,8 s, una vez por sesión): líneas guía y wireframe del logo
   con sus nodos (`pathLength`), los trazos engordan hasta el logo lleno, el play entra con un
-  spring, barrido de luz enmascarado, partículas desde el play, "aura" letra por letra y
+  spring, barrido de luz enmascarado, partículas desde el play, "streaming" letra por letra y
   salida con blur y escala. Cualquier tecla, toque o "Saltar intro" la corta. El script de
   arranque la omite con movimiento reducido, en navegadores automatizados y si ya se vio;
   `?intro=1` / `?intro=0` la fuerzan.
@@ -449,10 +454,17 @@ dos veces.
   `postinstall`, `build` y `build:pages` (`scripts/copy-mediapipe.mjs`, fuera de git) con
   jsDelivr de respaldo en la misma versión; el workflow de Pages falla si no quedó en `out/`.
   El modelo float16 (~7,8 MB) baja de `storage.googleapis.com` con barra de avance.
-- **Privacidad y dibujo:** la imagen de la cámara **no se muestra nunca**: el `<video>`
-  alimenta al modelo, invisible. El panel dibuja el esqueleto teal (espejado) sobre una
-  grilla oscura y, con dos manos, un marco entre pulgares e índices relleno con el degradé de
-  marca, que gira.
+- **Una cámara, varias vistas** (`hand-bus.ts`): el control por gestos es dueño de la cámara
+  y del modelo y publica cada cuadro; la bienvenida, el panel y el sandbox se suscriben,
+  pueden pedir que se prenda y pueden "tomar" las manos (mientras tanto no navegan).
+- **Bienvenida** (`gesture-welcome.tsx`, la primera vez que se toca **Gestos**): la imagen de
+  la cámara a pantalla completa, espejada, con las manos dibujadas encima; elige el modo
+  (foco o puntero) y la vista del panel (cámara + mano o solo la mano) y lleva al tutorial.
+  Preferencias en `flow-aura:gestures:prefs` (`mode`, `view`, `welcomed`).
+- **Panel:** vista "Cámara + mano" (`camera-view.tsx`: un segundo `<video>` con el mismo
+  stream y el esqueleto encima) o solo el esqueleto teal sobre una grilla oscura; con dos
+  manos, un marco entre pulgares e índices relleno con el degradé de marca, que gira. La
+  imagen no sale del dispositivo.
 - **Poses** (`classifyPose`, relativo al tamaño de la mano, muñeca → nudillo medio): `fist`
   (4 dedos doblados), `pinch` (pulgar-índice < 0,32), `open` (4 estirados: punta 1,12 veces
   más lejos de la muñeca que el nudillo medio), `point` (solo el índice), `none`.
@@ -464,18 +476,34 @@ dos veces.
   sentido contrario. Mueven la mano abierta, el índice y la mano relajada. **Volver:** puño
   quieto 1 s (deriva ≤ 0,05) con un anillo que se llena; cerrar la mano al pasar no vuelve.
   Dos manos abiertas al costado cambian de sección.
+- **Inclinar para bajar y subir** (`tilt.ts`): `handPitch()` mide el cabeceo de la muñeca a
+  los nudillos con la profundidad (`z`) de los puntos 3D del modelo (o los de la imagen);
+  `TiltDetector` aprende el medio en 6 cuadros (y se reacomoda despacio), dispara al pasar
+  18 grados (o lo calibrado) dos cuadros seguidos y repite mientras la mano sigue inclinada
+  (520 ms, después 300 ms; 150 ms pasando 1,8 veces el umbral). Bajar las puntas de los dedos
+  baja; subirlas sube. Volver por debajo del 55 % del umbral frena.
+- **Modo puntero** (`pointer.ts`): el punto entre las puntas del pulgar y el índice, de la
+  región central de la imagen (20–80 % × 16–70 %) a toda la pantalla, espejado y con filtro
+  One Euro; la pinza hace un clic real, inclinar desplaza la página, el puño vuelve.
+- **Sandbox** (`/gestos`, `components/gestures/sandbox`): Pintar (pinza; aplaudir borra),
+  Burbujas (con combo), Aura de partículas (abierta aparta, pinza atrae) y Sonido (theremin
+  con Web Audio, una voz por mano). Toma las manos; se sale con el botón, Escape/Back o el
+  puño.
 - **Acciones:** en TV, Norigin (`navigateByDirection`); fuera de TV, `pickInDirection()`
   entre los enfocables visibles (dentro del diálogo abierto) con `data-gesture-focus`. La
   pinza hace click; volver cierra el diálogo o vuelve una pantalla.
 - **Tutorial y calibración a pantalla completa** (`gesture-tutorial.tsx`, `aria-modal`,
-  portal sobre toda la app): 8 pasos (mano, derecha, izquierda, arriba, abajo, pinza, puño,
-  dos manos). Cada paso muestra una **mano en SVG** haciendo el gesto de punta a punta de la
+  portal sobre toda la app): 8 pasos (mano, derecha, izquierda, inclinar para bajar,
+  inclinar para subir, pinza, puño, dos manos). Los de inclinar usan una mano de costado
+  (`hand-side.tsx`, SVG con SMIL que gira sobre la muñeca) junto a una pantalla con la fila
+  marcada que baja o sube, y un medidor con la inclinación en vivo (`TiltMeter`). Cada paso muestra una **mano en SVG** haciendo el gesto de punta a punta de la
   pantalla (cruza de izquierda a derecha con estela de dos copias, sube, baja, hace la pinza
   con una onda o cierra el puño dentro del anillo), el título en `headline` y lo que se
   reconoce ("Te veo: índice"). La mano de quien usa la app es otro dibujo, gris, con la
   etiqueta **Vos**, que sigue a la palma (se mueve por ref en cada cuadro, sin React). El
-  final es la guía con los cuatro gestos animados. `SwipeMeter` mide el recorrido natural de
-  cada eje; los umbrales quedan en el 55 % de lo medido, dentro de `THRESHOLD_LIMITS`, y se
+  final es la guía con los gestos animados. `SwipeMeter` mide el recorrido natural de cada
+  eje y `TiltMeter` la inclinación; los umbrales quedan en el 55 % del recorrido (60 % del
+  ángulo), dentro de `THRESHOLD_LIMITS`, y se
   guardan en `flow-aura:gestures:calibration`. Escape o Back cierran; en TV el foco queda
   encerrado en Saltear y Cerrar y vuelve adonde estaba.
 - **Manos en SVG** (`hand-art.tsx`): glifo de 120 × 160 con trazos redondeados (palma como
@@ -552,7 +580,7 @@ despliegue del servicio en Fly.io.
   (2D: degradé radial y brillo cónico); elegir agranda el orbe, apaga los otros y entra a
   `/home` o `/kids`.
 - **Intro:** ~2600 partículas teal en una esfera que convergen sobre el logo (puntos
-  sacados rasterizando `FLOW_LOGO` con `Path2D`), destellan y se dispersan con el barrido;
+  sacados rasterizando `AURA_LOGO` con `Path2D`), destellan y se dispersan con el barrido;
   mezcla aditiva sin premultiplicar sobre el SVG; reloj de la intro, corrimiento de hasta
   0,6 s si el chunk llega tarde y nada si llega después de 0,9 s.
 - **Top 10:** números con degradé y extrusión de nueve capas en el aura del título, en
@@ -590,13 +618,76 @@ despliegue del servicio en Fly.io.
   el control parental, de la cuenta. Con servidor se sincronizan (`lib/accounts/sync.ts`):
   suben agrupados a los 1,5 s y con `keepalive` al cerrar, bajan al elegir el perfil y al volver
   a la pestaña, y gana la escritura más nueva por clave.
-- **XP:** la pantalla de resultados de Aura Flow acredita el XP al perfil de la cuenta (tope
-  diario de 300, una vez por partida); 250 XP por nivel, visible en "Mi cuenta".
+- **XP:** la pantalla de resultados de Aura Flow acredita el XP al perfil (tope diario de 300,
+  una vez por partida). Desde la fase 10 lo lleva el motor de gamificación (§16).
 - **Pruebas:** unit del backend del navegador, hashes, códigos, sync y claves por perfil;
   `pnpm test:db` con la API contra Postgres (también en CI); e2e por plataforma.
 - Docs: `docs/ACCOUNTS.md`.
 
-## 16. Video promocional (HyperFrames)
+## 16. Fase 10: gamificación, Aura Hub, Watch Party y Wrapped
+
+- **Motor puro** (`lib/gamification/engine.ts`): eventos (`watch` por minuto, `complete`,
+  `trailer`, `list`, `rate`, `aura-flow`, `party`, `visit`) → métricas de toda la vida y por
+  día, semana ISO y temporada → XP, nivel, logros, misiones, racha, pase y cartas. Estado
+  viejo + evento → estado nuevo + `Outcome` (lo que pasó, para los avisos). Corre igual en
+  el navegador, los tests y el servidor.
+- **Anti-trampa:** cada evento trae `id` (repetido no suma; ids vistos con hash FNV, los
+  últimos 1500) y lo que cuenta una vez (calificar, el tráiler del día) se deduplica por su
+  clave; fechas de hasta 8 días atrás y 5 minutos adelante; valores validados y acotados;
+  topes diarios por tipo de evento, 600 XP de actividad por día (240 de minutos) y el
+  tope de 300 de Aura Flow. El servidor recorta el XP a lo plausible (4000 por día de vida
+  del perfil) y recalcula el nivel.
+- **Niveles:** 50, `xp = round(100·(n−1)^1.7 / 10)·10`, en 6 rangos (Chispa 1, Resplandor 6,
+  Flujo 13, Prisma 23, Aurora 35, Supernova 50) con su degradé.
+- **Racha:** días con algo mirado, Aura Flow o Watch Party (visitar no cuenta); un congelador
+  cada 7 días (hasta 2) cubre un día perdido. Estados: sin racha, hecha hoy, pendiente,
+  congelada, cortada.
+- **Misiones:** 3 diarias, 4 semanales y 4 de temporada que rotan por perfil y período (de 10,
+  12 y 8). **Temporadas** de 90 días desde el 1/11/2026 (Aurora, Boreal, Cénit…). **Pase:** 50
+  niveles de 500 XP de temporada; carril gratis cada 5 (XP extra) y Aura+ en todos desde el
+  nivel 10 (avatares, marcos, tintas, fondos, cartas).
+- **60 logros** en 12 familias de 5 niveles (de común a legendario; "Trasnoche" es secreta).
+  **Cartas:** 24 por temporada, ponderadas por rareza (legendaria 1, épica 3, rara 6, común
+  10), sin repetidas; salen cada 5 niveles, de logros épicos o legendarios, de la semana
+  completa, de cada misión de temporada, cada 6 diarias y del pase.
+- **Store** (`lib/gamification/store.ts`): `flow-aura:gamification@<perfil>`; los perfiles
+  demo traen 45 días de historial pasados por el motor (`demo.ts`), los de cuenta arrancan en
+  cero (y suman una vez el XP de Aura Flow de la fase 9). Se sincroniza con la cuenta con
+  `pickRicher`: gana la copia con más progreso, no la más nueva. Pausa y avisos en
+  `flow-aura:gamification-prefs`.
+- **Dónde se registra:** el player (un evento por minuto realmente visto, completar al 40 % o
+  10 minutos, retomar, desde la búsqueda, en TV), la TV en vivo, el tráiler, Mi Lista,
+  calificar, Aura Flow, la Watch Party y la visita del día.
+- **Avisos** (`gamification-toasts.tsx`): subir de nivel (grande), logros, misiones, cartas,
+  congeladores y premios del pase; hasta 3 a la vez, `role="status"`, arriba a la derecha en
+  TV y sobre la barra en mobile.
+- **Aura Hub** (`/aura`, "Tu Aura"): orbe de nivel con el anillo de avance, racha y
+  congeladores, temporada, misiones con su renovación, pase en un carril de 50, logros por
+  familia con filtros, álbum de cartas, ranking de la casa, actividad reciente y ajustes
+  (pausar, avisos). En TV se recorre con el control (tarjetas enfocables).
+- **Watch Party** (`lib/party`, `components/party`): "Ver juntos" en la ficha abre el player
+  como anfitrión con un código de 6 números (y QR a `/party?code=`); `/party` se suma con el
+  teclado numérico. Protocolo zod (`join`, `state`, `react`, `leave` / `presence`, `state`,
+  `react`, `error`, `ended`). Relay en el servicio realtime (`/party`, hasta 12 por sala, solo
+  el anfitrión publica, 4 reacciones por segundo, 20 s de gracia si el anfitrión se corta) y,
+  sin servicio (Pages), `BroadcastChannel` entre pestañas con los mismos mensajes. El
+  anfitrión publica en cada play, pausa o salto y cada 4 s; los invitados corrigen si se
+  corren más de 1,5 s y siguen los cambios de episodio y de título. Capa sobre el player con
+  presencia, reacciones que suben (risa, wow, amor, fuego, aplauso, miedo) e invitación con
+  QR; avisos si la sala terminó, no existe o está llena.
+- **Wrapped** (`/aura/wrapped`, "Tu año en Aura", a pantalla completa): 8 diapositivas (intro,
+  horas, top 5 con pósters, géneros, horario con su personaje, meses, el Aura y el resumen);
+  flechas, toques a los costados o el control remoto. La tarjeta del resumen se exporta como
+  PNG 1080 × 1350 dibujada en canvas (Compartir con Web Share o Guardar). Con menos de una
+  hora en el año muestra un ejemplo avisado como tal.
+- **Pruebas:** unit del motor (niveles, calendario, eventos, topes, idempotencia, racha y
+  congeladores, misiones, pase, cartas, lectura segura, sincronización, demo), del store y
+  los avisos, del Wrapped y de la Watch Party (protocolo, links, relay y cliente local);
+  realtime con `/party` real; `test:db` con el espejo de XP; e2e de la Watch Party con dos
+  pestañas.
+- Docs: `docs/GAMIFICATION.md` y `docs/WATCH_PARTY.md`.
+
+## 17. Video promocional (HyperFrames)
 
 1080 × 1920, 30 fps, 24 s, mudo, hecho con HyperFrames (HTML + GSAP, timeline pausado en
 `window.__timelines`). Siete escenas: el logo se construye (guías, wireframe con nodos,
@@ -610,13 +701,15 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 17. Calidad, CI y despliegue
+## 18. Calidad, CI y despliegue
 
 - **Unit (Vitest + jsdom):** tokens, aura, mock determinista y arte, TMDB (zod, cache,
   snapshot, closed catalog), búsqueda, biblioteca, detección de dispositivo con user agents
   reales, teclas, scroll y memoria de foco, gestos (poses, deslizamientos, ejes, puño,
-  calibración), player, 3D (modo de escena, túnel, partículas), cartas, perfiles y cuentas
-  (backend del navegador, hashes, códigos, sincronización, claves por perfil y XP).
+  calibración, inclinación, puntero, sandbox), player, 3D (modo de escena, túnel,
+  partículas), cartas, perfiles y cuentas (backend del navegador, hashes, códigos,
+  sincronización, claves por perfil), gamificación (motor, store, avisos, Wrapped) y Watch
+  Party (protocolo, relay, cliente local).
 - **DB (`pnpm test:db`, Vitest + Postgres):** la API de cuentas de punta a punta.
 - **e2e (Playwright):** proyectos `mobile` (iPhone 14), `desktop` (1440 × 900), `tv` (1920 ×
   1080, UA de Tizen 7, sin touch, solo teclado), `multi-device` (Aura Flow) y `performance`
@@ -625,7 +718,8 @@ en `docs/media/flow-aura-promo.mp4`.
   stories, con addon-a11y).
   `PW_CHROMIUM_PATH` permite usar un Chromium ya instalado; la traza va apagada.
 - **Storybook:** Foundations, design system, medios, catálogo con auras, navegación, Aura
-  Flow; todas las stories pasan axe.
+  Flow, cuentas, gamificación y Watch Party, y las demostraciones de gestos; todas las stories
+  pasan axe.
 - **Husky:** `pre-commit` corre lint-staged (Prettier + ESLint de lo modificado) y
   `commit-msg` corre commitlint.
 - **CI** (`ci.yml`): lint, formato, typecheck, unit y build; migraciones + seed dos veces y
@@ -637,7 +731,7 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 18. Fases
+## 19. Fases
 
 | #   | Fase                                                        | Criterio de aceptación                                                      |
 | --- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -651,10 +745,11 @@ en `docs/media/flow-aura-promo.mp4`.
 | 7   | Player + TV en vivo + EPG                                   | Reanudar, próximo episodio, zapping y guía, también con el control remoto   |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Cada escena con versión 2D, 3D diferido y según capacidad, e2e en 2D        |
 | 9   | Auth + perfiles + activación por código en TV               | Cuenta, perfiles con PIN, TV activada desde el celular, datos por perfil    |
+| 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Motor puro e idempotente, hub en TV, party sincronizada, Wrapped exportable |
 | G   | Aura Flow (G1 a G8)                                         | Ver su prompt                                                               |
 
-Las fases 10 a 12 del plan original (gamificación con motor, PWA e i18n, empaquetado de TV)
-siguen pendientes; lo que quedó para después de cada fase vive en el roadmap.
+Las fases 11 y 12 del plan original (PWA e i18n, empaquetado de TV) siguen pendientes; lo que
+quedó para después de cada fase vive en el roadmap.
 
 ### Checklist de cierre de cada fase
 

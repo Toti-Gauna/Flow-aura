@@ -4,6 +4,7 @@ import { WebSocket as WsClient } from "ws";
 
 import type { ServerMessage } from "@/lib/games/aura-flow/protocol";
 import { createWsTransport } from "@/lib/games/aura-flow/realtime/ws-transport";
+import { parseServerMessage, type PartyServerMessage } from "@/lib/party/protocol";
 import { isOriginAllowed } from "@/services/realtime/src/origin";
 import { createRealtimeServer, type RealtimeServer } from "@/services/realtime/src/server";
 
@@ -221,6 +222,54 @@ describe("servicio realtime (WebSocket real)", () => {
     const closed = new Promise<number>((resolve) => ws.once("close", (code) => resolve(code)));
     ws.send(Buffer.alloc(32 * 1024));
     expect(await closed).toBe(1009);
+  });
+
+  it("Watch Party en /party: el estado y las reacciones viajan por el WebSocket real", async () => {
+    const open = async () => {
+      const ws = new WsClient(`${url}/party`);
+      const inbox: PartyServerMessage[] = [];
+      ws.on("message", (data) => {
+        const message = parseServerMessage(String(data));
+        if (message) inbox.push(message);
+      });
+      await new Promise((resolve) => ws.once("open", resolve));
+      return { ws, inbox, send: (message: object) => ws.send(JSON.stringify(message)) };
+    };
+    const until = async (check: () => boolean) => {
+      const started = Date.now();
+      while (!check()) {
+        if (Date.now() - started > 3_000) throw new Error("Timeout en /party");
+        await new Promise((r) => setTimeout(r, 5));
+      }
+    };
+    const member = (id: string, host: boolean) => ({ id, name: id, color: "#00ddb3", host });
+    const state = {
+      slug: "distrito-neon",
+      name: "Distrito Neón",
+      part: "1x1",
+      position: 8,
+      playing: true,
+    };
+
+    const host = await open();
+    host.send({ t: "join", code: "424242", member: member("host-1", true) });
+    await until(() => host.inbox.some((message) => message.t === "presence"));
+    host.send({ t: "state", state });
+
+    const guest = await open();
+    guest.send({ t: "join", code: "424242", member: member("guest-1", false) });
+    await until(() => guest.inbox.some((message) => message.t === "state"));
+    expect(guest.inbox.find((message) => message.t === "state")).toEqual({ t: "state", state });
+
+    guest.send({ t: "react", kind: "aplauso" });
+    await until(() => host.inbox.some((message) => message.t === "react"));
+    const health = await fetch(`${url.replace("ws", "http")}/health`).then((r) => r.json());
+    expect(health).toMatchObject({ parties: 1 });
+
+    host.send({ t: "leave" });
+    await until(() => guest.inbox.some((message) => message.t === "ended"));
+    host.ws.close();
+    guest.ws.close();
   });
 });
 

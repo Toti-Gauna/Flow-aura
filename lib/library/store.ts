@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import type { TitleSummary } from "@/lib/content/types";
+import { track } from "@/lib/gamification/store";
 import { notifyStoredWrite, scopedKey, subscribeScope } from "@/lib/profiles/scope";
 
 /**
@@ -122,7 +123,9 @@ export function toggleInLibrary(list: LibraryList, slug: string, title?: TitleSu
   const current = read(list);
   const present = current.includes(slug);
   if (!present && title) writeTitles({ ...readTitles(), [slug]: title });
-  write(list, present ? current.filter((item) => item !== slug) : [slug, ...current]);
+  const next = present ? current.filter((item) => item !== slug) : [slug, ...current];
+  write(list, next);
+  if (!present && list === "myList") track({ type: "list", slug, size: next.length });
   return !present;
 }
 

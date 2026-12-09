@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 
 import { AccountSync } from "@/components/accounts/account-sync";
+import { GamificationBoot } from "@/components/gamification/gamification-boot";
 import { UIProvider } from "@/components/ui/provider";
 import { introBootScript } from "@/lib/brand/intro";
 import { deviceBootScript } from "@/lib/device/boot";
@@ -10,11 +12,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Flow Aura",
-    template: "%s · Flow Aura",
+    default: "Aura",
+    template: "%s · Aura",
   },
   description:
-    "Flow Aura: streaming premium con TV en vivo y contenido on demand, para mobile, desktop y TV.",
+    "Aura: streaming premium con TV en vivo y contenido on demand, para mobile, desktop y TV.",
 };
 
 export const viewport: Viewport = {
@@ -50,6 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <UIProvider>{children}</UIProvider>
         <AccountSync />
+        <Suspense fallback={null}>
+          <GamificationBoot />
+        </Suspense>
       </body>
     </html>
   );

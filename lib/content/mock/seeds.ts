@@ -2,7 +2,7 @@ import type { TitleType } from "../types";
 import type { GenreId } from "./genres";
 
 /**
- * Los 120 títulos del catálogo mock. Nombres originales, inventados para Flow Aura.
+ * Los 120 títulos del catálogo mock. Nombres originales, inventados para Aura.
  * Marcas: k = infantil, n = nuevo, s = próximamente.
  * Todo lo demás (año, elenco, sinopsis, episodios, arte) se deriva con un PRNG
  * sembrado con el slug, así que el catálogo es idéntico en cada ejecución.

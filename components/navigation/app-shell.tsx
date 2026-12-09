@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AuraScope } from "@/components/aura";
+import { GamificationToasts } from "@/components/gamification/gamification-toasts";
 import { GestureControl } from "@/components/gestures/gesture-control";
 import { FocusRoot } from "@/components/tv";
 import { cn } from "@/lib/utils/cn";
@@ -37,8 +38,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
         <BottomTabBar />
-        <GestureControl />
       </AuraScope>
+      {/* Fuera del aura (que aísla su apilamiento): el panel queda por encima de las vistas
+          previas de las tarjetas, que se abren en el body. */}
+      <GestureControl />
+      <GamificationToasts />
     </FocusRoot>
   );
 }

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { TrailerVideo } from "@/components/media/trailer-video";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent, type ButtonVariant } from "@/components/ui";
+import { track } from "@/lib/gamification/store";
 import { cn } from "@/lib/utils/cn";
 
 /** Id de un video de YouTube (watch?v=, youtu.be/ o embed/), o null si la URL es de otro lado. */
@@ -32,11 +33,14 @@ export function youtubeId(url: string): string | null {
 export function TrailerButton({
   url,
   name,
+  slug,
   variant = "primary",
   initialFocus = true,
 }: {
   url: string;
   name: string;
+  /** Para la misión de los tráilers. */
+  slug?: string;
   /** Secundario cuando al lado está "Reproducir". */
   variant?: ButtonVariant;
   /** TV: recibe el foco al llegar (si no hay una acción principal antes). */
@@ -49,7 +53,10 @@ export function TrailerButton({
       <FocusableButton
         focusKey="detail:trailer"
         initialFocus={initialFocus}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          if (slug) track({ type: "trailer", slug });
+        }}
         className={cn(buttonVariants({ variant }), "data-[focused=true]:shadow-glow-md")}
       >
         {variant === "primary" ? (

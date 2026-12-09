@@ -2,7 +2,7 @@ import { MIN_PLAYERS } from "../constants";
 import type { GameResult, RoundRecord } from "../protocol";
 
 /**
- * Eventos de Aura Flow para el motor de gamificación de Flow Aura. Los calcula siempre el
+ * Eventos de Aura Flow para el motor de gamificación de Aura. Los calcula siempre el
  * servidor a partir del resultado autoritativo de la partida (nunca el cliente).
  */
 
@@ -23,7 +23,7 @@ export interface MetaEvent {
 
 export interface ReportPlayer {
   playerId: string;
-  /** Cuenta de Flow Aura, si la persona entró con sesión. Los invitados no suman XP. */
+  /** Cuenta de Aura, si la persona entró con sesión. Los invitados no suman XP. */
   accountId: string | null;
   /** ¿Seguía en la sala al terminar? Quien se fue no cobra la partida. */
   connected: boolean;

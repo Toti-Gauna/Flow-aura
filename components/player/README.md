@@ -1,6 +1,6 @@
 # components/player
 
-Reproductor de Flow Aura (fase 7). Detalle en [docs/PLAYER.md](../../docs/PLAYER.md).
+Reproductor de Aura (fase 7). Detalle en [docs/PLAYER.md](../../docs/PLAYER.md).
 
 - `video-player.tsx`: el player a pantalla completa (VOD y en vivo).
 - `stream.ts`: conecta un stream al `<video>` (Shaka con Media Source; HLS nativo sin MSE).

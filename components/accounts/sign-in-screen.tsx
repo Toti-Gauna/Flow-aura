@@ -23,7 +23,7 @@ export function SignInScreen() {
   if (tier === "tv" && !useEmail) {
     return (
       <AuthShell
-        title="Ingresá a Flow Aura"
+        title="Ingresá a Aura"
         description="Activá esta TV con tu celular: sin tipear la contraseña con el control."
         wide
       >

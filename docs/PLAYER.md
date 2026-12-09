@@ -39,11 +39,11 @@ El player:
 
 ### Teclas
 
-| Dispositivo | Teclas                                                                                                                                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop     | `Espacio`/`K` pausa, `J`/`L` y ←/→ ±10 s, ↑/↓ volumen, `M` mudo, `F` pantalla completa, `C` subtítulos, `Esc` sale                                                                                 |
-| TV          | Foco encerrado en el player; con los controles ocultos la primera tecla los muestra (←/→ saltan, ↑/↓ cambian de canal en vivo); teclas de medios, CH+/CH−, números y Back (cierra el panel o sale) |
-| Mobile      | Tocar muestra u oculta los controles; doble toque a los costados ±10 s, al centro pausa                                                                                                            |
+| Dispositivo | Teclas                                                                                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop     | `Espacio`/`K` pausa, `J`/`L` y ←/→ ±10 s, ↑/↓ volumen, `M` mudo, `F` pantalla completa, `C` subtítulos, `Esc` sale                                                                                               |
+| TV          | Foco encerrado en el player; con los controles ocultos la primera tecla los muestra (←/→ saltan, ↑/↓ cambian de canal en vivo); teclas de medios, CH+/CH−, números y Back (cierra el panel o sale)               |
+| Mobile      | Tocar muestra u oculta los controles; doble toque a los costados ±10 s, al centro pausa. Sin botón de PiP (lo da el player del sistema) y, con 360 px o menos, sin los botones ±10 s: la barra entra en una fila |
 
 ## Progreso
 

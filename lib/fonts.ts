@@ -8,7 +8,7 @@ export const fontSans = Inter({
 });
 
 /**
- * Display: Outfit variable (geométrica y redondeada, de la familia del wordmark de Flow).
+ * Display: Outfit variable (geométrica y redondeada, de la familia del wordmark de Aura).
  * Expone `--font-display-loaded`, que usa `--font-display` (ver app/globals.css).
  */
 export const fontDisplay = Outfit({

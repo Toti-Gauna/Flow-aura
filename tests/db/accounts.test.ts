@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createLimits, handleAccountApi, type RouterLimits } from "@/lib/accounts/server/router";
 import { createPrismaClient } from "@/lib/db/client";
+import { createState, grantXp, plausibleXp } from "@/lib/gamification/engine";
 
 /**
  * La API de cuentas de punta a punta contra Postgres: cookies, perfiles, PIN, activación de
@@ -366,10 +367,12 @@ describe("datos sincronizados", () => {
   it("gana la escritura más nueva y el XP queda en el perfil", async () => {
     const { phone, snapshot } = await signedUp();
     const id = snapshot.profiles[0]!.id;
+    const now = Date.now();
+    const base = createState(id, now);
     await phone.call("PUT", `state/${id}`, {
       entries: {
         "my-list": { value: ["dune", "akira"], updatedAt: 2000 },
-        "aura-xp": { value: { total: 620, days: {}, games: [] }, updatedAt: 2000 },
+        gamification: { value: grantXp(base, 620, now).state, updatedAt: 2000 },
       },
     });
     await phone.call("PUT", `state/${id}`, {
@@ -383,6 +386,25 @@ describe("datos sincronizados", () => {
       xp: 620,
       level: 3,
     });
+
+    // La gamificación no la pisa una copia más nueva con menos progreso.
+    await phone.call("PUT", `state/${id}`, {
+      entries: { gamification: { value: grantXp(base, 100, now).state, updatedAt: 9000 } },
+    });
+    const kept = (await phone.call("GET", `state/${id}`)).body.entries as Record<
+      string,
+      { value: { xp: number } }
+    >;
+    expect(kept.gamification?.value.xp).toBe(620);
+    expect((await db.profile.findUniqueOrThrow({ where: { id } })).xp).toBe(620);
+
+    // Y el XP imposible para un perfil recién creado se recorta.
+    await phone.call("PUT", `state/${id}`, {
+      entries: { gamification: { value: { ...base, xp: 99_000_000 }, updatedAt: 9500 } },
+    });
+    const clamped = await db.profile.findUniqueOrThrow({ where: { id } });
+    expect(clamped.xp).toBeLessThanOrEqual(plausibleXp(clamped.createdAt.getTime(), Date.now()));
+    expect(clamped.xp).toBeGreaterThan(620);
 
     await phone.call("PUT", "state/account", {
       entries: { parental: { value: { pinHash: "x", limit: "+13" }, updatedAt: 5 } },

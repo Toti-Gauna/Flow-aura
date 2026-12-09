@@ -96,6 +96,15 @@ export interface VideoPlayerProps {
   onExit: () => void;
   /** Avance (cada 5 s reproduciendo, al pausar, al salir y al ocultar la pestaña). */
   onProgress?: (position: number, duration: number) => void;
+  /** Cada 5 s de reproducción real (también en vivo): los segundos mirados. */
+  onWatchTick?: (seconds: number) => void;
+  /** El `<video>` montado (Watch Party lo sincroniza con el anfitrión). */
+  onVideoElement?: (video: HTMLVideoElement | null) => void;
+  /**
+   * Capa propia sobre el video (dentro de la pantalla completa), p. ej. la Watch Party. Desde
+   * `sm`, el encabezado le deja libre la esquina superior derecha (el título se corta antes).
+   */
+  overlay?: (state: { controlsVisible: boolean }) => ReactNode;
 }
 
 type Panel = "language" | "settings";
@@ -123,7 +132,7 @@ function whenMetadata(video: HTMLVideoElement): Promise<void> {
 type FullscreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
 /**
- * Reproductor de Flow Aura sobre Shaka (HLS/DASH) o el `<video>` nativo: controles propios
+ * Reproductor de Aura sobre Shaka (HLS/DASH) o el `<video>` nativo: controles propios
  * que se ocultan solos, línea de tiempo con lo descargado, ±10 s, volumen, audio,
  * subtítulos con estilo propio, calidad, velocidad, pantalla completa, PiP, próximo
  * episodio con cuenta regresiva y Media Session. En TV se maneja con el control (foco
@@ -143,6 +152,9 @@ export function VideoPlayer({
   next = null,
   onExit,
   onProgress,
+  onWatchTick,
+  onVideoElement,
+  overlay,
 }: VideoPlayerProps) {
   const tier = useDeviceTier();
   const tv = tier === "tv";
@@ -163,6 +175,9 @@ export function VideoPlayer({
     videoRef.current = element;
     setVideo(element);
   }, []);
+  useEffect(() => {
+    onVideoElement?.(video);
+  }, [onVideoElement, video]);
   const media = useMediaState(video);
   const stream = useRef<StreamHandle | null>(null);
 
@@ -199,9 +214,9 @@ export function VideoPlayer({
     controls || media.paused || panel !== null || scrubbing || error || playBlocked;
 
   // Últimos callbacks del padre, para los listeners que viven todo el player.
-  const latest = useRef({ onProgress, onExit, live, next });
+  const latest = useRef({ onProgress, onWatchTick, onExit, live, next });
   useEffect(() => {
-    latest.current = { onProgress, onExit, live, next };
+    latest.current = { onProgress, onWatchTick, onExit, live, next };
   });
 
   /* ── Stream ─────────────────────────────────────────────────────────────────────── */
@@ -218,7 +233,12 @@ export function VideoPlayer({
       }
     };
     const interval = window.setInterval(() => {
-      if (!video.paused) save();
+      if (video.paused) return;
+      save();
+      // Solo cuenta si el video avanza (no buffereando) y se ve (pestaña visible).
+      if (video.readyState >= 3 && !video.ended && document.visibilityState === "visible") {
+        latest.current.onWatchTick?.(5);
+      }
     }, 5000);
     const onVisibility = () => {
       if (document.visibilityState === "hidden") save();
@@ -624,7 +644,7 @@ export function VideoPlayer({
     const session = navigator.mediaSession;
     session.metadata = new MediaMetadata({
       title: subtitle ? `${title} · ${subtitle}` : title,
-      artist: "Flow Aura",
+      artist: "Aura",
       artwork: poster ? [{ src: poster, sizes: "780x439", type: "image/jpeg" }] : [],
     });
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
@@ -881,6 +901,7 @@ export function VideoPlayer({
         <header
           className={cn(
             "absolute inset-x-0 top-0 z-30 flex items-start gap-3 px-[max(1rem,var(--safe-x))] pt-[max(1rem,var(--safe-y))] transition-[opacity,transform] duration-300 ease-(--ease-standard) desktop:px-[max(2rem,var(--safe-x))] desktop:pt-6",
+            overlay && "sm:pr-[min(27rem,50%)] desktop:pr-[min(27rem,50%)]",
             hidden && "pointer-events-none [transform:translateY(-0.5rem)] opacity-0",
           )}
         >
@@ -991,6 +1012,7 @@ export function VideoPlayer({
                 <ControlButton
                   label={`Retroceder ${SEEK_STEP} segundos`}
                   focusKey="player:back10"
+                  className="max-[22.5rem]:hidden"
                   onClick={() => seekBy(-SEEK_STEP)}
                 >
                   <RotateCcw aria-hidden />
@@ -998,6 +1020,7 @@ export function VideoPlayer({
                 <ControlButton
                   label={`Adelantar ${SEEK_STEP} segundos`}
                   focusKey="player:forward10"
+                  className="max-[22.5rem]:hidden"
                   onClick={() => seekBy(SEEK_STEP)}
                 >
                   <RotateCw aria-hidden />
@@ -1086,6 +1109,7 @@ export function VideoPlayer({
               <ControlButton
                 label={pip ? "Salir de imagen en imagen" : "Imagen en imagen"}
                 focusKey="player:pip"
+                className="max-sm:hidden"
                 onClick={togglePip}
               >
                 <PictureInPicture2 aria-hidden />
@@ -1202,6 +1226,7 @@ export function VideoPlayer({
             </FocusableButton>
           </div>
         )}
+        {overlay?.({ controlsVisible: !hidden })}
       </div>
     </FocusContext.Provider>
   );
@@ -1213,6 +1238,7 @@ function ControlButton({
   onClick,
   size = "md",
   active = false,
+  className,
   children,
 }: {
   label: string;
@@ -1220,6 +1246,7 @@ function ControlButton({
   onClick: () => void;
   size?: "md" | "lg";
   active?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -1238,6 +1265,7 @@ function ControlButton({
         "hover:bg-white/12 focus-visible:bg-white/14 focus-visible:ring-2 focus-visible:ring-aura-1 active:[transform:scale(0.95)]",
         "data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:bg-white/18 data-[focused=true]:shadow-glow-sm data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
         active && "bg-white/14 text-aura-1",
+        className,
       )}
     >
       {children}

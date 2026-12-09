@@ -32,7 +32,7 @@ export function TopNav() {
         "lite:data-[scrolled=true]:bg-surface-1 lite:data-[scrolled=true]:backdrop-blur-none",
       )}
     >
-      <Link href={HOME_HREF} className="rounded-md text-title" aria-label="Flow Aura, inicio">
+      <Link href={HOME_HREF} className="rounded-md text-title" aria-label="Aura, inicio">
         <Brand />
       </Link>
       <nav aria-label="Principal">

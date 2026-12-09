@@ -4,6 +4,7 @@ import { Play, Radio } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+import { useWatchTracking } from "@/components/gamification/use-watch-tracking";
 import { programProgress, programWindow, useLiveClock } from "@/components/media/live-cards";
 import { VideoPlayer } from "@/components/player/video-player";
 import { FocusableButton, setFocus } from "@/components/tv";
@@ -268,6 +269,8 @@ function ChannelRow({
   );
 }
 
+const NO_GENRES: readonly string[] = [];
+
 function LivePlayer({
   channel,
   programs,
@@ -285,6 +288,14 @@ function LivePlayer({
 }) {
   const [now, next] = programs;
   const start = now ? Date.parse(now.startsAt) : clock;
+  const watch = useWatchTracking({
+    slug: `canal:${channel.slug}`,
+    name: channel.name,
+    genres: NO_GENRES,
+    live: true,
+    part: channel.slug,
+    kind: null,
+  });
   return (
     <VideoPlayer
       src={channel.streamUrl}
@@ -293,6 +304,7 @@ function LivePlayer({
       subtitle={now?.name ?? null}
       palette={channel.palette}
       onExit={onExit}
+      onWatchTick={watch.tick}
       live={{
         resolveStart: (duration) => liveOffset(start, Date.now(), duration),
         onChannelStep: onStep,

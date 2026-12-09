@@ -8,41 +8,38 @@ import { INTRO_STORAGE_KEY, introParticles } from "@/lib/brand/intro";
 import { easing } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils/cn";
 
-import { FLOW_LOGO, FLOW_TEAL } from "./flow-logo";
+import { AURA_LOGO, AURA_TEAL } from "./aura-logo";
 
 /** Segundos hasta que arranca la salida (si nadie la saltea antes). */
 const HOLD = 3.1;
 const PARTICLES = introParticles(36);
-const LETTERS = [
-  FLOW_LOGO.strokes.fStem,
-  FLOW_LOGO.strokes.fBar,
-  FLOW_LOGO.strokes.l,
-  FLOW_LOGO.strokes.w,
-] as const;
+const LETTERS = Object.values(AURA_LOGO.strokes);
 /** Vértices del wireframe: los nodos que aparecen mientras se dibuja la construcción. */
 const NODES: readonly (readonly [number, number])[] = [
-  [28, 116],
-  [28, 52],
-  [66, 22],
-  [13, 56],
-  [58, 56],
-  [92, 22],
-  [92, 116],
-  [160, 53],
-  [192, 85],
-  [160, 117],
-  [128, 85],
-  [228, 55],
-  [251, 116],
-  [274, 62],
-  [297, 116],
-  [320, 55],
+  [52, 54],
+  [83, 85],
+  [52, 116],
+  [21, 85],
+  [83, 54],
+  [83, 116],
+  [118, 54],
+  [146, 116],
+  [174, 54],
+  [174, 116],
+  [210, 116],
+  [210, 54],
+  [244, 54],
+  [306, 54],
+  [337, 85],
+  [306, 116],
+  [275, 85],
+  [337, 116],
 ];
 /** Líneas guía de la construcción (línea base, altura de x, ascendentes y diagonales). */
 const GUIDES = [
   "M-2000 127 H2400",
   "M-2000 44 H2400",
-  "M-2000 11 H2400",
+  "M-2000 85 H2400",
   "M120 -1400 L520 1600",
   "M-400 900 L760 -700",
 ] as const;
@@ -59,7 +56,7 @@ const subscribeNothing = () => () => {};
 /** La decisión del script de arranque; el servidor (y la hidratación) asumen que corre. */
 const readIntro = () => document.documentElement.dataset.intro ?? "skip";
 const serverIntro = () => "play";
-const { ring, stroke } = FLOW_LOGO;
+const { ring, stroke } = AURA_LOGO;
 
 /**
  * Intro de marca al entrar (una vez por sesión): las líneas guía y el wireframe del logo se
@@ -68,7 +65,7 @@ const { ring, stroke } = FLOW_LOGO;
  * "Saltar" la corta. El script de arranque (`introBootScript`) decide antes del primer
  * pintado si corre: con movimiento reducido, ya vista o en tests, ni aparece.
  */
-export function FlowIntro() {
+export function AuraIntro() {
   const id = useId().replace(/:/g, "");
   const intro = useSyncExternalStore(subscribeNothing, readIntro, serverIntro);
   const [finished, setFinished] = useState(false);
@@ -115,7 +112,7 @@ export function FlowIntro() {
       {playing && (
         <motion.div
           key="intro"
-          className="flow-intro fixed inset-0 z-[200] grid place-items-center overflow-hidden bg-[#030305]"
+          className="aura-intro fixed inset-0 z-[200] grid place-items-center overflow-hidden bg-[#030305]"
           exit={{
             opacity: 0,
             transition: { duration: skipped ? 0.25 : 0.7, ease: easing.exit },
@@ -131,7 +128,7 @@ export function FlowIntro() {
             />
             {/* Partículas que salen del play (con la escena 3D, las partículas son las de ella). */}
             <div
-              className={cn("absolute top-1/2 left-[47.6%] lite:hidden", sceneReady && "hidden")}
+              className={cn("absolute top-1/2 left-[14.4%] lite:hidden", sceneReady && "hidden")}
             >
               {PARTICLES.map((particle, i) => (
                 <motion.span
@@ -154,7 +151,7 @@ export function FlowIntro() {
               ))}
             </div>
             <motion.svg
-              viewBox={FLOW_LOGO.viewBox}
+              viewBox={AURA_LOGO.viewBox}
               className="relative w-full overflow-visible"
               exit={{ scale: 1.35, filter: "blur(8px)" }}
               transition={{ duration: 0.7, ease: easing.exit }}
@@ -169,19 +166,19 @@ export function FlowIntro() {
                   y2="130"
                 >
                   <stop offset="0%" stopColor="#3ff5cf" />
-                  <stop offset="55%" stopColor={FLOW_TEAL} />
+                  <stop offset="55%" stopColor={AURA_TEAL} />
                   <stop offset="100%" stopColor="#00b894" />
                 </linearGradient>
                 <linearGradient
                   id={`${id}-ring`}
                   gradientUnits="userSpaceOnUse"
-                  x1="128"
+                  x1="20"
                   y1="50"
-                  x2="195"
+                  x2="87"
                   y2="122"
                 >
                   <stop offset="0%" stopColor="#6dffe6" />
-                  <stop offset="45%" stopColor={FLOW_TEAL} />
+                  <stop offset="45%" stopColor={AURA_TEAL} />
                   <stop offset="100%" stopColor="#00594b" />
                 </linearGradient>
                 <linearGradient id={`${id}-sweep`} x1="0" y1="0" x2="1" y2="0">
@@ -194,7 +191,7 @@ export function FlowIntro() {
                   maskUnits="userSpaceOnUse"
                   x="-20"
                   y="-20"
-                  width="380"
+                  width="400"
                   height="180"
                 >
                   <g fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round">
@@ -209,7 +206,7 @@ export function FlowIntro() {
               {/* Construcción: guías y wireframe con nodos. */}
               <motion.g
                 fill="none"
-                stroke={FLOW_TEAL}
+                stroke={AURA_TEAL}
                 strokeLinecap="round"
                 initial={{ opacity: 1 }}
                 animate={{ opacity: 0 }}
@@ -289,7 +286,7 @@ export function FlowIntro() {
                 />
               </g>
               <motion.path
-                d={FLOW_LOGO.play}
+                d={AURA_LOGO.play}
                 fill={`url(#${id}-fill)`}
                 stroke={`url(#${id}-fill)`}
                 strokeWidth={5}
@@ -308,7 +305,7 @@ export function FlowIntro() {
                   height={180}
                   fill={`url(#${id}-sweep)`}
                   initial={{ x: -120 }}
-                  animate={{ x: 400 }}
+                  animate={{ x: 420 }}
                   transition={{ delay: 1.75, duration: 0.85, ease: easing.standard }}
                 />
               </g>
@@ -320,7 +317,7 @@ export function FlowIntro() {
               animate="shown"
               transition={{ delayChildren: 1.95, staggerChildren: 0.06 }}
             >
-              {"aura".split("").map((letter, i) => (
+              {"streaming".split("").map((letter, i) => (
                 <motion.span
                   key={i}
                   variants={{

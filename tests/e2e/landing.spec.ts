@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 /**
  * Fase 8: la landing, el selector de perfiles y el álbum de cartas. Chromium sin GPU arranca
@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 test("la landing muestra la marca y su versión 2D, y lleva a elegir perfil", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Flow Aura" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Aura" })).toBeVisible();
   await expect(page.getByText("Tu streaming, con aura propia.")).toBeVisible();
   await expect(page.locator("section[data-scene]")).toHaveAttribute("data-scene", "2d");
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -30,11 +30,22 @@ test("elegir Kids abre Kids y el resto de los perfiles, la Home", async ({ page 
   expect(await page.evaluate(() => localStorage.getItem("flow-aura:profile"))).toBe("familia");
 });
 
+/** Las cartas se ganan jugando: el perfil arranca con estas ya conseguidas. */
+async function seedCards(page: Page, cards: number[]) {
+  await page.addInitScript(
+    (value) => {
+      localStorage.setItem("flow-aura:gamification", value);
+    },
+    JSON.stringify({ v: 1, seed: "e2e", xp: 0, cards }),
+  );
+}
+
 test("el álbum de Aura muestra el progreso y la carta se abre y se da vuelta", async ({ page }) => {
+  await seedCards(page, [1, 2]);
   await page.goto("/aura");
   await expect(page.getByRole("heading", { level: 2, name: "Álbum de cartas" })).toBeVisible();
   const progress = page.getByRole("progressbar", { name: "Cartas conseguidas" });
-  await expect(progress).toHaveAttribute("aria-valuetext", /^\d+ de 24$/);
+  await expect(progress).toHaveAttribute("aria-valuetext", "2 de 24");
   await expect(page.getByRole("button", { name: /^Carta \d+ de 24/ })).toHaveCount(24);
   await expect(page.getByRole("button", { name: /sin conseguir$/ }).first()).toBeVisible();
 

@@ -27,8 +27,9 @@ import {
   type LinkedDevice,
 } from "@/lib/accounts";
 import { useDeviceTier } from "@/lib/device";
+import { levelInfo } from "@/lib/gamification/levels";
+import { useGamification } from "@/lib/gamification/store";
 import { useActiveProfile } from "@/lib/profiles";
-import { levelFor, useProfileXp } from "@/lib/profiles/xp";
 import { cn } from "@/lib/utils/cn";
 
 import { ProfileAvatar } from "./profile-avatar";
@@ -69,25 +70,35 @@ function Section({
   );
 }
 
-/** Nivel y XP del perfil activo (Aura Flow lo acredita al terminar cada partida). */
+/** Nivel y XP del perfil activo (los suma el motor de gamificación: mirar, jugar, misiones). */
 function LevelCard({ name }: { name: string }) {
-  const ledger = useProfileXp();
-  const { level, progress, toNext } = levelFor(ledger.total);
+  const state = useGamification();
+  const { level, tier, progress, toNext } = levelInfo(state.xp);
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-white/5 p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-body text-text-secondary">
           Nivel de <strong className="text-text-primary">{name}</strong>
         </p>
-        <p className="font-display text-headline font-semibold tabular-nums">Nivel {level}</p>
+        <p className="font-display text-headline font-semibold tabular-nums">
+          Nivel {level} · {tier.name}
+        </p>
       </div>
       <ProgressBar
         value={progress * 100}
         label="Avance del nivel"
-        valueText={`${ledger.total} XP, faltan ${toNext} para el nivel ${level + 1}`}
+        valueText={`${state.xp} XP, faltan ${toNext} para el nivel ${level + 1}`}
       />
       <p className="text-caption text-text-secondary">
-        {ledger.total} XP · jugando Aura Flow con este perfil se suma XP (hasta 300 por día).
+        {state.xp.toLocaleString("es-AR")} XP · mirando, jugando Aura Flow y cumpliendo misiones se
+        suma XP.{" "}
+        <FocusableLink
+          focusKey="account:aura"
+          href="/aura"
+          className="text-text-primary underline underline-offset-2 data-[focused=true]:text-brand-teal"
+        >
+          Ver tu Aura
+        </FocusableLink>
       </p>
     </div>
   );

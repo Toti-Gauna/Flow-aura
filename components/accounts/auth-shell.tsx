@@ -28,7 +28,7 @@ export function AuthShell({
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(70%_55%_at_50%_0%,rgb(0_221_179/0.16),transparent_70%),radial-gradient(50%_45%_at_85%_100%,rgb(123_92_255/0.14),transparent_70%)]"
       />
-      <Link href="/" className="rounded-md text-title tv:hidden" aria-label="Flow Aura, portada">
+      <Link href="/" className="rounded-md text-title tv:hidden" aria-label="Aura, portada">
         <Brand />
       </Link>
       <div
