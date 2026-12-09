@@ -59,8 +59,9 @@
 
 Hecho: catálogo real de TMDB en un snapshot versionado (`content/tmdb`, Pages sin secretos),
 logos de título en el hero y la ficha, logo Flow en SVG y paleta teal, fuente display Outfit,
-intro de marca, control por gestos con la cámara ([GESTURES.md](GESTURES.md)) con tutorial
-y calibración por persona, y un video promocional hecho con HyperFrames
+intro de marca, control por gestos con la cámara ([GESTURES.md](GESTURES.md)) con un tutorial
+a pantalla completa (manos en SVG, sin imagen de cámara) que calibra por persona, y un video
+promocional hecho con HyperFrames
 (`docs/media/flow-aura-promo.mp4`).
 
 Para más adelante:
@@ -68,8 +69,7 @@ Para más adelante:
 - Refrescar el snapshot de TMDB de forma periódica (workflow programado con el secreto que
   corra `pnpm tmdb:snapshot --prune` y abra un PR).
 - Gestos: scroll continuo con la mano quieta en un borde, y que el modelo se descargue una
-  sola vez y quede cacheado offline (fase 11, junto con la PWA). El tutorial en TV necesita
-  que sus botones (Saltear, Cerrar) sean navegables con el control remoto.
+  sola vez y quede cacheado offline (fase 11, junto con la PWA).
 - Gestos en TV: probar en Tizen y webOS con cámara USB; hoy está probado en Chromium.
 - Intro 3D con WebGL en `ultra` (fase 8); la actual es 2D con motion y corre en todos los tiers.
 - Música y efectos para el video promocional (hoy es mudo).

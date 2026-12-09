@@ -3,13 +3,12 @@ import { HAND_CONNECTIONS, LANDMARK, type HandLandmarks } from "@/lib/gestures";
 const TEAL = "#00ddb3";
 
 /**
- * Dibuja sobre el video (en coordenadas de la imagen; el canvas se espeja por CSS igual que
- * el video): el esqueleto de cada mano y, con dos manos, el "marco" entre pulgares e
- * índices relleno con la propia imagen de la cámara invertida, en colores que giran.
+ * Dibuja las manos en el panel (en coordenadas de la imagen de la cámara; el canvas se
+ * espeja por CSS): el esqueleto de cada mano y, con dos manos, el "marco" entre pulgares e
+ * índices relleno con el degradé de marca, que gira. La imagen de la cámara no se dibuja.
  */
 export function drawHands(
   ctx: CanvasRenderingContext2D,
-  video: HTMLVideoElement,
   hands: readonly HandLandmarks[],
   t: number,
 ): void {
@@ -34,27 +33,23 @@ export function drawHands(
     const frame = [...corners].sort(
       ([x1, y1], [x2, y2]) => Math.atan2(y1 - cy, x1 - cx) - Math.atan2(y2 - cy, x2 - cx),
     );
-    ctx.save();
-    ctx.beginPath();
-    frame.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    ctx.clip();
-    // Colores invertidos y saturados que giran; el degradé de marca se suma con "screen",
-    // así el marco se tiñe igual sobre fondos claros u oscuros.
-    ctx.filter = `invert(1) hue-rotate(${Math.round(t / 6) % 360}deg) saturate(3.5) contrast(1.3)`;
-    ctx.drawImage(video, 0, 0, width, height);
-    ctx.filter = "none";
-    ctx.globalCompositeOperation = "screen";
-    const glow = ctx.createLinearGradient(0, 0, width, height);
+    // El degradé gira alrededor del centro del marco.
+    const angle = t / 900;
+    const reach = Math.max(width, height) / 2;
+    const glow = ctx.createLinearGradient(
+      cx - Math.cos(angle) * reach,
+      cy - Math.sin(angle) * reach,
+      cx + Math.cos(angle) * reach,
+      cy + Math.sin(angle) * reach,
+    );
     glow.addColorStop(0, "rgb(0 221 179 / 0.55)");
-    glow.addColorStop(0.5, "rgb(123 92 255 / 0.45)");
+    glow.addColorStop(0.5, "rgb(123 92 255 / 0.5)");
     glow.addColorStop(1, "rgb(224 64 251 / 0.5)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
     ctx.beginPath();
     frame.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
     ctx.closePath();
+    ctx.fillStyle = glow;
+    ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = "rgb(255 255 255 / 0.9)";
     ctx.stroke();
@@ -92,32 +87,5 @@ function drawSkeleton(ctx: CanvasRenderingContext2D, hands: readonly HandLandmar
       ctx.fillStyle = i % 4 === 0 && i > 0 ? "#ff3b5c" : "#ffffff";
       ctx.fill();
     }
-  }
-}
-
-/**
- * Vista de la cámara del tutorial: la imagen atenuada y el esqueleto encima (el canvas se
- * espeja por CSS, como el panel).
- */
-export function drawPreview(
-  ctx: CanvasRenderingContext2D,
-  video: HTMLVideoElement,
-  hands: readonly HandLandmarks[],
-): void {
-  const { width, height } = ctx.canvas;
-  ctx.clearRect(0, 0, width, height);
-  if (video.videoWidth > 0) {
-    // Recorte "cover": la imagen llena el cuadro sin deformarse.
-    const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
-    const w = video.videoWidth * scale;
-    const h = video.videoHeight * scale;
-    ctx.globalAlpha = 0.5;
-    ctx.drawImage(video, (width - w) / 2, (height - h) / 2, w, h);
-    ctx.globalAlpha = 1;
-    ctx.save();
-    ctx.translate((width - w) / 2, (height - h) / 2);
-    ctx.scale(w / width, h / height);
-    drawSkeleton(ctx, hands);
-    ctx.restore();
   }
 }

@@ -4,6 +4,7 @@ import { Hand, Loader2, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { usePrefersReducedMotion } from "@/components/motion";
 import { activeSection, NAV_ITEMS } from "@/components/navigation/nav-items";
@@ -24,15 +25,15 @@ import {
 import { cn } from "@/lib/utils/cn";
 
 import { clearGestureFocus, goBack, moveFocus, selectFocused } from "./gesture-actions";
-import { GestureTutorial } from "./gesture-tutorial";
-import { HandGlyph, HoldRing, type HandShape } from "./hand-art";
+import { GestureTutorial, placeGhosts } from "./gesture-tutorial";
+import { HandGlyph, HoldRing } from "./hand-art";
 import {
   HandCameraError,
   startHandCamera,
   type HandCamera,
   type HandCameraStage,
 } from "./hand-camera";
-import { drawHands, drawPreview } from "./hand-overlay";
+import { drawHands } from "./hand-overlay";
 
 type Status = "off" | "loading" | "on";
 
@@ -73,22 +74,16 @@ function describe(event: GestureEvent): string {
   }
 }
 
-const HELP: readonly { shapes: HandShape[]; text: string; two?: boolean }[] = [
-  { shapes: ["open", "point"], text: "Mano abierta o índice, deslizá: mover el foco" },
-  { shapes: ["pinch"], text: "Pinza (pulgar e índice): seleccionar" },
-  { shapes: ["fist"], text: "Puño quieto un segundo: volver" },
-  { shapes: ["open"], two: true, text: "Dos manos abiertas, al costado: cambiar de sección" },
-];
-
 /** Ancho/alto de la imagen de la cámara (4:3 hasta que llegue el primer cuadro). */
 const aspectOf = (video: HTMLVideoElement) =>
   video.videoWidth > 0 && video.videoHeight > 0 ? video.videoWidth / video.videoHeight : 4 / 3;
 
 /**
- * Control por gestos: un botón prende la cámara y el modelo de manos; un panel muestra la
- * cámara con el esqueleto de las manos, la pose y el último gesto. Los gestos mueven el foco
- * (también en mobile y desktop), seleccionan, vuelven y cambian de sección. `?gestures=1`
- * lo prende al entrar.
+ * Control por gestos: un botón prende la cámara y el modelo de manos; un panel muestra el
+ * esqueleto de las manos (dibujado: la imagen de la cámara no se muestra nunca), la pose y
+ * el último gesto. Los gestos mueven el foco (también en mobile y desktop), seleccionan,
+ * vuelven y cambian de sección. Las instrucciones son el tutorial a pantalla completa, que
+ * además calibra. `?gestures=1` lo prende al entrar.
  */
 export function GestureControl() {
   const tv = useDeviceTier() === "tv";
@@ -109,7 +104,7 @@ export function GestureControl() {
   const [last, setLast] = useState<{ id: number; label: string } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const previewRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const camera = useRef<HandCamera | null>(null);
   // Encendido pedido y carga en curso: apagar durante la carga cancela el arranque.
   const wanted = useRef(false);
@@ -202,10 +197,9 @@ export function GestureControl() {
               canvas.width = video.videoWidth;
               canvas.height = video.videoHeight;
             }
-            drawHands(ctx, video, hands, t);
+            drawHands(ctx, hands, t);
           }
-          const preview = session.current ? previewRef.current?.getContext("2d") : null;
-          if (preview) drawPreview(preview, video, hands);
+          if (session.current && stageRef.current) placeGhosts(stageRef.current, hands);
           const aspect = aspectOf(video);
           const calibrating = session.current;
           let state = tracker.current.state;
@@ -297,7 +291,7 @@ export function GestureControl() {
           open && !tutorial
             ? { opacity: 1, y: 0, scale: 1, visibility: "visible" }
             : open
-              ? // Con el tutorial abierto la cámara se ve en la tarjeta; el video sigue corriendo.
+              ? // Con el tutorial abierto el panel se esconde; la cámara sigue corriendo.
                 { opacity: 0, y: 16, scale: 0.96 }
               : { opacity: 0, y: 16, scale: 0.96, transitionEnd: { visibility: "hidden" } }
         }
@@ -307,18 +301,32 @@ export function GestureControl() {
           open && !tutorial && "pointer-events-auto",
         )}
       >
-        <div className="relative aspect-[4/3] bg-black">
-          {/* Espejado: la mano derecha aparece a la derecha, como en un espejo. */}
+        <div className="relative aspect-[4/3] overflow-hidden bg-[#040a0b]">
+          {/* La cámara alimenta al modelo pero no se muestra: solo el dibujo de las manos. */}
           <video
             ref={videoRef}
             muted
             playsInline
-            className="absolute inset-0 size-full -scale-x-100 object-cover opacity-80"
+            aria-hidden
+            className="pointer-events-none absolute inset-0 size-full opacity-0"
           />
+          <div
+            aria-hidden
+            className="absolute inset-0 [background-image:radial-gradient(75%_70%_at_50%_50%,rgb(0_221_179/0.14),transparent_70%),linear-gradient(rgb(0_221_179/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(0_221_179/0.07)_1px,transparent_1px)] [background-size:100%_100%,20px_20px,20px_20px]"
+          />
+          {/* Espejado: la mano derecha aparece a la derecha, como en un espejo. */}
           <canvas
             ref={canvasRef}
-            className="absolute inset-0 size-full -scale-x-100 object-cover"
+            className="absolute inset-0 size-full [transform:scaleX(-1)] object-cover"
           />
+          {status === "on" && pose.hands === 0 && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-caption text-text-secondary">
+              <span aria-hidden className="h-14 opacity-70">
+                <HandGlyph shape="open" tone="muted" />
+              </span>
+              Mostrá una mano a la cámara
+            </div>
+          )}
           {status === "loading" && (
             <div
               role="status"
@@ -369,50 +377,43 @@ export function GestureControl() {
         </div>
         {!tutorial && (
           <div className="bg-black/55 p-3">
-            <ul className="space-y-2 text-caption text-text-secondary">
-              {HELP.map(({ shapes, text, two }) => (
-                <li key={text} className="flex items-center gap-2.5">
-                  <span aria-hidden className="flex h-7 w-12 shrink-0 items-center gap-0.5">
-                    {two && <HandGlyph shape="open" mirrored />}
-                    {shapes.map((shape) => (
-                      <HandGlyph key={shape} shape={shape} />
-                    ))}
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </ul>
             <button
               type="button"
               onClick={openTutorial}
               disabled={status !== "on"}
-              className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full px-3 text-caption font-semibold text-brand-teal ring-1 ring-brand-teal/40 transition-colors hover:bg-brand-teal/10 disabled:opacity-40"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full px-3 text-caption font-semibold text-brand-teal ring-1 ring-brand-teal/40 transition-colors hover:bg-brand-teal/10 disabled:opacity-40"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
-              Tutorial y calibración
+              Instrucciones y calibración
             </button>
           </div>
         )}
       </motion.section>
-      <AnimatePresence>
-        {tutorial && (
-          <GestureTutorial
-            view={tutorial}
-            previewRef={previewRef}
-            result={calibrated}
-            reduce={reducedMotion}
-            onSkip={skipStep}
-            onClose={closeTutorial}
-          />
+      {/* Por encima de toda la app (barras de navegación incluidas). Solo existe con la cámara
+          prendida, así que nunca se renderiza en el servidor. */}
+      {open &&
+        createPortal(
+          <AnimatePresence>
+            {tutorial && (
+              <GestureTutorial
+                view={tutorial}
+                stageRef={stageRef}
+                result={calibrated}
+                reduce={reducedMotion}
+                onSkip={skipStep}
+                onClose={closeTutorial}
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
       <button
         type="button"
         aria-pressed={open}
         onClick={() => (open ? stop() : void start())}
         className={cn(
           "glass pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary shadow-glow-sm",
-          "transition-transform duration-(--duration-fast) hover:scale-105 active:scale-95",
+          "transition-transform duration-(--duration-fast) hover:[transform:scale(1.05)] active:[transform:scale(0.95)]",
           open && "bg-black/80 text-brand-teal ring-1 ring-brand-teal/60",
         )}
       >

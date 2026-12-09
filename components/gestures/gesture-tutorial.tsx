@@ -1,13 +1,24 @@
 "use client";
 
-import { X } from "lucide-react";
-import { motion } from "motion/react";
-import { useId, type RefObject } from "react";
+import { Check, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useRef, type CSSProperties, type RefObject } from "react";
 
-import type { CalibrationStep, CalibrationView, Pose, SwipeThresholds } from "@/lib/gestures";
+import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
+import { SpatialNavigation } from "@/components/tv/spatial";
+import { focusGlow } from "@/components/ui/focus";
+import { remoteAction, useDeviceTier } from "@/lib/device";
+import {
+  palmCenter,
+  type CalibrationStep,
+  type CalibrationView,
+  type HandLandmarks,
+  type Pose,
+  type SwipeThresholds,
+} from "@/lib/gestures";
 import { cn } from "@/lib/utils/cn";
 
-import { StepArt } from "./hand-art";
+import { GestureDemo, HandGlyph, poseShape, type DemoKind } from "./hand-art";
 
 const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = {
   hand: {
@@ -16,7 +27,7 @@ const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = 
   },
   right: {
     title: "Deslizá a la derecha",
-    text: "Con la mano abierta o señalando con el índice, movela hacia tu derecha, como pasando una página.",
+    text: "Con la mano abierta, movela hacia tu derecha, como pasando una página.",
   },
   left: {
     title: "Deslizá a la izquierda",
@@ -24,7 +35,7 @@ const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = 
   },
   up: {
     title: "Subí la mano",
-    text: "Un movimiento corto hacia arriba, con la mano o con el índice. No hace falta levantar el brazo.",
+    text: "Un movimiento corto hacia arriba, con el índice o con la mano abierta. No hace falta levantar el brazo.",
   },
   down: {
     title: "Bajá la mano",
@@ -44,7 +55,7 @@ const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = 
   },
   done: {
     title: "¡Listo!",
-    text: "Los gestos quedaron ajustados a tu movimiento. Podés calibrar de nuevo cuando quieras desde el panel.",
+    text: "Los gestos quedaron ajustados a tu movimiento. Esta es la guía; la volvés a ver desde el panel.",
   },
 };
 
@@ -56,10 +67,52 @@ const POSE_LABEL: Record<Pose, string> = {
   none: "tu mano",
 };
 
+/** La guía del final: todos los gestos, cada uno con su demostración. */
+const GUIDE: readonly { kind: DemoKind; title: string; text: string }[] = [
+  { kind: "right", title: "Mover", text: "Mano abierta o índice: deslizá hacia cualquier lado." },
+  { kind: "pinch", title: "Elegir", text: "Pinza: juntá el pulgar con el índice." },
+  { kind: "fist", title: "Volver", text: "Puño quieto un segundo." },
+  { kind: "sections", title: "Cambiar de sección", text: "Dos manos abiertas, al costado." },
+];
+
+const ACTION_KEY = "gesture-tutorial:action";
+const CLOSE_KEY = "gesture-tutorial:close";
+
+/** Cuánto se amplía el movimiento de la mano al mostrarla: la cámara rara vez ve los bordes. */
+const GHOST_GAIN = { x: 1.3, y: 1.2 };
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/**
+ * Ubica la mano dibujada de quien usa la app ("Vos") donde la cámara ve cada palma, espejado
+ * como en un espejo. Se llama en cada cuadro, sin pasar por React. Con dos manos, la de la
+ * izquierda de la pantalla se dibuja como mano izquierda.
+ */
+export function placeGhosts(stage: HTMLElement, hands: readonly HandLandmarks[]): void {
+  const palms = hands
+    .slice(0, 2)
+    .map(palmCenter)
+    .map((palm) => ({
+      x: clamp(0.5 + (0.5 - palm.x) * GHOST_GAIN.x, 0.12, 0.88),
+      y: clamp(0.5 + (palm.y - 0.5) * GHOST_GAIN.y, 0.16, 0.84),
+    }))
+    .sort((a, b) => a.x - b.x);
+  stage.querySelectorAll<HTMLElement>("[data-ghost]").forEach((ghost, i) => {
+    const palm = palms[i];
+    ghost.style.opacity = palm ? "1" : "0";
+    if (!palm) return;
+    ghost.style.left = `${palm.x * 100}%`;
+    ghost.style.top = `${palm.y * 100}%`;
+    ghost.dataset.mirrored = String(palms.length === 2 && i === 0);
+  });
+}
+
+const FOOTER = "mx-auto flex w-full max-w-4xl flex-col gap-3 px-[max(1.25rem,var(--safe-x))]";
+const FOOTER_BOTTOM = "pb-[max(1.25rem,env(safe-area-inset-bottom),var(--safe-y))]";
+
 export interface GestureTutorialProps {
   view: CalibrationView;
-  /** Canvas donde el panel dibuja la cámara con el esqueleto de las manos. */
-  previewRef: RefObject<HTMLCanvasElement | null>;
+  /** Escenario de la demostración: ahí se dibuja la mano de quien usa la app. */
+  stageRef: RefObject<HTMLDivElement | null>;
   /** Umbrales resultantes (en el final). */
   result: SwipeThresholds | null;
   reduce: boolean;
@@ -68,20 +121,32 @@ export interface GestureTutorialProps {
 }
 
 /**
- * Tutorial y calibración de los gestos: un paso por gesto, con la mano dibujada haciendo
- * el movimiento, lo que la cámara está viendo y el avance. Cada paso se completa haciendo
- * el gesto de verdad (o se saltea); los deslizamientos miden cuánto mueve la mano cada
- * persona.
+ * Tutorial y calibración de los gestos, a pantalla completa. Cada paso muestra la mano
+ * dibujada haciendo el gesto de punta a punta de la pantalla, y la mano de quien usa la app
+ * (también dibujada: nunca la imagen de la cámara) donde la cámara la ve. Cada paso se
+ * completa haciendo el gesto de verdad (o se saltea); los deslizamientos miden cuánto mueve
+ * la mano cada persona. Al final queda la guía con todos los gestos.
+ *
+ * En TV se maneja con el control: el foco queda encerrado en el tutorial y Back lo cierra.
  */
 export function GestureTutorial({
   view,
-  previewRef,
+  stageRef,
   result,
   reduce,
   onSkip,
   onClose,
 }: GestureTutorialProps) {
   const titleId = useId();
+  const textId = useId();
+  const tv = useDeviceTier() === "tv";
+  const sectionRef = useRef<HTMLElement>(null);
+  const { ref: boundaryRef, focusKey } = useFocusable<HTMLDivElement>({
+    focusKey: "gesture-tutorial",
+    focusable: tv,
+    isFocusBoundary: true,
+    trackChildren: false,
+  });
   const { step } = view;
   const copy = COPY[step];
   const done = step === "done";
@@ -92,138 +157,318 @@ export function GestureTutorial({
         ? "Te veo: dos manos"
         : `Te veo: ${POSE_LABEL[view.pose]}`;
 
-  return (
-    <motion.section
-      data-gesture-ui
-      role="dialog"
-      aria-labelledby={titleId}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={reduce ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 360, damping: 32 }}
-      className={cn(
-        "pointer-events-auto fixed inset-x-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[60] mx-auto max-w-md overflow-hidden rounded-2xl",
-        "bg-[#071113]/95 shadow-[0_30px_90px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(0_221_179/0.28)] backdrop-blur-xl",
-        "tv:top-(--safe-y) tv:max-w-2xl desktop:top-24",
-      )}
-    >
-      <header className="flex items-center gap-3 px-4 pt-3">
-        <p className="text-caption font-semibold tracking-[0.18em] text-brand-teal uppercase">
-          Calibrar gestos
-        </p>
-        <p className="text-caption text-text-secondary tabular-nums">
-          {done ? "Completo" : `Paso ${view.index + 1} de ${view.total}`}
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar el tutorial"
-          className="ml-auto grid size-9 place-items-center rounded-full text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary"
-        >
-          <X aria-hidden className="size-5" />
-        </button>
-      </header>
+  // Modal: la página de atrás no se mueve, el foco entra al tutorial y vuelve al cerrar.
+  useEffect(() => {
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousKey = tv ? SpatialNavigation.getCurrentFocusKey() : null;
+    if (tv) void setFocus(ACTION_KEY);
+    else sectionRef.current?.focus({ preventScroll: true });
+    return () => {
+      root.style.overflow = overflow;
+      if (previousKey) void setFocus(previousKey);
+      else previous?.focus({ preventScroll: true });
+    };
+  }, [tv]);
 
-      <div className="mx-4 mt-3 grid h-40 grid-cols-2 gap-2 tv:h-64">
-        <div className="overflow-hidden rounded-xl bg-[#060d0e] ring-1 ring-white/8">
-          <StepArt
-            step={step}
-            progress={view.progress}
-            celebrating={view.celebrating}
-            reduce={reduce}
-          />
-        </div>
-        <div className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/8">
-          {/* Espejada, como el panel: la mano derecha aparece a la derecha. */}
-          <canvas
-            ref={previewRef}
-            width={480}
-            height={480}
-            className="absolute inset-0 size-full -scale-x-100"
-          />
-          <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-text-secondary uppercase">
-            Tu cámara
+  // Escape y Back (también del control remoto) cierran.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || remoteAction(event) !== "back") return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  // En la TV el botón principal cambia de lugar al llegar a la guía: el foco lo sigue.
+  useEffect(() => {
+    if (tv && done) void setFocus(ACTION_KEY);
+  }, [tv, done]);
+
+  const heading = (
+    <motion.div
+      key={step}
+      initial={reduce ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24 }}
+      className="flex flex-col gap-2"
+    >
+      <h2
+        id={titleId}
+        className="flex items-center gap-3 font-display text-headline font-semibold text-balance"
+      >
+        {done && (
+          <span className="grid size-[1.1em] shrink-0 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_32px_rgb(0_221_179/0.55)]">
+            <Check aria-hidden className="size-[0.7em]" strokeWidth={3} />
           </span>
-          {!done && (
-            <span
-              role="status"
-              className={cn(
-                "absolute inset-x-2 bottom-2 inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-1 text-caption font-medium backdrop-blur",
-                view.hands === 0 ? "bg-amber-950/70 text-amber-200" : "bg-black/60 text-brand-teal",
-              )}
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "size-2 shrink-0 rounded-full",
-                  view.hands === 0 ? "bg-amber-300" : "animate-pulse bg-brand-teal",
-                )}
-              />
-              <span className="truncate">{seen}</span>
+        )}
+        {copy.title}
+      </h2>
+      <p id={textId} className="max-w-2xl text-lead text-pretty text-text-secondary">
+        {copy.text}
+      </p>
+      {done && result && (
+        <p className="text-body text-text-secondary">
+          Al costado alcanza con mover la mano un{" "}
+          <strong className="text-text-primary">{Math.round(result.swipeX * 100)} %</strong> del
+          cuadro de la cámara; arriba y abajo, un{" "}
+          <strong className="text-text-primary">{Math.round(result.swipeY * 100)} %</strong>.
+        </p>
+      )}
+    </motion.div>
+  );
+
+  const actions = (
+    <div className="flex flex-wrap items-center gap-3">
+      {!done && (
+        <span
+          role="status"
+          className={cn(
+            "inline-flex h-11 items-center gap-2 rounded-full px-4 text-body font-medium",
+            view.hands === 0
+              ? "bg-amber-400/10 text-amber-200 ring-1 ring-amber-300/25"
+              : "bg-brand-teal/10 text-brand-teal ring-1 ring-brand-teal/30",
+          )}
+        >
+          {view.hands === 0 ? (
+            <span aria-hidden className="size-2.5 rounded-full bg-amber-300" />
+          ) : (
+            <span aria-hidden className="h-6">
+              <HandGlyph shape={poseShape(view.pose)} />
             </span>
           )}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2 px-4 pt-3 pb-4">
-        <motion.h2
-          key={step}
-          id={titleId}
-          initial={reduce ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="font-display text-title font-semibold text-text-primary"
-        >
-          {copy.title}
-        </motion.h2>
-        <p className="text-body text-text-secondary">{copy.text}</p>
-        {done && result && (
-          <p className="text-caption text-text-secondary">
-            Al costado alcanza con mover la mano un{" "}
-            <strong className="text-text-primary">{Math.round(result.swipeX * 100)} %</strong> del
-            cuadro; arriba y abajo, un{" "}
-            <strong className="text-text-primary">{Math.round(result.swipeY * 100)} %</strong>.
-          </p>
+          {seen}
+        </span>
+      )}
+      <FocusableButton
+        focusKey={ACTION_KEY}
+        remember={false}
+        onClick={done ? onClose : onSkip}
+        className={cn(
+          "ml-auto inline-flex min-h-12 items-center rounded-full px-7 text-body font-semibold transition-[transform,background-color,color] duration-(--duration-fast)",
+          done
+            ? "bg-brand-teal text-black shadow-[0_0_28px_rgb(0_221_179/0.45)] hover:[transform:scale(1.03)] active:[transform:scale(0.95)]"
+            : "text-text-secondary ring-1 ring-white/15 hover:bg-white/8 hover:text-text-primary focus-visible:text-text-primary",
+          focusGlow,
+          "tv:focus-visible:[transform:scale(1.06)]",
         )}
+      >
+        {done ? "Empezar" : step === "sections" ? "Terminar sin este" : "Saltear"}
+      </FocusableButton>
+    </div>
+  );
 
-        <div className="mt-1 flex items-center gap-3">
-          <ol aria-label="Pasos" className="flex gap-1.5">
+  return (
+    <motion.section
+      ref={sectionRef}
+      data-gesture-ui
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={textId}
+      tabIndex={-1}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reduce ? 0.12 : 0.28 }}
+      className="fixed inset-0 z-[150] flex flex-col overflow-hidden bg-[#030809] text-text-primary outline-none"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_42%,rgb(0_221_179/0.16),transparent_70%),radial-gradient(45%_40%_at_85%_100%,rgb(123_92_255/0.14),transparent_70%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgb(0_221_179/0.05)_1px,transparent_1px),linear-gradient(90deg,rgb(0_221_179/0.05)_1px,transparent_1px)] [mask-image:radial-gradient(80%_70%_at_50%_45%,black,transparent)] [background-size:56px_56px] opacity-60"
+      />
+
+      <FocusContext.Provider value={focusKey}>
+        <div ref={boundaryRef} className="relative flex min-h-0 flex-1 flex-col">
+          <header className="flex items-center gap-4 px-[max(1.25rem,var(--safe-x))] pt-[max(1rem,env(safe-area-inset-top),var(--safe-y))]">
+            <p className="text-caption font-semibold tracking-[0.18em] text-brand-teal uppercase">
+              Calibrar gestos
+            </p>
+            <p className="text-caption text-text-secondary tabular-nums">
+              {done ? "Completo" : `Paso ${view.index + 1} de ${view.total}`}
+            </p>
+            <FocusableButton
+              focusKey={CLOSE_KEY}
+              remember={false}
+              onClick={onClose}
+              aria-label="Cerrar el tutorial"
+              className={cn(
+                "ml-auto grid size-11 place-items-center rounded-full text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary focus-visible:bg-white/10 focus-visible:text-text-primary",
+                focusGlow,
+              )}
+            >
+              <X aria-hidden className="size-6" />
+            </FocusableButton>
+          </header>
+
+          <ol aria-label="Pasos" className="mt-3 flex gap-1.5 px-[max(1.25rem,var(--safe-x))]">
             {Array.from({ length: view.total }, (_, i) => (
               <li
                 key={i}
                 aria-current={i === view.index && !done ? "step" : undefined}
                 className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
+                  "h-1 flex-1 rounded-full transition-colors duration-300",
                   i < view.index || done
-                    ? "w-1.5 bg-brand-teal"
+                    ? "bg-brand-teal"
                     : i === view.index
-                      ? "w-5 bg-brand-teal/80"
-                      : "w-1.5 bg-white/20",
+                      ? "bg-brand-teal/45"
+                      : "bg-white/12",
                 )}
               />
             ))}
           </ol>
-          <div className="ml-auto flex gap-2">
-            {done ? (
-              <button
-                type="button"
-                onClick={onClose}
-                className="inline-flex min-h-11 items-center rounded-full bg-brand-teal px-6 text-body font-semibold text-black shadow-[0_0_24px_rgb(0_221_179/0.45)] transition-transform hover:scale-[1.03] active:scale-95"
-              >
-                Empezar
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onSkip}
-                className="inline-flex min-h-11 items-center rounded-full px-4 text-body font-medium text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary"
-              >
-                {step === "sections" ? "Terminar sin este" : "Saltear"}
-              </button>
-            )}
+
+          {done ? (
+            // La guía y el texto se desplazan en un celular chico; "Empezar" queda pegado abajo,
+            // siempre a la vista (y dentro de la zona: se llega a él y se recorre con teclado).
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <Guide reduce={reduce} />
+              <div className={cn(FOOTER, "pb-2")}>{heading}</div>
+              <div className="sticky bottom-0 bg-linear-to-t from-[#030809] from-60% to-transparent">
+                <footer className={cn(FOOTER, FOOTER_BOTTOM, "pt-4")}>{actions}</footer>
+              </div>
+            </div>
+          ) : (
+            <>
+              <Stage
+                stageRef={stageRef}
+                step={step}
+                progress={view.progress}
+                celebrating={view.celebrating}
+                pose={view.pose}
+                reduce={reduce}
+              />
+              <footer className={cn(FOOTER, FOOTER_BOTTOM, "pt-2")}>
+                {heading}
+                {actions}
+              </footer>
+            </>
+          )}
+        </div>
+      </FocusContext.Provider>
+    </motion.section>
+  );
+}
+
+/** Tamaño de la mano de la demostración a pantalla completa. */
+const STAGE_VARS = {
+  "--hand": "min(34vh, 52vw)",
+  "--arrow": "clamp(2.25rem, 7vmin, 5rem)",
+} as CSSProperties;
+
+interface StageProps {
+  stageRef: RefObject<HTMLDivElement | null>;
+  step: CalibrationStep;
+  progress: number;
+  celebrating: CalibrationStep | null;
+  pose: Pose;
+  reduce: boolean;
+}
+
+/** El escenario de un paso: la demostración, la mano de quien usa la app y el festejo. */
+function Stage({ stageRef, step, progress, celebrating, pose, reduce }: StageProps) {
+  const held = step === "hand" || step === "fist";
+  return (
+    <div ref={stageRef} className="relative min-h-0 flex-1 overflow-hidden" style={STAGE_VARS}>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={step}
+          aria-hidden
+          className="absolute inset-0"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+        >
+          <GestureDemo kind={step} reduce={reduce} progress={held ? progress : undefined} />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* La mano de quien usa la app: la mueve placeGhosts en cada cuadro. */}
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          data-ghost
+          aria-hidden
+          className="pointer-events-none absolute opacity-0 transition-[opacity,left,top] duration-100 ease-linear data-[mirrored=true]:[&_svg]:[transform:scaleX(-1)]"
+          style={{ left: "50%", top: "50%", height: "calc(var(--hand) * 0.5)" }}
+        >
+          <div
+            className="flex h-full flex-col items-center gap-1"
+            style={{ transform: "translate(-50%, -50%)" }}
+          >
+            <HandGlyph shape={poseShape(pose)} tone="muted" className="min-h-0 flex-1" />
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-white/75 uppercase">
+              Vos
+            </span>
           </div>
         </div>
-      </div>
-    </motion.section>
+      ))}
+
+      <AnimatePresence>
+        {celebrating && (
+          <motion.div
+            key={celebrating}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="absolute inset-0 grid place-items-center bg-[#030809]/70 backdrop-blur-sm"
+          >
+            <motion.span
+              initial={reduce ? false : { scale: 0.5 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 420, damping: 16 }}
+              className="flex flex-col items-center gap-3"
+            >
+              <span className="grid size-28 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_64px_rgb(0_221_179/0.6)]">
+                <Check aria-hidden className="size-16" strokeWidth={3} />
+              </span>
+              <span className="font-display text-title font-semibold">¡Bien!</span>
+            </motion.span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const CARD_VARS = { "--hand": "58%", "--arrow": "1.75rem" } as CSSProperties;
+
+/** La guía del final, con todos los gestos animados. */
+function Guide({ reduce }: { reduce: boolean }) {
+  return (
+    // `my-auto` (y no `items-center`) centra sin dejar fuera de alcance lo que no entra.
+    <div className="relative flex flex-1 flex-col px-[max(1.25rem,var(--safe-x))] py-3">
+      <ul className="mx-auto my-auto grid w-full max-w-6xl grid-cols-2 gap-x-3 gap-y-4 tv:grid-cols-4 tv:gap-6 desktop:grid-cols-4">
+        {GUIDE.map(({ kind, title, text }, i) => (
+          <motion.li
+            key={kind}
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduce ? 0 : 0.06 * i, duration: 0.3 }}
+            className="flex flex-col gap-1.5"
+          >
+            <div
+              aria-hidden
+              className="relative h-[clamp(5.5rem,15vh,15rem)] overflow-hidden rounded-2xl bg-white/[0.03] ring-1 ring-white/8 tv:h-[clamp(8rem,26vh,16rem)] desktop:h-[clamp(8rem,24vh,15rem)]"
+              style={CARD_VARS}
+            >
+              <GestureDemo kind={kind} reduce={reduce} />
+            </div>
+            <p className="font-display text-lead leading-tight font-semibold">{title}</p>
+            <p className="text-caption text-text-secondary">{text}</p>
+          </motion.li>
+        ))}
+      </ul>
+    </div>
   );
 }

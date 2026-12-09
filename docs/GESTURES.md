@@ -8,8 +8,10 @@ tacto, el teclado y el control remoto siguen andando igual.
 ## Cómo se usa
 
 El botón flotante **Gestos** (abajo a la derecha) pide permiso para la cámara y abre un panel
-con la imagen espejada, el esqueleto de cada mano, la pose que se reconoce y el último gesto.
-`?gestures=1` en la URL lo enciende al cargar (útil para demos y pruebas).
+con el esqueleto de cada mano dibujado (espejado, sobre una grilla), la pose que se reconoce y
+el último gesto. **La imagen de la cámara no se muestra nunca**: ni en el panel ni en el
+tutorial aparece una persona, solo dibujos. `?gestures=1` en la URL lo enciende al cargar
+(útil para demos y pruebas).
 
 | Gesto                                                  | Acción                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------- |
@@ -23,9 +25,13 @@ muestra el anillo de "Volver" llenándose (abrir la mano lo cancela).
 
 ## Tutorial y calibración
 
-La primera vez que se prenden los gestos aparece el tutorial (después, desde **Tutorial y
-calibración** en el panel). Son 8 pasos, cada uno con la mano dibujada en SVG haciendo el
-gesto, la cámara con el esqueleto al lado y lo que se está reconociendo ("Te veo: índice"):
+Todas las instrucciones son **a pantalla completa**. La primera vez que se prenden los gestos
+aparece el tutorial (después, desde **Instrucciones y calibración** en el panel). Son 8 pasos,
+cada uno con una mano dibujada en SVG haciendo el gesto de punta a punta de la pantalla (cruza
+de izquierda a derecha con su estela, sube, baja, hace la pinza con una onda en los dedos o
+cierra el puño dentro del anillo), el título y la explicación en grande y lo que se está
+reconociendo ("Te veo: índice"). La mano de quien usa la app también es un dibujo: una mano
+gris con la etiqueta **Vos** que sigue a la palma por la pantalla, espejada como en un espejo.
 
 1. Mostrar la mano abierta (anillo de avance).
 2. a 5. Deslizar a la derecha, a la izquierda, arriba y abajo: se **mide** el recorrido natural
@@ -34,13 +40,18 @@ gesto, la cámara con el esqueleto al lado y lo que se está reconociendo ("Te v
 4. Puño quieto un segundo (el mismo anillo que en el uso real).
 5. Dos manos al costado (opcional).
 
-Cada paso se completa haciendo el gesto de verdad (con una tilde de festejo) o se saltea.
+Cada paso se completa haciendo el gesto de verdad (con una tilde de festejo) o se saltea. El
+final es la guía con los cuatro gestos animados (mover, elegir, volver y cambiar de sección).
 Los umbrales de deslizamiento quedan en el 55 % del recorrido medido, dentro de límites
 (`THRESHOLD_LIMITS`), y se guardan en el dispositivo (`flow-aura:gestures:calibration`). Si se
 cierra a mitad de camino, se guarda lo medido hasta ahí y el resto queda por defecto.
 
-Con dos manos en cuadro, el panel dibuja el "marco" entre pulgares e índices con la imagen
-invertida y teñida con los colores de marca.
+Es un diálogo modal (`aria-modal`): la página de atrás no se mueve, Escape o Back lo cierran
+y en TV el foco del control remoto queda encerrado en sus botones (Saltear y Cerrar) y vuelve
+adonde estaba al salir.
+
+Con dos manos en cuadro, el panel dibuja el "marco" entre pulgares e índices relleno con el
+degradé de marca, que gira.
 
 ## Cómo está hecho
 
@@ -56,9 +67,10 @@ lib/gestures            lógica pura, probada con puntos sintéticos
 components/gestures     cámara, modelo y UI
   ├─ hand-camera.ts       getUserMedia + MediaPipe Hand Landmarker (VIDEO, 2 manos, GPU → CPU)
   ├─ gesture-actions.ts   mover el foco, elegir y volver sobre el DOM real
-  ├─ hand-overlay.ts      dibujo del esqueleto y del marco sobre el video, y la vista del tutorial
-  ├─ hand-art.tsx         manos en SVG (abierta, índice, pinza, puño) y la animación de cada paso
-  ├─ gesture-tutorial.tsx la tarjeta del tutorial y calibración
+  ├─ hand-overlay.ts      dibujo del esqueleto y del marco del panel (sin la imagen de la cámara)
+  ├─ hand-art.tsx         manos en SVG (abierta, índice, pinza, puño) y GestureDemo, la
+  │                       demostración de cada gesto, en porcentajes (sirve en cualquier tamaño)
+  ├─ gesture-tutorial.tsx el tutorial a pantalla completa, la mano "Vos" y la guía final
   └─ gesture-control.tsx  botón, panel, avisos y el ciclo de cuadros (requestAnimationFrame)
 ```
 
@@ -69,7 +81,8 @@ components/gestures     cámara, modelo y UI
   sitio no lo tiene, se usa jsDelivr con la misma versión (`MEDIAPIPE_VERSION`, verificada
   contra `package.json` en los tests). El modelo `hand_landmarker.task` (float16, ~7,8 MB) se
   baja una vez de `storage.googleapis.com` y el panel muestra el avance. Nada de la cámara
-  sale del navegador.
+  sale del navegador, y su imagen tampoco se dibuja en pantalla: el `<video>` alimenta al
+  modelo, invisible.
 - **GPU y CPU:** se prueba primero la GPU y después la CPU; cada intento tiene 15 s
   para arrancar. Si la GPU falla en plena detección (pasa en algunos Safari), se cambia a CPU sin
   cortar.
