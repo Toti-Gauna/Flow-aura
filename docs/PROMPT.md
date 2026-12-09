@@ -55,7 +55,7 @@ originales.
    tipos (Norigin), declarás la firma a partir de su `dist`.
 4. **Sin TODOs:** ni código comentado ni "para después" en el código. Lo diferido va en
    `docs/ROADMAP.md`, bajo "Fase N: para más adelante".
-5. **Cierre de fase** (ver §16): lint, formato, typecheck, unit, build, build de Pages,
+5. **Cierre de fase** (ver §17): lint, formato, typecheck, unit, build, build de Pages,
    Storybook y e2e en verde; docs actualizadas; capturas a 2x; commit convencional; push a
    `main`; Pages desplegado y verificado.
 6. **Originalidad y marcas:** logo propio en SVG, arte mock propio, textos propios, sin assets
@@ -119,11 +119,14 @@ en `ignoredBuiltDependencies` (usa sus binarios precompilados). Storybook proces
 ### Estructura
 
 ```
-app/            rutas: (app)/(shell) con navegación, (app)/kids, (app)/watch, (app)/games, j/
+app/            rutas: (marketing) landing y perfiles, (app)/(shell) con navegación,
+                (app)/kids, (app)/watch, (app)/games, j/
 components/     ui · media · aura · brand · detail · search · library · kids · navigation ·
-                tv · motion · gestures · player · three · gamification · games
+                tv · motion · gestures · player · three · landing · profiles ·
+                collectibles · gamification · games
 lib/            content · aura · device · motion · design · brand · gestures · home ·
-                library · search · kids · gamification · games · player · db · utils · env.ts
+                library · search · kids · gamification · games · player · three ·
+                profiles · collectibles · db · utils · env.ts
 content/tmdb/   snapshot de respuestas de TMDB (catálogo real sin clave)
 prisma/         schema, migraciones y seed idempotente
 services/       realtime (WebSocket de Aura Flow)
@@ -131,25 +134,26 @@ scripts/        content-art, tmdb-snapshot, copy-mediapipe, words-check, load-te
 stories/        Storybook: Foundations, design system, medios, catálogo con auras
 tests/          unit (Vitest) · e2e (Playwright)
 docs/           ARCHITECTURE, CONTENT, DESIGN_SYSTEM, MOTION, TV, GESTURES, GAMIFICATION,
-                AURA_FLOW, PLAYER, ROADMAP y este prompt
+                AURA_FLOW, PLAYER, THREE, ROADMAP y este prompt
 ```
 
 ### Rutas
 
-| Ruta                                     | Pantalla                                                  |
-| ---------------------------------------- | --------------------------------------------------------- |
-| `/`                                      | Portada de tokens (smoke test visual) con acceso a la app |
-| `/home`                                  | Home: destacado, rails, en vivo, colecciones              |
-| `/title/[slug]`                          | Ficha del título                                          |
-| `/collection/[id]`                       | Colección temática                                        |
-| `/search`                                | MegaSearch (filtros en la URL)                            |
-| `/my-list`                               | Mi Lista reordenable                                      |
-| `/live`                                  | TV en vivo y guía (fase 7)                                |
-| `/aura`                                  | Aura Hub (gamificación, más adelante)                     |
-| `/kids`                                  | Kids: layout propio, sin navegación principal             |
-| `/watch/[slug]`                          | Player a pantalla completa (fase 7)                       |
-| `/games/aura-flow`, `/board`, `/gallery` | Aura Flow: presentación, pizarra de la TV y galería       |
-| `/j`, `/j/[code]`                        | Entrada de los celulares a Aura Flow                      |
+| Ruta                                     | Pantalla                                             |
+| ---------------------------------------- | ---------------------------------------------------- |
+| `/`                                      | Landing con el túnel 3D de pósters (fase 8)          |
+| `/perfiles`                              | "¿Quién va a mirar?": perfiles con orbes 3D (fase 8) |
+| `/home`                                  | Home: destacado, rails, en vivo, colecciones         |
+| `/title/[slug]`                          | Ficha del título                                     |
+| `/collection/[id]`                       | Colección temática                                   |
+| `/search`                                | MegaSearch (filtros en la URL)                       |
+| `/my-list`                               | Mi Lista reordenable                                 |
+| `/live`                                  | TV en vivo y guía (fase 7)                           |
+| `/aura`                                  | Tu Aura: álbum de cartas coleccionables (fase 8)     |
+| `/kids`                                  | Kids: layout propio, sin navegación principal        |
+| `/watch/[slug]`                          | Player a pantalla completa (fase 7)                  |
+| `/games/aura-flow`, `/board`, `/gallery` | Aura Flow: presentación, pizarra de la TV y galería  |
+| `/j`, `/j/[code]`                        | Entrada de los celulares a Aura Flow                 |
 
 ### Dos builds
 
@@ -523,7 +527,36 @@ despliegue del servicio en Fly.io.
 
 ---
 
-## 14. Video promocional (HyperFrames)
+## 14. Fase 8: 3D (`components/three` + `lib/three`)
+
+- **Regla de oro:** cada escena tiene su versión 2D, que es el primer pintado; la 3D se
+  monta encima (chunk diferido con `lazy`) y aparece con un fundido en su primer cuadro.
+  `SceneBoundary` vuelve a la 2D si algo falla.
+- **`useSceneMode("key" | "extra")`:** 3D en `ultra`/`high` (todas), en `balanced` solo las
+  clave, nunca en `lite`, con movimiento reducido ni sin WebGL. Espera a que la capacidad
+  quede firme (probe de GPU hecho o tier forzado: `data-capability-settled`).
+- **Landing `/`** (grupo `(marketing)`, sin shell, define `--page-inset`): túnel de 42
+  pósters en espiral con ángulo áureo, cámara que avanza y sigue al puntero (2D: pared de
+  pósters inclinada que deriva); logo como `h1`, "Tu streaming, con aura propia.",
+  "Empezar a ver" → `/perfiles` (foco inicial en TV) y "TV en vivo"; seis funciones, cierre
+  y créditos con el aviso de prototipo.
+- **`/perfiles`:** cuatro perfiles fijos (`lib/profiles`, `flow-aura:profile`); orbes con
+  shader (icosaedro deformado con simplex, tres colores, fresnel) que se agitan al enfocar
+  (2D: degradé radial y brillo cónico); elegir agranda el orbe, apaga los otros y entra a
+  `/home` o `/kids`.
+- **Intro:** ~2600 partículas teal en una esfera que convergen sobre el logo (puntos
+  sacados rasterizando `FLOW_LOGO` con `Path2D`), destellan y se dispersan con el barrido;
+  mezcla aditiva sin premultiplicar sobre el SVG; reloj de la intro, corrimiento de hasta
+  0,6 s si el chunk llega tarde y nada si llega después de 0,9 s.
+- **Top 10:** números con degradé y extrusión de nueve capas en el aura del título, en
+  perspectiva, que se enderezan al enfocar (CSS 3D, todos los tiers).
+- **Cartas** (`/aura`): álbum de 24 con rareza por puesto (legendaria, épica, rara, común),
+  marco, estrellas, lámina holográfica que sigue al puntero, inclinación 3D sin re-render
+  (variables CSS), balanceo de la enfocada en TV, bloqueadas en silueta con candado y visor
+  que da vuelta la carta.
+- Docs: `docs/THREE.md`.
+
+## 15. Video promocional (HyperFrames)
 
 1080 × 1920, 30 fps, 24 s, mudo, hecho con HyperFrames (HTML + GSAP, timeline pausado en
 `window.__timelines`). Siete escenas: el logo se construye (guías, wireframe con nodos,
@@ -537,14 +570,15 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 15. Calidad, CI y despliegue
+## 16. Calidad, CI y despliegue
 
 - **Unit (Vitest + jsdom):** tokens, aura, mock determinista y arte, TMDB (zod, cache,
   snapshot, closed catalog), búsqueda, biblioteca, detección de dispositivo con user agents
   reales, teclas, scroll y memoria de foco, gestos (poses, deslizamientos, ejes, puño,
-  calibración), player.
+  calibración), player, 3D (modo de escena, túnel, partículas), cartas y perfiles.
 - **e2e (Playwright):** proyectos `mobile` (iPhone 14), `desktop` (1440 × 900), `tv` (1920 ×
-  1080, UA de Tizen 7, sin touch, solo teclado) y `multi-device` (Aura Flow); `next dev` en
+  1080, UA de Tizen 7, sin touch, solo teclado), `multi-device` (Aura Flow) y `performance`
+  (los fps de Aura Flow, que depende de los demás: corre al final y sin carga); `next dev` en
   el puerto 3100 y el servicio realtime en 4101; axe en los e2e de Aura Flow (y en todas las
   stories, con addon-a11y).
   `PW_CHROMIUM_PATH` permite usar un Chromium ya instalado; la traza va apagada.
@@ -561,7 +595,7 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 16. Fases
+## 17. Fases
 
 | #   | Fase                                                        | Criterio de aceptación                                                      |
 | --- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -573,10 +607,11 @@ en `docs/media/flow-aura-promo.mp4`.
 | 6   | Ficha, búsqueda, Mi Lista, Kids                             | Búsqueda sin servidor, reordenar accesible, Kids con puerta para adultos    |
 | P   | Pulido premium                                              | Snapshot TMDB, logo e intro, gestos con tutorial a pantalla completa, promo |
 | 7   | Player + TV en vivo + EPG                                   | Reanudar, próximo episodio, zapping y guía, también con el control remoto   |
+| 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Cada escena con versión 2D, 3D diferido y según capacidad, e2e en 2D        |
 | G   | Aura Flow (G1 a G8)                                         | Ver su prompt                                                               |
 
-Las fases 8 a 12 del plan original (3D completo, cuentas, gamificación con motor, PWA e i18n,
-empaquetado de TV) quedan fuera de alcance; sus pendientes viven en el roadmap.
+Las fases 9 a 12 del plan original (cuentas, gamificación con motor, PWA e i18n, empaquetado
+de TV) siguen pendientes; lo que quedó para después de cada fase vive en el roadmap.
 
 ### Checklist de cierre de cada fase
 

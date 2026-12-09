@@ -107,6 +107,9 @@ export function bootDevice(
   root.dataset.capability = capability;
   if (forcedTier) root.dataset.capabilityForced = "true";
   else delete root.dataset.capabilityForced;
+  // Sin probe guardado la capacidad es una estimación: las escenas 3D esperan al probe.
+  if (forcedTier || probe) root.dataset.capabilitySettled = "true";
+  else delete root.dataset.capabilitySettled;
   return {
     device,
     capability,

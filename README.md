@@ -2,7 +2,7 @@
 
 Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop y TV**, con 3D, motion graphics y gamificación. Una sola base de código Next.js.
 
-> Estado: plataforma con las **fases 1 a 7** completas (player propio, TV en vivo y guía) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+> Estado: plataforma con las **fases 1 a 8** completas (player propio, TV en vivo y guía; landing, perfiles, intro, Top 10 y cartas en 3D) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
 
@@ -15,7 +15,8 @@ Prompt para reconstruir toda la plataforma desde cero, con el detalle de cada de
 
 Next.js (App Router) · React 19 · TypeScript estricto · Tailwind CSS v4 · Vitest + Testing Library · Playwright · Storybook · ESLint + Prettier · Husky + commitlint.
 Datos: PostgreSQL + Prisma 7, `ContentProvider` con catálogo mock o TMDB, paleta aura extraída con sharp.
-Las capas de 3D, player y auth se suman en las fases siguientes.
+Player con Shaka (HLS/DASH), 3D con three.js y @react-three/fiber cargados a demanda (con
+versión 2D en cada escena: [docs/THREE.md](docs/THREE.md)). Las cuentas llegan en la fase 9.
 
 ## Requisitos
 

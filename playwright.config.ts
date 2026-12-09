@@ -4,6 +4,8 @@ const PORT = Number(process.env.PORT ?? 3100);
 const REALTIME_PORT = Number(process.env.E2E_REALTIME_PORT ?? 4101);
 /** Tests de Aura Flow: abren varios contextos (TV + celulares) dentro de un mismo test. */
 const MULTI_DEVICE = /aura-flow.*\.spec\.ts/;
+/** Mide fps reales: corre al final, solo, sin otros navegadores compitiendo por la CPU. */
+const PERFORMANCE = /aura-flow-performance\.spec\.ts/;
 /** Specs propios de una plataforma: corren solo en su proyecto. */
 const TV_ONLY = /tv-.*\.spec\.ts/;
 const MOBILE_ONLY = /mobile-.*\.spec\.ts/;
@@ -59,6 +61,13 @@ export default defineConfig({
       // Cada test crea sus propios contextos de TV y celulares.
       name: "multi-device",
       testMatch: MULTI_DEVICE,
+      testIgnore: PERFORMANCE,
+    },
+    {
+      // Después de todos los demás: con la máquina libre, los fps miden la app y no la carga.
+      name: "performance",
+      testMatch: PERFORMANCE,
+      dependencies: ["mobile", "desktop", "tv", "multi-device"],
     },
   ],
   webServer: [

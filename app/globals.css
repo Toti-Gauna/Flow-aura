@@ -593,3 +593,50 @@ html[data-gestures="on"] [data-gesture-focus] {
   padding: 0;
   background-color: transparent;
 }
+
+/* ── Fase 8: escenas 3D y sus versiones 2D ───────────────────────────────── */
+
+@theme {
+  --animate-poster-drift: poster-drift 70s linear infinite;
+  --animate-orb-spin: orb-spin 14s linear infinite;
+  --animate-orb-float: orb-float 6s ease-in-out infinite;
+  --animate-card-sway: card-sway 5s ease-in-out infinite;
+
+  /* Columna de pósters de la landing (la columna repite sus pósters: el loop no se nota). */
+  @keyframes poster-drift {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  /* Brillo cónico del orbe 2D de los perfiles. */
+  @keyframes orb-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes orb-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6%);
+    }
+  }
+
+  /* Carta enfocada con el control remoto: se balancea sola (no hay puntero). */
+  @keyframes card-sway {
+    0%,
+    100% {
+      transform: perspective(900px) rotateX(4deg) rotateY(-10deg);
+    }
+    50% {
+      transform: perspective(900px) rotateX(-4deg) rotateY(10deg);
+    }
+  }
+}

@@ -1,10 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useId, useState, useSyncExternalStore } from "react";
 
+import { SceneBoundary, useSceneMode } from "@/components/three";
 import { INTRO_STORAGE_KEY, introParticles } from "@/lib/brand/intro";
 import { easing } from "@/lib/motion/tokens";
+import { cn } from "@/lib/utils/cn";
 
 import { FLOW_LOGO, FLOW_TEAL } from "./flow-logo";
 
@@ -47,6 +49,12 @@ const GUIDES = [
 
 const ease = easing.emphasized;
 
+const IntroParticles = lazy(() => import("@/components/three/intro-particles"));
+
+/** Cuándo arrancó la intro: la escena 3D lo lee en cada cuadro para ir sincronizada. */
+const introClock = { start: 0 };
+const introElapsed = () => (performance.now() - introClock.start) / 1000;
+
 const subscribeNothing = () => () => {};
 /** La decisión del script de arranque; el servidor (y la hidratación) asumen que corre. */
 const readIntro = () => document.documentElement.dataset.intro ?? "skip";
@@ -66,9 +74,12 @@ export function FlowIntro() {
   const [finished, setFinished] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [skipped, setSkipped] = useState(false);
+  const scene = useSceneMode("extra");
+  const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
     if (intro !== "play") return;
+    introClock.start = performance.now();
     try {
       window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
     } catch {
@@ -118,8 +129,10 @@ export function FlowIntro() {
               animate={{ opacity: [0, 0.9, 0.45], scale: [0.6, 1.15, 1] }}
               transition={{ delay: 1.15, duration: 1.6, ease, times: [0, 0.45, 1] }}
             />
-            {/* Partículas que salen del play. */}
-            <div className="absolute top-1/2 left-[47.6%] lite:hidden">
+            {/* Partículas que salen del play (con la escena 3D, las partículas son las de ella). */}
+            <div
+              className={cn("absolute top-1/2 left-[47.6%] lite:hidden", sceneReady && "hidden")}
+            >
               {PARTICLES.map((particle, i) => (
                 <motion.span
                   key={i}
@@ -322,6 +335,21 @@ export function FlowIntro() {
             </motion.p>
           </div>
 
+          {scene === "3d" && (
+            <div
+              aria-hidden
+              className={cn(
+                "absolute inset-0 transition-opacity duration-300",
+                sceneReady ? "opacity-100" : "opacity-0",
+              )}
+            >
+              <SceneBoundary onError={() => setSceneReady(false)}>
+                <Suspense fallback={null}>
+                  <IntroParticles elapsed={introElapsed} onReady={() => setSceneReady(true)} />
+                </Suspense>
+              </SceneBoundary>
+            </div>
+          )}
           <motion.button
             type="button"
             onClick={() => {

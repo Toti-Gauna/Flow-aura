@@ -71,6 +71,7 @@ export function probeCapability(): Promise<void> {
       // Sin almacenamiento se vuelve a medir en la próxima visita.
     }
     refreshCapability();
+    document.documentElement.dataset.capabilitySettled = "true";
   })();
   return running;
 }

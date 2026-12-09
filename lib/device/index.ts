@@ -18,6 +18,7 @@ export {
   setDeviceOverride,
   useCapability,
   useCapabilityFeatures,
+  useCapabilitySettled,
   useDeviceTier,
 } from "./store";
 export { probeCapability } from "./probe";

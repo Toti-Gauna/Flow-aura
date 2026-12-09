@@ -9,7 +9,7 @@
 | 5   | Home, rails, cards, hero + re-tinción aura                  | Completa  |
 | 6   | Detalle, búsqueda, Mi Lista, Kids                           | Completa  |
 | 7   | Player custom + TV en vivo + EPG                            | Completa  |
-| 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Pendiente |
+| 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Completa  |
 | 9   | Auth + perfiles + activación por código en TV               | Pendiente |
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Pendiente |
 | 11  | PWA/offline, i18n, accesibilidad, performance               | Pendiente |
@@ -25,9 +25,7 @@
 
 - `ContentProvider` sobre la base de datos (hoy el seed copia el mock a Postgres, pero la app lee del proveedor). Tiene sentido cuando haya catálogo editable o ingesta propia.
 - Progreso por episodio: `WatchProgress` guarda el episodio actual por título; si hace falta historial por episodio, sumar una tabla (fase 7, player).
-- Logos y mapas de profundidad de TMDB (`/images`) para el hero 2.5D (fase 8).
 - Cache compartida de paletas y respuestas de TMDB (Redis o la base) para varias instancias; hoy es en memoria por proceso.
-- Cartas coleccionables con arte propio (hoy reusan el póster y la paleta del título).
 
 ### Fase 4: para más adelante
 
@@ -38,7 +36,6 @@
 
 ### Fase 5: para más adelante
 
-- Top 10 con números en 3D y parallax con mapa de profundidad en el hero (fase 8).
 - Avances de TMDB: son videos de YouTube (`previewUrl` es `null`); hace falta un reproductor embebido o avances propios (fase 7).
 - Actividad, recomendaciones, Mi Lista y recordatorios por cuenta y perfil (fase 9); hoy son un perfil demo y `localStorage`. Avisar cuando se estrena un título recordado (notificaciones push, fase 11).
 - "En vivo ahora" con una grilla real (API de EPG) en lugar de la determinista.
@@ -63,11 +60,26 @@
 - Progreso, idioma de audio y subtítulos elegidos por cuenta y perfil (fase 9); hoy viven en el dispositivo (`localStorage`).
 - Señal en vivo real (HLS con ventana DVR) en lugar del VOD en loop sincronizado con la grilla.
 
+### Fase 8: para más adelante
+
+- Hero 2.5D con parallax por mapa de profundidad: TMDB no da mapas de profundidad
+  (`images.depthMap` ya existe en el esquema y hoy es `null`); generarlos al armar el
+  snapshot con un modelo de profundidad monocular.
+- Cartas coleccionables con arte propio (hoy reusan el póster y la paleta del título) y
+  ganadas con misiones y logros (fase 10); hoy el álbum del perfil demo es fijo.
+- Perfiles propios por cuenta: crear, editar, avatar y PIN (fase 9); hoy son cuatro fijos en
+  el dispositivo.
+- Postprocesado en `high`/`ultra` (bloom, aberración cromática y grano, ya previstos en
+  `CAPABILITY_FEATURES.postprocessing`) para el túnel y los orbes.
+- Medir las escenas clave en una TV real (`balanced` en Tizen y webOS); hoy están probadas en
+  Chromium con GPU y con SwiftShader.
+- Escenas 3D del Aura Hub y del Wrapped (fase 10).
+
 ### Pulido premium (entre la 6 y la 7)
 
 Hecho: catálogo real de TMDB en un snapshot versionado (`content/tmdb`, Pages sin secretos),
 logos de título en el hero y la ficha, logo Flow en SVG y paleta teal, fuente display Outfit,
-intro de marca, control por gestos con la cámara ([GESTURES.md](GESTURES.md)) con un tutorial
+intro de marca (con partículas 3D desde la fase 8), control por gestos con la cámara ([GESTURES.md](GESTURES.md)) con un tutorial
 a pantalla completa (manos en SVG, sin imagen de cámara) que calibra por persona, y un video
 promocional hecho con HyperFrames
 (`docs/media/flow-aura-promo.mp4`).
@@ -79,7 +91,6 @@ Para más adelante:
 - Gestos: scroll continuo con la mano quieta en un borde, y que el modelo se descargue una
   sola vez y quede cacheado offline (fase 11, junto con la PWA).
 - Gestos en TV: probar en Tizen y webOS con cámara USB; hoy está probado en Chromium.
-- Intro 3D con WebGL en `ultra` (fase 8); la actual es 2D con motion y corre en todos los tiers.
 - Música y efectos para el video promocional (hoy es mudo).
 
 ## Aura Flow (juego cooperativo TV + celulares)

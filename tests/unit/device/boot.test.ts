@@ -37,6 +37,7 @@ beforeEach(() => {
   delete root.dataset.device;
   delete root.dataset.capability;
   delete root.dataset.capabilityForced;
+  delete root.dataset.capabilitySettled;
   resetDowngradesForTests();
   setUrl("");
 });
@@ -75,6 +76,22 @@ describe("script de arranque", () => {
     setUrl("");
     runBootScript();
     expect(root.dataset.capabilityForced).toBeUndefined();
+  });
+
+  it("la capacidad queda firme con un probe guardado o un tier forzado (no antes)", () => {
+    runBootScript();
+    expect(root.dataset.capabilitySettled).toBeUndefined();
+    localStorage.setItem(
+      DEVICE_STORAGE.probe,
+      JSON.stringify({ ua: navigator.userAgent, gpu: "Apple M2", frameTimeMs: 16.7 }),
+    );
+    runBootScript();
+    expect(root.dataset.capabilitySettled).toBe("true");
+
+    localStorage.clear();
+    setUrl("?tier=ultra");
+    runBootScript();
+    expect(root.dataset.capabilitySettled).toBe("true");
   });
 
   it("usa el probe guardado si es del mismo navegador", () => {

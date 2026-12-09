@@ -41,6 +41,7 @@ lib/device             plataforma y capacidad
   └─ keys.ts             teclas del control remoto → acciones
 components/tv          navegación espacial (Norigin): FocusRoot, FocusableRail, OverscanSafeArea
 components/navigation  AppShell: barra superior (desktop), tab bar (mobile), menú lateral (TV)
+app/(marketing)        landing (/) y selector de perfiles (/perfiles), sin el shell de la app
 app/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /title/[slug]
 app/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
 ```
@@ -67,6 +68,11 @@ lib/search             motor de búsqueda sin servidor, índice armado en el bui
 lib/kids               control parental en el dispositivo (PIN como hash, límite de edad)
 components/brand       logo Flow en SVG propio (wordmark e isotipo) e intro de entrada
 lib/brand              script de arranque de la intro (una vez por sesión) y partículas
+components/three       escenas 3D diferidas (túnel, orbes, partículas de la intro) y su modo 3D/2D
+lib/three              decisión de escena por capacidad, geometría del túnel y de las partículas
+components/landing     landing: héroe con el túnel 3D o la pared de pósters 2D
+components/profiles    "¿Quién va a mirar?" con orbes de aura (lib/profiles: perfiles del dispositivo)
+components/collectibles cartas coleccionables 3D y el álbum de Tu Aura (lib/collectibles: rarezas)
 lib/gestures           poses, gestos y vecino espacial (lógica pura)
 components/gestures    cámara + MediaPipe Hand Landmarker, panel y acciones sobre el foco
 ```

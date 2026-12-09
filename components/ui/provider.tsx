@@ -39,7 +39,9 @@ export function UIProvider({
   const forced = device !== undefined || capability !== undefined;
 
   useEffect(() => {
-    if (capability) document.documentElement.dataset.capability = capability;
+    if (!capability) return;
+    document.documentElement.dataset.capability = capability;
+    document.documentElement.dataset.capabilitySettled = "true";
   }, [capability]);
 
   useEffect(() => {

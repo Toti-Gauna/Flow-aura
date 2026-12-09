@@ -26,7 +26,7 @@ function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-device", "data-capability"],
+    attributeFilter: ["data-device", "data-capability", "data-capability-settled"],
   });
   return () => observer.disconnect();
 }
@@ -49,6 +49,19 @@ export function useDeviceTier(): DeviceTier {
 /** Capacidad gráfica actual: "ultra" | "high" | "balanced" | "lite". */
 export function useCapability(): Capability {
   return useSyncExternalStore(subscribe, readCapability, () => SERVER_CAPABILITY);
+}
+
+/**
+ * ¿La capacidad ya es la medida (probe de GPU hecho o tier forzado)? Antes del primer probe
+ * es una estimación por núcleos y memoria: una GPU por software podría arrancar una escena
+ * 3D y caer a `lite` medio segundo después.
+ */
+export function readCapabilitySettled(): boolean {
+  return document.documentElement.dataset.capabilitySettled === "true";
+}
+
+export function useCapabilitySettled(): boolean {
+  return useSyncExternalStore(subscribe, readCapabilitySettled, () => false);
 }
 
 /** Qué efectos permite la capacidad actual (3D, postprocesado, vidrio, trailers, partículas). */

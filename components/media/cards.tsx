@@ -4,7 +4,7 @@ import { Play } from "lucide-react";
 import Image from "next/image";
 
 import { Badge, ProgressBar } from "@/components/ui";
-import { auraPlaceholder } from "@/lib/aura";
+import { auraPlaceholder, auraStyle } from "@/lib/aura";
 import type { TitleSummary } from "@/lib/content/types";
 import {
   episodeLabel,
@@ -131,10 +131,49 @@ export function LandscapeCard({ title, initialFocus, preload }: TitleCardProps) 
   );
 }
 
+/** Capas de la extrusión del número (px por capa en TV, la mitad en mobile). */
+const EXTRUDE_LAYERS = 9;
+const extrusion = Array.from(
+  { length: EXTRUDE_LAYERS },
+  (_, index) => `${(index + 1) * 0.9}px ${(index + 1) * 0.9}px 0 var(--aura-2)`,
+).join(", ");
+
 /**
- * Top 10: número gigante detrás del póster, con borde del aura del título. (El número 3D
- * extruido llega con las escenas de la fase 8; esta es su versión 2D y la de `lite`.)
+ * Número del Top 10 en 3D: cara con el degradé del aura y un canto extruido (capas de
+ * `text-shadow` oscurecidas), en perspectiva. Al enfocar la tarjeta gira de frente. Es CSS,
+ * así que se ve igual en la TV.
  */
+function Top10Numeral({ rank }: { rank: number }) {
+  const type =
+    "font-display text-[7rem] leading-[0.8] font-black tracking-tighter sm:text-[8.5rem] tv:text-[9rem]";
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none relative -mr-6 block [transform-origin:right_center] [transform:perspective(520px)_rotateY(24deg)] transition-transform duration-500 ease-(--ease-emphasized) select-none group-focus-within/top10:[transform:perspective(520px)_rotateY(6deg)_translateX(-4px)] group-hover/top10:[transform:perspective(520px)_rotateY(6deg)_translateX(-4px)] tv:-mr-8"
+    >
+      <span
+        className={cn(
+          type,
+          "absolute inset-0 text-transparent [filter:brightness(0.42)_saturate(1.2)]",
+        )}
+        style={{ textShadow: extrusion }}
+      >
+        {rank}
+      </span>
+      <span
+        className={cn(
+          type,
+          "relative block bg-linear-to-b from-white via-(--aura-1) to-(--aura-2) bg-clip-text text-transparent",
+        )}
+        style={{ WebkitTextStroke: "1.5px rgb(255 255 255 / 0.35)" }}
+      >
+        {rank}
+      </span>
+    </span>
+  );
+}
+
+/** Top 10: número 3D detrás del póster, con los colores del aura del título. */
 export function Top10Card({
   title,
   rank,
@@ -142,14 +181,8 @@ export function Top10Card({
   preload,
 }: TitleCardProps & { rank: number }) {
   return (
-    <div className="relative flex items-end">
-      <span
-        aria-hidden
-        style={{ WebkitTextStroke: "3px var(--aura-1)" }}
-        className="pointer-events-none -mr-6 block bg-linear-to-b from-[color-mix(in_oklab,var(--aura-2)_35%,transparent)] to-transparent bg-clip-text font-display text-[7rem] leading-[0.8] font-black tracking-tighter text-transparent select-none sm:text-[8.5rem] tv:-mr-8 tv:text-[9rem]"
-      >
-        {rank}
-      </span>
+    <div className="group/top10 relative flex items-end" style={auraStyle(title.palette)}>
+      <Top10Numeral rank={rank} />
       <div className="relative">
         <CardShell
           href={titleHref(title)}
