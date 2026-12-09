@@ -6,6 +6,9 @@ Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop 
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
 
+Prompt para reconstruir toda la plataforma desde cero, con el detalle de cada decisión:
+[docs/PROMPT.md](docs/PROMPT.md).
+
 > Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños. Las marcas pertenecen a sus titulares.
 
 ## Stack
@@ -67,7 +70,7 @@ prisma/         esquema, migraciones y seed
 services/       realtime (WebSocket de Aura Flow)
 stories/        Storybook (Foundations, design system y catálogo con auras)
 tests/          unit (Vitest) · e2e (Playwright)
-docs/           arquitectura, contenido, design system, motion, TV, gestos, gamificación, roadmap
+docs/           arquitectura, contenido, design system, motion, TV, gestos, gamificación, roadmap, prompt
 ```
 
 ## Aura Flow

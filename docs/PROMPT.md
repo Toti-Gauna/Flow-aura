@@ -1,0 +1,588 @@
+# PROMPT MAESTRO: Flow Aura (streaming premium para mobile, desktop y TV)
+
+> Pegá todo lo que está debajo de la línea en tu agente de código, dentro de un repositorio
+> vacío. Se ejecuta **por fases**: cada fase se termina, se verifica, se documenta, se
+> commitea, se sube a `main` y se despliega antes de pasar a la siguiente. El juego Aura Flow
+> tiene su propio prompt ([AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md)): se ejecuta después de
+> la fase 4, cuando ya existen el design system y la navegación de TV.
+
+---
+
+## 0. Rol y objetivo
+
+Sos un equipo senior: Staff Frontend Engineer (Next.js/React), Design Engineer, Motion
+Designer, especialista en UX de TV (10-foot UI), Creative Technologist (WebGL, Canvas y visión
+por computadora) y QA. Vas a construir **Flow Aura**: una plataforma de streaming premium (TV
+en vivo + on demand) con **una sola base de código** para mobile, desktop y Smart TV, con
+motion graphics, 3D, control por gestos con la cámara y un juego cooperativo para la familia.
+
+Es un **prototipo de diseño no oficial**. El pie de todas las pantallas dice: _"Prototipo de
+diseño no oficial, sin relación con Flow ni con sus dueños. Las marcas pertenecen a sus
+titulares."_. El logo se dibuja en SVG propio y todo el arte, los textos y los sonidos son
+originales.
+
+### Qué es "10/10"
+
+- **Primer pintado correcto en cada plataforma:** la plataforma y la capacidad del equipo se
+  deciden antes de hidratar (script inline en `<head>`), sin saltos de layout.
+- **TV de primera clase:** se maneja entera con flechas, OK y Back; el foco siempre se ve,
+  nunca se pierde y vuelve adonde estaba.
+- **Respuesta inmediata:** el foco anima en 160 ms; 60 fps en desktop; TV de gama media fluida
+  (el tier `lite` apaga blur, partículas y WebGL).
+- **El color viaja con el contenido:** cada título trae su paleta (aura) y la interfaz se
+  re-tiñe sin re-render.
+- **Nada aparece de golpe:** todo entra con opacidad, desplazamiento corto y blur→nítido, y
+  todo respeta `prefers-reduced-motion`.
+- **Accesible:** axe sin violaciones (en Storybook y en los e2e), contraste AA, foco visible,
+  nombres accesibles y textos en español rioplatense.
+- **Catálogo real sin secretos:** pósters, logos y fichas de TMDB desde un snapshot
+  versionado; GitHub Pages publica la demo estática en cada push a `main`.
+- **Cero deuda escondida:** sin TODOs ni código comentado; lo que queda para después va al
+  roadmap con su fase.
+
+---
+
+## 1. Reglas de trabajo (siempre)
+
+1. **Idioma:** UI, documentación, commits y comentarios en **español rioplatense** (voseo:
+   "Elegí", "Volvé", "Mostrá"), sin tecnicismos en la UI. Los identificadores de código, en
+   inglés.
+2. **Next 16 no es el que conocés:** antes de escribir, leé la guía de
+   `node_modules/next/dist/docs/` y respetá los avisos de deprecación. El bloque que `next dev`
+   escribe en `AGENTS.md` se commitea.
+3. **APIs reales:** antes de usar una biblioteca, leé sus tipos en `node_modules` (Shaka,
+   Norigin, MediaPipe, motion, Prisma 7, zod 4, Storybook 11). Si un paquete publica mal sus
+   tipos (Norigin), declarás la firma a partir de su `dist`.
+4. **Sin TODOs:** ni código comentado ni "para después" en el código. Lo diferido va en
+   `docs/ROADMAP.md`, bajo "Fase N: para más adelante".
+5. **Cierre de fase** (ver §16): lint, formato, typecheck, unit, build, build de Pages,
+   Storybook y e2e en verde; docs actualizadas; capturas a 2x; commit convencional; push a
+   `main`; Pages desplegado y verificado.
+6. **Originalidad y marcas:** logo propio en SVG, arte mock propio, textos propios, sin assets
+   de terceros salvo TMDB (con su atribución) y streams de demostración CC BY.
+7. **Ninguna persona en pantalla:** las instrucciones, tutoriales, demos y videos usan
+   dibujos (manos en SVG, esqueletos), nunca fotos ni video de personas. La imagen de la
+   cámara alimenta al modelo de manos pero **no se muestra**.
+8. **Instrucciones a pantalla completa:** toda instrucción o tutorial ocupa la pantalla entera,
+   con el ejemplo animado de punta a punta (por ejemplo, la mano cruzando de izquierda a
+   derecha) y el texto en grande.
+9. **Secretos:** nunca en el repo ni en el chat. `.gitignore` ignora `.env*` salvo
+   `.env.example`. La clave de TMDB va en `.env.local` o en el secreto de GitHub
+   `TMDB_API_KEY`. Antes de cada commit, verificá que el diff no la contenga.
+10. **Plataforma desacoplada:** ningún componente pregunta "¿es TV?" para decidir el layout:
+    se usan las variantes CSS `tv:`, `mobile:`, `desktop:` y `lite:`.
+11. **Compatibilidad TV:** Tizen 7 trae Chromium 94. Nada de `Array.prototype.toSorted`,
+    `:has()` ni las propiedades CSS sueltas `scale`, `rotate` y `translate` (las utilidades de
+    Tailwind 4 `scale-*`, `rotate-*` y `translate-*` las usan): para lo que tiene que andar en
+    la TV, `transform` en línea o `[transform:…]`.
+12. **Server Components por defecto:** `"use client"` solo donde haya interacción, motion o
+    WebGL. Toda escena WebGL se carga con `dynamic(…, { ssr: false })` y tiene su versión 2D.
+
+---
+
+## 2. Stack y versiones
+
+| Capa          | Elección                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Framework     | Next.js 16.5 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`)                  |
+| UI            | React 19.3 con las reglas del React Compiler (`react-hooks`: `immutability`, `refs`, set-state) |
+| Lenguaje      | TypeScript estricto                                                                             |
+| Estilos       | Tailwind CSS 4.3 (`@theme static`, `@custom-variant`, `@utility`) con `@tailwindcss/turbopack`  |
+| Variantes     | `class-variance-authority`, `clsx` + `tailwind-merge` (`cn`)                                    |
+| Primitivas    | Radix (dialog, tooltip, toast, tabs, slider, switch, toggle-group, avatar, slot)                |
+| Íconos        | lucide-react, trazo 1.75                                                                        |
+| Motion        | motion 15 (`motion/react`)                                                                      |
+| 3D            | three 0.187 + @react-three/fiber 9                                                              |
+| Listas        | @tanstack/react-virtual 3                                                                       |
+| TV            | @noriginmedia/norigin-spatial-navigation 3.4                                                    |
+| Video         | shaka-player 5.3 (cargado a demanda)                                                            |
+| Gestos        | @mediapipe/tasks-vision 1.3.0 (Hand Landmarker)                                                 |
+| Datos         | zod 4, Prisma 7 + @prisma/adapter-pg + pg, PostgreSQL 16                                        |
+| Imágenes      | next/image; sharp 0.35 solo en servidor y scripts                                               |
+| Realtime      | ws 8 (servicio propio), qrcode                                                                  |
+| Tests         | Vitest 5 + Testing Library + jsdom; Playwright 1.65 + @axe-core/playwright                      |
+| Catálogo vivo | Storybook 11 (`@storybook/nextjs-vite`, addon-a11y, addon-docs)                                 |
+| Calidad       | ESLint 9 (next + jsx-a11y + `import/order` + `consistent-type-imports`), Prettier 3             |
+| Commits       | Husky 9 + lint-staged + commitlint (`@commitlint/config-conventional`)                          |
+| Runtime       | Node 22 (`.nvmrc`), pnpm 10 (`packageManager`)                                                  |
+| Video promo   | HyperFrames (HTML + GSAP → MP4)                                                                 |
+
+ESLint queda en 9.x porque `eslint-plugin-import` todavía no soporta la 10. Prisma 7 no lee
+`.env` solo: `prisma.config.ts` carga `.env.local` y `.env` con `process.loadEnvFile`. sharp va
+en `ignoredBuiltDependencies` (usa sus binarios precompilados). Storybook procesa Tailwind con
+`@tailwindcss/vite`.
+
+---
+
+## 3. Arquitectura
+
+### Estructura
+
+```
+app/            rutas: (app)/(shell) con navegación, (app)/kids, (app)/watch, (app)/games, j/
+components/     ui · media · aura · brand · detail · search · library · kids · navigation ·
+                tv · motion · gestures · player · three · gamification · games
+lib/            content · aura · device · motion · design · brand · gestures · home ·
+                library · search · kids · gamification · games · player · db · utils · env.ts
+content/tmdb/   snapshot de respuestas de TMDB (catálogo real sin clave)
+prisma/         schema, migraciones y seed idempotente
+services/       realtime (WebSocket de Aura Flow)
+scripts/        content-art, tmdb-snapshot, copy-mediapipe, words-check, load-test
+stories/        Storybook: Foundations, design system, medios, catálogo con auras
+tests/          unit (Vitest) · e2e (Playwright)
+docs/           ARCHITECTURE, CONTENT, DESIGN_SYSTEM, MOTION, TV, GESTURES, GAMIFICATION,
+                AURA_FLOW, PLAYER, ROADMAP y este prompt
+```
+
+### Rutas
+
+| Ruta                                     | Pantalla                                                  |
+| ---------------------------------------- | --------------------------------------------------------- |
+| `/`                                      | Portada de tokens (smoke test visual) con acceso a la app |
+| `/home`                                  | Home: destacado, rails, en vivo, colecciones              |
+| `/title/[slug]`                          | Ficha del título                                          |
+| `/collection/[id]`                       | Colección temática                                        |
+| `/search`                                | MegaSearch (filtros en la URL)                            |
+| `/my-list`                               | Mi Lista reordenable                                      |
+| `/live`                                  | TV en vivo y guía (fase 7)                                |
+| `/aura`                                  | Aura Hub (gamificación, más adelante)                     |
+| `/kids`                                  | Kids: layout propio, sin navegación principal             |
+| `/watch/[slug]`                          | Player a pantalla completa (fase 7)                       |
+| `/games/aura-flow`, `/board`, `/gallery` | Aura Flow: presentación, pizarra de la TV y galería       |
+| `/j`, `/j/[code]`                        | Entrada de los celulares a Aura Flow                      |
+
+### Dos builds
+
+- **Con servidor** (`pnpm build`): `cacheComponents` y `partialPrefetching` activados, datos
+  dinámicos por defecto y cache explícita con `use cache`; las rutas que necesitan servidor
+  usan la extensión `.server.tsx` / `.server.ts`.
+- **Estático para GitHub Pages** (`pnpm build:pages`): `AURA_FLOW_STATIC_EXPORT=1` →
+  `output: "export"`, `trailingSlash`, `basePath` desde `NEXT_PUBLIC_BASE_PATH`,
+  `images.unoptimized`, sin Cache Components y sin las extensiones `.server.*`.
+
+### Principios
+
+- `ContentProvider` aísla el origen de los datos (mock o TMDB).
+- Ningún componente lee `window.location` durante el render del servidor; para leer la URL
+  sin bailout del prerender se lee `window.location` en el cliente (estado perezoso detrás de
+  un `useHydrated`), y `history.replaceState` / `pushState` se integran con `useSearchParams`.
+- `lib/env.ts` valida las variables con zod; todas son opcionales (sin ninguna, `pnpm dev`
+  usa el catálogo mock y no pide base de datos).
+
+---
+
+## 4. Design system
+
+Fuente de verdad: el bloque `@theme static` de `app/globals.css`. Espejos en TS:
+`lib/design/tokens.ts` y `lib/motion/tokens.ts`; `tests/unit/tokens-sync.test.ts` falla si
+dejan de coincidir.
+
+### Color
+
+| Token            | Valor     | Token           | Valor     |
+| ---------------- | --------- | --------------- | --------- |
+| `bg`             | `#07070b` | `brand-teal`    | `#00ddb3` |
+| `surface-1`      | `#0e0e16` | `brand-cyan`    | `#22d3ee` |
+| `surface-2`      | `#151522` | `brand-violet`  | `#7b5cff` |
+| `text-primary`   | `#f5f5fa` | `brand-magenta` | `#e040fb` |
+| `text-secondary` | `#a1a1b5` | `success`       | `#34d399` |
+| `warning`        | `#fbbf24` | `danger`        | `#f43f5e` |
+| `live`           | `#ff3b5c` |                 |           |
+
+El teal es el color de marca. `danger` y `live` se oscurecen un 20 % en oklab bajo texto claro
+para llegar a 4.5:1.
+
+### Aura dinámica
+
+`--aura-1/2/3` arrancan en teal, cian y violeta, y están registradas con `@property`
+(`<color>`) para interpolar en 900 ms. `--gradient-aura` se arma con ellas
+(`linear-gradient(135deg, aura-1 0%, aura-2 55%, aura-3 100%)`). Utilidades: `bg-aura-1`,
+`text-aura-2`, `bg-aura`, `text-aura`, `shadow-glow-sm/md/lg` (sombras teñidas con
+`color-mix(in oklab, var(--aura-1) 55–60 %, transparent)`, nunca negras).
+
+### Forma, tipografía y vidrio
+
+- Radios `sm 6 · md 12 · lg 20 · xl 28` px.
+- Escala fluida con `clamp()`: `caption`, `body`, `lead`, `title`, `headline`, `display`, cada
+  una con su interlineado. En TV (`html[data-device="tv"]`) la raíz sube al 150 %.
+- Texto: **Inter** variable (`--font-inter`). Display: **Outfit** variable (geométrica y
+  redondeada como el wordmark), vía `next/font/google`, también en Storybook.
+- `glass`: `surface-2` al 62 %, `backdrop-blur` 20 px + saturación, borde degradado de 1 px
+  (capa `::before` enmascarada) e highlight interior. En `lite`, superficie opaca sin blur.
+- Variantes: `@custom-variant tv|mobile|desktop|lite` sobre `data-device` y
+  `data-capability` de `<html>`.
+- Área segura: `--safe-x/--safe-y` = `env(safe-area-inset-*)`; en TV, 5vw / 5vh.
+
+### Accesibilidad base
+
+Foco visible de 3 px con glow de aura (`:focus-visible`); los controles repiten el glow con la
+utilidad `focusGlow` (en TV crecen a 1.06 con glow `lg`). Enlace "Saltar al contenido".
+`prefers-reduced-motion` global: fades de 120 ms.
+
+### Componentes (`components/ui`, Radix + `cva`)
+
+`Button` (primary aura, secondary vidrio, ghost, danger; `sm/md/lg`, `loading`, `asChild`),
+`IconButton` (label obligatorio), `Chip` (`aria-pressed`), `Badge` (quality, new, live con
+punto pulsante, neutral), `Tooltip`, `Dialog` (entra con escala + blur), `Sheet` (bottom
+arrastrable o right), `Toast` (swipe para descartar), `Tabs` y `SegmentedControl` (indicador
+con `layoutId`), `Switch`, `Slider`, `Skeleton` (shimmer teñido de aura), `Avatar`,
+`ProgressBar`, `Kbd`, `EmptyState`. Todos con story en `stories/ui` y axe en verde.
+
+### Cards de medios (`components/media`)
+
+Todas comparten `CardShell`: link + foco TV + escala 1 → 1.08 con spring, tilt 3D en desktop,
+glow del aura, prefetch a los 300 ms, preview a los 450 ms y mantener apretado 500 ms en
+mobile. `PosterCard` (2:3 con badges), `LandscapeCard` (16:9), `Top10Card` (número gigante
+con contorno del aura), `ContinueWatchingCard` (progreso y "Faltan 23 min"),
+`ChannelCard` (programa actual y progreso que avanza solo), `CollectionCard` (tres pósters en
+abanico), `UpcomingCard` (fecha y "Recordarme"), `GameCard` (Aura Flow).
+
+---
+
+## 5. Motion
+
+| Duración    | ms  |
+| ----------- | --- |
+| `instant`   | 80  |
+| `fast`      | 160 |
+| `base`      | 260 |
+| `slow`      | 420 |
+| `cinematic` | 900 |
+| `reduced`   | 120 |
+
+Easings: `standard [0.2, 0, 0, 1]`, `emphasized [0.05, 0.7, 0.1, 1]`, `exit [0.3, 0, 1, 1]`.
+Springs: `snappy` (520/38), `smooth` (260/30), `bouncy` (400/18, solo gamificación).
+
+- Entrada estándar: 8 px + blur 6 px → nítido; stagger de 40–60 ms.
+- Presets puros de `reduce` (`lib/motion/presets.ts`): `enterVariants`, `staggerVariants`,
+  `surfaceVariants` (escala 0.96 + blur), `scrimVariants`, `layoutTransition`. Con movimiento
+  reducido, todos devuelven un fade lineal de 120 ms.
+- `components/motion`: `MotionProvider` (`MotionConfig`; `"user" | "always" | "never"`),
+  `Enter` (`mount` o `inView`), `Stagger` + `StaggerItem`, `usePrefersReducedMotion()`.
+- Radix que anima por `data-state` (tooltip, toast) usa keyframes CSS (espera `animationend`);
+  Dialog y Sheet usan motion con `forceMount` + `AnimatePresence`.
+- Cada animación orienta, da feedback o deleita; si no, se elimina. Elementos compartidos
+  entre pantallas con `layoutId` (póster → ficha → player).
+
+---
+
+## 6. Plataforma y capacidad (`lib/device`)
+
+- `boot.ts`: script inline en `<head>` que publica `data-device` (`tv | mobile | desktop`, por
+  user agent: Tizen, webOS, Android TV, Fire TV, Chromecast, HbbTV; puntero grueso sin hover;
+  `maxTouchPoints` para el iPad con UA de Mac) y `data-capability` (`ultra | high | balanced |
+lite`: núcleos, `deviceMemory`, `saveData`, movimiento reducido, GPU por
+  `WEBGL_debug_renderer_info` y un benchmark de 500 ms). Un renderizador por software
+  (SwiftShader, llvmpipe) da `lite`.
+- `probe.ts`: GPU y benchmark una vez por user agent, con la pestaña visible y en tiempo
+  ocioso; el resultado queda en `localStorage`.
+- `store.ts`: `useDeviceTier()`, `useCapability()`, `useCapabilityFeatures()`
+  (`useSyncExternalStore` sobre los atributos), `setDeviceOverride`, `setCapabilityOverride`.
+- `governor.ts`: con menos de 45 fps sostenidos 2 s, baja un tier (salvo si está forzado).
+- `?device=tv|mobile|desktop|auto` fuerza la plataforma (queda guardada); `?tier=lite` fuerza
+  la capacidad para esa carga.
+
+| Capacidad | WebGL         | Post-proceso             | Vidrio   | Trailers             | Partículas |
+| --------- | ------------- | ------------------------ | -------- | -------------------- | ---------- |
+| ultra     | todo          | bloom, aberración, grano | completo | autoplay             | 5000       |
+| high      | todo          | bloom                    | completo | autoplay             | 2000       |
+| balanced  | escenas clave | ninguno                  | reducido | tras foco prolongado | 500        |
+| lite      | no            | ninguno                  | no       | nunca                | 0          |
+
+El servidor renderiza las tres navegaciones y el CSS muestra la que corresponde.
+
+---
+
+## 7. TV (10-foot UI)
+
+- Base 1920×1080 con `font-size: 150%`; overscan del 5 % (`OverscanSafeArea`). Sin hover, sin
+  tooltips, sin scroll libre: el scroll sigue al foco.
+- **Norigin** con `shouldFocusDOMNode: true` (el foco del DOM sigue al de Norigin), en
+  `components/tv`:
+  - `FocusRoot` activa la navegación solo en TV, registra las teclas de Tizen y maneja Back.
+  - `useTvFocusable({ focusKey, initialFocus, onArrowPress, remember })`,
+    `FocusableButton`, `FocusableLink`: Enter hace click; fuera de TV no participan.
+  - `FocusableRail`: contenedor que recuerda su último hijo.
+  - Diálogos: `useFocusable({ isFocusBoundary: true })` + `FocusContext.Provider` para
+    encerrar el foco; al cerrar, el foco vuelve a la clave anterior.
+  - `focus-memory.ts`: cada pantalla recuerda su último foco de contenido.
+- Scroll que acompaña: el póster enfocado se ancla en el tercio izquierdo del rail y la fila
+  en la parte alta de la pantalla. Transición de foco de 160 ms con escala, glow y borde del
+  color del aura.
+- Menú lateral colapsado en íconos que se expande al recibir el foco.
+- Teclas (`remoteAction(event)` en `lib/device/keys.ts`): flechas; Enter; Back =
+  `Backspace`, `Escape`, `GoBack`, `BrowserBack`, `10009` (Tizen), `461` (webOS); medios =
+  `MediaPlayPause`, `MediaPlay`, `MediaPause`, `10252`, `415`, `19`; stop/FF/RW = `413`,
+  `417`, `412`; canal = `ChannelUp/Down`, `PageUp/Down`, `427`/`428`; colores `403`–`406`.
+- Back: en un campo de texto borra; con un diálogo abierto (`[aria-modal="true"]`) lo maneja
+  el diálogo; en una pantalla interna vuelve; en una sección lleva el foco al menú; desde el
+  menú vuelve a Inicio.
+
+---
+
+## 8. Contenido y datos
+
+### ContentProvider (`lib/content`)
+
+Interfaz única con esquemas zod para todo (`titleSchema`, `programSchema`…): `getGenres`,
+`getTitle`, `getTitles` (filtros, orden, paginación), `getSeasons`, `getSimilar`,
+`getFeatured`, `getBillboard`, `getTop10`, `getHomeRails`, `search`, `getChannels`,
+`getSchedule`. `createContentProvider(env)` elige: `CONTENT_PROVIDER` manda; si no, TMDB con
+clave o snapshot y mock sin nada.
+
+### Catálogo mock
+
+Determinista (semillas en `lib/content/mock/seeds.ts` + PRNG sembrado con el slug): 120
+títulos (60 películas, 50 series de 1 a 4 temporadas con 6 a 10 episodios, 10 especiales; 22
+para Kids; algunos "Próximamente"), textos originales en rioplatense, 20 canales con grilla
+por día de Argentina (UTC−3). `pnpm content:art` genera pósters, fondos y monogramas en SVG
+propios (motivo y tonos según el género) y `palettes.json`; un test verifica que lo
+commiteado coincide con el generador.
+
+### Aura de cada título (`lib/aura`)
+
+1. Median cut sobre un histograma RGB de 15 bits (sin píxeles transparentes).
+2. Puntaje = superficie × croma × luminosidad en OKLCH (grises solo si el arte es acromático).
+3. Vivificar: luminosidad 0,6–0,8 y croma mínimo 0,13.
+4. Distintos: ΔE OKLab ≥ 0,1; si faltan colores, rotar el tono del primario ±48°.
+5. `ensureContrast`: el primario llega a 4,5:1 contra `#07070b` conservando tono y croma.
+
+Nunca en el cliente: sharp a 64 px en build (mock) o en servidor (TMDB, póster `w185`,
+cacheado por URL). `auraStyle(palette)` define las variables en un subárbol;
+`auraPlaceholder` pinta el degradado mientras carga la imagen. `lib/aura/index.ts` no exporta
+`server.ts`.
+
+### TMDB
+
+- Clave v3 o token v4 (`Bearer`), `TMDB_LANGUAGE` (`es-MX`) y `TMDB_REGION` (`AR`).
+- Slugs estables con el id (`pelicula-603-…`); respuestas validadas con zod; 404 → `null`.
+- Pedidos iguales se resuelven una vez; máximo 8 a la vez; 429 y 5xx con `Retry-After`;
+  cache de build en `.next/cache/tmdb` (12 h).
+- **Snapshot** `content/tmdb/` (~5.000 respuestas, ~9 MB, recortadas por los esquemas): con
+  `TMDB_SNAPSHOT=content/tmdb` se lee primero de ahí, después de la cache y, solo con clave,
+  de la red. `cacheKey()`: ruta + parámetros ordenados, sin `api_key`, fechas de `discover`
+  normalizadas. Series: últimas 8 temporadas, 40 episodios por temporada.
+  `pnpm tmdb:snapshot [--prune]` lo regraba.
+- Logos de título (`pickLogo()`: el primero horizontal, relación ≥ 1,2) en el hero y la ficha.
+- `ClosedCatalogProvider` fija el conjunto del sitio estático (~200 títulos) y filtra
+  similares y búsquedas: ningún link roto.
+- Sin póster no hay tarjeta. TMDB no trae video ni TV en vivo: streams de demostración y
+  canales del mock. Atribución en el pie con link a TMDB, sin su logo.
+
+### Home, biblioteca y búsqueda
+
+- `getHomeFeed(provider)`: destacado, "Seguir viendo", "Tu Aura recomienda", Top 10, "En vivo
+  ahora" (calculado en el cliente con la grilla determinista y títulos compactos), estrenos,
+  "Porque viste X", tendencias, colecciones, "Jugá en familia", Kids y "Próximamente".
+- Perfil demo determinista (`lib/library/demo.ts`) hasta que haya cuentas;
+  recomendaciones por géneros vistos con peso a lo reciente; Mi Lista y recordatorios en
+  `localStorage`, sincronizados entre pestañas.
+- Búsqueda sin servidor: índice armado en el build (`buildSearchIndex`), motor con tildes y
+  errores de tipeo (1 error desde 4 letras, 2 desde 8), sugerencias de títulos, personas y
+  géneros, filtros en la URL (`q`, `genre`, `type`, `decade`, `audio`), voz con Web Speech API
+  (`es-AR`) y teclado en pantalla en TV.
+
+### Base de datos
+
+PostgreSQL + Prisma 7 (cliente en `lib/db/generated`), opcional para `pnpm dev`. Modelos de
+Auth.js, perfiles, catálogo, grilla, progreso, Mi Lista, reacciones, gamificación (60 logros,
+30 misiones, pase de 50 niveles, 40 cartas), Watch Party y `Device` (activación por código).
+Seed idempotente (upserts); CI corre migraciones, `prisma migrate diff --exit-code` y el seed
+dos veces.
+
+---
+
+## 9. Pantallas
+
+- **Shell:** barra superior con mega-menú "Categorías" (desktop), tab bar (mobile), menú
+  lateral (TV); pie con la atribución de TMDB y el aviso de prototipo.
+- **Home:** `HeroBillboard` rota cada 8 s con barra de progreso (pausa con hover, foco,
+  sonido, pestaña oculta o fuera de pantalla), parallax en capas (scroll y mouse), logo del
+  título con reveal por máscara + blur, tráiler en crossfade a los 3 s según el tier y deriva
+  lenta del fondo. Rails virtualizados (`@tanstack/react-virtual` horizontal): flechas en
+  desktop, scroll-snap y arrastre en mobile, contenedor de foco en TV, precarga de la fila
+  siguiente. Una preview por pantalla: popover (desktop), hoja (mobile) o línea en el
+  encabezado del rail (TV). El aura de la card enfocada manda; al soltarla vuelve la de la
+  página tras 220 ms (`tint-store` escribe las variables en el `AuraScope`, sin re-render).
+- **Ficha:** hero con acercamiento lento, "Ver tráiler" (YouTube sin cookies para TMDB,
+  reproductor propio para el mock), Mi Lista, "Recordarme", reacciones, "Seguís en…",
+  temporadas y episodios con indicador animado, elenco (lleva a la búsqueda), ficha técnica
+  (audio, subtítulos, audiodescripción) y logros relacionados.
+- **Búsqueda:** `MegaSearch` con combobox (flechas, Enter, Escape), filtros, voz, géneros 3D
+  que se inclinan con el puntero y "Búsquedas recientes".
+- **Mi Lista:** reordenar arrastrando, con teclado (Espacio agarra, flechas mueven, Escape
+  cancela) o botones; `mergeOrder` respeta lo filtrado.
+- **Kids:** layout propio violeta y azul, mascota Auri (mira al puntero, parpadea, salta),
+  estantes, sin previews; salir pide PIN (guardado como hash) o una cuenta adulta.
+
+---
+
+## 10. Marca
+
+- `components/brand/flow-logo.tsx`: wordmark "flow" (trazos redondeados y el anillo con el
+  play) e isotipo, con degradé teal o un color; la geometría (`FLOW_LOGO`) la reusa la intro.
+  `app/icon.svg` es el isotipo.
+- **Intro** (`flow-intro.tsx`, ~3,8 s, una vez por sesión): líneas guía y wireframe del logo
+  con sus nodos (`pathLength`), los trazos engordan hasta el logo lleno, el play entra con un
+  spring, barrido de luz enmascarado, partículas desde el play, "aura" letra por letra y
+  salida con blur y escala. Cualquier tecla, toque o "Saltar intro" la corta. El script de
+  arranque la omite con movimiento reducido, en navegadores automatizados y si ya se vio;
+  `?intro=1` / `?intro=0` la fuerzan.
+
+---
+
+## 11. Control por gestos (`lib/gestures` + `components/gestures`)
+
+- **Cámara y modelo:** `getUserMedia` + MediaPipe Hand Landmarker (`VIDEO`, 2 manos,
+  confianzas 0,6 / 0,6 / 0,5), GPU y después CPU, 15 s por intento, cambio a CPU sin cortar
+  si la GPU falla en plena detección. El WASM se copia a `public/mediapipe/wasm` en
+  `postinstall`, `build` y `build:pages` (`scripts/copy-mediapipe.mjs`, fuera de git) con
+  jsDelivr de respaldo en la misma versión; el workflow de Pages falla si no quedó en `out/`.
+  El modelo float16 (~7,8 MB) baja de `storage.googleapis.com` con barra de avance.
+- **Privacidad y dibujo:** la imagen de la cámara **no se muestra nunca**: el `<video>`
+  alimenta al modelo, invisible. El panel dibuja el esqueleto teal (espejado) sobre una
+  grilla oscura y, con dos manos, un marco entre pulgares e índices relleno con el degradé de
+  marca, que gira.
+- **Poses** (`classifyPose`, relativo al tamaño de la mano, muñeca → nudillo medio): `fist`
+  (4 dedos doblados), `pinch` (pulgar-índice < 0,32), `open` (4 estirados: punta 1,12 veces
+  más lejos de la muñeca que el nudillo medio), `point` (solo el índice), `none`.
+  `PoseFilter`: 3 cuadros seguidos.
+- **Gestos** (`GestureTracker`): distancias en unidades del lado corto de la imagen
+  (`toCameraSpace`, así la cámara vertical del celular no castiga lo vertical); umbrales por
+  eje `swipeX 0,11` y `swipeY 0,065` (o los calibrados), ventana de 360 ms, un eje domina al
+  otro 1,25 veces (cada uno relativo a su umbral), pausa de 380 ms y 700 ms ignorando el
+  sentido contrario. Mueven la mano abierta, el índice y la mano relajada. **Volver:** puño
+  quieto 1 s (deriva ≤ 0,05) con un anillo que se llena; cerrar la mano al pasar no vuelve.
+  Dos manos abiertas al costado cambian de sección.
+- **Acciones:** en TV, Norigin (`navigateByDirection`); fuera de TV, `pickInDirection()`
+  entre los enfocables visibles (dentro del diálogo abierto) con `data-gesture-focus`. La
+  pinza hace click; volver cierra el diálogo o vuelve una pantalla.
+- **Tutorial y calibración a pantalla completa** (`gesture-tutorial.tsx`, `aria-modal`,
+  portal sobre toda la app): 8 pasos (mano, derecha, izquierda, arriba, abajo, pinza, puño,
+  dos manos). Cada paso muestra una **mano en SVG** haciendo el gesto de punta a punta de la
+  pantalla (cruza de izquierda a derecha con estela de dos copias, sube, baja, hace la pinza
+  con una onda o cierra el puño dentro del anillo), el título en `headline` y lo que se
+  reconoce ("Te veo: índice"). La mano de quien usa la app es otro dibujo, gris, con la
+  etiqueta **Vos**, que sigue a la palma (se mueve por ref en cada cuadro, sin React). El
+  final es la guía con los cuatro gestos animados. `SwipeMeter` mide el recorrido natural de
+  cada eje; los umbrales quedan en el 55 % de lo medido, dentro de `THRESHOLD_LIMITS`, y se
+  guardan en `flow-aura:gestures:calibration`. Escape o Back cierran; en TV el foco queda
+  encerrado en Saltear y Cerrar y vuelve adonde estaba.
+- **Manos en SVG** (`hand-art.tsx`): glifo de 120 × 160 con trazos redondeados (palma como
+  rect redondeado, dedos y pulgar como líneas gruesas, muñeca corta); capa de contorno teal
+  4,5 más gruesa y encima la misma forma en `#0c1f21`, así quedan marcadas las separaciones
+  de los dedos; dedos doblados 2,5 más anchos con su arruga; pulgar encima en puño e índice.
+  `GestureDemo` ubica todo en porcentajes del contenedor (`--hand`, `--arrow`), así sirve a
+  pantalla completa y en una tarjeta.
+- `?gestures=1` lo prende al cargar. Pruebas manuales con cámara falsa de Chromium
+  (`--use-file-for-fake-video-capture=clip.y4m`).
+
+---
+
+## 12. Aura Flow
+
+Juego cooperativo de dibujo y adivinanza: la TV es la pizarra y los celulares, los controles
+(QR, sin cuentas). Se construye con su propio prompt, [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md)
+(fases G1 a G8). Claves: protocolo zod compartido, máquina de estados pura, un mismo `Gateway`
+para el servicio `ws` y el transporte en memoria (demo de un solo navegador en Pages), lienzo
+lógico 16:9 de 0 a 32767, codec con deltas, tres capas de canvas, reconexión con tokens y
+despliegue del servicio en Fly.io.
+
+---
+
+## 13. Fase 7: player y TV en vivo
+
+- **Progreso** (`lib/player/progress.ts`): `flow-aura:progress` en `localStorage`, un
+  registro por título (episodio actual, posición, duración), máximo 40, sincronizado entre
+  pestañas; no se reanuda por debajo de 15 s y cuenta como visto al 95 % o en los últimos
+  30 s. Se mezcla con "Seguir viendo" de la Home.
+- **Reproducción** (`lib/player/playback.ts`): `formatClock`, `spokenClock`, `episodeOrder`,
+  `nextEpisode`, `watchHref`, `liveOffset` (señal en vivo simulada: el punto donde estaría la
+  emisión si el video se repitiera desde que empezó el programa) y atajos (`Espacio`/`K`,
+  `J`/`L` ±10 s, `M`, `F`, `C`).
+- **`VideoPlayer`** sobre Shaka (HLS/DASH) o `<video>` nativo: controles propios que se
+  ocultan solos, línea de tiempo con lo descargado, volumen, audio, subtítulos con estilo
+  propio (CSS sobre `.shaka-text-container`, sin `:has`), calidad, velocidad, pantalla
+  completa, PiP, próximo episodio con cuenta regresiva y Media Session. En TV se maneja con
+  el control (foco encerrado, Back cierra el panel o sale), en desktop con atajos y en mobile
+  tocando (doble toque a los costados salta 10 s).
+- **`/watch/[slug]`:** `?t=` y `?e=`, el episodio siguiente cambia con
+  `history.replaceState` sin remontar, guarda el progreso. Botones Reproducir / Reanudar en
+  el hero, la ficha, los episodios y "Seguir viendo".
+- **`/live`:** player en vivo a pantalla completa (`?canal=` con `pushState`/`popstate`),
+  zapping con canal +/-, grilla EPG con línea de "ahora" y filtros.
+- Streams de demostración: Sintel y Tears of Steel en DASH (assets de demo de Shaka, con
+  subtítulos), Big Buck Bunny y Tears of Steel en HLS; e2e con fixtures generados con ffmpeg.
+- Docs: `docs/PLAYER.md`, la tabla de streams en CONTENT y el roadmap (fase 7 completa; las
+  fases 8 a 12 quedan "Fuera de alcance").
+
+---
+
+## 14. Video promocional (HyperFrames)
+
+1080 × 1920, 30 fps, 24 s, mudo, hecho con HyperFrames (HTML + GSAP, timeline pausado en
+`window.__timelines`). Siete escenas: el logo se construye (guías, wireframe con nodos,
+relleno, play, barrido); tipografía cinética "Tu streaming, ahora PREMIUM"; pared de pósters
+reales; desktop con el hero de cine; celular y tele; **gestos solo con dibujos** (la mano SVG
+cruza la pantalla de izquierda a derecha con su estela y después hace la pinza, con etiquetas
+que llevan la misma mano en SVG; ninguna persona); cierre con el logo, "aura" y "Streaming
+con aura". Render con `hyperframes render`, recompresión con
+`ffmpeg -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart` y archivo
+en `docs/media/flow-aura-promo.mp4`.
+
+---
+
+## 15. Calidad, CI y despliegue
+
+- **Unit (Vitest + jsdom):** tokens, aura, mock determinista y arte, TMDB (zod, cache,
+  snapshot, closed catalog), búsqueda, biblioteca, detección de dispositivo con user agents
+  reales, teclas, scroll y memoria de foco, gestos (poses, deslizamientos, ejes, puño,
+  calibración), player.
+- **e2e (Playwright):** proyectos `mobile` (iPhone 14), `desktop` (1440 × 900), `tv` (1920 ×
+  1080, UA de Tizen 7, sin touch, solo teclado) y `multi-device` (Aura Flow); `next dev` en
+  el puerto 3100 y el servicio realtime en 4101; axe en los e2e de Aura Flow (y en todas las
+  stories, con addon-a11y).
+  `PW_CHROMIUM_PATH` permite usar un Chromium ya instalado; la traza va apagada.
+- **Storybook:** Foundations, design system, medios, catálogo con auras, navegación, Aura
+  Flow; todas las stories pasan axe.
+- **Husky:** `pre-commit` corre lint-staged (Prettier + ESLint de lo modificado) y
+  `commit-msg` corre commitlint.
+- **CI** (`ci.yml`): lint, formato, typecheck, unit y build; migraciones + seed dos veces con
+  Postgres; build de Storybook; e2e con reporte HTML si falla.
+- **Pages** (`pages.yml`): en cada push a `main`, `build:pages` con
+  `CONTENT_PROVIDER=tmdb`, `TMDB_SNAPSHOT=content/tmdb`, el `basePath` de Pages, la cache
+  `.next/cache/tmdb` y la verificación del runtime de MediaPipe; después `deploy-pages`.
+- **Realtime** (`deploy-realtime.yml`): Docker + Fly.io si existe `FLY_API_TOKEN`.
+
+---
+
+## 16. Fases
+
+| #   | Fase                                                        | Criterio de aceptación                                                      |
+| --- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1   | Fundaciones (scaffold, tokens, tooling, testing, Storybook) | `pnpm check` verde, tokens sincronizados, CI y hooks andando                |
+| 2   | Design system + tokens de motion                            | Todos los componentes con story y axe en verde, presets con reduce          |
+| 3   | Datos (Prisma, seed, ContentProvider, aura)                 | Mock determinista, auras AA, seed idempotente, TMDB opcional                |
+| 4   | Plataforma + navegación (foco espacial TV)                  | Detección antes del pintado, e2e de TV solo con teclado, Back completo      |
+| 5   | Home, rails, cards, hero + re-tinción                       | Rails virtualizados, preview por dispositivo, aura sin re-render            |
+| 6   | Ficha, búsqueda, Mi Lista, Kids                             | Búsqueda sin servidor, reordenar accesible, Kids con puerta para adultos    |
+| P   | Pulido premium                                              | Snapshot TMDB, logo e intro, gestos con tutorial a pantalla completa, promo |
+| 7   | Player + TV en vivo + EPG                                   | Reanudar, próximo episodio, zapping y guía, también con el control remoto   |
+| G   | Aura Flow (G1 a G8)                                         | Ver su prompt                                                               |
+
+Las fases 8 a 12 del plan original (3D completo, cuentas, gamificación con motor, PWA e i18n,
+empaquetado de TV) quedan fuera de alcance; sus pendientes viven en el roadmap.
+
+### Checklist de cierre de cada fase
+
+1. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm build`.
+2. `pnpm build:pages` con `CONTENT_PROVIDER=tmdb TMDB_SNAPSHOT=content/tmdb
+NEXT_PUBLIC_BASE_PATH=/<repo>` y sin la clave en el entorno (prueba que el snapshot
+   alcanza).
+3. `pnpm build-storybook`.
+4. `pnpm e2e` sin otra carga en la máquina (los tests de rendimiento de Aura Flow son
+   sensibles).
+5. Capturas a 2x de mobile, desktop y TV de lo nuevo, revisadas antes de mostrarlas.
+6. Docs al día (README, la doc del área y el roadmap con lo que quedó para después).
+7. Diff revisado sin secretos; commit convencional en minúscula, verificado con commitlint.
+8. Push a `main`, workflow de Pages en verde y el sitio publicado revisado.
