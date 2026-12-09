@@ -1,10 +1,23 @@
 import { useSyncExternalStore } from "react";
 
+import { paletteColors, type AvatarId } from "@/lib/accounts/avatars";
+import { accountProfile, useAccount } from "@/lib/accounts/store";
+import type { AccountProfile } from "@/lib/accounts/types";
 import type { AuraPalette } from "@/lib/aura/extract";
 
+import {
+  parseProfileRef,
+  profileRefRaw,
+  setActiveProfileRef,
+  subscribeScope,
+  type ProfileRef,
+} from "./scope";
+
+export { PROFILE_KEY } from "./scope";
+
 /**
- * Perfiles del dispositivo hasta que existan cuentas (fase 9): cuatro fijos, cada uno con su
- * aura, y el elegido guardado en `localStorage`.
+ * Perfiles demo del dispositivo: los que se ven sin cuenta. Con una cuenta, `/perfiles`
+ * muestra los de la cuenta (hasta 6, con avatar, aura, Kids y PIN).
  */
 export interface Profile {
   id: string;
@@ -21,16 +34,45 @@ export const PROFILES: readonly Profile[] = [
   { id: "kids", name: "Kids", palette: ["#a3e635", "#facc15", "#38bdf8"], kids: true },
 ];
 
-export const PROFILE_KEY = "flow-aura:profile";
+/** Un perfil como lo muestra la UI, sea demo o de una cuenta. */
+export interface ProfileView {
+  /** Único entre todos los perfiles (para `key` y el foco). */
+  key: string;
+  ref: ProfileRef;
+  id: string;
+  name: string;
+  palette: AuraPalette;
+  kids: boolean;
+  /** Ícono sobre el orbe (los perfiles demo no tienen). */
+  avatar: AvatarId | null;
+  /** Pide PIN para entrar. */
+  locked: boolean;
+}
 
-const listeners = new Set<() => void>();
+export function demoProfileView(profile: Profile): ProfileView {
+  return {
+    key: `demo:${profile.id}`,
+    ref: { kind: "demo", id: profile.id },
+    id: profile.id,
+    name: profile.name,
+    palette: profile.palette,
+    kids: profile.kids,
+    avatar: null,
+    locked: false,
+  };
+}
 
-function read(): string | null {
-  try {
-    return window.localStorage.getItem(PROFILE_KEY);
-  } catch {
-    return null;
-  }
+export function accountProfileView(accountId: string, profile: AccountProfile): ProfileView {
+  return {
+    key: `cuenta:${profile.id}`,
+    ref: { kind: "account", accountId, id: profile.id },
+    id: profile.id,
+    name: profile.name,
+    palette: paletteColors(profile.palette),
+    kids: profile.kids,
+    avatar: profile.avatar,
+    locked: profile.locked,
+  };
 }
 
 export function profileById(id: string | null): Profile | null {
@@ -42,29 +84,26 @@ export function profileHome(profile: Pick<Profile, "kids">): string {
   return profile.kids ? "/kids" : "/home";
 }
 
+/** Elige un perfil demo. */
 export function setActiveProfile(id: string): void {
-  try {
-    window.localStorage.setItem(PROFILE_KEY, id);
-  } catch {
-    // Sin almacenamiento: el perfil vale solo para esta visita.
-  }
-  listeners.forEach((listener) => listener());
+  setActiveProfileRef({ kind: "demo", id });
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === PROFILE_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
+/** Elige un perfil (demo o de la cuenta). El PIN se comprueba antes. */
+export function selectProfile(profile: Pick<ProfileView, "ref">): void {
+  setActiveProfileRef(profile.ref);
 }
 
 /** Perfil elegido en este dispositivo (en el servidor, ninguno). */
-export function useActiveProfile(): Profile | null {
-  const id = useSyncExternalStore(subscribe, read, () => null);
-  return profileById(id);
+export function useActiveProfile(): ProfileView | null {
+  const raw = useSyncExternalStore(subscribeScope, profileRefRaw, () => null);
+  const { snapshot } = useAccount();
+  const ref = parseProfileRef(raw);
+  if (!ref) return null;
+  if (ref.kind === "demo") {
+    const profile = profileById(ref.id);
+    return profile ? demoProfileView(profile) : null;
+  }
+  const profile = accountProfile(snapshot, ref.accountId, ref.id);
+  return profile ? accountProfileView(ref.accountId, profile) : null;
 }

@@ -1,3 +1,4 @@
 # stories
 
-Historias de Storybook: Foundations y design system.
+Historias de Storybook: Foundations, design system, medios, catálogo con auras, navegación,
+Aura Flow y cuentas (avatares, auras, campos y teclado de PIN).

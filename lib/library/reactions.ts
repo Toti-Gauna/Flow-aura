@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { hashString } from "@/lib/content/mock/random";
+import { notifyStoredWrite, scopedKey, subscribeScope, touchesScoped } from "@/lib/profiles/scope";
 
 export const REACTIONS = ["dislike", "like", "love"] as const;
 export type Reaction = (typeof REACTIONS)[number];
@@ -8,12 +9,16 @@ export type Reaction = (typeof REACTIONS)[number];
 export const REACTIONS_KEY = "flow-aura:reactions";
 
 const listeners = new Set<() => void>();
+/** Reacciones del perfil activo (cada perfil tiene las suyas). */
 let cache: Readonly<Record<string, Reaction>> | null = null;
+let cacheKey: string | null = null;
 
 function read(): Readonly<Record<string, Reaction>> {
-  if (cache) return cache;
+  const key = scopedKey(REACTIONS_KEY);
+  if (cache && cacheKey === key) return cache;
+  cacheKey = key;
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(REACTIONS_KEY) ?? "{}");
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) ?? "{}");
     cache =
       parsed && typeof parsed === "object" && !Array.isArray(parsed)
         ? Object.fromEntries(
@@ -31,13 +36,18 @@ function read(): Readonly<Record<string, Reaction>> {
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== REACTIONS_KEY) return;
+    if (!touchesScoped(event, REACTIONS_KEY)) return;
     cache = null;
     listener();
   };
+  const offScope = subscribeScope(() => {
+    cache = null;
+    listener();
+  });
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    offScope();
     window.removeEventListener("storage", onStorage);
   };
 }
@@ -48,10 +58,11 @@ export function react(slug: string, reaction: Reaction): Reaction | null {
   const next = current === reaction ? null : reaction;
   cache = next ? { ...rest, [slug]: next } : rest;
   try {
-    window.localStorage.setItem(REACTIONS_KEY, JSON.stringify(cache));
+    window.localStorage.setItem(scopedKey(REACTIONS_KEY), JSON.stringify(cache));
   } catch {
     // Sin almacenamiento: la reacción vive en esta pestaña.
   }
+  notifyStoredWrite(REACTIONS_KEY);
   listeners.forEach((listener) => listener());
   return next;
 }
@@ -62,8 +73,8 @@ export function resetReactionsCache(): void {
 }
 
 /**
- * Cuánta gente eligió cada reacción. Hasta que existan cuentas (fase 9) es una base estable
- * por título, a la que se suma la del perfil.
+ * Cuánta gente eligió cada reacción: una base estable por título, a la que se suma la del
+ * perfil. Los conteos reales entre cuentas necesitan agregarlos en el servidor (roadmap).
  */
 export function reactionCounts(slug: string, mine: Reaction | null): Record<Reaction, number> {
   const seed = hashString(`reacciones:${slug}`);

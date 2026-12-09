@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import { AccountSync } from "@/components/accounts/account-sync";
 import { UIProvider } from "@/components/ui/provider";
 import { introBootScript } from "@/lib/brand/intro";
 import { deviceBootScript } from "@/lib/device/boot";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <UIProvider>{children}</UIProvider>
+        <AccountSync />
       </body>
     </html>
   );

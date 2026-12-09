@@ -4,17 +4,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { hashString } from "@/lib/content/mock/random";
 import { galleryId, isSaved, saveToGallery } from "@/lib/games/aura-flow/client/gallery";
 import type { AuraFlowClientState, AuraFlowClient } from "@/lib/games/aura-flow/client/session";
 import { createBrowserStore } from "@/lib/games/aura-flow/client/storage";
 import { xpPreview } from "@/lib/games/aura-flow/meta/xp";
-import type { RoomView, Stroke } from "@/lib/games/aura-flow/protocol";
+import type { GameResult, RoomView, Stroke } from "@/lib/games/aura-flow/protocol";
 import {
   bestDrawingRound,
   fastestRound,
   formatSeconds,
   votableRounds,
 } from "@/lib/games/aura-flow/results";
+import { useActiveProfile } from "@/lib/profiles";
+import { creditXp, useProfileXp } from "@/lib/profiles/xp";
 import { cn } from "@/lib/utils/cn";
 
 import { DrawingPreview, Timelapse } from "./drawing-views";
@@ -197,13 +200,38 @@ export function PhoneResults({
   const isHost = view.you !== null && view.you === view.hostId;
   const connected = view.players.filter((player) => player.connected).length;
   const xp = view.result && view.you ? xpPreview(view.result, view.you, connected) : 0;
+  const profile = useActiveProfile();
+  const ledger = useProfileXp();
+  const credits = profile?.ref.kind === "account";
+  const key = view.result && view.you ? gameKey(view.code, view.you, view.result) : null;
+  const credited = key ? ledger.games[key] : undefined;
+
+  // Con un perfil de una cuenta, el XP de la partida se acredita una vez (con el tope diario).
+  useEffect(() => {
+    if (credits && key && xp > 0) creditXp(key, xp);
+  }, [credits, key, xp]);
 
   return (
     <div className="flex w-full flex-col items-center gap-8">
       <ResultsSummary view={view} />
       <Highlights view={view} className="w-full" />
       <VoteCarousel client={client} view={view} drawings={drawings} />
-      {xp > 0 ? (
+      {xp > 0 && credits && profile ? (
+        <p
+          role="status"
+          className="rounded-xl border border-brand-violet/30 bg-brand-violet/10 px-4 py-3 text-center text-body"
+        >
+          {credited === undefined ? (
+            "Sumando XP…"
+          ) : credited > 0 ? (
+            <>
+              <strong className="font-semibold">+{credited} XP</strong> para {profile.name}.
+            </>
+          ) : (
+            `${profile.name} ya llegó al tope de XP de hoy. Mañana suma de nuevo.`
+          )}
+        </p>
+      ) : xp > 0 ? (
         <p className="rounded-xl border border-brand-violet/30 bg-brand-violet/10 px-4 py-3 text-center text-body">
           Con una cuenta de Flow Aura, esta partida te sumaba{" "}
           <strong className="font-semibold">{xp} XP</strong> y avanzaba tus logros.
@@ -296,4 +324,10 @@ function VoteCarousel({
       </Button>
     </section>
   );
+}
+
+/** Identifica la partida para no acreditarla dos veces (la revancha juega otras palabras). */
+function gameKey(code: string, playerId: string, result: GameResult): string {
+  const words = result.rounds.map((round) => `${round.index}:${round.word}`).join("|");
+  return `${code}:${playerId}:${hashString(words).toString(36)}`;
 }

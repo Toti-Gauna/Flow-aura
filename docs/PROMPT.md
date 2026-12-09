@@ -55,7 +55,7 @@ originales.
    tipos (Norigin), declarás la firma a partir de su `dist`.
 4. **Sin TODOs:** ni código comentado ni "para después" en el código. Lo diferido va en
    `docs/ROADMAP.md`, bajo "Fase N: para más adelante".
-5. **Cierre de fase** (ver §17): lint, formato, typecheck, unit, build, build de Pages,
+5. **Cierre de fase** (ver §18): lint, formato, typecheck, unit, build, build de Pages,
    Storybook y e2e en verde; docs actualizadas; capturas a 2x; commit convencional; push a
    `main`; Pages desplegado y verificado.
 6. **Originalidad y marcas:** logo propio en SVG, arte mock propio, textos propios, sin assets
@@ -119,22 +119,23 @@ en `ignoredBuiltDependencies` (usa sus binarios precompilados). Storybook proces
 ### Estructura
 
 ```
-app/            rutas: (marketing) landing y perfiles, (app)/(shell) con navegación,
-                (app)/kids, (app)/watch, (app)/games, j/
+app/            rutas: (marketing) landing y perfiles, (auth) ingresar y activar,
+                (app)/(shell) con navegación, (app)/kids, (app)/watch, (app)/games, j/,
+                api/account
 components/     ui · media · aura · brand · detail · search · library · kids · navigation ·
                 tv · motion · gestures · player · three · landing · profiles ·
-                collectibles · gamification · games
+                accounts · collectibles · gamification · games
 lib/            content · aura · device · motion · design · brand · gestures · home ·
                 library · search · kids · gamification · games · player · three ·
-                profiles · collectibles · db · utils · env.ts
+                profiles · accounts · collectibles · db · utils · env.ts
 content/tmdb/   snapshot de respuestas de TMDB (catálogo real sin clave)
 prisma/         schema, migraciones y seed idempotente
 services/       realtime (WebSocket de Aura Flow)
 scripts/        content-art, tmdb-snapshot, copy-mediapipe, words-check, load-test
 stories/        Storybook: Foundations, design system, medios, catálogo con auras
-tests/          unit (Vitest) · e2e (Playwright)
+tests/          unit (Vitest) · db (Vitest + Postgres) · e2e (Playwright)
 docs/           ARCHITECTURE, CONTENT, DESIGN_SYSTEM, MOTION, TV, GESTURES, GAMIFICATION,
-                AURA_FLOW, PLAYER, THREE, ROADMAP y este prompt
+                AURA_FLOW, PLAYER, THREE, ACCOUNTS, ROADMAP y este prompt
 ```
 
 ### Rutas
@@ -143,6 +144,9 @@ docs/           ARCHITECTURE, CONTENT, DESIGN_SYSTEM, MOTION, TV, GESTURES, GAMI
 | ---------------------------------------- | ---------------------------------------------------- |
 | `/`                                      | Landing con el túnel 3D de pósters (fase 8)          |
 | `/perfiles`                              | "¿Quién va a mirar?": perfiles con orbes 3D (fase 8) |
+| `/ingresar`, `/crear-cuenta`             | Cuenta; en la TV, código y QR (fase 9)               |
+| `/activar`                               | Aprobar el código de la TV desde el celular (fase 9) |
+| `/cuenta`                                | Mi cuenta: perfiles, nivel, TVs vinculadas (fase 9)  |
 | `/home`                                  | Home: destacado, rails, en vivo, colecciones         |
 | `/title/[slug]`                          | Ficha del título                                     |
 | `/collection/[id]`                       | Colección temática                                   |
@@ -378,9 +382,9 @@ cacheado por URL). `auraStyle(palette)` define las variables en un subárbol;
 - `getHomeFeed(provider)`: destacado, "Seguir viendo", "Tu Aura recomienda", Top 10, "En vivo
   ahora" (calculado en el cliente con la grilla determinista y títulos compactos), estrenos,
   "Porque viste X", tendencias, colecciones, "Jugá en familia", Kids y "Próximamente".
-- Perfil demo determinista (`lib/library/demo.ts`) hasta que haya cuentas;
+- Actividad demo determinista (`lib/library/demo.ts`) detrás de lo que vio el perfil;
   recomendaciones por géneros vistos con peso a lo reciente; Mi Lista y recordatorios en
-  `localStorage`, sincronizados entre pestañas.
+  `localStorage` con una clave por perfil, sincronizados entre pestañas y con la cuenta.
 - Búsqueda sin servidor: índice armado en el build (`buildSearchIndex`), motor con tildes y
   errores de tipeo (1 error desde 4 letras, 2 desde 8), sugerencias de títulos, personas y
   géneros, filtros en la URL (`q`, `genre`, `type`, `decade`, `audio`), voz con Web Speech API
@@ -390,7 +394,8 @@ cacheado por URL). `auraStyle(palette)` define las variables en un subárbol;
 
 PostgreSQL + Prisma 7 (cliente en `lib/db/generated`), opcional para `pnpm dev`. Modelos de
 Auth.js, perfiles, catálogo, grilla, progreso, Mi Lista, reacciones, gamificación (60 logros,
-30 misiones, pase de 50 niveles, 40 cartas), Watch Party y `Device` (activación por código).
+30 misiones, pase de 50 niveles, 40 cartas), Watch Party, `Device` (activación por código),
+`Session` (SHA-256 del token, ligada al dispositivo) y `SyncedState` (datos de cada perfil).
 Seed idempotente (upserts); CI corre migraciones, `prisma migrate diff --exit-code` y el seed
 dos veces.
 
@@ -417,7 +422,8 @@ dos veces.
 - **Mi Lista:** reordenar arrastrando, con teclado (Espacio agarra, flechas mueven, Escape
   cancela) o botones; `mergeOrder` respeta lo filtrado.
 - **Kids:** layout propio violeta y azul, mascota Auri (mira al puntero, parpadea, salta),
-  estantes, sin previews; salir pide PIN (guardado como hash) o una cuenta adulta.
+  estantes, sin previews; salir pide PIN (guardado como hash) o una cuenta adulta. Con un
+  perfil de una cuenta, salir vuelve a elegir perfil y el control parental es de la cuenta.
 
 ---
 
@@ -540,7 +546,8 @@ despliegue del servicio en Fly.io.
   pósters inclinada que deriva); logo como `h1`, "Tu streaming, con aura propia.",
   "Empezar a ver" → `/perfiles` (foco inicial en TV) y "TV en vivo"; seis funciones, cierre
   y créditos con el aviso de prototipo.
-- **`/perfiles`:** cuatro perfiles fijos (`lib/profiles`, `flow-aura:profile`); orbes con
+- **`/perfiles`:** sin cuenta, cuatro perfiles demo (`lib/profiles`, `flow-aura:profile`);
+  con cuenta, los suyos (fase 9). Orbes con
   shader (icosaedro deformado con simplex, tres colores, fresnel) que se agitan al enfocar
   (2D: degradé radial y brillo cónico); elegir agranda el orbe, apaga los otros y entra a
   `/home` o `/kids`.
@@ -556,7 +563,40 @@ despliegue del servicio en Fly.io.
   que da vuelta la carta.
 - Docs: `docs/THREE.md`.
 
-## 15. Video promocional (HyperFrames)
+## 15. Fase 9: cuentas, perfiles y activación de TV (`lib/accounts` + `components/accounts`)
+
+- **Un contrato, dos backends** (`AccountsBackend`): `server` (API `/api/account/*` con
+  Prisma y cookie de sesión) y `device` (cuentas en `localStorage`, para Pages y para `pnpm dev`
+  sin base: la TV y el celular son pestañas del mismo navegador). `next.config.ts` elige en el
+  build (`NEXT_PUBLIC_ACCOUNTS_BACKEND`; Pages siempre `device`).
+- **Hashes con WebCrypto** en los dos lados: PBKDF2-SHA256, 600 000 iteraciones para la
+  contraseña y 100 000 para el PIN (`pbkdf2$iter$sal$hash`); hash señuelo para emails que no
+  existen y el mismo error para los dos casos.
+- **Sesión:** token de 256 bits en cookie `HttpOnly`, `SameSite=Lax`, 30 días con renovación;
+  la base guarda su SHA-256. Mutaciones solo del mismo origen, con JSON y con tamaño máximo.
+  Límites de intentos en memoria (ingresar, crear cuenta, códigos, PIN).
+- **Perfiles:** hasta 6 por cuenta, nombre (20), avatar (16 objetos y animales, ninguna
+  persona), aura (8 paletas), Kids y PIN de 4 dígitos; nunca menos de uno. "Administrar
+  perfiles" en `/perfiles` abre el editor (avatar en grilla, auras, interruptor Kids, PIN con
+  teclado numérico, borrar con confirmación). Elegir uno con PIN lo pide antes.
+- **Activación de TV** (como RFC 8628): la TV pide un código de 8 consonantes sin vocales
+  (`XXXX-XXXX`, vence en 10 min) y un QR a `/activar?codigo=`; consulta cada 3 s con un secreto
+  propio (`slow_down` si apura). El celular ve qué dispositivo pide entrar y aprueba o
+  rechaza ("No fui yo"); la TV pasa sola a los perfiles. "Mi cuenta" lista las TVs y
+  desvincularlas cierra su sesión.
+- **Datos por perfil:** las claves de `localStorage` llevan el alcance del perfil
+  (`base@<cuenta>.<perfil>`; los perfiles demo, `@demo-<id>`, y "Principal" las de siempre).
+  Mi Lista, recordatorios, búsquedas, reacciones, progreso y XP de Aura Flow son de cada perfil;
+  el control parental, de la cuenta. Con servidor se sincronizan (`lib/accounts/sync.ts`):
+  suben agrupados a los 1,5 s y con `keepalive` al cerrar, bajan al elegir el perfil y al volver
+  a la pestaña, y gana la escritura más nueva por clave.
+- **XP:** la pantalla de resultados de Aura Flow acredita el XP al perfil de la cuenta (tope
+  diario de 300, una vez por partida); 250 XP por nivel, visible en "Mi cuenta".
+- **Pruebas:** unit del backend del navegador, hashes, códigos, sync y claves por perfil;
+  `pnpm test:db` con la API contra Postgres (también en CI); e2e por plataforma.
+- Docs: `docs/ACCOUNTS.md`.
+
+## 16. Video promocional (HyperFrames)
 
 1080 × 1920, 30 fps, 24 s, mudo, hecho con HyperFrames (HTML + GSAP, timeline pausado en
 `window.__timelines`). Siete escenas: el logo se construye (guías, wireframe con nodos,
@@ -570,12 +610,14 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 16. Calidad, CI y despliegue
+## 17. Calidad, CI y despliegue
 
 - **Unit (Vitest + jsdom):** tokens, aura, mock determinista y arte, TMDB (zod, cache,
   snapshot, closed catalog), búsqueda, biblioteca, detección de dispositivo con user agents
   reales, teclas, scroll y memoria de foco, gestos (poses, deslizamientos, ejes, puño,
-  calibración), player, 3D (modo de escena, túnel, partículas), cartas y perfiles.
+  calibración), player, 3D (modo de escena, túnel, partículas), cartas, perfiles y cuentas
+  (backend del navegador, hashes, códigos, sincronización, claves por perfil y XP).
+- **DB (`pnpm test:db`, Vitest + Postgres):** la API de cuentas de punta a punta.
 - **e2e (Playwright):** proyectos `mobile` (iPhone 14), `desktop` (1440 × 900), `tv` (1920 ×
   1080, UA de Tizen 7, sin touch, solo teclado), `multi-device` (Aura Flow) y `performance`
   (los fps de Aura Flow, que depende de los demás: corre al final y sin carga); `next dev` en
@@ -586,8 +628,8 @@ en `docs/media/flow-aura-promo.mp4`.
   Flow; todas las stories pasan axe.
 - **Husky:** `pre-commit` corre lint-staged (Prettier + ESLint de lo modificado) y
   `commit-msg` corre commitlint.
-- **CI** (`ci.yml`): lint, formato, typecheck, unit y build; migraciones + seed dos veces con
-  Postgres; build de Storybook; e2e con reporte HTML si falla.
+- **CI** (`ci.yml`): lint, formato, typecheck, unit y build; migraciones + seed dos veces y
+  `pnpm test:db` con Postgres; build de Storybook; e2e con reporte HTML si falla.
 - **Pages** (`pages.yml`): en cada push a `main`, `build:pages` con
   `CONTENT_PROVIDER=tmdb`, `TMDB_SNAPSHOT=content/tmdb`, el `basePath` de Pages, la cache
   `.next/cache/tmdb` y la verificación del runtime de MediaPipe; después `deploy-pages`.
@@ -595,7 +637,7 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 17. Fases
+## 18. Fases
 
 | #   | Fase                                                        | Criterio de aceptación                                                      |
 | --- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -608,14 +650,16 @@ en `docs/media/flow-aura-promo.mp4`.
 | P   | Pulido premium                                              | Snapshot TMDB, logo e intro, gestos con tutorial a pantalla completa, promo |
 | 7   | Player + TV en vivo + EPG                                   | Reanudar, próximo episodio, zapping y guía, también con el control remoto   |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Cada escena con versión 2D, 3D diferido y según capacidad, e2e en 2D        |
+| 9   | Auth + perfiles + activación por código en TV               | Cuenta, perfiles con PIN, TV activada desde el celular, datos por perfil    |
 | G   | Aura Flow (G1 a G8)                                         | Ver su prompt                                                               |
 
-Las fases 9 a 12 del plan original (cuentas, gamificación con motor, PWA e i18n, empaquetado
-de TV) siguen pendientes; lo que quedó para después de cada fase vive en el roadmap.
+Las fases 10 a 12 del plan original (gamificación con motor, PWA e i18n, empaquetado de TV)
+siguen pendientes; lo que quedó para después de cada fase vive en el roadmap.
 
 ### Checklist de cierre de cada fase
 
-1. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` y `pnpm build`.
+1. `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:db` (con
+   Postgres) y `pnpm build`.
 2. `pnpm build:pages` con `CONTENT_PROVIDER=tmdb TMDB_SNAPSHOT=content/tmdb
 NEXT_PUBLIC_BASE_PATH=/<repo>` y sin la clave en el entorno (prueba que el snapshot
    alcanza).

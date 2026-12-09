@@ -24,8 +24,17 @@ lib/db                 cliente Prisma (driver adapter pg), generado en lib/db/ge
 prisma/                schema, migraciones y seed idempotente
 lib/gamification       definiciones de logros, misiones y pase (datos del seed)
 lib/home               feed de la Home (secciones tipadas) a partir del ContentProvider
-lib/library            actividad demo, recomendaciones y Mi Lista/recordatorios (localStorage)
+lib/library            actividad demo, recomendaciones y Mi Lista/recordatorios (por perfil)
+lib/accounts           cuentas: contrato AccountsBackend, hashes, códigos de TV, validación
+  ├─ device-backend.ts   cuentas en el navegador (Pages y dev sin base)
+  ├─ server-backend.ts   fetch a /api/account con cookie de sesión
+  ├─ server/             servicio con Prisma, rutas, cookies y límites de intentos
+  ├─ store.ts            sesión en el cliente (useAccount) y acciones
+  └─ sync.ts             sube y baja los datos de cada perfil (gana el más nuevo)
+lib/profiles           perfil activo, clave de localStorage por perfil (scope.ts), XP y niveles
 ```
+
+Cuentas, perfiles, activación de TV y sincronización: [ACCOUNTS.md](ACCOUNTS.md).
 
 `lib/aura/index.ts` no exporta `server.ts`: así ningún import del cliente arrastra sharp.
 
@@ -42,7 +51,8 @@ lib/device             plataforma y capacidad
 components/tv          navegación espacial (Norigin): FocusRoot, FocusableRail, OverscanSafeArea
 components/navigation  AppShell: barra superior (desktop), tab bar (mobile), menú lateral (TV)
 app/(marketing)        landing (/) y selector de perfiles (/perfiles), sin el shell de la app
-app/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /title/[slug]
+app/(auth)             /ingresar, /crear-cuenta y /activar (código de la TV), sin navegación
+app/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /cuenta, /title/[slug]
 app/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
 ```
 
@@ -65,13 +75,14 @@ components/search      MegaSearch: campo con sugerencias y voz, filtros, teclado
 components/library     Mi Lista reordenable (Reorder de motion + botones para TV)
 components/kids        Kids: mascota, estantes, puerta para adultos y control parental
 lib/search             motor de búsqueda sin servidor, índice armado en el build, URL de filtros
-lib/kids               control parental en el dispositivo (PIN como hash, límite de edad)
+lib/kids               control parental de la cuenta o del dispositivo (PIN como hash, límite de edad)
 components/brand       logo Flow en SVG propio (wordmark e isotipo) e intro de entrada
 lib/brand              script de arranque de la intro (una vez por sesión) y partículas
 components/three       escenas 3D diferidas (túnel, orbes, partículas de la intro) y su modo 3D/2D
 lib/three              decisión de escena por capacidad, geometría del túnel y de las partículas
 components/landing     landing: héroe con el túnel 3D o la pared de pósters 2D
-components/profiles    "¿Quién va a mirar?" con orbes de aura (lib/profiles: perfiles del dispositivo)
+components/profiles    "¿Quién va a mirar?" con orbes de aura: perfiles de la cuenta o demo
+components/accounts    ingresar, crear cuenta, activación de TV (código + QR), editor de perfil, PIN, Mi cuenta
 components/collectibles cartas coleccionables 3D y el álbum de Tu Aura (lib/collectibles: rarezas)
 lib/gestures           poses, gestos y vecino espacial (lógica pura)
 components/gestures    cámara + MediaPipe Hand Landmarker, panel y acciones sobre el foco
@@ -93,7 +104,7 @@ La plataforma se decide antes del primer pintado y vive en atributos de `<html>`
 
 ## Entorno
 
-`lib/env.ts` valida las variables con zod. Todas son opcionales: sin ninguna, `pnpm dev` usa el catálogo mock y no necesita base de datos. `DATABASE_URL` hace falta para migrar, sembrar y (desde la fase 9) para cuentas y progreso.
+`lib/env.ts` valida las variables con zod. Todas son opcionales: sin ninguna, `pnpm dev` usa el catálogo mock y no necesita base de datos. `DATABASE_URL` hace falta para migrar, sembrar y para que las cuentas usen la API y se sincronicen entre dispositivos (sin base, viven en el navegador: [ACCOUNTS.md](ACCOUNTS.md)).
 
 ## Notas de tooling
 

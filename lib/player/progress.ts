@@ -2,13 +2,15 @@ import { useSyncExternalStore } from "react";
 
 import type { TitleSummary } from "@/lib/content/types";
 import { watchProgress, type ContinueWatching, type WatchEpisode } from "@/lib/library/types";
+import { notifyStoredWrite, scopedKey, subscribeScope, touchesScoped } from "@/lib/profiles/scope";
 
 import { watchHref } from "./playback";
 
 /**
- * Progreso de reproducción guardado en el dispositivo (localStorage) hasta que existan
- * cuentas (fase 9): un registro por título con el último episodio visto. Alimenta
- * "Reanudar", el avance de los episodios y "Seguir viendo". Se sincroniza entre pestañas.
+ * Progreso de reproducción de cada perfil: un registro por título con el último episodio
+ * visto. Alimenta "Reanudar", el avance de los episodios y "Seguir viendo". Vive en
+ * `localStorage` con una clave por perfil, se sincroniza entre pestañas y, con una cuenta en
+ * el servidor, con la cuenta.
  */
 export const PROGRESS_KEY = "flow-aura:progress";
 
@@ -39,6 +41,7 @@ type ProgressMap = Readonly<Record<string, WatchRecord>>;
 const EMPTY: ProgressMap = Object.freeze({});
 const listeners = new Set<() => void>();
 let cache: ProgressMap | null = null;
+let cacheKey: string | null = null;
 
 function storage(): Storage | null {
   try {
@@ -62,10 +65,12 @@ function isRecord(value: unknown): value is WatchRecord {
 }
 
 function read(): ProgressMap {
-  if (cache) return cache;
+  const key = scopedKey(PROGRESS_KEY);
+  if (cache && cacheKey === key) return cache;
+  cacheKey = key;
   let parsed: unknown = null;
   try {
-    parsed = JSON.parse(storage()?.getItem(PROGRESS_KEY) ?? "null");
+    parsed = JSON.parse(storage()?.getItem(key) ?? "null");
   } catch {
     parsed = null;
   }
@@ -79,24 +84,31 @@ function read(): ProgressMap {
 
 function write(next: ProgressMap): void {
   cache = next;
+  cacheKey = scopedKey(PROGRESS_KEY);
   try {
-    storage()?.setItem(PROGRESS_KEY, JSON.stringify(next));
+    storage()?.setItem(cacheKey, JSON.stringify(next));
   } catch {
     // Sin espacio o sin almacenamiento: el progreso vive solo en esta pestaña.
   }
+  notifyStoredWrite(PROGRESS_KEY);
   listeners.forEach((listener) => listener());
 }
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== PROGRESS_KEY) return;
+    if (!touchesScoped(event, PROGRESS_KEY)) return;
     cache = null;
     listener();
   };
+  const offScope = subscribeScope(() => {
+    cache = null;
+    listener();
+  });
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    offScope();
     window.removeEventListener("storage", onStorage);
   };
 }

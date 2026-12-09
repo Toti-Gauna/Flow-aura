@@ -59,6 +59,8 @@ jobs:
       # Dos veces: el seed tiene que ser idempotente.
       - run: pnpm db:seed
       - run: pnpm db:seed
+      # La API de cuentas contra la base real (sesiones, perfiles, activación de TV, sync).
+      - run: pnpm test:db
 
   storybook:
     name: Storybook build

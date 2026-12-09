@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
 import { activeSection, NAV_ITEMS } from "./nav-items";
+import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 
 /**
  * TV: menú lateral colapsado (solo íconos) que se expande con los nombres cuando recibe el
@@ -20,6 +21,7 @@ export function TvSideNav() {
   const tv = useDeviceTier() === "tv";
   const pathname = normalizePath(usePathname());
   const active = activeSection(pathname);
+  const profile = useProfileLabel();
 
   // → vuelve al contenido donde estaba el foco. El menú expandido tapa el borde de los
   // rails, así que la navegación geométrica no siempre encontraría el póster de al lado.
@@ -87,6 +89,30 @@ export function TvSideNav() {
             </li>
           ))}
         </ul>
+        <FocusableLink
+          href="/cuenta"
+          focusKey={navFocusKey("/cuenta")}
+          remember={false}
+          onArrowPress={toContent}
+          aria-label={profile.title}
+          aria-current={pathname === "/cuenta" ? "page" : undefined}
+          className={cn(
+            "flex h-16 items-center gap-4 rounded-xl px-2 text-body text-text-secondary outline-none",
+            "transition-[background-color,color,transform] duration-(--duration-fast) ease-(--ease-standard)",
+            "aria-[current=page]:text-text-primary",
+            "data-[focused=true]:scale-[1.04] data-[focused=true]:bg-white/10 data-[focused=true]:text-text-primary data-[focused=true]:shadow-glow-md",
+          )}
+        >
+          <ActiveProfileAvatar className="size-11" />
+          <span
+            className={cn(
+              "truncate whitespace-nowrap transition-opacity duration-(--duration-fast)",
+              hasFocusedChild ? "opacity-100" : "opacity-0",
+            )}
+          >
+            {profile.label}
+          </span>
+        </FocusableLink>
       </nav>
     </FocusContext.Provider>
   );

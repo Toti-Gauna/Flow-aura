@@ -129,7 +129,7 @@ sinónimo de una sea otra palabra o su plural).
 - **Eventos de gamificación** (`lib/games/aura-flow/meta/`): el servidor arma un `GameReport` al terminar la partida (`EngineDeps.onGameEnded`) y de ahí salen `AURAFLOW_GAME_COMPLETED`, `AURAFLOW_WORD_SOLVED`, `AURAFLOW_PERFECT_ROUND` (sin pistas, sin pasar, en menos de 20 s) y `AURAFLOW_STARS_EARNED`. Nunca los calcula el cliente.
 - **XP:** 40 por partida, 10 por palabra, 15 por ronda perfecta y 20 por estrella, con **tope diario de 300**. No cuenta una partida en soledad ni de menos de 2 rondas válidas, ni para quien se fue antes del final. Los invitados juegan igual y ven cuánto XP habrían sumado con una cuenta.
 - **Logros** (_Primer trazo_, _Pincel de oro_: 10 rondas resueltas en menos de 20 s dibujando, _Equipazo_, _Maratonista_, _Lectura de mente_), **misión semanal** (3 partidas) y **cosméticos** (tintas, estelas, marcos y packs temáticos del pase de temporada; sin ventajas de juego).
-- Hoy el servicio registra cada partida en sus logs (`telemetry.ts`, sin nombres ni palabras escritas). Acreditar XP a cuentas espera a Auth (fase 9) y al motor de gamificación con el Aura Hub (fase 10).
+- Hoy el servicio registra cada partida en sus logs (`telemetry.ts`, sin nombres ni palabras escritas). Con un perfil de una cuenta elegido en el celular, la pantalla de resultados acredita el XP a ese perfil (fase 9, respetando el tope diario y sin repetir partidas; ver [ACCOUNTS.md](ACCOUNTS.md#xp-de-aura-flow)). Validarlo en el servidor y sumar logros y misiones espera al motor de gamificación con el Aura Hub (fase 10).
 
 ### Rendimiento
 
@@ -339,7 +339,7 @@ Latencia visible trazo → TV en el e2e (localhost, desde que el celular pinta e
 - **Packs en JSON, generados desde listas legibles.** Las listas se escriben con un formato compacto (categoría, dificultad, sinónimos, marca de sensible) y se convierten a JSON validado; el JSON es la fuente que usa el juego y la que revisa `pnpm words:check`.
 - **El "mejor dibujo" es del equipo:** lo vota el equipo y no da puntos individuales, para no romper el espíritu cooperativo. Las estadísticas de resultados tampoco rankean personas.
 - **Los dibujos no se persisten en el servidor:** viven en memoria de la sala hasta la revancha. Guardarlos es una decisión explícita y local de la TV.
-- **Las reglas de meta son puras y del servidor,** listas para conectarse al motor de gamificación de Flow Aura. Hasta que existan cuentas (fase 9), nadie acredita XP: se informa como vista previa.
+- **Las reglas de meta son puras y del servidor,** listas para conectarse al motor de gamificación de Flow Aura. Desde la fase 9, el celular acredita el XP de la partida al perfil de la cuenta elegido (con el tope diario); a los invitados se les muestra como vista previa.
 
 ## Decisiones de la G5
 

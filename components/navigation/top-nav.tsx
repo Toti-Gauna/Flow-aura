@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { Brand } from "./brand";
 import { CategoriesMenu } from "./categories-menu";
 import { activeSection, HOME_HREF, NAV_ITEMS } from "./nav-items";
+import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 import { useScrolled } from "./use-scrolled";
 
 /**
@@ -15,8 +16,10 @@ import { useScrolled } from "./use-scrolled";
  * scrollear. En lite, el vidrio se reemplaza por una superficie opaca.
  */
 export function TopNav() {
-  const active = activeSection(usePathname());
+  const pathname = usePathname();
+  const active = activeSection(pathname);
   const scrolled = useScrolled();
+  const profile = useProfileLabel();
 
   return (
     <header
@@ -53,6 +56,15 @@ export function TopNav() {
           <CategoriesMenu />
         </ul>
       </nav>
+      <Link
+        href="/cuenta"
+        aria-label={profile.title}
+        aria-current={pathname.replace(/\/+$/, "") === "/cuenta" ? "page" : undefined}
+        className="ml-auto flex items-center gap-3 rounded-full py-1 pr-1 pl-4 text-body text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary"
+      >
+        <span className="max-w-40 truncate">{profile.label}</span>
+        <ActiveProfileAvatar />
+      </Link>
     </header>
   );
 }

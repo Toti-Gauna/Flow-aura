@@ -1,11 +1,13 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import type { TitleSummary } from "@/lib/content/types";
+import { notifyStoredWrite, scopedKey, subscribeScope } from "@/lib/profiles/scope";
 
 /**
- * Listas del perfil guardadas en el dispositivo (localStorage) hasta que existan cuentas
- * (fase 9): "Mi Lista", los recordatorios de "Próximamente" y las búsquedas recientes. Se
- * sincronizan entre pestañas.
+ * Listas de cada perfil: "Mi Lista", los recordatorios de "Próximamente" y las búsquedas
+ * recientes. Viven en `localStorage` con una clave por perfil (`lib/profiles/scope.ts`), se
+ * sincronizan entre pestañas y, con una cuenta en el servidor, con la cuenta
+ * (`lib/accounts/sync.ts`).
  */
 export const LIBRARY_KEYS = {
   myList: "flow-aura:my-list",
@@ -23,8 +25,9 @@ export const RECENT_SEARCHES_MAX = 8;
 
 const EMPTY: readonly string[] = Object.freeze([]);
 const listeners = new Set<() => void>();
-const cache = new Map<LibraryList, readonly string[]>();
-let titlesCache: Readonly<Record<string, TitleSummary>> | null = null;
+/** Por clave completa (con el alcance del perfil): cambiar de perfil lee otra clave. */
+const cache = new Map<string, readonly string[]>();
+const titlesCache = new Map<string, Readonly<Record<string, TitleSummary>>>();
 
 function parse(raw: string | null): unknown {
   try {
@@ -43,22 +46,24 @@ function storage(): Storage | null {
 }
 
 function read(list: LibraryList): readonly string[] {
-  const cached = cache.get(list);
+  const key = scopedKey(LIBRARY_KEYS[list]);
+  const cached = cache.get(key);
   if (cached) return cached;
-  const parsed = parse(storage()?.getItem(LIBRARY_KEYS[list]) ?? null);
+  const parsed = parse(storage()?.getItem(key) ?? null);
   const value = Array.isArray(parsed)
     ? parsed.filter((item): item is string => typeof item === "string")
     : EMPTY;
-  cache.set(list, value);
+  cache.set(key, value);
   return value;
 }
 
-function persist(key: string, value: unknown): void {
+function persist(base: string, value: unknown): void {
   try {
-    storage()?.setItem(key, JSON.stringify(value));
+    storage()?.setItem(scopedKey(base), JSON.stringify(value));
   } catch {
     // Sin espacio o sin almacenamiento (modo privado estricto): vive solo en esta pestaña.
   }
+  notifyStoredWrite(base);
 }
 
 function notify(): void {
@@ -66,39 +71,45 @@ function notify(): void {
 }
 
 function write(list: LibraryList, value: readonly string[]): void {
-  cache.set(list, value);
+  cache.set(scopedKey(LIBRARY_KEYS[list]), value);
   persist(LIBRARY_KEYS[list], value);
   notify();
 }
 
 function readTitles(): Readonly<Record<string, TitleSummary>> {
-  if (titlesCache) return titlesCache;
-  const parsed = parse(storage()?.getItem(TITLES_KEY) ?? null);
-  titlesCache =
+  const key = scopedKey(TITLES_KEY);
+  const cached = titlesCache.get(key);
+  if (cached) return cached;
+  const parsed = parse(storage()?.getItem(key) ?? null);
+  const value =
     parsed && typeof parsed === "object" && !Array.isArray(parsed)
       ? (parsed as Record<string, TitleSummary>)
       : {};
-  return titlesCache;
+  titlesCache.set(key, value);
+  return value;
 }
 
 function writeTitles(value: Record<string, TitleSummary>): void {
-  titlesCache = value;
+  titlesCache.set(scopedKey(TITLES_KEY), value);
   persist(TITLES_KEY, value);
 }
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key === TITLES_KEY) titlesCache = null;
-    const list = (Object.keys(LIBRARY_KEYS) as LibraryList[]).find(
-      (key) => LIBRARY_KEYS[key] === event.key,
-    );
-    if (list) cache.delete(list);
-    if (list || event.key === TITLES_KEY) listener();
+    if (!event.key) return;
+    if (cache.delete(event.key) || titlesCache.delete(event.key)) listener();
   };
+  // Otro perfil, o datos nuevos de la cuenta: se vuelve a leer todo.
+  const offScope = subscribeScope(() => {
+    cache.clear();
+    titlesCache.clear();
+    listener();
+  });
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    offScope();
     window.removeEventListener("storage", onStorage);
   };
 }
@@ -171,7 +182,7 @@ export function rememberedTitle(slug: string): TitleSummary | null {
 /** Solo tests: olvida lo leído para volver a leer localStorage. */
 export function resetLibraryCache(): void {
   cache.clear();
-  titlesCache = null;
+  titlesCache.clear();
 }
 
 /** Los elementos de una lista, reactivos. En el servidor, vacía. */

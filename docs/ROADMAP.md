@@ -10,7 +10,7 @@
 | 6   | Detalle, búsqueda, Mi Lista, Kids                           | Completa  |
 | 7   | Player custom + TV en vivo + EPG                            | Completa  |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Completa  |
-| 9   | Auth + perfiles + activación por código en TV               | Pendiente |
+| 9   | Auth + perfiles + activación por código en TV               | Completa  |
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Pendiente |
 | 11  | PWA/offline, i18n, accesibilidad, performance               | Pendiente |
 | 12  | QA final, documentación y empaquetado TV                    | Pendiente |
@@ -37,17 +37,17 @@
 ### Fase 5: para más adelante
 
 - Avances de TMDB: son videos de YouTube (`previewUrl` es `null`); hace falta un reproductor embebido o avances propios (fase 7).
-- Actividad, recomendaciones, Mi Lista y recordatorios por cuenta y perfil (fase 9); hoy son un perfil demo y `localStorage`. Avisar cuando se estrena un título recordado (notificaciones push, fase 11).
+- Avisar cuando se estrena un título recordado (notificaciones push, fase 11). Mi Lista, los recordatorios y el progreso ya son de cada perfil y se sincronizan con la cuenta (fase 9); la actividad demo de "Seguir viendo" sigue detrás de lo visto.
 - "En vivo ahora" con una grilla real (API de EPG) en lugar de la determinista.
 - Presupuesto de JS inicial (< 170 KB gzip): hoy la Home carga ~285 KB gzip (sin contar los polyfills `nomodule`) y `/live`, solo con el shell de la fase 4, ~234 KB. React + Next ocupan ~122 KB, motion ~58 KB, Radix + toasts ~54 KB, `@tanstack/react-virtual` ~13 KB y la Home ~11 KB. Para la fase 11: `LazyMotion` con `m` y features cargadas a demanda, toasts y diálogos de Radix diferidos hasta el primer uso, y medir el presupuesto en CI.
 
 ### Fase 6: para más adelante
 
 - Ficha de persona (`/person/[id]`) con filmografía y foto de TMDB; hoy el elenco lleva a la búsqueda por nombre con un avatar de iniciales.
-- Reacciones y conteos por cuenta (fase 9): hoy la reacción se guarda en el dispositivo y los conteos son una base estable por título.
+- Conteos de reacciones reales (sumando las de todas las cuentas): la reacción ya es de cada perfil y se sincroniza (fase 9), pero los conteos siguen siendo una base estable por título.
 - Progreso real de los logros vinculados en la ficha (fase 10); hoy se muestra el primer nivel de cada familia que suma.
 - Búsqueda en el servidor (o un índice por partes) cuando el catálogo pase de unos cientos de títulos: hoy el índice entero viaja con `/search` (~216 títulos con el mock y con TMDB).
-- Kids: ficha y reproducción dentro de Kids con su propio marco (hoy el player es el mismo para todos); perfiles Kids por cuenta y PIN sincronizado (fase 9). Hoy el control parental vive en el dispositivo.
+- Kids: ficha y reproducción dentro de Kids con su propio marco (hoy el player es el mismo para todos); los perfiles Kids por cuenta y el control parental de la cuenta llegaron en la fase 9.
 - Ordenar Mi Lista con el control remoto agarrando la tarjeta (hoy, en TV, con los botones subir y bajar).
 - Trampa de foco del control remoto dentro de los diálogos (ver fase 4): el teclado numérico de Kids pone el foco al abrirse, pero las flechas pueden salir del diálogo.
 
@@ -57,7 +57,7 @@
 - e2e de reproducción real con streams locales generados con ffmpeg (VP9/Opus en DASH): hoy los e2e cortan los manifiestos y cubren el estado de error, y la reproducción se verifica a mano con Sintel.
 - Avances de TMDB en el player propio (son de YouTube): hoy se abren embebidos en un diálogo.
 - Miniaturas en la línea de tiempo (sprites o `trickplay` de DASH), DRM (Widevine/PlayReady), Chromecast y AirPlay.
-- Progreso, idioma de audio y subtítulos elegidos por cuenta y perfil (fase 9); hoy viven en el dispositivo (`localStorage`).
+- Recordar el idioma de audio y los subtítulos elegidos por perfil (hoy se eligen en cada reproducción). El progreso ya es de cada perfil y se sincroniza con la cuenta (fase 9).
 - Señal en vivo real (HLS con ventana DVR) en lugar del VOD en loop sincronizado con la grilla.
 
 ### Fase 8: para más adelante
@@ -67,13 +67,32 @@
   snapshot con un modelo de profundidad monocular.
 - Cartas coleccionables con arte propio (hoy reusan el póster y la paleta del título) y
   ganadas con misiones y logros (fase 10); hoy el álbum del perfil demo es fijo.
-- Perfiles propios por cuenta: crear, editar, avatar y PIN (fase 9); hoy son cuatro fijos en
-  el dispositivo.
 - Postprocesado en `high`/`ultra` (bloom, aberración cromática y grano, ya previstos en
   `CAPABILITY_FEATURES.postprocessing`) para el túnel y los orbes.
 - Medir las escenas clave en una TV real (`balanced` en Tizen y webOS); hoy están probadas en
   Chromium con GPU y con SwiftShader.
 - Escenas 3D del Aura Hub y del Wrapped (fase 10).
+
+### Fase 9: para más adelante
+
+Hecho: cuentas con email y contraseña (PBKDF2), hasta 6 perfiles por cuenta con avatar, aura,
+Kids y PIN, activación de la TV con código y QR (como RFC 8628), dispositivos vinculados que se
+pueden desvincular, datos de cada perfil (Mi Lista, recordatorios, búsquedas, reacciones,
+progreso, XP de Aura Flow) sincronizados con la cuenta y control parental de la cuenta. Sin
+servidor (Pages), las cuentas viven en el navegador. Detalle en [ACCOUNTS.md](ACCOUNTS.md).
+
+- Ingresar con Google o Apple (el esquema ya tiene `Account` con la forma de Auth.js),
+  verificar el email y recuperar la contraseña (hace falta un servicio de envío de mails).
+- Límites de intentos en un almacén compartido (Redis) para varias instancias: hoy son en
+  memoria por proceso.
+- XP de Aura Flow validado por el servidor: que el servicio realtime informe el resultado de
+  cada partida y el motor de gamificación (fase 10) lo acredite; hoy lo acredita el celular,
+  con el tope diario y sin repetir partidas.
+- PIN del control parental con PBKDF2 como el de los perfiles (hoy es un hash simple,
+  heredado de la fase 6) y con límite de intentos en el servidor.
+- Lista de sesiones abiertas (navegadores, no solo TVs) para cerrarlas desde "Mi cuenta".
+- Sincronización en vivo entre dispositivos abiertos al mismo tiempo (hoy se baja al elegir el
+  perfil y al volver a la pestaña).
 
 ### Pulido premium (entre la 6 y la 7)
 
@@ -111,7 +130,7 @@ Prompt completo en [AURA_FLOW_PROMPT.md](AURA_FLOW_PROMPT.md); documentación t�
 Para más adelante:
 
 - Grosor según la presión del lápiz (hoy depende solo de la velocidad).
-- Acreditar XP, logros y misiones de Aura Flow a cuentas (fase 9, Auth) y mostrarlos en el Aura Hub (fase 10). Las reglas ya están en `lib/games/aura-flow/meta/`.
+- Logros y misiones de Aura Flow en la cuenta y en el Aura Hub (fase 10). El XP ya se acredita al perfil de la cuenta (fase 9); las reglas están en `lib/games/aura-flow/meta/`.
 - Entrada desde el Aura Hub (fase 10). El rail "Jugá en familia" de la Home ya lleva al lobby.
 - Cosméticos aplicados en el juego (tintas y estelas) cuando exista el inventario de la cuenta.
 - Escalar el servicio realtime a varias máquinas: enrutar cada código de sala a la máquina que la hospeda (por ejemplo, `fly-replay` por prefijo de código) o mover el estado de sala a un almacén compartido.

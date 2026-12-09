@@ -2,7 +2,7 @@
 
 Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop y TV**, con 3D, motion graphics y gamificación. Una sola base de código Next.js.
 
-> Estado: plataforma con las **fases 1 a 8** completas (player propio, TV en vivo y guía; landing, perfiles, intro, Top 10 y cartas en 3D) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+> Estado: plataforma con las **fases 1 a 9** completas (player propio, TV en vivo y guía; landing, perfiles, intro, Top 10 y cartas en 3D; cuentas con perfiles propios y activación de la TV por código) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
 
@@ -16,7 +16,8 @@ Prompt para reconstruir toda la plataforma desde cero, con el detalle de cada de
 Next.js (App Router) · React 19 · TypeScript estricto · Tailwind CSS v4 · Vitest + Testing Library · Playwright · Storybook · ESLint + Prettier · Husky + commitlint.
 Datos: PostgreSQL + Prisma 7, `ContentProvider` con catálogo mock o TMDB, paleta aura extraída con sharp.
 Player con Shaka (HLS/DASH), 3D con three.js y @react-three/fiber cargados a demanda (con
-versión 2D en cada escena: [docs/THREE.md](docs/THREE.md)). Las cuentas llegan en la fase 9.
+versión 2D en cada escena: [docs/THREE.md](docs/THREE.md)). Cuentas propias con PBKDF2,
+perfiles con PIN y activación de TV por código y QR: [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
 
 ## Requisitos
 
@@ -33,7 +34,9 @@ pnpm dev          # http://localhost:3000, sin variables de entorno
 Variables opcionales en [`.env.example`](.env.example). Sin ninguna, el catálogo es el mock
 local (120 títulos y 20 canales con arte propio). Con `TMDB_API_KEY` (o con el snapshot
 versionado, `TMDB_SNAPSHOT=content/tmdb`, sin clave) se usa TMDB, y con `DATABASE_URL` se
-puede migrar y sembrar Postgres: ver [docs/CONTENT.md](docs/CONTENT.md). El control por gestos
+puede migrar y sembrar Postgres: ver [docs/CONTENT.md](docs/CONTENT.md). Con `DATABASE_URL`,
+las cuentas usan la API y se sincronizan entre dispositivos; sin base (y en GitHub Pages),
+viven en el navegador. El control por gestos
 está en [docs/GESTURES.md](docs/GESTURES.md).
 
 ## Scripts
@@ -45,6 +48,7 @@ está en [docs/GESTURES.md](docs/GESTURES.md).
 | `pnpm format` / `format:check`           | Prettier                                         |
 | `pnpm typecheck`                         | `tsc --noEmit`                                   |
 | `pnpm test` / `test:watch`               | Vitest                                           |
+| `pnpm test:db`                           | API de cuentas contra Postgres (`DATABASE_URL`)  |
 | `pnpm e2e`                               | Playwright (proyectos `mobile`, `desktop`, `tv`) |
 | `pnpm storybook` / `build-storybook`     | Storybook                                        |
 | `pnpm check`                             | lint + typecheck + palabras + test + build       |
@@ -65,13 +69,13 @@ Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya ins
 ```
 app/            rutas (marketing, auth, app, api)
 components/     ui · media · brand · gestures · player · three · motion · gamification · tv
-lib/            content · device · motion · design · aura · brand · gestures · gamification · utils
+lib/            content · device · accounts · profiles · library · player · motion · aura · gestures · utils
 content/tmdb/   snapshot de respuestas de TMDB (catálogo real sin clave)
 prisma/         esquema, migraciones y seed
 services/       realtime (WebSocket de Aura Flow)
 stories/        Storybook (Foundations, design system y catálogo con auras)
-tests/          unit (Vitest) · e2e (Playwright)
-docs/           arquitectura, contenido, design system, motion, TV, gestos, gamificación, roadmap, prompt
+tests/          unit (Vitest) · db (Vitest + Postgres) · e2e (Playwright)
+docs/           arquitectura, contenido, cuentas, design system, motion, TV, gestos, roadmap, prompt
 ```
 
 ## Aura Flow

@@ -56,11 +56,12 @@ viendo", "Tu Aura recomienda", Top 10, "En vivo ahora", estrenos, "Porque viste 
 tendencias, colecciones temáticas (rails `collection` y `genre`, cada una con su página
 `/collection/[id]`), "Jugá en familia", kids y "Próximamente" con fecha de estreno.
 
-- La actividad (`lib/library/demo.ts`) es un perfil demo determinista hasta que haya cuentas
-  (fase 9). Las recomendaciones (`lib/library/recommend.ts`) ponderan los géneros vistos, con
+- La actividad demo (`lib/library/demo.ts`) es determinista y va detrás de lo que vio el perfil
+  activo (`lib/player/progress.ts`). Las recomendaciones (`lib/library/recommend.ts`) ponderan los géneros vistos, con
   más peso para lo más reciente, y suman la puntuación del título.
-- Mi Lista y los recordatorios de "Próximamente" se guardan en `localStorage`
-  (`lib/library/store.ts`) y se sincronizan entre pestañas.
+- Mi Lista y los recordatorios de "Próximamente" se guardan en `localStorage` con una clave por
+  perfil (`lib/library/store.ts`), se sincronizan entre pestañas y, con servidor, con la cuenta
+  ([ACCOUNTS.md](ACCOUNTS.md)).
 - "En vivo ahora" se calcula en el cliente con la grilla determinista
   (`programAt`), así funciona igual en el sitio estático. Al cliente viajan títulos livianos
   (`compactEpgTitles`, sin sinopsis): la grilla resultante es la misma.

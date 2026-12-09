@@ -28,7 +28,7 @@ const findRail = (rails: readonly Rail[], kind: Rail["kind"]) =>
 
 /**
  * Contenido de la Home, en el orden en que se muestra. Combina el catálogo (proveedor) con
- * la actividad del perfil: hoy el perfil demo, desde la fase 9 el perfil real.
+ * la actividad demo; lo que vio el perfil activo se suma en el cliente (`home-sections`).
  */
 export async function getHomeFeed(provider: ContentProvider): Promise<HomeFeed> {
   const [billboard, rails, top10, activity, popular, channels, genres] = await Promise.all([

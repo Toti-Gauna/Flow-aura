@@ -31,6 +31,11 @@ const schema = z.object({
   /** `1` graba el snapshot (`pnpm tmdb:snapshot`): cada respuesta nueva se guarda ahí. */
   TMDB_SNAPSHOT_RECORD: z.enum(["0", "1"]).optional(),
   AUTH_SECRET: z.string().min(16).optional(),
+  /**
+   * Dónde viven las cuentas: `server` (API + Postgres) o `device` (en el navegador). Sin
+   * valor: `server` si hay DATABASE_URL y el build tiene servidor (ver next.config.ts).
+   */
+  NEXT_PUBLIC_ACCOUNTS_BACKEND: z.enum(["server", "device"]).optional(),
   REDIS_URL: z.string().min(1).optional(),
   /** Servicio realtime de Aura Flow (ws:// o wss://). Por defecto, ws://localhost:4001. */
   NEXT_PUBLIC_REALTIME_URL: z

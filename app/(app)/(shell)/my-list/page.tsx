@@ -6,7 +6,7 @@ import { getContentProvider } from "@/lib/content";
 export const metadata: Metadata = { title: "Mi Lista" };
 
 /**
- * Mi Lista vive en el dispositivo (hasta las cuentas de la fase 9). El catálogo viaja con la
+ * Mi Lista es del perfil activo (en el navegador y, con servidor, en la cuenta). El catálogo viaja con la
  * página para mostrar títulos guardados antes de que se guardara su tarjeta.
  */
 export default async function MyListPage() {

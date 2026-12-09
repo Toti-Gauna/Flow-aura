@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils/cn";
 
 import { Mascot } from "./mascot";
 import { ParentalGate, ParentalSettings } from "./parental-gate";
+import { useKidsExit } from "./use-exit-path";
 
 /** Un título de Kids: la tarjeta más lo que muestra su ficha. */
 export interface KidsTitle extends TitleSummary {
@@ -51,6 +52,7 @@ export function KidsHome({
   const { limit } = useParentalSettings();
   const myList = useLibraryList("myList");
   const router = useRouter();
+  const exit = useKidsExit();
   const [gate, setGate] = useState<Gate>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selected, setSelected] = useState<KidsTitle | null>(null);
@@ -179,7 +181,7 @@ export function KidsHome({
         onPass={() => {
           const target = gate;
           setGate(null);
-          if (target === "exit") router.push("/home");
+          if (target === "exit") router.push(exit.path);
           else setSettingsOpen(true);
         }}
       />

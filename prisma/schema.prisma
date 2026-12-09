@@ -11,20 +11,25 @@ datasource db {
   provider = "postgresql"
 }
 
-// ── Cuentas (Auth.js, fase 9) ─────────────────────────────────────────────────
+// ── Cuentas (fase 9) ──────────────────────────────────────────────────────────
+// Email y contraseña propios (lib/accounts/server). Account y VerificationToken quedan con
+// la forma de Auth.js para sumar proveedores externos más adelante.
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
+  id            String        @id @default(cuid())
+  email         String        @unique
   emailVerified DateTime?
   name          String?
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  /// PBKDF2-SHA256 (`pbkdf2$iteraciones$sal$hash`), nunca la contraseña.
+  passwordHash  String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
   accounts      Account[]
   sessions      Session[]
   profiles      Profile[]
   devices       Device[]
+  syncedState   SyncedState[]
 }
 
 model Account {
@@ -46,14 +51,20 @@ model Account {
   @@index([userId])
 }
 
+/// `sessionToken` guarda el SHA-256 del token de la cookie, nunca el token.
 model Session {
   id           String   @id @default(cuid())
   sessionToken String   @unique
   userId       String
+  /// TV activada por código: revocar el dispositivo cierra su sesión.
+  deviceId     String?
   expires      DateTime
+  createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device       Device?  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([deviceId])
 }
 
 model VerificationToken {
@@ -64,7 +75,8 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-/// Hasta 6 por usuario. `pin` guarda un hash, nunca el PIN en claro.
+/// Hasta 6 por usuario. `pin` guarda un hash, nunca el PIN en claro. `avatar` y
+/// `auraColor` son ids de lib/accounts/avatars.ts.
 model Profile {
   id            String               @id @default(cuid())
   userId        String
@@ -90,12 +102,12 @@ model Profile {
   @@index([userId])
 }
 
-/// Dispositivo de TV activado por código (device code + QR).
+/// Dispositivo de TV activado por código (device code + QR, como RFC 8628).
 model Device {
   id         String       @id @default(cuid())
-  /// Código corto que muestra la TV (p. ej. "K7Q-2MX").
+  /// Código corto que muestra la TV, sin el guion (p. ej. "BKTRMZQW" para "BKTR-MZQW").
   userCode   String       @unique
-  /// Secreto con el que la TV consulta el estado de la activación.
+  /// SHA-256 del secreto con el que la TV consulta el estado de la activación.
   deviceCode String       @unique
   userId     String?
   name       String?
@@ -106,8 +118,23 @@ model Device {
   lastSeenAt DateTime?
   createdAt  DateTime     @default(now())
   user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessions   Session[]
 
   @@index([userId])
+}
+
+/// Datos sincronizados de la cuenta (`scope` = "account") y de cada perfil (`scope` = id
+/// del perfil): Mi Lista, recordatorios, reacciones, progreso, XP… El navegador guarda una
+/// copia y gana la escritura más nueva por clave.
+model SyncedState {
+  userId    String
+  scope     String
+  key       String
+  value     Json
+  updatedAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, scope, key])
 }
 
 enum DeviceStatus {

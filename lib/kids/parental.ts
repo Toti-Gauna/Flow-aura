@@ -2,6 +2,12 @@ import { useSyncExternalStore } from "react";
 
 import { hashString } from "@/lib/content/mock/random";
 import type { Maturity, TitleSummary } from "@/lib/content/types";
+import {
+  accountScopedKey,
+  notifyStoredWrite,
+  subscribeScope,
+  touchesScoped,
+} from "@/lib/profiles/scope";
 
 export const PARENTAL_KEY = "flow-aura:parental";
 
@@ -33,13 +39,17 @@ function hashPin(pin: string): string {
 }
 
 const listeners = new Set<() => void>();
+/** Del dispositivo, o de la cuenta del perfil activo (sincronizado con la cuenta). */
 let cache: ParentalSettings | null = null;
+let cacheKey: string | null = null;
 
 function read(): ParentalSettings {
-  if (cache) return cache;
+  const key = accountScopedKey(PARENTAL_KEY);
+  if (cache && cacheKey === key) return cache;
+  cacheKey = key;
   try {
     const parsed = JSON.parse(
-      window.localStorage.getItem(PARENTAL_KEY) ?? "null",
+      window.localStorage.getItem(key) ?? "null",
     ) as Partial<ParentalSettings> | null;
     cache = {
       pinHash: typeof parsed?.pinHash === "string" ? parsed.pinHash : null,
@@ -53,24 +63,33 @@ function read(): ParentalSettings {
 
 function write(next: ParentalSettings): void {
   cache = next;
+  cacheKey = accountScopedKey(PARENTAL_KEY);
   try {
-    window.localStorage.setItem(PARENTAL_KEY, JSON.stringify(next));
+    window.localStorage.setItem(cacheKey, JSON.stringify(next));
   } catch {
     // Sin almacenamiento: la configuración dura lo que la pestaña.
   }
+  notifyStoredWrite(PARENTAL_KEY);
   listeners.forEach((listener) => listener());
 }
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== PARENTAL_KEY) return;
+    if (!touchesScoped(event, PARENTAL_KEY) && event.key !== accountScopedKey(PARENTAL_KEY)) {
+      return;
+    }
     cache = null;
     listener();
   };
+  const offScope = subscribeScope(() => {
+    cache = null;
+    listener();
+  });
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    offScope();
     window.removeEventListener("storage", onStorage);
   };
 }

@@ -8,6 +8,7 @@ import { GenreNamesProvider } from "@/components/media/catalog-context";
 import { HeroBillboard } from "@/components/media/hero/hero-billboard";
 import { PreviewProvider } from "@/components/media/preview";
 import type { RailImage } from "@/components/media/rail";
+import { MobileProfileLink } from "@/components/navigation/profile-link";
 import { getContentProvider } from "@/lib/content";
 import { getHomeFeed, type HomeSection } from "@/lib/home";
 
@@ -66,8 +67,9 @@ async function HomeContent() {
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col pb-8">
+    <div className="relative flex flex-col pb-8">
       <h1 className="sr-only">Inicio</h1>
+      <MobileProfileLink />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeContent />
       </Suspense>
