@@ -1,13 +1,14 @@
 "use client";
 
+import { Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { CARD_SIZES } from "@/components/media/card-sizes";
 import { Rail } from "@/components/media/rail";
 import { usePrefersReducedMotion } from "@/components/motion";
-import { FocusableButton, useTvFocusable } from "@/components/tv";
+import { FocusableButton, FocusableLink, useTvFocusable } from "@/components/tv";
 import { ProgressBar } from "@/components/ui";
 import { auraPlaceholder, type AuraPalette } from "@/lib/aura";
 import type { Episode, Season } from "@/lib/content/types";
@@ -18,11 +19,17 @@ import {
   type ContinueWatching,
 } from "@/lib/library/types";
 import { spring } from "@/lib/motion/tokens";
+import { watchHref } from "@/lib/player/playback";
+import { recordEntry, useProgress } from "@/lib/player/progress";
 import { cn } from "@/lib/utils/cn";
 
 export interface EpisodeListProps {
+  slug: string;
   seasons: readonly Season[];
-  /** Lo que el perfil está viendo de esta serie (progreso de cada episodio). */
+  /**
+   * Lo que el perfil demo está viendo de esta serie (progreso de cada episodio). Lo visto
+   * en el dispositivo tiene prioridad.
+   */
   watching: Pick<ContinueWatching, "episode" | "durationMinutes" | "positionMinutes"> | null;
   /** Arte de reemplazo para episodios sin imagen. */
   backdrop: string;
@@ -31,11 +38,19 @@ export interface EpisodeListProps {
 
 /**
  * Temporadas y episodios: selector de temporada con indicador animado y un rail con cada
- * episodio (imagen, duración, sinopsis y progreso). Arranca en la temporada que se está
- * viendo.
+ * episodio (imagen, duración, sinopsis y progreso); cada uno abre el player. Arranca en la
+ * temporada que se está viendo.
  */
-export function EpisodeList({ seasons, watching, backdrop, palette }: EpisodeListProps) {
+export function EpisodeList({
+  slug,
+  seasons,
+  watching: demo,
+  backdrop,
+  palette,
+}: EpisodeListProps) {
   const reduce = usePrefersReducedMotion();
+  const local = useProgress(slug);
+  const watching = local ? recordEntry(local) : demo;
   const [selected, setSelected] = useState(
     () => watching?.episode?.season ?? seasons[0]?.number ?? 1,
   );
@@ -92,6 +107,7 @@ export function EpisodeList({ seasons, watching, backdrop, palette }: EpisodeLis
             action={selector}
             renderItem={(episode) => (
               <EpisodeCard
+                href={watchHref(slug, { season: season.number, number: episode.number })}
                 episode={episode}
                 season={season.number}
                 progress={episodeProgress(watching, season.number, episode.number)}
@@ -113,6 +129,7 @@ export function EpisodeList({ seasons, watching, backdrop, palette }: EpisodeLis
 }
 
 function EpisodeCard({
+  href,
   episode,
   season,
   progress,
@@ -120,6 +137,7 @@ function EpisodeCard({
   backdrop,
   palette,
 }: {
+  href: string;
   episode: Episode;
   season: number;
   progress: number;
@@ -127,24 +145,18 @@ function EpisodeCard({
   backdrop: string;
   palette: AuraPalette;
 }) {
-  // Hasta el player (fase 7) el episodio se lee, no se reproduce: en TV igual recibe foco
-  // para recorrer la temporada con el control.
-  const { ref } = useTvFocusable<HTMLElement>({ focusKey: `episodes:${episode.id}` });
+  const playable = episode.streamUrl !== null;
   const label = [
-    `Episodio ${episode.number}: ${episode.name}`,
+    `${playable ? "Ver episodio" : "Episodio"} ${episode.number}: ${episode.name}`,
     `${episode.durationMinutes} min`,
     progress >= 1 ? "visto" : remaining,
   ]
     .filter(Boolean)
     .join(". ");
-  return (
-    <article
-      ref={ref}
-      tabIndex={-1}
-      aria-label={label}
-      className="group/episode flex w-72 flex-col gap-2 rounded-lg outline-none tv:w-[23rem] desktop:w-80"
-    >
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-2 ring-aura-1 transition-shadow group-data-[focused=true]/episode:shadow-glow-md group-data-[focused=true]/episode:ring-2">
+  const focusKey = `episodes:${episode.id}`;
+  const content = (
+    <>
+      <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-2 ring-aura-1 transition-shadow group-hover/episode:shadow-glow-sm group-focus-visible/episode:shadow-glow-md group-focus-visible/episode:ring-2 group-data-[focused=true]/episode:shadow-glow-md group-data-[focused=true]/episode:ring-2">
         <Image
           src={episode.still ?? backdrop}
           alt=""
@@ -154,6 +166,14 @@ function EpisodeCard({
           className={cn("object-cover", !episode.still && "opacity-60")}
         />
         <div className="absolute inset-0 bg-linear-to-t from-bg/80 via-transparent to-transparent" />
+        {playable && (
+          <span
+            aria-hidden
+            className="absolute top-1/2 left-1/2 grid size-12 [transform:translate(-50%,-50%)] place-items-center rounded-full bg-bg/55 text-text-primary opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition-opacity duration-(--duration-fast) group-hover/episode:opacity-100 group-focus-visible/episode:opacity-100 group-data-[focused=true]/episode:opacity-100 lite:backdrop-blur-none"
+          >
+            <Play className="size-5 fill-current" />
+          </span>
+        )}
         <span className="absolute bottom-3 left-3 font-display text-lead font-semibold text-text-primary">
           {season > 0 ? `T${season} · E${episode.number}` : `E${episode.number}`}
         </span>
@@ -174,6 +194,40 @@ function EpisodeCard({
       {episode.synopsis && (
         <p className="line-clamp-2 text-caption text-text-secondary">{episode.synopsis}</p>
       )}
+    </>
+  );
+  const className =
+    "group/episode flex w-72 flex-col gap-2 rounded-lg outline-none tv:w-[23rem] desktop:w-80";
+  if (!playable) {
+    return (
+      <StillEpisode focusKey={focusKey} label={label} className={className}>
+        {content}
+      </StillEpisode>
+    );
+  }
+  return (
+    <FocusableLink href={href} focusKey={focusKey} aria-label={label} className={className}>
+      {content}
+    </FocusableLink>
+  );
+}
+
+/** Episodio sin stream: se lee (y en TV recibe foco para recorrer la temporada). */
+function StillEpisode({
+  focusKey,
+  label,
+  className,
+  children,
+}: {
+  focusKey: string;
+  label: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const { ref } = useTvFocusable<HTMLElement>({ focusKey });
+  return (
+    <article ref={ref} tabIndex={-1} aria-label={label} className={className}>
+      {children}
     </article>
   );
 }

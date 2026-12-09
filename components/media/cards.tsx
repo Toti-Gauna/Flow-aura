@@ -13,6 +13,7 @@ import {
   watchProgress,
   type ContinueWatching,
 } from "@/lib/library/types";
+import { watchHref } from "@/lib/player/playback";
 import { cn } from "@/lib/utils/cn";
 
 import { CardShell } from "./card-shell";
@@ -187,7 +188,7 @@ export function ContinueWatchingCard({
   return (
     <div className={cn("flex flex-col gap-2", LANDSCAPE_WIDTH)}>
       <CardShell
-        href={titleHref(title)}
+        href={watchHref(title.slug, episode, watchProgress(entry))}
         palette={title.palette}
         label={`Seguir viendo ${title.name}${episodeText ? `, ${episodeText}` : ""}. ${remaining}`}
         initialFocus={initialFocus}
@@ -202,7 +203,7 @@ export function ContinueWatchingCard({
           preload={preload}
         />
         <div className="absolute inset-0 bg-linear-to-t from-bg/85 via-transparent to-transparent" />
-        <span className="absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-bg/55 text-text-primary opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition-opacity duration-(--duration-fast) group-hover/card:opacity-100 group-focus-visible/card:opacity-100 group-data-[focused=true]/card:opacity-100 lite:backdrop-blur-none">
+        <span className="absolute top-1/2 left-1/2 grid size-12 [transform:translate(-50%,-50%)] place-items-center rounded-full bg-bg/55 text-text-primary opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition-opacity duration-(--duration-fast) group-hover/card:opacity-100 group-focus-visible/card:opacity-100 group-data-[focused=true]/card:opacity-100 lite:backdrop-blur-none">
           <Play aria-hidden className="size-5 fill-current" />
         </span>
         <p className="absolute right-3 bottom-4 left-3 truncate font-display text-body font-bold text-text-primary">

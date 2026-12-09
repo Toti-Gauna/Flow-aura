@@ -509,12 +509,17 @@ despliegue del servicio en Fly.io.
 - **`/watch/[slug]`:** `?t=` y `?e=`, el episodio siguiente cambia con
   `history.replaceState` sin remontar, guarda el progreso. Botones Reproducir / Reanudar en
   el hero, la ficha, los episodios y "Seguir viendo".
-- **`/live`:** player en vivo a pantalla completa (`?canal=` con `pushState`/`popstate`),
-  zapping con canal +/-, grilla EPG con línea de "ahora" y filtros.
+- **`/live`:** guía con filtros por categoría y, por canal, el programa en curso (con su
+  avance) y los tres siguientes; elegir un canal abre el player en vivo a pantalla completa
+  (`?canal=` con `pushState`/`popstate`, Atrás lo cierra), zapping con CH+/CH−, flechas o
+  tecleando el número (se confirma a los 1,2 s).
+- Shaka siempre que haya Media Source (también para HLS, aunque el navegador lo reproduzca
+  nativo: así hay pistas); HLS nativo solo sin MSE. Un watchdog da la señal por caída si en
+  20 s no llegan los metadatos.
 - Streams de demostración: Sintel y Tears of Steel en DASH (assets de demo de Shaka, con
-  subtítulos), Big Buck Bunny y Tears of Steel en HLS; e2e con fixtures generados con ffmpeg.
-- Docs: `docs/PLAYER.md`, la tabla de streams en CONTENT y el roadmap (fase 7 completa; las
-  fases 8 a 12 quedan "Fuera de alcance").
+  subtítulos), Big Buck Bunny y Tears of Steel en HLS. Los e2e cortan los manifiestos
+  (estado de error, sin red ni códecs).
+- Docs: `docs/PLAYER.md`, la nota de streams en CONTENT y el roadmap (fase 7 completa).
 
 ---
 

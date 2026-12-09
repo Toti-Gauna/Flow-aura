@@ -1,16 +1,18 @@
 /**
  * Streams públicos de demostración (HLS/DASH) de proyectos abiertos de la Blender
- * Foundation y servidores de prueba. Solo para desarrollo: no son contenido propio.
+ * Foundation (CC BY 3.0). Los DASH son los assets de demo de Shaka Player, en Google Cloud
+ * Storage (con CORS abierto y subtítulos en varios idiomas); el HLS sirve en los equipos de
+ * Apple con HLS nativo. Solo para desarrollo: no son contenido propio.
  */
 export const DEMO_STREAMS = [
+  // Sintel (DASH, hasta 1080p, subtítulos en 10 idiomas).
+  "https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd",
+  // Tears of Steel (DASH, subtítulos TTML en alemán e inglés).
+  "https://storage.googleapis.com/shaka-demo-assets/tos-ttml/dash.mpd",
   // Big Buck Bunny (HLS, servidor de pruebas de Mux).
   "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
-  // Sintel (HLS).
-  "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8",
   // Tears of Steel (HLS, Unified Streaming).
   "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
-  // Big Buck Bunny (DASH, Akamai).
-  "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd",
 ] as const;
 
 export function demoStream(seed: number): string {

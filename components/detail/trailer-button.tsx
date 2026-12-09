@@ -1,11 +1,11 @@
 "use client";
 
-import { Play } from "lucide-react";
+import { Clapperboard, Play } from "lucide-react";
 import { useState } from "react";
 
 import { TrailerVideo } from "@/components/media/trailer-video";
 import { FocusableButton } from "@/components/tv";
-import { buttonVariants, Dialog, DialogContent } from "@/components/ui";
+import { buttonVariants, Dialog, DialogContent, type ButtonVariant } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 /** Id de un video de YouTube (watch?v=, youtu.be/ o embed/), o null si la URL es de otro lado. */
@@ -29,18 +29,34 @@ export function youtubeId(url: string): string | null {
  * "Ver tráiler": abre un diálogo con el video con sonido y controles. Los tráilers de TMDB
  * son de YouTube y se embeben con el dominio sin cookies; el resto va al reproductor propio.
  */
-export function TrailerButton({ url, name }: { url: string; name: string }) {
+export function TrailerButton({
+  url,
+  name,
+  variant = "primary",
+  initialFocus = true,
+}: {
+  url: string;
+  name: string;
+  /** Secundario cuando al lado está "Reproducir". */
+  variant?: ButtonVariant;
+  /** TV: recibe el foco al llegar (si no hay una acción principal antes). */
+  initialFocus?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const youtube = youtubeId(url);
   return (
     <>
       <FocusableButton
         focusKey="detail:trailer"
-        initialFocus
+        initialFocus={initialFocus}
         onClick={() => setOpen(true)}
-        className={cn(buttonVariants({ variant: "primary" }), "data-[focused=true]:shadow-glow-md")}
+        className={cn(buttonVariants({ variant }), "data-[focused=true]:shadow-glow-md")}
       >
-        <Play aria-hidden className="fill-current" />
+        {variant === "primary" ? (
+          <Play aria-hidden className="fill-current" />
+        ) : (
+          <Clapperboard aria-hidden />
+        )}
         Ver tráiler
       </FocusableButton>
       <Dialog open={open} onOpenChange={setOpen}>

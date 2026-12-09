@@ -14,6 +14,7 @@ import { TrailerButton } from "@/components/detail/trailer-button";
 import { BackButton } from "@/components/media/back-button";
 import { releaseLabel } from "@/components/media/format";
 import { MyListButton, ReminderButton } from "@/components/media/library-actions";
+import { PlayButton } from "@/components/player/play-button";
 import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { auraGlow, auraStyle } from "@/lib/aura";
@@ -83,6 +84,10 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
       : [];
 
   const watching = activity.find((entry) => entry.title.slug === slug) ?? null;
+  const playable =
+    !title.comingSoon &&
+    (title.streamUrl !== null ||
+      seasons.some((season) => season.episodes.some((episode) => episode.streamUrl)));
   const runtime = title.durationMinutes
     ? `${title.durationMinutes} min`
     : `${title.seasonCount} ${title.seasonCount === 1 ? "temporada" : "temporadas"}`;
@@ -161,7 +166,17 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
         )}
         <p className="max-w-2xl text-body text-text-primary">{title.synopsis}</p>
         <div className="flex flex-wrap gap-3">
-          {title.trailerUrl && <TrailerButton url={title.trailerUrl} name={title.name} />}
+          {playable && (
+            <PlayButton title={title} demo={watching} focusKey="detail:play" initialFocus />
+          )}
+          {title.trailerUrl && (
+            <TrailerButton
+              url={title.trailerUrl}
+              name={title.name}
+              variant={playable ? "secondary" : "primary"}
+              initialFocus={!playable}
+            />
+          )}
           {title.comingSoon && (
             <ReminderButton
               slug={title.slug}
@@ -171,12 +186,13 @@ async function TitleDetail({ params }: { params: PageProps<"/title/[slug]">["par
             />
           )}
           <MyListButton title={pickSummary(title)} focusKey="detail:my-list" variant="label" />
-          <BackButton initialFocus={!title.trailerUrl} />
+          <BackButton initialFocus={!playable && !title.trailerUrl} />
         </div>
         <Reactions slug={title.slug} name={title.name} />
       </header>
       {seasons.length > 0 && (
         <EpisodeList
+          slug={title.slug}
           seasons={seasons}
           watching={watching}
           backdrop={title.images.backdrop}

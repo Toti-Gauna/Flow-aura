@@ -88,7 +88,7 @@ export function ChannelCard({
 
   return (
     <CardShell
-      href="/live"
+      href={`/live?canal=${channel.slug}`}
       focusKey={`live:${channel.slug}`}
       palette={channel.palette}
       label={`${channel.name}, canal ${channel.number}, en vivo${program ? `: ${program.name}` : ""}`}

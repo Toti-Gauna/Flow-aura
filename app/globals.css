@@ -563,3 +563,33 @@ html[data-gestures="on"] [data-gesture-focus] {
     outline-offset var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard);
 }
+
+/* ── Player ──────────────────────────────────────────────────────────────── */
+
+/* Subtítulos (los dibuja Shaka en su contenedor): tipografía de la app, caja translúcida y
+   legibles desde el sillón. Suben cuando aparecen los controles para no taparse. */
+[data-player] .shaka-text-container {
+  padding: 0 6% max(1.5rem, 6%);
+  font-family: var(--font-sans);
+  font-size: clamp(1.05rem, 0.4rem + 2.6vmin, 2.75rem);
+  font-weight: 500;
+  line-height: 1.4;
+  transition: padding-bottom var(--duration-base) var(--ease-standard);
+}
+[data-player][data-controls="visible"] .shaka-text-container {
+  padding-bottom: max(9rem, 18%);
+}
+[data-player] .shaka-text-container span {
+  padding: 0.08em 0.4em;
+  border-radius: 0.25em;
+  background-color: rgb(0 0 0 / 0.62);
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* Tramos con estilo dentro de una línea: sin una segunda caja. */
+[data-player] .shaka-text-container span span {
+  padding: 0;
+  background-color: transparent;
+}

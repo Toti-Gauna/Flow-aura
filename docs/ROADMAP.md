@@ -8,7 +8,7 @@
 | 4   | Device tiers + navegación (incl. foco espacial TV)          | Completa  |
 | 5   | Home, rails, cards, hero + re-tinción aura                  | Completa  |
 | 6   | Detalle, búsqueda, Mi Lista, Kids                           | Completa  |
-| 7   | Player custom + TV en vivo + EPG                            | Pendiente |
+| 7   | Player custom + TV en vivo + EPG                            | Completa  |
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Pendiente |
 | 9   | Auth + perfiles + activación por código en TV               | Pendiente |
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Pendiente |
@@ -39,10 +39,9 @@
 ### Fase 5: para más adelante
 
 - Top 10 con números en 3D y parallax con mapa de profundidad en el hero (fase 8).
-- Botón "Reproducir" en el hero, las cards y "Seguir viendo", con el progreso real del player (fase 7).
 - Avances de TMDB: son videos de YouTube (`previewUrl` es `null`); hace falta un reproductor embebido o avances propios (fase 7).
 - Actividad, recomendaciones, Mi Lista y recordatorios por cuenta y perfil (fase 9); hoy son un perfil demo y `localStorage`. Avisar cuando se estrena un título recordado (notificaciones push, fase 11).
-- "En vivo ahora" con una grilla real (API de EPG) en lugar de la determinista (fase 7).
+- "En vivo ahora" con una grilla real (API de EPG) en lugar de la determinista.
 - Presupuesto de JS inicial (< 170 KB gzip): hoy la Home carga ~285 KB gzip (sin contar los polyfills `nomodule`) y `/live`, solo con el shell de la fase 4, ~234 KB. React + Next ocupan ~122 KB, motion ~58 KB, Radix + toasts ~54 KB, `@tanstack/react-virtual` ~13 KB y la Home ~11 KB. Para la fase 11: `LazyMotion` con `m` y features cargadas a demanda, toasts y diálogos de Radix diferidos hasta el primer uso, y medir el presupuesto en CI.
 
 ### Fase 6: para más adelante
@@ -51,9 +50,18 @@
 - Reacciones y conteos por cuenta (fase 9): hoy la reacción se guarda en el dispositivo y los conteos son una base estable por título.
 - Progreso real de los logros vinculados en la ficha (fase 10); hoy se muestra el primer nivel de cada familia que suma.
 - Búsqueda en el servidor (o un índice por partes) cuando el catálogo pase de unos cientos de títulos: hoy el índice entero viaja con `/search` (~216 títulos con el mock y con TMDB).
-- Kids: ficha y reproducción dentro de Kids cuando exista el player (fase 7); perfiles Kids por cuenta y PIN sincronizado (fase 9). Hoy el control parental vive en el dispositivo.
+- Kids: ficha y reproducción dentro de Kids con su propio marco (hoy el player es el mismo para todos); perfiles Kids por cuenta y PIN sincronizado (fase 9). Hoy el control parental vive en el dispositivo.
 - Ordenar Mi Lista con el control remoto agarrando la tarjeta (hoy, en TV, con los botones subir y bajar).
 - Trampa de foco del control remoto dentro de los diálogos (ver fase 4): el teclado numérico de Kids pone el foco al abrirse, pero las flechas pueden salir del diálogo.
+
+### Fase 7: para más adelante
+
+- Guía con eje de tiempo (grilla horizontal por horas con la línea de "ahora" y días siguientes); hoy la guía muestra por canal el programa en curso y los tres que siguen.
+- e2e de reproducción real con streams locales generados con ffmpeg (VP9/Opus en DASH): hoy los e2e cortan los manifiestos y cubren el estado de error, y la reproducción se verifica a mano con Sintel.
+- Avances de TMDB en el player propio (son de YouTube): hoy se abren embebidos en un diálogo.
+- Miniaturas en la línea de tiempo (sprites o `trickplay` de DASH), DRM (Widevine/PlayReady), Chromecast y AirPlay.
+- Progreso, idioma de audio y subtítulos elegidos por cuenta y perfil (fase 9); hoy viven en el dispositivo (`localStorage`).
+- Señal en vivo real (HLS con ventana DVR) en lugar del VOD en loop sincronizado con la grilla.
 
 ### Pulido premium (entre la 6 y la 7)
 

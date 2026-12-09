@@ -2,7 +2,7 @@
 
 Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop y TV**, con 3D, motion graphics y gamificación. Una sola base de código Next.js.
 
-> Estado: plataforma con las **fases 1 a 6** completas más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+> Estado: plataforma con las **fases 1 a 7** completas (player propio, TV en vivo y guía) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
 

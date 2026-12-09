@@ -21,7 +21,7 @@ test("la ficha muestra temporadas, elenco, ficha técnica y reacciones", async (
     "aria-pressed",
     "true",
   );
-  await expect(page.locator("article[aria-label^='Episodio 1:']")).toBeVisible();
+  await expect(page.locator("a[aria-label^='Ver episodio 1:']")).toBeVisible();
 
   const love = page.getByRole("button", { name: /^Me encanta/ });
   await love.click();

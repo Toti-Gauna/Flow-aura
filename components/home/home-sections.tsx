@@ -11,6 +11,8 @@ import { Rail, type RailImage } from "@/components/media/rail";
 import { TitleRail } from "@/components/media/title-rail";
 import { FocusableLink } from "@/components/tv";
 import type { HomeSection } from "@/lib/home/types";
+import type { ContinueWatching } from "@/lib/library/types";
+import { continueWatching, mergeContinueWatching, useProgressMap } from "@/lib/player/progress";
 
 export interface HomeSectionProps {
   section: HomeSection;
@@ -29,17 +31,7 @@ export function HomeSectionRail({ section, preloadNext, eager = false }: HomeSec
 
   switch (section.kind) {
     case "continue":
-      return (
-        <Rail
-          {...common}
-          items={section.entries}
-          getKey={(entry) => entry.title.slug}
-          estimateWidth={CARD_ESTIMATE.landscape}
-          renderItem={(entry, index) => (
-            <ContinueWatchingCard entry={entry} preload={preloadItem(index)} />
-          )}
-        />
-      );
+      return <ContinueRail common={common} demo={section.entries} preloadItem={preloadItem} />;
     case "titles":
       return (
         <TitleRail
@@ -116,4 +108,28 @@ export function HomeSectionRail({ section, preloadNext, eager = false }: HomeSec
         />
       );
   }
+}
+
+/** "Seguir viendo": lo visto en este dispositivo primero y, detrás, la actividad demo. */
+function ContinueRail({
+  common,
+  demo,
+  preloadItem,
+}: {
+  common: { id: string; title: string; preloadNext?: readonly RailImage[] };
+  demo: readonly ContinueWatching[];
+  preloadItem: (index: number) => boolean;
+}) {
+  const local = continueWatching(useProgressMap());
+  return (
+    <Rail
+      {...common}
+      items={mergeContinueWatching(local, demo)}
+      getKey={(entry) => entry.title.slug}
+      estimateWidth={CARD_ESTIMATE.landscape}
+      renderItem={(entry, index) => (
+        <ContinueWatchingCard entry={entry} preload={preloadItem(index)} />
+      )}
+    />
+  );
 }

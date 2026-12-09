@@ -37,6 +37,18 @@ de la semana con backdrop. Cada `TitleSummary` trae `previewUrl`, el avance que 
 hero y la preview de las cards: en el mock es un stream de demostración; en TMDB es `null`,
 porque los avances de TMDB son videos de YouTube y no se pueden reproducir con `<video>`.
 
+Los `streamUrl` de títulos, episodios y canales son streams públicos de demostración
+(`lib/content/mock/streams.ts`), asignados de forma estable por título, episodio o canal:
+
+| Stream                      | Formato | Origen                       | Subtítulos            |
+| --------------------------- | ------- | ---------------------------- | --------------------- |
+| Sintel (Blender, CC BY 3.0) | DASH    | Assets de demo de Shaka, GCS | 10 idiomas, con es    |
+| Tears of Steel (Blender)    | DASH    | Assets de demo de Shaka, GCS | TTML en alemán/inglés |
+| Big Buck Bunny (Blender)    | HLS     | Servidor de pruebas de Mux   | No                    |
+| Tears of Steel (Blender)    | HLS     | Unified Streaming            | Sí                    |
+
+El player los reproduce con Shaka; ver [PLAYER.md](PLAYER.md).
+
 ## Home
 
 `getHomeFeed(provider)` (`lib/home/feed.ts`) arma la Home en el servidor: destacado, "Seguir

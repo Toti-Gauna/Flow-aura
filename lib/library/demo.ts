@@ -8,8 +8,8 @@ const DEMO_ENTRIES = 6;
 
 /**
  * Actividad del perfil demo: títulos a medio ver, siempre los mismos para un catálogo dado.
- * Reemplaza al historial real hasta que existan cuentas y perfiles (fase 9); el player
- * (fase 7) va a guardar el progreso de verdad.
+ * Reemplaza al historial real hasta que existan cuentas y perfiles (fase 9); lo que se ve
+ * en el player se guarda en el dispositivo (lib/player/progress) y va adelante.
  */
 export async function getDemoActivity(provider: ContentProvider): Promise<ContinueWatching[]> {
   const { items } = await provider.getTitles({ sort: "popularity", pageSize: 48 });

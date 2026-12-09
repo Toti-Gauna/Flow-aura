@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { usePageAura } from "@/components/aura";
 import { usePrefersReducedMotion } from "@/components/motion";
+import { PlayButton } from "@/components/player/play-button";
 import { FocusableButton, FocusableLink } from "@/components/tv";
 import { Badge, buttonVariants, iconButtonVariants } from "@/components/ui";
 import { auraGlow, auraPlaceholder } from "@/lib/aura";
@@ -79,6 +80,7 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
 
   const trailerOn = trailerWait !== null && !hidden && trailerFor === index;
   const trailerVisible = trailerOn && visibleFor === index;
+  const playable = title !== undefined && !title.comingSoon && title.streamUrl !== null;
 
   useEffect(() => {
     if (trailerWait === null || hidden) return;
@@ -147,12 +149,13 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
           <HeroCopy key={title.slug} title={title} reduce={reduce} />
         </AnimatePresence>
         <div className="flex flex-wrap items-center gap-3">
+          {playable && <PlayButton title={title} focusKey="hero:play" initialFocus />}
           <FocusableLink
             href={`/title/${title.slug}`}
             focusKey="hero:primary"
-            initialFocus
+            initialFocus={!playable}
             className={cn(
-              buttonVariants({ variant: "primary" }),
+              buttonVariants({ variant: playable ? "secondary" : "primary" }),
               "data-[focused=true]:shadow-glow-lg",
             )}
           >

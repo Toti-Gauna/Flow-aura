@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { attachStream, type StreamHandle } from "@/components/player/stream";
 import { cn } from "@/lib/utils/cn";
 
 export interface TrailerVideoProps {
@@ -20,16 +21,6 @@ export interface TrailerVideoProps {
    */
   controls?: { label: string };
 }
-
-interface ShakaPlayer {
-  attach(video: HTMLMediaElement): Promise<unknown>;
-  load(src: string): Promise<unknown>;
-  configure(config: object): boolean;
-  destroy(): Promise<unknown>;
-}
-
-const nativeHls = (video: HTMLVideoElement) =>
-  video.canPlayType("application/vnd.apple.mpegurl") !== "";
 
 /**
  * Trailer silencioso para el hero y las previews. MP4/WebM y HLS nativo (Safari, TVs) van
@@ -58,7 +49,7 @@ export function TrailerVideo({
     const video = ref.current;
     if (!active || !video) return;
     let cancelled = false;
-    let player: ShakaPlayer | null = null;
+    let stream: StreamHandle | null = null;
 
     const fail = () => {
       if (cancelled) return;
@@ -68,25 +59,10 @@ export function TrailerVideo({
     const play = () => video.play().catch(fail);
 
     const start = async () => {
-      const adaptive = /\.(m3u8|mpd)(\?|$)/i.test(src);
-      if (!adaptive || (src.includes(".m3u8") && nativeHls(video))) {
-        video.src = src;
-        await play();
-        return;
-      }
-      const { default: shaka } = await import("shaka-player");
-      if (cancelled) return;
-      shaka.polyfill.installAll();
-      if (!shaka.Player.isBrowserSupported()) return fail();
-      const instance: ShakaPlayer = new shaka.Player();
-      player = instance;
-      instance.configure({
-        streaming: { bufferingGoal: 12, rebufferingGoal: 1 },
-        abr: { defaultBandwidthEstimate: 1_500_000 },
-      });
-      await instance.attach(video);
-      await instance.load(src);
-      if (!cancelled) await play();
+      const handle = await attachStream(video, src, { bufferingGoal: 12 });
+      if (cancelled) return void handle.destroy();
+      stream = handle;
+      await play();
     };
 
     const onPlayingEvent = () => {
@@ -104,11 +80,7 @@ export function TrailerVideo({
       video.removeEventListener("playing", onPlayingEvent);
       video.removeEventListener("error", fail);
       video.pause();
-      if (player) void player.destroy();
-      else {
-        video.removeAttribute("src");
-        video.load();
-      }
+      void stream?.destroy();
     };
   }, [active, src]);
 

@@ -71,6 +71,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export const Episodios = meta.story({
   render: () => (
     <EpisodeList
+      slug={series.title.slug}
       seasons={series.seasons}
       watching={{
         episode: { season: 1, number: 3, name: "x" },

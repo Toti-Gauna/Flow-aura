@@ -26,7 +26,8 @@ async function toRails(page: Page) {
 }
 
 test("arranca en el destacado y las flechas recorren los rails", async ({ page }) => {
-  await expect(page.getByRole("link", { name: "Ver ficha" })).toBeFocused();
+  // La acción principal del destacado: "Reproducir" (o "Ver ficha" si todavía no se estrenó).
+  await expect(focused(page)).toHaveAccessibleName(/^(Reproducir |Reanudar |Ver ficha$)/);
   await toRails(page);
   const first = await focused(page).getAttribute("href");
 
@@ -78,8 +79,8 @@ test("Enter abre la ficha y Back vuelve con el foco restaurado", async ({ page }
   const poster = await focused(page).getAttribute("href");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(poster!);
-  // La acción principal recibe el foco: el tráiler si el título tiene, si no "Volver".
-  await expect(focused(page)).toHaveAccessibleName(/^(Ver tráiler|Volver)$/);
+  // La acción principal recibe el foco: "Reproducir"; sin stream, el tráiler o "Volver".
+  await expect(focused(page)).toHaveAccessibleName(/^(Reproducir |Reanudar |Ver tráiler$|Volver$)/);
 
   await page.keyboard.press("ArrowDown");
   await expect(focused(page)).toHaveAccessibleName(/No es para mí|Me gusta|Me encanta/);
@@ -94,7 +95,8 @@ test("en una sección, Back enfoca el menú y después vuelve a Inicio", async (
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/live$/);
-  await expect(page.getByRole("link", { name: "Ir al inicio" })).toBeFocused();
+  // La guía arranca en el primer filtro.
+  await expect(page.getByRole("button", { name: "Todos", exact: true })).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("navigation", { name: "Principal" })).toHaveAttribute(
