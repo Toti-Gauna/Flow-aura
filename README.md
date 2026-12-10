@@ -2,7 +2,7 @@
 
 Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop y TV**, con 3D, motion graphics y gamificación. Una sola base de código Next.js.
 
-> Estado: plataforma con las **fases 1 a 10** completas (player propio, TV en vivo y guía; landing, perfiles, intro, Top 10 y cartas en 3D; cuentas con perfiles propios y activación de la TV por código; gamificación con niveles, racha, misiones, logros, pase y cartas en **Tu Aura**, **Watch Party** con reacciones y **Tu año en Aura**) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara: inclinar la mano, modo puntero y un sandbox para jugar con las manos) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+> Estado: plataforma con las **fases 1 a 11** completas (player propio, TV en vivo y guía; landing, perfiles, intro, Top 10 y cartas en 3D; cuentas con perfiles propios y activación de la TV por código; gamificación con niveles, racha, misiones, logros, pase y cartas en **Tu Aura**, **Watch Party** con reacciones y **Tu año en Aura**; app instalable que funciona sin conexión, en español e inglés, y auditada con axe) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara: inclinar la mano, modo puntero y un sandbox para jugar con las manos) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
 
@@ -61,21 +61,24 @@ está en [docs/GESTURES.md](docs/GESTURES.md).
 | `pnpm db:seed` / `db:studio`             | Seed idempotente / explorador de datos           |
 | `pnpm content:art`                       | Regenera el arte mock y sus paletas aura         |
 | `pnpm tmdb:snapshot [--prune]`           | Graba las respuestas de TMDB en `content/tmdb`   |
+| `pnpm e2e:pwa`                           | Service worker y modo sin conexión sobre `out/`  |
+| `pnpm budget`                            | Presupuesto de JavaScript por ruta sobre `out/`  |
+| `pnpm pwa:icons`                         | Genera los íconos de la PWA desde el logo        |
 
 Los e2e levantan `next dev` en el puerto 3100. En un entorno con Chromium ya instalado, apuntalo con `PW_CHROMIUM_PATH=/ruta/a/chromium`; en local o CI usá `pnpm exec playwright install chromium`.
 
 ## Estructura
 
 ```
-app/            rutas (marketing, auth, app, api)
+app/            rutas por idioma en app/[lang] (marketing, auth, app), api y manifest
 components/     ui · media · brand · gestures · player · three · motion · gamification · party · tv
-lib/            content · device · accounts · profiles · library · player · motion · aura · gestures · gamification · party · utils
+lib/            content · device · i18n · pwa · accounts · profiles · library · player · motion · aura · gestures · gamification · party · utils
 content/tmdb/   snapshot de respuestas de TMDB (catálogo real sin clave)
 prisma/         esquema, migraciones y seed
 services/       realtime (WebSocket de Aura Flow y relay de Watch Party)
 stories/        Storybook (Foundations, design system y catálogo con auras)
-tests/          unit (Vitest) · db (Vitest + Postgres) · e2e (Playwright)
-docs/           arquitectura, contenido, cuentas, gamificación, Watch Party, design system, motion, TV, gestos, roadmap, prompt
+tests/          unit (Vitest) · db (Vitest + Postgres) · e2e (Playwright) · pwa (Playwright sobre out/)
+docs/           arquitectura, contenido, idiomas, PWA, accesibilidad, performance, cuentas, gamificación, Watch Party, design system, motion, TV, gestos, roadmap, prompt
 ```
 
 ## Aura Flow

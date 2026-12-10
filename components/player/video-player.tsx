@@ -31,6 +31,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,8 @@ import { Slider } from "@/components/ui/slider";
 import { auraStyle, type AuraPalette } from "@/lib/aura";
 import { remoteAction, useDeviceTier } from "@/lib/device";
 import { isTextInput } from "@/lib/device/keys";
+import { defineCopy } from "@/lib/i18n/copy";
+import { formatNumber } from "@/lib/i18n/format";
 import { formatClock, shortcutAction, type PlayerAction } from "@/lib/player/playback";
 import { cn } from "@/lib/utils/cn";
 
@@ -58,6 +61,89 @@ const NEXT_LEAD = 20;
 /** …y arranca solo cuando faltan (segundos). */
 const NEXT_AT = 5;
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+
+const copy = defineCopy({
+  es: {
+    audio: "Audio",
+    subtitles: "Subtítulos",
+    off: "Desactivados",
+    quality: "Calidad",
+    auto: "Automática",
+    speed: "Velocidad",
+    normal: "Normal",
+    loading: "Cargando",
+    back: "Volver",
+    live: "En vivo",
+    channel: "Canal",
+    unmute: "Activar sonido",
+    mute: "Silenciar",
+    resumeFrom: (clock: string) => `Seguís desde ${clock}`,
+    restart: "Desde el principio",
+    play: "Reproducir",
+    pause: "Pausar",
+    rewind: (seconds: number) => `Retroceder ${seconds} segundos`,
+    forward: (seconds: number) => `Adelantar ${seconds} segundos`,
+    channelDown: "Canal anterior",
+    channelUp: "Canal siguiente",
+    volume: "Volumen",
+    nextEpisode: "Siguiente episodio",
+    language: "Audio y subtítulos",
+    qualityAndSpeed: "Calidad y velocidad",
+    exitPip: "Salir de imagen en imagen",
+    pip: "Imagen en imagen",
+    exitFullscreen: "Salir de pantalla completa",
+    fullscreen: "Pantalla completa",
+    ended: "Terminó",
+    again: "Ver de nuevo",
+    error: "No se pudo reproducir",
+    errorText: "La señal no responde. Revisá la conexión y probá de nuevo.",
+    retry: "Reintentar",
+    upNext: "Próximo episodio",
+    watchNow: "Ver ahora",
+    nextIn: (seconds: number) => `Siguiente en ${seconds}`,
+    hide: "Ocultar",
+  },
+  en: {
+    audio: "Audio",
+    subtitles: "Subtitles",
+    off: "Off",
+    quality: "Quality",
+    auto: "Auto",
+    speed: "Speed",
+    normal: "Normal",
+    loading: "Loading",
+    back: "Back",
+    live: "Live",
+    channel: "Channel",
+    unmute: "Turn sound on",
+    mute: "Mute",
+    resumeFrom: (clock: string) => `Resuming from ${clock}`,
+    restart: "Start over",
+    play: "Play",
+    pause: "Pause",
+    rewind: (seconds: number) => `Back ${seconds} seconds`,
+    forward: (seconds: number) => `Forward ${seconds} seconds`,
+    channelDown: "Previous channel",
+    channelUp: "Next channel",
+    volume: "Volume",
+    nextEpisode: "Next episode",
+    language: "Audio and subtitles",
+    qualityAndSpeed: "Quality and speed",
+    exitPip: "Exit picture-in-picture",
+    pip: "Picture-in-picture",
+    exitFullscreen: "Exit full screen",
+    fullscreen: "Full screen",
+    ended: "The end",
+    again: "Watch again",
+    error: "Couldn't play this",
+    errorText: "The signal isn't responding. Check your connection and try again.",
+    retry: "Try again",
+    upNext: "Up next",
+    watchNow: "Watch now",
+    nextIn: (seconds: number) => `Next in ${seconds}`,
+    hide: "Hide",
+  },
+});
 const NO_TRACKS: StreamTracks = { audio: [], text: [], quality: [], autoQuality: true };
 
 export interface LiveOptions {
@@ -159,6 +245,8 @@ export function VideoPlayer({
   const tier = useDeviceTier();
   const tv = tier === "tv";
   const reduce = usePrefersReducedMotion();
+  const t = useCopy(copy);
+  const locale = useLocale();
   const { ref: rootRef, focusKey } = useFocusable<HTMLDivElement>({
     focusKey: "player",
     focusable: tv,
@@ -303,6 +391,7 @@ export function VideoPlayer({
         textContainer: captionsRef.current,
         onTracksChange: refresh,
         onError: fail,
+        locale,
       });
       if (cancelled) {
         void handle.destroy();
@@ -331,7 +420,7 @@ export function VideoPlayer({
     };
     // startTime y startFraction solo cuentan al cargar: cambiarlos no recarga el stream.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [video, source, attempt]);
+  }, [video, source, attempt, locale]);
 
   /* ── Acciones ───────────────────────────────────────────────────────────────────── */
 
@@ -724,7 +813,7 @@ export function VideoPlayer({
       ? [
           {
             id: "audio",
-            title: "Audio",
+            title: t.audio,
             options: currentTracks.audio,
           },
         ]
@@ -733,11 +822,11 @@ export function VideoPlayer({
       ? [
           {
             id: "text",
-            title: "Subtítulos",
+            title: t.subtitles,
             options: [
               {
                 id: "off",
-                label: "Desactivados",
+                label: t.off,
                 active: !currentTracks.text.some((track) => track.active),
               },
               ...currentTracks.text,
@@ -751,9 +840,9 @@ export function VideoPlayer({
       ? [
           {
             id: "quality",
-            title: "Calidad",
+            title: t.quality,
             options: [
-              { id: "auto", label: "Automática", active: currentTracks.autoQuality },
+              { id: "auto", label: t.auto, active: currentTracks.autoQuality },
               ...currentTracks.quality.map((option) => ({
                 ...option,
                 active: !currentTracks.autoQuality && option.active,
@@ -767,10 +856,10 @@ export function VideoPlayer({
       : [
           {
             id: "speed",
-            title: "Velocidad",
+            title: t.speed,
             options: SPEEDS.map((speed) => ({
               id: String(speed),
-              label: speed === 1 ? "Normal" : `${String(speed).replace(".", ",")}×`,
+              label: speed === 1 ? t.normal : `${formatNumber(locale, speed)}×`,
               active: media.rate === speed,
             })),
           },
@@ -851,7 +940,7 @@ export function VideoPlayer({
         {loading && (
           <div
             role="status"
-            aria-label="Cargando"
+            aria-label={t.loading}
             className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
           >
             <span className="relative grid size-20 place-items-center">
@@ -905,7 +994,7 @@ export function VideoPlayer({
             hidden && "pointer-events-none [transform:translateY(-0.5rem)] opacity-0",
           )}
         >
-          <ControlButton label="Volver" focusKey="player:back" onClick={onExit}>
+          <ControlButton label={t.back} focusKey="player:back" onClick={onExit}>
             <ArrowLeft aria-hidden />
           </ControlButton>
           <div className="flex min-w-0 flex-col gap-0.5 pt-1.5">
@@ -918,7 +1007,7 @@ export function VideoPlayer({
           </div>
           {live && (
             <Badge variant="live" className="mt-2 ml-auto">
-              En vivo
+              {t.live}
             </Badge>
           )}
         </header>
@@ -930,7 +1019,7 @@ export function VideoPlayer({
                 role="status"
                 className="rounded-2xl bg-bg/80 px-6 py-3 font-display text-headline font-semibold tabular-nums ring-1 ring-white/10 backdrop-blur-xl"
               >
-                Canal {digits}
+                {t.channel} {digits}
                 <span className="animate-pulse text-aura-1">_</span>
               </p>
             )}
@@ -942,12 +1031,12 @@ export function VideoPlayer({
                 className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "rounded-full")}
               >
                 <VolumeX aria-hidden />
-                Activar sonido
+                {t.unmute}
               </FocusableButton>
             )}
             {resumeVisible && (
               <p className="flex items-center gap-3 rounded-full bg-bg/75 py-1.5 pr-1.5 pl-4 text-body ring-1 ring-white/10 backdrop-blur-xl">
-                <span>Seguís desde {formatClock(resumeFrom)}</span>
+                <span>{t.resumeFrom(formatClock(resumeFrom))}</span>
                 <FocusableButton
                   focusKey="player:restart"
                   remember={false}
@@ -957,7 +1046,7 @@ export function VideoPlayer({
                   }}
                   className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "rounded-full")}
                 >
-                  Desde el principio
+                  {t.restart}
                 </FocusableButton>
               </p>
             )}
@@ -996,7 +1085,7 @@ export function VideoPlayer({
           )}
           <div className="flex items-center gap-1 tv:gap-3">
             <ControlButton
-              label={media.paused ? "Reproducir" : "Pausar"}
+              label={media.paused ? t.play : t.pause}
               focusKey="player:toggle"
               size="lg"
               onClick={togglePlay}
@@ -1010,7 +1099,7 @@ export function VideoPlayer({
             {!live && (
               <>
                 <ControlButton
-                  label={`Retroceder ${SEEK_STEP} segundos`}
+                  label={t.rewind(SEEK_STEP)}
                   focusKey="player:back10"
                   className="max-[22.5rem]:hidden"
                   onClick={() => seekBy(-SEEK_STEP)}
@@ -1018,7 +1107,7 @@ export function VideoPlayer({
                   <RotateCcw aria-hidden />
                 </ControlButton>
                 <ControlButton
-                  label={`Adelantar ${SEEK_STEP} segundos`}
+                  label={t.forward(SEEK_STEP)}
                   focusKey="player:forward10"
                   className="max-[22.5rem]:hidden"
                   onClick={() => seekBy(SEEK_STEP)}
@@ -1030,14 +1119,14 @@ export function VideoPlayer({
             {live && (
               <>
                 <ControlButton
-                  label="Canal anterior"
+                  label={t.channelDown}
                   focusKey="player:channel-down"
                   onClick={() => live.onChannelStep(-1)}
                 >
                   <ChevronDown aria-hidden />
                 </ControlButton>
                 <ControlButton
-                  label="Canal siguiente"
+                  label={t.channelUp}
                   focusKey="player:channel-up"
                   onClick={() => live.onChannelStep(1)}
                 >
@@ -1048,7 +1137,7 @@ export function VideoPlayer({
             {!tv && (
               <div className="group/volume flex items-center">
                 <ControlButton
-                  label={media.muted ? "Activar sonido" : "Silenciar"}
+                  label={media.muted ? t.unmute : t.mute}
                   focusKey="player:mute"
                   onClick={toggleMute}
                 >
@@ -1057,7 +1146,7 @@ export function VideoPlayer({
                 {tier === "desktop" && (
                   <div className="w-0 overflow-hidden opacity-0 transition-[width,opacity] duration-(--duration-base) ease-(--ease-standard) group-focus-within/volume:w-28 group-focus-within/volume:opacity-100 group-hover/volume:w-28 group-hover/volume:opacity-100">
                     <Slider
-                      label="Volumen"
+                      label={t.volume}
                       min={0}
                       max={100}
                       step={5}
@@ -1082,12 +1171,12 @@ export function VideoPlayer({
                 )}
               >
                 <SkipForward aria-hidden />
-                <span className="mobile:sr-only">Siguiente episodio</span>
+                <span className="mobile:sr-only">{t.nextEpisode}</span>
               </FocusableButton>
             )}
             {languageSections.length > 0 && (
               <ControlButton
-                label="Audio y subtítulos"
+                label={t.language}
                 focusKey="player:language"
                 active={panel === "language"}
                 onClick={() => setPanel((value) => (value === "language" ? null : "language"))}
@@ -1097,7 +1186,7 @@ export function VideoPlayer({
             )}
             {settingsSections.length > 0 && (
               <ControlButton
-                label={live ? "Calidad" : "Calidad y velocidad"}
+                label={live ? t.quality : t.qualityAndSpeed}
                 focusKey="player:settings"
                 active={panel === "settings"}
                 onClick={() => setPanel((value) => (value === "settings" ? null : "settings"))}
@@ -1107,7 +1196,7 @@ export function VideoPlayer({
             )}
             {support.pip && (
               <ControlButton
-                label={pip ? "Salir de imagen en imagen" : "Imagen en imagen"}
+                label={pip ? t.exitPip : t.pip}
                 focusKey="player:pip"
                 className="max-sm:hidden"
                 onClick={togglePip}
@@ -1117,7 +1206,7 @@ export function VideoPlayer({
             )}
             {support.fullscreen && (
               <ControlButton
-                label={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+                label={fullscreen ? t.exitFullscreen : t.fullscreen}
                 focusKey="player:fullscreen"
                 onClick={toggleFullscreen}
               >
@@ -1131,7 +1220,7 @@ export function VideoPlayer({
           {panel && (
             <SettingsPanel
               key={panel}
-              label={panel === "language" ? "Audio y subtítulos" : "Calidad y velocidad"}
+              label={panel === "language" ? t.language : t.qualityAndSpeed}
               sections={panel === "language" ? languageSections : settingsSections}
               onSelect={selectOption}
               tv={tv}
@@ -1159,7 +1248,7 @@ export function VideoPlayer({
         {ended && !next && (
           <Overlay>
             <p className="text-caption font-semibold tracking-[0.2em] text-aura-1 uppercase">
-              Terminó
+              {t.ended}
             </p>
             <p className="font-display text-headline font-semibold text-balance">{title}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
@@ -1170,7 +1259,7 @@ export function VideoPlayer({
                 className={buttonVariants({ variant: "primary" })}
               >
                 <RefreshCw aria-hidden />
-                Ver de nuevo
+                {t.again}
               </FocusableButton>
               <FocusableButton
                 focusKey="player:exit"
@@ -1179,7 +1268,7 @@ export function VideoPlayer({
                 className={buttonVariants({ variant: "secondary" })}
               >
                 <ArrowLeft aria-hidden />
-                Volver
+                {t.back}
               </FocusableButton>
             </div>
           </Overlay>
@@ -1187,10 +1276,8 @@ export function VideoPlayer({
 
         {error && (
           <Overlay role="alert">
-            <p className="font-display text-title font-semibold">No se pudo reproducir</p>
-            <p className="max-w-sm text-body text-text-secondary">
-              La señal no responde. Revisá la conexión y probá de nuevo.
-            </p>
+            <p className="font-display text-title font-semibold">{t.error}</p>
+            <p className="max-w-sm text-body text-text-secondary">{t.errorText}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <FocusableButton
                 focusKey="player:retry"
@@ -1199,7 +1286,7 @@ export function VideoPlayer({
                 className={buttonVariants({ variant: "primary" })}
               >
                 <RefreshCw aria-hidden />
-                Reintentar
+                {t.retry}
               </FocusableButton>
               <FocusableButton
                 focusKey="player:error-exit"
@@ -1207,7 +1294,7 @@ export function VideoPlayer({
                 onClick={onExit}
                 className={buttonVariants({ variant: "secondary" })}
               >
-                Volver
+                {t.back}
               </FocusableButton>
             </div>
           </Overlay>
@@ -1218,7 +1305,7 @@ export function VideoPlayer({
             <FocusableButton
               focusKey="player:start"
               remember={false}
-              aria-label="Reproducir"
+              aria-label={t.play}
               onClick={play}
               className="grid size-24 place-items-center rounded-full bg-aura text-bg shadow-glow-md transition-transform hover:[transform:scale(1.05)] active:[transform:scale(0.95)] data-[focused=true]:[transform:scale(1.1)] tv:size-32"
             >
@@ -1305,9 +1392,10 @@ function NextCard({
 }) {
   const total = NEXT_LEAD - NEXT_AT;
   const progress = clamp(1 - seconds / total, 0, 1);
+  const t = useCopy(copy);
   return (
     <motion.aside
-      aria-label="Próximo episodio"
+      aria-label={t.upNext}
       initial={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
       animate={{ opacity: 1, x: 0 }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
@@ -1320,7 +1408,7 @@ function NextCard({
         )}
         <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/30 to-transparent" />
         <p className="absolute bottom-3 left-4 text-caption font-semibold tracking-[0.18em] text-aura-1 uppercase">
-          Próximo episodio
+          {t.upNext}
         </p>
       </div>
       <div className="flex flex-col gap-3 p-4 tv:p-5">
@@ -1347,7 +1435,7 @@ function NextCard({
             />
             <Play aria-hidden className="relative fill-current" />
             <span className="relative">
-              {paused || seconds <= 0 ? "Ver ahora" : `Siguiente en ${seconds}`}
+              {paused || seconds <= 0 ? t.watchNow : t.nextIn(seconds)}
             </span>
           </FocusableButton>
           <FocusableButton
@@ -1359,7 +1447,7 @@ function NextCard({
               "rounded-full data-[focused=true]:bg-white/14 tv:min-h-12 tv:text-body",
             )}
           >
-            Ocultar
+            {t.hide}
           </FocusableButton>
         </div>
       </div>

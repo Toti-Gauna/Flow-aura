@@ -1,8 +1,16 @@
 import { TitleRail } from "@/components/media/title-rail";
 import type { TitleSummary } from "@/lib/content/types";
+import type { Locale } from "@/lib/i18n/locales";
 
 /** "Más títulos como este": mismos géneros y tono, con las tarjetas y previews de la Home. */
-export function MoreLikeThis({ items }: { items: readonly TitleSummary[] }) {
+export function MoreLikeThis({
+  items,
+  locale,
+}: {
+  items: readonly TitleSummary[];
+  locale: Locale;
+}) {
   if (items.length === 0) return null;
-  return <TitleRail id="similar" title="Más títulos como este" items={items} />;
+  const title = locale === "en" ? "More like this" : "Más títulos como este";
+  return <TitleRail id="similar" title={title} items={items} />;
 }

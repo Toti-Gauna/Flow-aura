@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+
 import type { Genre } from "../types";
 
 export const GENRES = [
@@ -22,6 +24,32 @@ export type GenreId = (typeof GENRES)[number]["id"];
 
 export const GENRE_IDS = GENRES.map((genre) => genre.id) as readonly GenreId[];
 
-export function genreName(id: string): string {
-  return GENRES.find((genre) => genre.id === id)?.name ?? id;
+/** Nombres en inglés de la taxonomía propia (los ids no cambian con el idioma). */
+const ENGLISH: Readonly<Record<GenreId, string>> = {
+  accion: "Action",
+  aventura: "Adventure",
+  animacion: "Animation",
+  "ciencia-ficcion": "Science fiction",
+  comedia: "Comedy",
+  crimen: "Crime",
+  documental: "Documentary",
+  drama: "Drama",
+  familia: "Family",
+  fantasia: "Fantasy",
+  misterio: "Mystery",
+  musica: "Music",
+  romance: "Romance",
+  terror: "Horror",
+  thriller: "Thriller",
+};
+
+export function genreName(id: string, locale: Locale = DEFAULT_LOCALE): string {
+  const genre = GENRES.find((item) => item.id === id);
+  if (!genre) return id;
+  return locale === "en" ? ENGLISH[genre.id] : genre.name;
+}
+
+/** La taxonomía con los nombres en un idioma. */
+export function localizedGenres(locale: Locale): Genre[] {
+  return GENRES.map((genre) => ({ id: genre.id, name: genreName(genre.id, locale) }));
 }

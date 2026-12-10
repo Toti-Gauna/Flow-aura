@@ -45,7 +45,7 @@ export const OrbePorRango = meta.story({
             mode="2d"
             className="w-28"
           />
-          <span className="text-caption text-text-secondary">{tier.name}</span>
+          <span className="text-caption text-text-secondary">{tier.name.es}</span>
         </li>
       ))}
     </ul>

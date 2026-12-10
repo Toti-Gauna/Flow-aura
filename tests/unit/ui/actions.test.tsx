@@ -37,11 +37,11 @@ describe("Button", () => {
   it("asChild aplica los estilos al hijo (un link)", () => {
     render(
       <Button asChild variant="ghost">
-        <a href="/explorar">Explorar</a>
+        <a href="#explorar">Explorar</a>
       </Button>,
     );
     const link = screen.getByRole("link", { name: "Explorar" });
-    expect(link).toHaveAttribute("href", "/explorar");
+    expect(link).toHaveAttribute("href", "#explorar");
     expect(link.className).toContain("hover:bg-white/6");
   });
 

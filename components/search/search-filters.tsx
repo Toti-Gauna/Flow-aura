@@ -2,9 +2,11 @@
 
 import { X } from "lucide-react";
 
+import { useCopy } from "@/components/i18n/locale-provider";
 import { useTvFocusable } from "@/components/tv";
 import { Chip, type ChipProps } from "@/components/ui";
 import type { TitleType } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
 import type { SearchFilters } from "@/lib/search/types";
 
 export interface FilterOptions {
@@ -14,11 +16,30 @@ export interface FilterOptions {
   decades: readonly number[];
 }
 
-const TYPES: readonly { value: TitleType | undefined; label: string }[] = [
-  { value: undefined, label: "Todo" },
-  { value: "movie", label: "Películas" },
-  { value: "series", label: "Series" },
+const TYPES: readonly { value: TitleType | undefined; key: "all" | "movie" | "series" }[] = [
+  { value: undefined, key: "all" },
+  { value: "movie", key: "movie" },
+  { value: "series", key: "series" },
 ];
+
+const copy = defineCopy({
+  es: {
+    types: { all: "Todo", movie: "Películas", series: "Series" },
+    type: "Tipo",
+    clear: "Limpiar filtros",
+    genre: "Género",
+    decade: "Década",
+    audio: "Audio",
+  },
+  en: {
+    types: { all: "All", movie: "Movies", series: "Series" },
+    type: "Type",
+    clear: "Clear filters",
+    genre: "Genre",
+    decade: "Decade",
+    audio: "Audio",
+  },
+});
 
 /** Chip que también se recorre con el control remoto. */
 function FilterChip({ focusKey, ...props }: ChipProps & { focusKey: string }) {
@@ -51,17 +72,18 @@ export function SearchFiltersBar({
   onChange: (next: SearchFilters) => void;
 }) {
   const active = Boolean(filters.genre || filters.type || filters.decade || filters.audio);
+  const t = useCopy(copy);
   return (
     <div className="flex flex-col gap-2">
-      <Row label="Tipo">
+      <Row label={t.type}>
         {TYPES.map((type) => (
           <FilterChip
-            key={type.label}
+            key={type.key}
             focusKey={`filters:type:${type.value ?? "all"}`}
             selected={filters.type === type.value}
             onClick={() => onChange({ ...filters, type: type.value })}
           >
-            {type.label}
+            {t.types[type.key]}
           </FilterChip>
         ))}
         {active && (
@@ -71,11 +93,11 @@ export function SearchFiltersBar({
             onClick={() => onChange({})}
             className="ml-auto"
           >
-            Limpiar filtros
+            {t.clear}
           </FilterChip>
         )}
       </Row>
-      <Row label="Género">
+      <Row label={t.genre}>
         {options.genres.map((genre) => (
           <FilterChip
             key={genre.id}
@@ -89,7 +111,7 @@ export function SearchFiltersBar({
           </FilterChip>
         ))}
       </Row>
-      <Row label="Década">
+      <Row label={t.decade}>
         {options.decades.map((decade) => (
           <FilterChip
             key={decade}
@@ -104,7 +126,7 @@ export function SearchFiltersBar({
         ))}
       </Row>
       {options.languages.length > 1 && (
-        <Row label="Audio">
+        <Row label={t.audio}>
           {options.languages.map((language) => (
             <FilterChip
               key={language.code}

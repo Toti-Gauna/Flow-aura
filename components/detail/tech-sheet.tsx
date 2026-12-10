@@ -2,53 +2,114 @@ import { TYPE_LABEL } from "@/components/media/format";
 import { languageList } from "@/lib/content/languages";
 import { genreName } from "@/lib/content/mock/genres";
 import type { Title } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
+import { dateFormat, formatList, plural } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 
-const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "long", timeZone: "UTC" });
+const copy = defineCopy({
+  es: {
+    heading: "Ficha técnica",
+    type: "Tipo",
+    premiere: "Estreno",
+    release: "Lanzamiento",
+    duration: "Duración",
+    seasons: "Temporadas",
+    seasonForms: { one: "temporada", other: "temporadas" },
+    genres: "Géneros",
+    rating: "Clasificación",
+    quality: "Calidad",
+    audio: "Audio",
+    original: "Original",
+    subtitles: "Subtítulos",
+    none: "No disponibles",
+    audioDescription: "Audiodescripción",
+    available: "Disponible",
+    unavailable: "No disponible",
+    score: "Puntaje del público",
+    creators: "Dirección y creación",
+  },
+  en: {
+    heading: "Technical details",
+    type: "Type",
+    premiere: "Premieres",
+    release: "Release",
+    duration: "Runtime",
+    seasons: "Seasons",
+    seasonForms: { one: "season", other: "seasons" },
+    genres: "Genres",
+    rating: "Rating",
+    quality: "Quality",
+    audio: "Audio",
+    original: "Original",
+    subtitles: "Subtitles",
+    none: "Not available",
+    audioDescription: "Audio description",
+    available: "Available",
+    unavailable: "Not available",
+    score: "Audience score",
+    creators: "Directed and created by",
+  },
+});
 
-function releaseDate(iso: string): string {
+function releaseDate(iso: string, locale: Locale): string {
   const date = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? iso : dateFormat.format(date);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : dateFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(date);
 }
 
-function duration(title: Title): string {
+function duration(title: Title, locale: Locale): string {
   if (title.durationMinutes) {
     const hours = Math.floor(title.durationMinutes / 60);
     const minutes = title.durationMinutes % 60;
     return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
   }
-  return `${title.seasonCount} ${title.seasonCount === 1 ? "temporada" : "temporadas"}`;
+  return `${title.seasonCount} ${plural(locale, title.seasonCount, copy[locale].seasonForms)}`;
 }
 
 /**
  * Ficha técnica: datos del título, idiomas de audio, subtítulos y audiodescripción (la
  * accesibilidad se ve antes de dar play).
  */
-export function TechSheet({ title }: { title: Title }) {
+export function TechSheet({ title, locale }: { title: Title; locale: Locale }) {
   const { languages } = title;
+  const t = copy[locale];
   const rows: [string, string][] = [
-    ["Tipo", TYPE_LABEL[title.type]],
-    [title.comingSoon ? "Estreno" : "Lanzamiento", releaseDate(title.releaseDate)],
-    [title.durationMinutes ? "Duración" : "Temporadas", duration(title)],
-    ["Géneros", title.genres.map(genreName).join(", ")],
-    ["Clasificación", title.maturity],
-    ["Calidad", title.qualities.length > 0 ? title.qualities.join(", ") : "HD"],
-    ["Audio", languages.audio.length > 0 ? languageList(languages.audio) : "Original"],
+    [t.type, TYPE_LABEL[locale][title.type]],
+    [title.comingSoon ? t.premiere : t.release, releaseDate(title.releaseDate, locale)],
+    [title.durationMinutes ? t.duration : t.seasons, duration(title, locale)],
     [
-      "Subtítulos",
-      languages.subtitles.length > 0 ? languageList(languages.subtitles) : "No disponibles",
+      t.genres,
+      formatList(
+        locale,
+        title.genres.map((genre) => genreName(genre, locale)),
+      ),
     ],
-    ["Audiodescripción", languages.audioDescription ? "Disponible" : "No disponible"],
-    ["Puntaje del público", `${title.score.toFixed(1)} / 10`],
+    [t.rating, title.maturity],
+    [t.quality, title.qualities.length > 0 ? title.qualities.join(", ") : "HD"],
+    [t.audio, languages.audio.length > 0 ? languageList(languages.audio, locale) : t.original],
+    [
+      t.subtitles,
+      languages.subtitles.length > 0 ? languageList(languages.subtitles, locale) : t.none,
+    ],
+    [t.audioDescription, languages.audioDescription ? t.available : t.unavailable],
+    [t.score, `${title.score.toFixed(1)} / 10`],
   ];
-  const creators = title.cast.filter((person) => /direc|cread|guion/i.test(person.role));
+  const creators = title.cast.filter((person) => /direc|cread|guion|creat|writ/i.test(person.role));
   if (creators.length > 0) {
-    rows.splice(1, 0, ["Dirección y creación", creators.map((person) => person.name).join(", ")]);
+    rows.splice(1, 0, [
+      t.creators,
+      formatList(
+        locale,
+        creators.map((person) => person.name),
+      ),
+    ]);
   }
 
   return (
     <section aria-labelledby="tech-sheet" className="flex flex-col gap-4">
       <h2 id="tech-sheet" className="font-display text-title text-text-primary">
-        Ficha técnica
+        {t.heading}
       </h2>
       <dl className="grid gap-x-8 gap-y-3 desktop:grid-cols-2">
         {rows.map(([term, value]) => (

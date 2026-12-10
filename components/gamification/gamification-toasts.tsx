@@ -4,11 +4,15 @@ import { CircleCheck, Gift, Snowflake, Sparkles, type LucideIcon } from "lucide-
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { RARITY as CARD_RARITY, rarityFor } from "@/lib/collectibles/deck";
+import { achievementText, questText, rewardLabel } from "@/lib/gamification/catalog";
 import type { Outcome } from "@/lib/gamification/engine";
 import { tierFor } from "@/lib/gamification/levels";
 import { onOutcome } from "@/lib/gamification/store";
+import { defineCopy } from "@/lib/i18n/copy";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 import { achievementIcon, RARITY_STYLE } from "./visuals";
 
@@ -28,15 +32,52 @@ const DURATION_MS = 5200;
 const MAX_PER_OUTCOME = 5;
 let nextId = 0;
 
+const copy = defineCopy({
+  es: {
+    level: (level: number) => `¡Nivel ${level}!`,
+    newTier: (tier: string) => `Nuevo rango: ${tier}`,
+    tier: (tier: string) => `Rango ${tier}`,
+    achievement: (rarity: string) => `Logro ${rarity}`,
+    quest: "Misión cumplida",
+    card: (number: number) => `Carta #${number}`,
+    cardDetail: (rarity: string) => `Nueva carta ${rarity} para el álbum`,
+    streakKept: "Tu racha sigue",
+    freezesUsed: (count: number) =>
+      count === 1 ? "Usaste un congelador" : `Usaste ${count} congeladores`,
+    freezeEarned: "Congelador de racha",
+    freezeDetail: "Te cubre un día sin mirar",
+    pass: "Pase de temporada",
+  },
+  en: {
+    level: (level: number) => `Level ${level}!`,
+    newTier: (tier: string) => `New rank: ${tier}`,
+    tier: (tier: string) => `Rank ${tier}`,
+    achievement: (rarity: string) => `${rarity[0]?.toUpperCase()}${rarity.slice(1)} achievement`,
+    quest: "Quest complete",
+    card: (number: number) => `Card #${number}`,
+    cardDetail: (rarity: string) => `New ${rarity} card for the album`,
+    streakKept: "Your streak lives on",
+    freezesUsed: (count: number) =>
+      count === 1 ? "You used a streak freeze" : `You used ${count} streak freezes`,
+    freezeEarned: "Streak freeze",
+    freezeDetail: "Covers a day without watching",
+    pass: "Season pass",
+  },
+});
+
 /** Lo que pasó → avisos (los más importantes primero). */
-export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
+export function toastsFor(
+  outcome: Outcome,
+  locale: Locale = DEFAULT_LOCALE,
+): Omit<ToastItem, "id">[] {
+  const t = copy[locale];
   const items: Omit<ToastItem, "id">[] = [];
   if (outcome.level !== null) {
     const tier = tierFor(outcome.level);
     const before = tierFor(outcome.level - 1);
     items.push({
-      title: `¡Nivel ${outcome.level}!`,
-      detail: tier.key !== before.key ? `Nuevo rango: ${tier.name}` : `Rango ${tier.name}`,
+      title: t.level(outcome.level),
+      detail: tier.key !== before.key ? t.newTier(tier.name[locale]) : t.tier(tier.name[locale]),
       xp: 0,
       color: tier.colors[0],
       icon: Sparkles,
@@ -46,8 +87,8 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
   for (const achievement of outcome.achievements) {
     const rarity = RARITY_STYLE[achievement.rarity];
     items.push({
-      title: achievement.name,
-      detail: `Logro ${rarity.label.toLowerCase()}`,
+      title: achievementText(achievement, locale).name,
+      detail: t.achievement(rarity.label[locale]),
       xp: achievement.xp,
       color: rarity.color,
       icon: achievementIcon(achievement.icon),
@@ -55,8 +96,8 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
   }
   for (const quest of outcome.quests) {
     items.push({
-      title: quest.name,
-      detail: "Misión cumplida",
+      title: questText(quest, locale).name,
+      detail: t.quest,
       xp: quest.xp,
       color: "#00ddb3",
       icon: CircleCheck,
@@ -65,8 +106,8 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
   for (const number of outcome.cards) {
     const rarity = CARD_RARITY[rarityFor(number - 1)];
     items.push({
-      title: `Carta #${number}`,
-      detail: `Nueva carta ${rarity.label.toLowerCase()} para el álbum`,
+      title: t.card(number),
+      detail: t.cardDetail(rarity.label[locale].toLocaleLowerCase(locale)),
       xp: 0,
       color: rarity.frame[0],
       icon: Sparkles,
@@ -74,11 +115,8 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
   }
   if (outcome.freezesUsed > 0) {
     items.push({
-      title: "Tu racha sigue",
-      detail:
-        outcome.freezesUsed === 1
-          ? "Usaste un congelador"
-          : `Usaste ${outcome.freezesUsed} congeladores`,
+      title: t.streakKept,
+      detail: t.freezesUsed(outcome.freezesUsed),
       xp: 0,
       color: "#60a5fa",
       icon: Snowflake,
@@ -86,8 +124,8 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
   }
   if (outcome.freezesEarned > 0) {
     items.push({
-      title: "Congelador de racha",
-      detail: "Te cubre un día sin mirar",
+      title: t.freezeEarned,
+      detail: t.freezeDetail,
       xp: 0,
       color: "#60a5fa",
       icon: Snowflake,
@@ -95,10 +133,10 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
   }
   if (outcome.rewards.length > 0) {
     items.push({
-      title: "Pase de temporada",
+      title: t.pass,
       detail: outcome.rewards
         .slice(0, 2)
-        .map((reward) => reward.label)
+        .map((reward) => rewardLabel(reward, locale))
         .join(" · "),
       xp: 0,
       color: "#f472b6",
@@ -115,14 +153,15 @@ export function toastsFor(outcome: Outcome): Omit<ToastItem, "id">[] {
 export function GamificationToasts() {
   const reduce = usePrefersReducedMotion();
   const [queue, setQueue] = useState<ToastItem[]>([]);
+  const locale = useLocale();
 
   useEffect(
     () =>
       onOutcome((outcome) => {
-        const items = toastsFor(outcome).map((item) => ({ ...item, id: ++nextId }));
+        const items = toastsFor(outcome, locale).map((item) => ({ ...item, id: ++nextId }));
         if (items.length > 0) setQueue((current) => [...current, ...items]);
       }),
-    [],
+    [locale],
   );
 
   const visible = queue.slice(0, VISIBLE);

@@ -40,7 +40,11 @@ export type VoiceState = "idle" | "listening" | "error";
  * Búsqueda por voz con la Web Speech API. Sin soporte en el navegador, `supported` es false y
  * el buscador no muestra el micrófono. Entrega el texto parcial mientras se habla.
  */
-export function useVoiceSearch(onTranscript: (text: string, final: boolean) => void) {
+export function useVoiceSearch(
+  onTranscript: (text: string, final: boolean) => void,
+  /** Etiqueta BCP 47 del idioma que se escucha ("es-AR", "en-US"). */
+  lang = "es-AR",
+) {
   const supported = useSyncExternalStore(
     noopSubscribe,
     () => recognitionConstructor() !== null,
@@ -62,7 +66,7 @@ export function useVoiceSearch(onTranscript: (text: string, final: boolean) => v
     if (!Constructor) return;
     recognition.current?.abort();
     const instance = new Constructor();
-    instance.lang = "es-AR";
+    instance.lang = lang;
     instance.interimResults = true;
     instance.continuous = false;
     instance.maxAlternatives = 1;
@@ -91,7 +95,7 @@ export function useVoiceSearch(onTranscript: (text: string, final: boolean) => v
     } catch {
       setState("error");
     }
-  }, []);
+  }, [lang]);
 
   return { supported, state, start, stop };
 }

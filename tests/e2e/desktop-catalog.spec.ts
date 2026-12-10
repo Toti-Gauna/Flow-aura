@@ -39,8 +39,14 @@ test("la ficha muestra temporadas, elenco, ficha técnica y reacciones", async (
 test("busca al escribir, tolera errores y refleja la búsqueda en la URL", async ({ page }) => {
   await page.goto("/search");
   const box = page.getByRole("combobox", { name: /Buscar títulos/ });
-  await box.fill("distrto neon");
-  await expect(page.getByRole("option", { name: /Distrito Neón/ })).toBeVisible();
+  // Lo escrito antes de hidratar se pierde (el input es controlado): se reintenta hasta que
+  // la búsqueda responde.
+  await expect(async () => {
+    await box.fill("distrto neon");
+    await expect(page.getByRole("option", { name: /Distrito Neón/ })).toBeVisible({
+      timeout: 1500,
+    });
+  }).toPass();
   await expect(results(page)).toHaveCount(1);
   await expect(page).toHaveURL(/q=distrto\+neon/);
 

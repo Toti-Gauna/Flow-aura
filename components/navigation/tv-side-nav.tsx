@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-
+import { useLocale } from "@/components/i18n/locale-provider";
+import { usePathname } from "@/components/i18n/navigation";
 import { FocusableLink, navFocusKey, normalizePath } from "@/components/tv";
 import { contentFocusKey } from "@/components/tv/focus-memory";
 import { FocusContext, setFocus, useFocusable } from "@/components/tv/spatial";
@@ -9,7 +9,7 @@ import { useDeviceTier } from "@/lib/device";
 import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
-import { activeSection, NAV_ITEMS } from "./nav-items";
+import { activeSection, NAV_ITEMS, NAV_LABEL } from "./nav-items";
 import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 
 /**
@@ -22,6 +22,7 @@ export function TvSideNav() {
   const pathname = normalizePath(usePathname());
   const active = activeSection(pathname);
   const profile = useProfileLabel();
+  const locale = useLocale();
 
   // → vuelve al contenido donde estaba el foco. El menú expandido tapa el borde de los
   // rails, así que la navegación geométrica no siempre encontraría el póster de al lado.
@@ -44,7 +45,7 @@ export function TvSideNav() {
     <FocusContext.Provider value={focusKey}>
       <nav
         ref={ref}
-        aria-label="Principal"
+        aria-label={NAV_LABEL[locale]}
         data-expanded={hasFocusedChild}
         className={cn(
           "fixed inset-y-0 left-0 z-40 hidden flex-col gap-10 py-(--safe-y) pr-5 pl-(--safe-x) tv:flex",
@@ -83,7 +84,7 @@ export function TvSideNav() {
                     hasFocusedChild ? "opacity-100" : "opacity-0",
                   )}
                 >
-                  {item.label}
+                  {item.label[locale]}
                 </span>
               </FocusableLink>
             </li>

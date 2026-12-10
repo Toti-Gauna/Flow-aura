@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import { usePathname } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { useDeviceTier } from "@/lib/device";
 

@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import { useSpatialNavigation } from "@/lib/device/spatial-navigation";
 import { deservesCelebration } from "@/lib/games/aura-flow/celebration";
 import { DEMO_MODE, STATIC_SITE } from "@/lib/games/aura-flow/client/demo";
+import { gameErrorMessage } from "@/lib/games/aura-flow/client/errors";
 import type {
   AuraFlowClient,
   AuraFlowClientState,
@@ -20,6 +22,8 @@ import {
 } from "@/lib/games/aura-flow/client/urls";
 import { MIN_PLAYERS } from "@/lib/games/aura-flow/constants";
 import type { PlayerView, RoomView } from "@/lib/games/aura-flow/protocol";
+import { defineCopy } from "@/lib/i18n/copy";
+import { localePrefix } from "@/lib/i18n/locales";
 
 import { AuraBackdrop } from "./aura-backdrop";
 import { BOARD_PHASES, BoardStage } from "./board-stage";
@@ -43,6 +47,70 @@ import {
 
 const BOARD_INTENT: Intent = { kind: "board" };
 
+const copy = defineCopy({
+  es: {
+    closed: "La sala se cerró",
+    lost: "Se perdió la conexión",
+    newRoom: "Crear una sala nueva",
+    closedDetail: "Estuvo inactiva demasiado tiempo.",
+    lostDetail: "No pudimos volver a conectar con el servidor de salas.",
+    preparing: "Preparando la sala…",
+    scan: "Escaneá para jugar",
+    qr: (code: string) => `Código QR para entrar a la sala ${code}`,
+    orGoTo: "o entrá a",
+    withCode: "con el código",
+    team: "Equipo",
+    of: (count: number, max: number) => `${count} de ${max}`,
+    waitingFirst:
+      "Esperando al primer jugador. Quien entre primero puede iniciar desde su celular.",
+    start: "Empezar partida",
+    missing: (count: number) =>
+      count === 1 ? "Falta 1 jugador para empezar" : `Faltan ${count} jugadores para empezar`,
+    ready: "Todo listo. ¡A dibujar!",
+    demoTitle: "Probalo en este navegador",
+    demoBody:
+      "Esta es la demo sin servidor: los celulares son ventanas de este mismo navegador. Abrí al menos dos y jugá alternando entre ellas.",
+    openPhone: "Abrir un celular",
+    roomCode: "Código de la sala",
+    playerOptions: (name: string) => `Opciones para ${name}`,
+    kickQuestion: (name: string) =>
+      `¿Sacar a ${name} de la sala? Va a poder volver a entrar con el código.`,
+    cancel: "Cancelar",
+    kick: "Expulsar",
+    joinLater: "Para sumarte, entrá con el código",
+  },
+  en: {
+    closed: "The room closed",
+    lost: "Connection lost",
+    newRoom: "Create a new room",
+    closedDetail: "It was idle for too long.",
+    lostDetail: "We couldn't reconnect to the room server.",
+    preparing: "Getting the room ready…",
+    scan: "Scan to play",
+    qr: (code: string) => `QR code to join room ${code}`,
+    orGoTo: "or go to",
+    withCode: "with the code",
+    team: "Team",
+    of: (count: number, max: number) => `${count} of ${max}`,
+    waitingFirst: "Waiting for the first player. Whoever joins first can start from their phone.",
+    start: "Start game",
+    missing: (count: number) =>
+      count === 1 ? "1 more player needed to start" : `${count} more players needed to start`,
+    ready: "All set. Let's draw!",
+    demoTitle: "Try it in this browser",
+    demoBody:
+      "This is the serverless demo: the phones are windows of this same browser. Open at least two and play switching between them.",
+    openPhone: "Open a phone",
+    roomCode: "Room code",
+    playerOptions: (name: string) => `Options for ${name}`,
+    kickQuestion: (name: string) =>
+      `Remove ${name} from the room? They can join again with the code.`,
+    cancel: "Cancel",
+    kick: "Remove",
+    joinLater: "To join, enter the code",
+  },
+});
+
 /** Pantalla anfitriona (TV, desktop o tablet): crea la sala, muestra el QR y la partida. */
 export function BoardScreen() {
   const client = useAuraFlowClient(BOARD_INTENT);
@@ -54,12 +122,14 @@ export function BoardScreen() {
   const view = state?.stage === "in-room" ? state.view : null;
   const secondsLeft = useCountdown(client, view?.phaseEndsAt ?? null);
   useGameSounds(client, view, secondsLeft);
+  const locale = useLocale();
+  const t = copy[locale];
 
   let content: ReactNode;
   if (state?.stage === "ended") {
     content = (
       <CenteredMessage
-        title={state.ended === "room_closed" ? "La sala se cerró" : "Se perdió la conexión"}
+        title={state.ended === "room_closed" ? t.closed : t.lost}
         actions={
           <Button
             variant="primary"
@@ -67,19 +137,21 @@ export function BoardScreen() {
             data-autofocus
             onClick={() => window.location.reload()}
           >
-            Crear una sala nueva
+            {t.newRoom}
           </Button>
         }
       >
-        {state.ended === "room_closed"
-          ? "Estuvo inactiva demasiado tiempo."
-          : "No pudimos volver a conectar con el servidor de salas."}
+        {state.ended === "room_closed" ? t.closedDetail : t.lostDetail}
       </CenteredMessage>
     );
   } else if (client && state?.stage === "in-room" && state.view) {
     content =
       state.view.phase === "LOBBY" ? (
-        <BoardLobby client={client} view={state.view} error={state.error?.message ?? null} />
+        <BoardLobby
+          client={client}
+          view={state.view}
+          error={gameErrorMessage(state.error, locale)}
+        />
       ) : (
         <BoardMatch
           client={client}
@@ -91,7 +163,7 @@ export function BoardScreen() {
       );
   } else {
     content = (
-      <CenteredMessage title="Preparando la sala…">
+      <CenteredMessage title={t.preparing}>
         <Spinner className="mx-auto size-10" />
       </CenteredMessage>
     );
@@ -119,10 +191,12 @@ function BoardLobby({
   error: string | null;
 }) {
   const joinBase = useJoinBase();
+  const locale = useLocale();
+  const t = copy[locale];
   const [selected, setSelected] = useState<PlayerView | null>(null);
   const connected = view.players.filter((player) => player.connected).length;
   const missing = Math.max(0, MIN_PLAYERS - connected);
-  const url = joinBase ? joinUrl(joinBase, view.code) : null;
+  const url = joinBase ? joinUrl(joinBase, view.code, { locale }) : null;
   const target = selected && view.players.find((player) => player.id === selected.id);
 
   return (
@@ -140,21 +214,21 @@ function BoardLobby({
         ) : (
           <>
             <h1 id="join-title" className="font-display text-title font-semibold">
-              Escaneá para jugar
+              {t.scan}
             </h1>
             <div className="aspect-square w-[min(22vw,34vh)]">
               {url ? (
-                <JoinQr url={url} label={`Código QR para entrar a la sala ${view.code}`} />
+                <JoinQr url={url} label={t.qr(view.code)} />
               ) : (
                 <div className="size-full animate-pulse rounded-xl bg-surface-2" />
               )}
             </div>
             <p className="text-body text-text-secondary">
-              o entrá a{" "}
+              {t.orGoTo}{" "}
               <strong className="font-semibold text-text-primary">
-                {joinBase ? `${displayUrl(joinBase)}/j` : "…"}
+                {joinBase ? `${displayUrl(joinBase)}${localePrefix(locale)}/j` : "…"}
               </strong>{" "}
-              con el código
+              {t.withCode}
             </p>
           </>
         )}
@@ -164,14 +238,16 @@ function BoardLobby({
       <section aria-labelledby="team-title" className="flex flex-col gap-7">
         <header className="flex items-baseline justify-between gap-4">
           <h2 id="team-title" className="font-display text-title font-semibold">
-            Equipo
+            {t.team}
           </h2>
-          <p className="text-lead text-text-secondary tabular-nums">{view.players.length} de 8</p>
+          <p className="text-lead text-text-secondary tabular-nums">
+            {t.of(view.players.length, 8)}
+          </p>
         </header>
 
         {view.players.length === 0 ? (
           <p className="rounded-lg border border-dashed border-white/10 p-6 text-center text-lead text-text-secondary">
-            Esperando al primer jugador. Quien entre primero puede iniciar desde su celular.
+            {t.waitingFirst}
           </p>
         ) : null}
         <PlayerRoster
@@ -213,13 +289,10 @@ function BoardLobby({
             disabled={missing > 0}
             onClick={() => client.startGame()}
           >
-            Empezar partida
+            {t.start}
           </Button>
           <p className="flex-1 text-body text-text-secondary" aria-live="polite">
-            {error ??
-              (missing > 0
-                ? `Falta${missing === 1 ? "" : "n"} ${missing} jugador${missing === 1 ? "" : "es"} para empezar`
-                : "Todo listo. ¡A dibujar!")}
+            {error ?? (missing > 0 ? t.missing(missing) : t.ready)}
           </p>
           <SoundToggle />
         </div>
@@ -233,15 +306,13 @@ function BoardLobby({
  * una, que entra a la sala por `BroadcastChannel`.
  */
 function DemoJoin({ url }: { url: string | null }) {
+  const t = copy[useLocale()];
   return (
     <>
       <h1 id="join-title" className="font-display text-title font-semibold">
-        Probalo en este navegador
+        {t.demoTitle}
       </h1>
-      <p className="max-w-[28rem] text-body text-text-secondary">
-        Esta es la demo sin servidor: los celulares son ventanas de este mismo navegador. Abrí al
-        menos dos y jugá alternando entre ellas.
-      </p>
+      <p className="max-w-[28rem] text-body text-text-secondary">{t.demoBody}</p>
       <Button
         variant="primary"
         size="lg"
@@ -250,9 +321,9 @@ function DemoJoin({ url }: { url: string | null }) {
           if (url) window.open(url, "_blank", "popup,width=430,height=880");
         }}
       >
-        Abrir un celular
+        {t.openPhone}
       </Button>
-      <p className="text-body text-text-secondary">Código de la sala</p>
+      <p className="text-body text-text-secondary">{t.roomCode}</p>
     </>
   );
 }
@@ -269,21 +340,20 @@ function KickConfirm({
 }) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => cancelRef.current?.focus(), []);
+  const t = copy[useLocale()];
   return (
     <div
       role="group"
-      aria-label={`Opciones para ${name}`}
+      aria-label={t.playerOptions(name)}
       className="flex animate-fade-up flex-col gap-5 rounded-xl border border-danger/30 bg-surface-1/80 p-5 backdrop-blur"
     >
-      <p className="text-lead">
-        ¿Sacar a {name} de la sala? Va a poder volver a entrar con el código.
-      </p>
+      <p className="text-lead">{t.kickQuestion(name)}</p>
       <div className="flex gap-3">
         <Button ref={cancelRef} variant="secondary" onClick={onCancel}>
-          Cancelar
+          {t.cancel}
         </Button>
         <Button variant="danger" onClick={onConfirm}>
-          Expulsar
+          {t.kick}
         </Button>
       </div>
     </div>
@@ -303,6 +373,7 @@ function BoardMatch({
   drawings: AuraFlowClientState["drawings"];
   secondsLeft: number | null;
 }) {
+  const t = copy[useLocale()];
   if (BOARD_PHASES.has(view.phase) && view.round) {
     return <BoardStage client={client} view={view} feed={feed} secondsLeft={secondsLeft} />;
   }
@@ -322,7 +393,7 @@ function BoardMatch({
         className="relative z-10 flex w-full max-w-[110rem] flex-col items-center gap-12"
       >
         <div className="flex w-full items-center justify-end gap-4 text-text-secondary">
-          <span className="text-body">Para sumarte, entrá con el código</span>
+          <span className="text-body">{t.joinLater}</span>
           <RoomCode code={view.code} size="md" />
         </div>
         {view.phase === "RESULTS" ? (

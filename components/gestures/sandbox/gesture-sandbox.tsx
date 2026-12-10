@@ -13,7 +13,6 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -23,6 +22,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { focusGlow } from "@/components/ui/focus";
@@ -44,9 +45,12 @@ import {
   type SandboxActivity,
   type ScreenHand,
 } from "@/lib/gestures/sandbox";
+import { defineCopy } from "@/lib/i18n/copy";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
 import { CameraView } from "../camera-view";
+import { gestureCopy } from "../copy";
 import { GestureDemo, HoldRing } from "../hand-art";
 import { captureHands, onHandFrame, requestCamera, useCamera } from "../hand-bus";
 import type { HandFrame } from "../hand-camera";
@@ -61,28 +65,98 @@ import {
   type VoiceView,
 } from "./draw";
 
-const ACTIVITIES: Record<SandboxActivity, { label: string; icon: ReactNode; hint: string }> = {
-  paint: {
-    label: "Pintar",
-    icon: <Brush aria-hidden className="size-5" />,
-    hint: "Hacé la pinza para pintar en el aire. Aplaudí para borrar.",
-  },
-  bubbles: {
-    label: "Burbujas",
-    icon: <Circle aria-hidden className="size-5" />,
-    hint: "Reventalas con la punta de los dedos. Seguidas suman combo.",
-  },
-  aura: {
-    label: "Aura",
-    icon: <Sparkles aria-hidden className="size-5" />,
-    hint: "Con la mano abierta las apartás; con la pinza las atraés y giran.",
-  },
-  sound: {
-    label: "Sonido",
-    icon: <Music aria-hidden className="size-5" />,
-    hint: "Subí y bajá la mano para cambiar la nota. Una voz por mano; el puño calla.",
-  },
+const ACTIVITY_ICON: Record<SandboxActivity, ReactNode> = {
+  paint: <Brush aria-hidden className="size-5" />,
+  bubbles: <Circle aria-hidden className="size-5" />,
+  aura: <Sparkles aria-hidden className="size-5" />,
+  sound: <Music aria-hidden className="size-5" />,
 };
+const ACTIVITIES = Object.keys(ACTIVITY_ICON) as SandboxActivity[];
+
+type ActivityText = Record<SandboxActivity, { label: string; hint: string }>;
+
+const copy = defineCopy({
+  es: {
+    activities: {
+      paint: {
+        label: "Pintar",
+        hint: "Hacé la pinza para pintar en el aire. Aplaudí para borrar.",
+      },
+      bubbles: {
+        label: "Burbujas",
+        hint: "Reventalas con la punta de los dedos. Seguidas suman combo.",
+      },
+      aura: {
+        label: "Aura",
+        hint: "Con la mano abierta las apartás; con la pinza las atraés y giran.",
+      },
+      sound: {
+        label: "Sonido",
+        hint: "Subí y bajá la mano para cambiar la nota. Una voz por mano; el puño calla.",
+      },
+    } satisfies ActivityText,
+    /** Los colores de `PAINT_COLORS`, en el mismo orden. */
+    colors: ["Turquesa", "Cian", "Violeta", "Magenta", "Ámbar", "Blanco"],
+    leave: "Salir",
+    title: "Jugá con las manos",
+    games: "Juegos",
+    combo: "Combo",
+    best: "Récord",
+    holdToLeave: "Puño quieto 1 s: salir.",
+    color: "Color",
+    rainbow: "Arcoíris",
+    clear: "Borrar",
+    soundOn: "Sonido activado",
+    soundOff: "Activar sonido",
+    viewLabel: "Qué se ve",
+    camera: "Cámara + mano",
+    hand: "Solo la mano",
+    promptTitle: "Prendé la cámara",
+    promptText: "Para jugar, la cámara tiene que ver tus manos. Todo corre en este dispositivo.",
+    turningOn: "Prendiendo…",
+    turnOn: "Prender la cámara",
+  },
+  en: {
+    activities: {
+      paint: { label: "Paint", hint: "Pinch to paint in the air. Clap to clear." },
+      bubbles: {
+        label: "Bubbles",
+        hint: "Pop them with your fingertips. Pop them in a row for a combo.",
+      },
+      aura: {
+        label: "Aura",
+        hint: "An open hand pushes them away; a pinch pulls them in and spins them.",
+      },
+      sound: {
+        label: "Sound",
+        hint: "Raise and lower your hand to change the note. One voice per hand; a fist goes quiet.",
+      },
+    },
+    colors: ["Teal", "Cyan", "Violet", "Magenta", "Amber", "White"],
+    leave: "Leave",
+    title: "Play with your hands",
+    games: "Games",
+    combo: "Combo",
+    best: "Best",
+    holdToLeave: "Hold a fist 1 s: leave.",
+    color: "Color",
+    rainbow: "Rainbow",
+    clear: "Clear",
+    soundOn: "Sound on",
+    soundOff: "Turn sound on",
+    viewLabel: "What you see",
+    camera: "Camera + hand",
+    hand: "Hand only",
+    promptTitle: "Turn on the camera",
+    promptText: "To play, the camera needs to see your hands. Everything runs on this device.",
+    turningOn: "Turning on…",
+    turnOn: "Turn on the camera",
+  },
+});
+
+function colorName(color: string, locale: Locale): string {
+  return copy[locale].colors[PAINT_COLORS.indexOf(color)] ?? color;
+}
 
 const BEST_KEY = "flow-aura:sandbox:bubbles-best";
 
@@ -104,6 +178,8 @@ export function GestureSandbox() {
   const router = useRouter();
   const reduce = usePrefersReducedMotion();
   const tv = useDeviceTier() === "tv";
+  const locale = useLocale();
+  const t = copy[locale];
   const { status } = useCamera();
   const prefs = useGesturePrefs();
   const [activity, setActivity] = useState<SandboxActivity>("paint");
@@ -244,7 +320,7 @@ export function GestureSandbox() {
           audio.current?.voice(i, voice.note, voice.gain, voice.x / Math.max(1, width)),
         );
         for (let i = voices.length; i < 2; i++) audio.current?.voice(i, 0, 0, 0);
-        drawSound(ctx, voices, width, height, t);
+        drawSound(ctx, voices, width, height, t, locale);
       }
       frame = requestAnimationFrame(loop);
     };
@@ -256,7 +332,7 @@ export function GestureSandbox() {
       audio.current?.silence();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     };
-  }, [activity, leave, tv]);
+  }, [activity, leave, locale, tv]);
 
   const view = prefs.view;
   const setView = (next: GestureView) => saveGesturePrefs({ view: next });
@@ -286,15 +362,15 @@ export function GestureSandbox() {
               )}
             >
               <ArrowLeft aria-hidden className="size-5" />
-              Salir
+              {t.leave}
             </FocusableButton>
-            <h1 className="font-display text-title font-semibold">Jugá con las manos</h1>
+            <h1 className="font-display text-title font-semibold">{t.title}</h1>
             <div
               role="tablist"
-              aria-label="Juegos"
+              aria-label={t.games}
               className="flex gap-1 rounded-full bg-black/50 p-1 ring-1 ring-white/10 backdrop-blur tv:ml-auto desktop:ml-auto"
             >
-              {(Object.keys(ACTIVITIES) as SandboxActivity[]).map((key) => (
+              {ACTIVITIES.map((key) => (
                 <FocusableButton
                   key={key}
                   focusKey={`sandbox:${key}`}
@@ -310,8 +386,8 @@ export function GestureSandbox() {
                     focusGlow,
                   )}
                 >
-                  {ACTIVITIES[key].icon}
-                  <span className="max-[30rem]:sr-only">{ACTIVITIES[key].label}</span>
+                  {ACTIVITY_ICON[key]}
+                  <span className="max-[30rem]:sr-only">{t.activities[key].label}</span>
                 </FocusableButton>
               ))}
             </div>
@@ -326,7 +402,7 @@ export function GestureSandbox() {
                 style={{ transform: "translateX(-50%)" }}
               >
                 <HoldRing progress={hold} className="absolute inset-0" />
-                <span className="text-caption font-semibold">Salir</span>
+                <span className="text-caption font-semibold">{t.leave}</span>
               </div>
             )}
             {on && activity === "bubbles" && (
@@ -338,30 +414,30 @@ export function GestureSandbox() {
                   {score.score}
                 </span>
                 <span className="text-caption text-text-secondary tabular-nums">
-                  {score.combo > 1 ? `Combo ×${Math.min(score.combo, 5)} · ` : ""}Récord{" "}
-                  {score.best}
+                  {score.combo > 1 ? `${t.combo} ×${Math.min(score.combo, 5)} · ` : ""}
+                  {t.best} {score.best}
                 </span>
               </p>
             )}
             {on && handsSeen === 0 && (
               <p className="absolute inset-x-0 top-1/3 text-center text-lead text-text-secondary">
-                Mostrá una mano a la cámara
+                {gestureCopy[locale].showHand}
               </p>
             )}
           </div>
 
           <footer className="flex flex-wrap items-center gap-3 bg-linear-to-t from-black/85 to-transparent px-[max(1rem,var(--safe-x))] pt-8 pb-[max(1rem,env(safe-area-inset-bottom),var(--safe-y))]">
             <p className="min-w-0 flex-1 text-body text-text-secondary">
-              {ACTIVITIES[activity].hint}{" "}
-              <span className="text-text-primary/70">Puño quieto 1 s: salir.</span>
+              {t.activities[activity].hint}{" "}
+              <span className="text-text-primary/70">{t.holdToLeave}</span>
             </p>
             {activity === "paint" && (
-              <div role="group" aria-label="Color" className="flex items-center gap-1.5">
+              <div role="group" aria-label={t.color} className="flex items-center gap-1.5">
                 {(["rainbow", ...PAINT_COLORS] as PaintColor[]).map((value) => (
                   <FocusableButton
                     key={value}
                     remember={false}
-                    aria-label={value === "rainbow" ? "Arcoíris" : `Color ${value}`}
+                    aria-label={value === "rainbow" ? t.rainbow : colorName(value, locale)}
                     aria-pressed={color === value}
                     onClick={() => setColor(value)}
                     className={cn(
@@ -388,7 +464,7 @@ export function GestureSandbox() {
                   )}
                 >
                   <Eraser aria-hidden className="size-4" />
-                  Borrar
+                  {t.clear}
                 </FocusableButton>
               </div>
             )}
@@ -410,18 +486,18 @@ export function GestureSandbox() {
                 ) : (
                   <VolumeX aria-hidden className="size-4" />
                 )}
-                {sound ? "Sonido activado" : "Activar sonido"}
+                {sound ? t.soundOn : t.soundOff}
               </FocusableButton>
             )}
             <div
               role="group"
-              aria-label="Qué se ve"
+              aria-label={t.viewLabel}
               className="flex gap-1 rounded-full bg-black/50 p-1 ring-1 ring-white/10"
             >
               {(
                 [
-                  ["camera", "Cámara + mano", <Camera key="c" aria-hidden className="size-4" />],
-                  ["hand", "Solo la mano", <Hand key="h" aria-hidden className="size-4" />],
+                  ["camera", t.camera, <Camera key="c" aria-hidden className="size-4" />],
+                  ["hand", t.hand, <Hand key="h" aria-hidden className="size-4" />],
                 ] as const
               ).map(([value, label, icon]) => (
                 <FocusableButton
@@ -451,6 +527,7 @@ export function GestureSandbox() {
 
 /** Sin cámara: invita a prenderla (con la mano dibujada saludando). */
 function CameraPrompt({ loading, reduce }: { loading: boolean; reduce: boolean }) {
+  const t = copy[useLocale()];
   return (
     <div className="absolute inset-0 grid place-items-center px-6">
       <div className="flex max-w-md flex-col items-center gap-5 text-center">
@@ -462,10 +539,8 @@ function CameraPrompt({ loading, reduce }: { loading: boolean; reduce: boolean }
           <GestureDemo kind="hand" reduce={reduce} />
         </div>
         <div className="flex flex-col gap-2">
-          <h2 className="font-display text-headline font-semibold">Prendé la cámara</h2>
-          <p className="text-lead text-text-secondary">
-            Para jugar, la cámara tiene que ver tus manos. Todo corre en este dispositivo.
-          </p>
+          <h2 className="font-display text-headline font-semibold">{t.promptTitle}</h2>
+          <p className="text-lead text-text-secondary">{t.promptText}</p>
         </div>
         <FocusableButton
           focusKey="sandbox:camera"
@@ -482,7 +557,7 @@ function CameraPrompt({ loading, reduce }: { loading: boolean; reduce: boolean }
           ) : (
             <Camera aria-hidden className="size-5" />
           )}
-          {loading ? "Prendiendo…" : "Prender la cámara"}
+          {loading ? t.turningOn : t.turnOn}
         </FocusableButton>
       </div>
     </div>

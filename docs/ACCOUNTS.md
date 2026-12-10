@@ -14,7 +14,7 @@ sincronizados con la cuenta.
 | `/perfiles`     | Con cuenta, sus perfiles (con candado si tienen PIN); "Administrar perfiles" los edita. Sin cuenta, los cuatro perfiles demo.                |
 | `/cuenta`       | "Mi cuenta": perfiles y nivel de Aura Flow de cada uno, TVs vinculadas (se desvinculan) y cerrar sesión.                                     |
 
-Las tres primeras usan el grupo `app/(auth)` (sin navegación, foco de TV propio). Todas aceptan
+Las tres primeras usan el grupo `app/[lang]/(auth)` (sin navegación, foco de TV propio). Todas aceptan
 `?next=` con una ruta interna para volver después de ingresar (`components/accounts/use-next-path.ts`
 descarta cualquier cosa que no empiece con una sola `/`).
 

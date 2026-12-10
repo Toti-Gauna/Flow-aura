@@ -12,7 +12,7 @@
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Completa  |
 | 9   | Auth + perfiles + activación por código en TV               | Completa  |
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Completa  |
-| 11  | PWA/offline, i18n, accesibilidad, performance               | Pendiente |
+| 11  | PWA/offline, i18n, accesibilidad, performance               | Completa  |
 | 12  | QA final, documentación y empaquetado TV                    | Pendiente |
 
 ### Fase 2: para más adelante
@@ -121,6 +121,32 @@ mano" y el sandbox `/gestos`. La app pasó a llamarse Aura. Detalle en
 - Recordatorios de racha con notificaciones push (va con la PWA de la fase 11).
 - Gestos: clic por permanencia en el modo puntero (sin pinza), más juguetes en el sandbox y
   modo para dos personas.
+
+### Fase 11: para más adelante
+
+Hecho: toda la app en español e inglés (rutas `/en`, detección del idioma del navegador en la
+primera visita, selector, formatos con `Intl`, catálogo mock, TMDB, grilla, gamificación,
+Aura Flow y gestos traducidos), PWA instalable con service worker (lo abierto se ve sin
+conexión, página "Sin conexión" por idioma, aviso para actualizar e invitación a instalar),
+axe sin violaciones (WCAG 2.1 AA) en las pantallas principales de los dos idiomas y un
+presupuesto de JavaScript por ruta en CI. Detalle en [I18N.md](I18N.md), [PWA.md](PWA.md),
+[ACCESSIBILITY.md](ACCESSIBILITY.md) y [PERFORMANCE.md](PERFORMANCE.md).
+
+- Bajar el JavaScript inicial (hoy 330–435 KB gzip por pantalla; la meta original era
+  ~170 KB): `LazyMotion` con `m.*` en vez de `motion.*`, `zod/mini` en el cliente y diferir lo
+  que el layout arranca para todas las pantallas (cuentas, gamificación, Watch Party).
+- Guardar pósters de TMDB para verlos sin conexión (hoy van directo a la red: otro origen) y
+  bajar fichas enteras para ver sin conexión a pedido.
+- Accesos directos del manifest por idioma (los lanzadores no permiten elegirlos) y
+  manifest por idioma si los navegadores lo admiten.
+- Notificaciones push (racha, recordatorios de estrenos y Watch Party).
+- Más idiomas (portugués) y textos revisados por hablantes nativos; nombres de canales y
+  programas de la grilla por región.
+- Lo escrito en la búsqueda o en el código de sala de Aura Flow antes de que la página
+  termine de cargar se pierde al hidratar (inputs controlados): rescatarlo en el primer
+  render.
+- axe en mobile y TV además de desktop, y pruebas con lectores de pantalla reales (NVDA,
+  VoiceOver, TalkBack).
 
 ### Pulido premium (entre la 6 y la 7)
 

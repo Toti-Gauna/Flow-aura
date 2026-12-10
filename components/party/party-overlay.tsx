@@ -16,42 +16,110 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 import { JoinQr } from "@/components/games/aura-flow/join-qr";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants } from "@/components/ui";
+import { defineCopy } from "@/lib/i18n/copy";
 import { partyJoinUrl } from "@/lib/party/links";
 import { REACTIONS, type PartyMember, type ReactionKind } from "@/lib/party/protocol";
 import { cn } from "@/lib/utils/cn";
 
 import type { FloatingReaction, PartyPhase } from "./use-watch-party";
 
-export const REACTION_STYLE: Record<
-  ReactionKind,
-  { label: string; icon: LucideIcon; color: string }
-> = {
-  risa: { label: "Risa", icon: Laugh, color: "#facc15" },
-  sorpresa: { label: "¡Wow!", icon: Zap, color: "#22d3ee" },
-  amor: { label: "Amor", icon: Heart, color: "#f472b6" },
-  fuego: { label: "Fuego", icon: Flame, color: "#fb923c" },
-  aplauso: { label: "Aplauso", icon: PartyPopper, color: "#a78bfa" },
-  miedo: { label: "Miedo", icon: Ghost, color: "#e5e7eb" },
+export const REACTION_STYLE: Record<ReactionKind, { icon: LucideIcon; color: string }> = {
+  risa: { icon: Laugh, color: "#facc15" },
+  sorpresa: { icon: Zap, color: "#22d3ee" },
+  amor: { icon: Heart, color: "#f472b6" },
+  fuego: { icon: Flame, color: "#fb923c" },
+  aplauso: { icon: PartyPopper, color: "#a78bfa" },
+  miedo: { icon: Ghost, color: "#e5e7eb" },
 };
 
-const PHASE_COPY: Partial<Record<PartyPhase, { title: string; detail: string }>> = {
-  ended: {
-    title: "La Watch Party terminó",
-    detail: "El anfitrión cerró la sala. Podés seguir mirando por tu cuenta.",
+type Notice = { title: string; detail: string };
+type NoticePhase = "ended" | "not-found" | "full" | "taken";
+
+const copy = defineCopy({
+  es: {
+    reactions: {
+      risa: "Risa",
+      sorpresa: "¡Wow!",
+      amor: "Amor",
+      fuego: "Fuego",
+      aplauso: "Aplauso",
+      miedo: "Miedo",
+    } satisfies Record<ReactionKind, string>,
+    notices: {
+      ended: {
+        title: "La Watch Party terminó",
+        detail: "El anfitrión cerró la sala. Podés seguir mirando por tu cuenta.",
+      },
+      "not-found": {
+        title: "No encontramos esa Watch Party",
+        detail: "Revisá el código o pedile al anfitrión que la vuelva a abrir.",
+      },
+      full: { title: "La sala está llena", detail: "Entran hasta 12 personas por Watch Party." },
+      taken: {
+        title: "Ese código ya está en uso",
+        detail: "Volvé a la ficha y abrí una Watch Party nueva.",
+      },
+    } satisfies Record<NoticePhase, Notice>,
+    reconnecting: "Reconectando…",
+    connecting: "Conectando…",
+    people: (count: number) => `${count} ${count === 1 ? "persona" : "personas"}`,
+    hostControls: (name: string) => `La reproducción la maneja ${name}`,
+    reactionsGroup: "Reacciones",
+    react: (label: string) => `Reaccionar: ${label}`,
+    invite: "Invitar a la Watch Party",
+    keepWatching: "Seguir mirando",
+    inviteTitle: "Invitá a mirar juntos",
+    inviteBefore: "Escaneá el QR o entrá a",
+    inviteAfter: "y tipeá el código.",
+    closeInvite: "Cerrar la invitación",
+    qr: (code: string) => `QR para sumarse a la Watch Party ${code}`,
   },
-  "not-found": {
-    title: "No encontramos esa Watch Party",
-    detail: "Revisá el código o pedile al anfitrión que la vuelva a abrir.",
+  en: {
+    reactions: {
+      risa: "Laugh",
+      sorpresa: "Wow!",
+      amor: "Love",
+      fuego: "Fire",
+      aplauso: "Applause",
+      miedo: "Scared",
+    },
+    notices: {
+      ended: {
+        title: "The Watch Party ended",
+        detail: "The host closed the room. You can keep watching on your own.",
+      },
+      "not-found": {
+        title: "We couldn't find that Watch Party",
+        detail: "Check the code or ask the host to open it again.",
+      },
+      full: { title: "The room is full", detail: "Up to 12 people fit in a Watch Party." },
+      taken: {
+        title: "That code is already in use",
+        detail: "Go back to the title and open a new Watch Party.",
+      },
+    },
+    reconnecting: "Reconnecting…",
+    connecting: "Connecting…",
+    people: (count: number) => `${count} ${count === 1 ? "person" : "people"}`,
+    hostControls: (name: string) => `${name} controls playback`,
+    reactionsGroup: "Reactions",
+    react: (label: string) => `React: ${label}`,
+    invite: "Invite to the Watch Party",
+    keepWatching: "Keep watching",
+    inviteTitle: "Invite people to watch together",
+    inviteBefore: "Scan the QR code or go to",
+    inviteAfter: "and type the code.",
+    closeInvite: "Close the invite",
+    qr: (code: string) => `QR code to join Watch Party ${code}`,
   },
-  full: { title: "La sala está llena", detail: "Entran hasta 12 personas por Watch Party." },
-  taken: {
-    title: "Ese código ya está en uso",
-    detail: "Volvé a la ficha y abrí una Watch Party nueva.",
-  },
-};
+});
+
+const isNoticePhase = (phase: PartyPhase): phase is NoticePhase =>
+  phase === "ended" || phase === "not-found" || phase === "full" || phase === "taken";
 
 const initials = (name: string) => name.trim().slice(0, 1).toUpperCase() || "?";
 
@@ -81,7 +149,8 @@ export function PartyOverlay({
   const reduce = usePrefersReducedMotion();
   const [inviting, setInviting] = useState(host);
   const [dismissed, setDismissed] = useState<PartyPhase | null>(null);
-  const notice = phase !== dismissed ? PHASE_COPY[phase] : undefined;
+  const t = copy[useLocale()];
+  const notice = phase !== dismissed && isNoticePhase(phase) ? t.notices[phase] : undefined;
   const live = phase === "live" || phase === "reconnecting";
 
   return (
@@ -109,10 +178,10 @@ export function PartyOverlay({
           </span>
           <span className="text-caption text-text-secondary">
             {phase === "reconnecting"
-              ? "Reconectando…"
+              ? t.reconnecting
               : phase === "connecting"
-                ? "Conectando…"
-                : `${members.length} ${members.length === 1 ? "persona" : "personas"}`}
+                ? t.connecting
+                : t.people(members.length)}
           </span>
           <span aria-hidden className="flex -space-x-2">
             {members.slice(0, 6).map((member) => (
@@ -129,7 +198,7 @@ export function PartyOverlay({
         </div>
         {!host && hostMember && live && (
           <p className="rounded-full bg-black/45 px-3 py-1 text-caption text-text-secondary">
-            La reproducción la maneja {hostMember.name}
+            {t.hostControls(hostMember.name)}
           </p>
         )}
       </div>
@@ -174,7 +243,7 @@ export function PartyOverlay({
             controlsVisible ? "opacity-100" : "pointer-events-none opacity-0",
           )}
           role="group"
-          aria-label="Reacciones"
+          aria-label={t.reactionsGroup}
         >
           {REACTIONS.map((kind) => {
             const style = REACTION_STYLE[kind];
@@ -183,7 +252,7 @@ export function PartyOverlay({
                 key={kind}
                 focusKey={`party:react:${kind}`}
                 remember={false}
-                aria-label={`Reaccionar: ${style.label}`}
+                aria-label={t.react(t.reactions[kind])}
                 onClick={() => onReact(kind)}
                 className="grid size-11 place-items-center rounded-full bg-black/50 backdrop-blur-md transition-transform hover:[transform:scale(1.1)] active:[transform:scale(0.92)] data-[focused=true]:[transform:scale(1.15)] data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1 tv:size-14 lite:backdrop-blur-none"
                 style={{ color: style.color }}
@@ -196,7 +265,7 @@ export function PartyOverlay({
             <FocusableButton
               focusKey="party:invite"
               remember={false}
-              aria-label="Invitar a la Watch Party"
+              aria-label={t.invite}
               aria-expanded={inviting}
               onClick={() => setInviting((value) => !value)}
               className="mt-2 grid size-11 place-items-center rounded-full bg-aura text-bg transition-transform hover:[transform:scale(1.1)] data-[focused=true]:[transform:scale(1.15)] data-[focused=true]:shadow-glow-md tv:size-14"
@@ -228,7 +297,7 @@ export function PartyOverlay({
               onClick={() => setDismissed(phase)}
               className={cn(buttonVariants({ variant: "primary" }), "mt-2")}
             >
-              Seguir mirando
+              {t.keepWatching}
             </FocusableButton>
           </div>
         </div>
@@ -238,21 +307,23 @@ export function PartyOverlay({
 }
 
 function InvitePanel({ code, onClose }: { code: string; onClose: () => void }) {
-  const [url] = useState(() => partyJoinUrl(window.location.origin, code));
+  const locale = useLocale();
+  const t = copy[locale];
+  const [url] = useState(() => partyJoinUrl(window.location.origin, code, locale));
   return (
     <div className="absolute bottom-36 left-[max(env(safe-area-inset-left),1rem)] z-40 flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-4 rounded-3xl border border-white/10 bg-black/75 p-5 backdrop-blur-md tv:left-(--safe-x) tv:w-[24rem] lite:backdrop-blur-none">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="font-display text-body font-semibold">Invitá a mirar juntos</p>
+          <p className="font-display text-body font-semibold">{t.inviteTitle}</p>
           <p className="text-caption text-text-secondary">
-            Escaneá el QR o entrá a <strong className="text-text-primary">Watch Party</strong> y
-            tipeá el código.
+            {t.inviteBefore} <strong className="text-text-primary">Watch Party</strong>{" "}
+            {t.inviteAfter}
           </p>
         </div>
         <FocusableButton
           focusKey="party:invite-close"
           remember={false}
-          aria-label="Cerrar la invitación"
+          aria-label={t.closeInvite}
           onClick={onClose}
           className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
         >
@@ -260,11 +331,7 @@ function InvitePanel({ code, onClose }: { code: string; onClose: () => void }) {
         </FocusableButton>
       </div>
       <div className="flex items-center gap-4">
-        <JoinQr
-          url={url}
-          label={`QR para sumarse a la Watch Party ${code}`}
-          className="size-28 shrink-0 tv:size-36"
-        />
+        <JoinQr url={url} label={t.qr(code)} className="size-28 shrink-0 tv:size-36" />
         <p className="font-display text-[2rem] leading-none font-bold tracking-[0.12em] text-text-primary tabular-nums">
           {code}
         </p>

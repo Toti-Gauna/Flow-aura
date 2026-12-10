@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 import type { ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { reducedTransition } from "@/lib/motion/presets";
 import { durationSec, easing, spring } from "@/lib/motion/tokens";
@@ -76,6 +77,7 @@ export function SheetContent({
   children,
 }: SheetContentProps) {
   const { open, setOpen } = useOverlay("SheetContent");
+  const locale = useLocale();
   const reduce = usePrefersReducedMotion();
   const dragControls = useDragControls();
   const draggable = side === "bottom";
@@ -136,7 +138,11 @@ export function SheetContent({
                   )}
                 </div>
                 <DialogPrimitive.Close asChild>
-                  <IconButton label="Cerrar" variant="ghost" size="sm">
+                  <IconButton
+                    label={locale === "en" ? "Close" : "Cerrar"}
+                    variant="ghost"
+                    size="sm"
+                  >
                     <X />
                   </IconButton>
                 </DialogPrimitive.Close>

@@ -2,6 +2,8 @@
 
 import { useState, type ComponentProps } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 export interface WordMaskProps extends Omit<ComponentProps<"p">, "children"> {
@@ -9,6 +11,18 @@ export interface WordMaskProps extends Omit<ComponentProps<"p">, "children"> {
   text: string;
   size?: "md" | "xl";
 }
+
+const copy = defineCopy({
+  es: {
+    label: (letters: number, spoken: string): string =>
+      `Palabra de ${letters} ${letters === 1 ? "letra" : "letras"}: ${spoken}`,
+    blank: "guion ",
+  },
+  en: {
+    label: (letters, spoken) => `${letters}-letter word: ${spoken}`,
+    blank: "blank ",
+  },
+});
 
 /** Separación entre las letras que giran juntas (revelación de la palabra entera). */
 const FLIP_STAGGER_MS = 55;
@@ -27,6 +41,7 @@ export function newlyRevealed(previous: string, next: string): number[] {
  * Cada letra nueva (pista o revelación final) aparece con un giro corto, en secuencia.
  */
 export function WordMask({ text, size = "md", className, ...rest }: WordMaskProps) {
+  const t = copy[useLocale()];
   const [shown, setShown] = useState(text);
   const [fresh, setFresh] = useState<readonly number[]>([]);
   if (text !== shown) {
@@ -39,7 +54,7 @@ export function WordMask({ text, size = "md", className, ...rest }: WordMaskProp
   return (
     <p
       role="group"
-      aria-label={`Palabra de ${letters} ${letters === 1 ? "letra" : "letras"}: ${text.replaceAll("_", "guion ")}`}
+      aria-label={t.label(letters, text.replaceAll("_", t.blank))}
       className={cn(
         "flex flex-wrap items-end justify-center font-display font-semibold",
         size === "xl" ? "gap-[0.6vw] text-[min(3.4vw,6vh)]" : "gap-1.5 text-title",

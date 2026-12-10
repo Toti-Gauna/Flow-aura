@@ -1,11 +1,11 @@
 "use client";
 
 import { motion, useMotionValue, useSpring } from "motion/react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { useAuraFocus } from "@/components/aura";
+import { Link } from "@/components/i18n/link";
+import { useRouter } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { useTvFocusable } from "@/components/tv";
 import type { AuraPalette } from "@/lib/aura";

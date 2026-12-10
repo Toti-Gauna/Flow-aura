@@ -3,6 +3,9 @@ import type { z } from "zod";
 export const TMDB_API = "https://api.themoviedb.org/3";
 export const TMDB_IMAGES = "https://image.tmdb.org/t/p";
 
+/** Idioma de TMDB si no se elige otro: español latinoamericano. */
+export const TMDB_DEFAULT_LANGUAGE = "es-MX";
+
 export interface TmdbClientOptions {
   /**
    * Clave de la API v3 o token de lectura v4. El token (JWT, empieza con "eyJ") va en
@@ -85,7 +88,7 @@ export class TmdbClient {
 
   constructor(options: TmdbClientOptions) {
     this.apiKey = options.apiKey ?? "";
-    this.language = options.language ?? "es-MX";
+    this.language = options.language ?? TMDB_DEFAULT_LANGUAGE;
     this.region = options.region ?? "AR";
     this.fetcher = options.fetcher ?? fetch;
     this.apiUrl = (options.apiUrl ?? TMDB_API).replace(/\/$/, "");

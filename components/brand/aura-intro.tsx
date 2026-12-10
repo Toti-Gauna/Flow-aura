@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { lazy, Suspense, useEffect, useId, useState, useSyncExternalStore } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { SceneBoundary, useSceneMode } from "@/components/three";
 import { INTRO_STORAGE_KEY, introParticles } from "@/lib/brand/intro";
 import { easing } from "@/lib/motion/tokens";
@@ -72,6 +73,7 @@ export function AuraIntro() {
   const [playing, setPlaying] = useState(true);
   const [skipped, setSkipped] = useState(false);
   const scene = useSceneMode("extra");
+  const locale = useLocale();
   const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
@@ -358,7 +360,7 @@ export function AuraIntro() {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
           >
-            Saltar intro
+            {locale === "en" ? "Skip intro" : "Saltar intro"}
           </motion.button>
         </motion.div>
       )}

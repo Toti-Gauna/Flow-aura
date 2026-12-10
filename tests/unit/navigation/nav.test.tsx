@@ -32,7 +32,7 @@ describe.each([
     render(<Nav />);
     const nav = screen.getByRole("navigation", { name: "Principal" });
     const labels = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent?.trim());
-    expect(labels).toEqual(NAV_ITEMS.map((item) => item.label));
+    expect(labels).toEqual(NAV_ITEMS.map((item) => item.label.es));
   });
 
   it("marca la sección activa con aria-current", () => {

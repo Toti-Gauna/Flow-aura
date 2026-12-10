@@ -4,6 +4,7 @@ import * as ToastPrimitive from "@radix-ui/react-toast";
 import { CircleCheck, CircleX, Info, X } from "lucide-react";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { duration } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils/cn";
 
@@ -51,6 +52,7 @@ const toneClass: Record<ToastTone, string> = {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const nextId = useRef(0);
+  const en = useLocale() === "en";
 
   const show = useCallback<ShowToast>((options) => {
     nextId.current += 1;
@@ -69,13 +71,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   return (
     <ToastContext.Provider value={show}>
-      <ToastPrimitive.Provider swipeDirection="right" label="Notificaciones">
+      <ToastPrimitive.Provider
+        swipeDirection="right"
+        label={en ? "Notifications" : "Notificaciones"}
+      >
         {children}
         {toasts.map((toast) => (
           <Toast key={toast.id} toast={toast} onDismiss={() => dismiss(toast.id)} />
         ))}
         <ToastPrimitive.Viewport
-          label="Notificaciones ({hotkey})"
+          label={en ? "Notifications ({hotkey})" : "Notificaciones ({hotkey})"}
           className={cn(
             "fixed right-0 bottom-0 z-[100] flex w-full max-w-sm flex-col gap-3 p-4 outline-none",
             "pr-[max(1rem,var(--safe-x))] pb-[max(1rem,var(--safe-y))] tv:max-w-md",
@@ -89,6 +94,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => void }) {
   const tone = toast.tone ?? "neutral";
   const Icon = toneIcon[tone];
+  const en = useLocale() === "en";
   return (
     <ToastPrimitive.Root
       open={toast.open}
@@ -125,7 +131,7 @@ function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => void 
         )}
       </div>
       <ToastPrimitive.Close
-        aria-label="Descartar"
+        aria-label={en ? "Dismiss" : "Descartar"}
         className="-mt-1 -mr-1 grid size-8 shrink-0 place-items-center rounded-full text-text-secondary hover:bg-white/8 hover:text-text-primary"
       >
         <X aria-hidden className="size-4" />

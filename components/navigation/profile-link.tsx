@@ -1,9 +1,10 @@
 "use client";
 
 import { UserRound } from "lucide-react";
-import Link from "next/link";
 
 import { ProfileAvatar } from "@/components/accounts/profile-avatar";
+import { Link } from "@/components/i18n/link";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useAccount } from "@/lib/accounts";
 import { useActiveProfile } from "@/lib/profiles";
 import { cn } from "@/lib/utils/cn";
@@ -34,17 +35,25 @@ export function ActiveProfileAvatar({ className }: { className?: string }) {
   );
 }
 
-/** Texto del acceso a la cuenta: el perfil activo, o "Ingresar" sin sesión. */
+/**
+ * Texto del acceso a la cuenta: el perfil activo, o "Ingresar" sin sesión. El nombre accesible
+ * (`title`) siempre incluye el texto visible, para quien maneja la app con la voz.
+ */
 export function useProfileLabel(): { label: string; title: string } {
   const profile = useActiveProfile();
   const { snapshot } = useAccount();
-  if (snapshot) {
+  const en = useLocale() === "en";
+  const account = en ? "My account" : "Mi cuenta";
+  if (profile) {
     return {
-      label: profile?.name ?? snapshot.account.name,
-      title: `Mi cuenta${profile ? `, perfil ${profile.name}` : ""}`,
+      label: profile.name,
+      title: `${account}, ${en ? "profile" : "perfil"} ${profile.name}`,
     };
   }
-  return { label: profile?.name ?? "Ingresar", title: "Mi cuenta" };
+  if (snapshot)
+    return { label: snapshot.account.name, title: `${account}, ${snapshot.account.name}` };
+  const signIn = en ? "Sign in" : "Ingresar";
+  return { label: signIn, title: `${signIn}, ${account}` };
 }
 
 /**

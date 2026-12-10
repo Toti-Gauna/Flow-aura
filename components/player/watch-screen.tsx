@@ -2,10 +2,11 @@
 
 import { ArrowLeft, LoaderCircle } from "lucide-react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { useWatchTracking } from "@/components/gamification/use-watch-tracking";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { useRouter, useSearchParams } from "@/components/i18n/navigation";
 import { PartyOverlay } from "@/components/party/party-overlay";
 import { useWatchParty } from "@/components/party/use-watch-party";
 import { FocusableButton } from "@/components/tv";
@@ -68,10 +69,11 @@ export function WatchSplash({
 }: {
   title: Pick<TitleSummary, "images" | "palette" | "name">;
 }) {
+  const loading = useLocale() === "en" ? "Loading" : "Cargando";
   return (
     <div
       role="status"
-      aria-label={`Cargando ${title.name}`}
+      aria-label={`${loading} ${title.name}`}
       className="fixed inset-0 z-[70] grid place-items-center overflow-hidden bg-black"
     >
       <Image
@@ -144,6 +146,8 @@ function WatchSession({
   onExit,
 }: WatchScreenProps & { search: string; onExit: () => void }) {
   const router = useRouter();
+  const locale = useLocale();
+  const en = locale === "en";
   const [session, setSession] = useState(() => initialSession(title.slug, episodes, search));
   const { episode, party } = session;
   const src = episodes.length > 0 ? (episode?.streamUrl ?? null) : streamUrl;
@@ -191,7 +195,7 @@ function WatchSession({
   const next: NextUp | null =
     following && following.streamUrl
       ? {
-          label: episodeLabel(following),
+          label: episodeLabel(following, locale),
           name: following.name,
           still: following.still ?? title.images.backdrop,
           onPlay: () => playEpisode(following),
@@ -205,8 +209,12 @@ function WatchSession({
           <p className="font-display text-title font-semibold">{title.name}</p>
           <p className="text-body text-text-secondary">
             {comingSoon
-              ? "Todavía no se estrenó. Activá el recordatorio en la ficha y te avisamos."
-              : "Este título no está disponible para ver ahora."}
+              ? en
+                ? "It hasn't premiered yet. Turn on the reminder on its page and we'll let you know."
+                : "Todavía no se estrenó. Activá el recordatorio en la ficha y te avisamos."
+              : en
+                ? "This title isn't available to watch right now."
+                : "Este título no está disponible para ver ahora."}
           </p>
           <FocusableButton
             focusKey="watch:unavailable-back"
@@ -215,7 +223,7 @@ function WatchSession({
             className={buttonVariants({ variant: "secondary" })}
           >
             <ArrowLeft aria-hidden />
-            Volver
+            {en ? "Back" : "Volver"}
           </FocusableButton>
         </div>
       </div>
@@ -249,7 +257,7 @@ function WatchSession({
       }
       src={src}
       title={title.name}
-      subtitle={episode ? `${episodeLabel(episode)} · ${episode.name}` : null}
+      subtitle={episode ? `${episodeLabel(episode, locale)} · ${episode.name}` : null}
       palette={title.palette}
       poster={episode?.still ?? title.images.backdrop}
       startTime={session.start}

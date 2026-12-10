@@ -5,14 +5,23 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { useWatchTracking } from "@/components/gamification/use-watch-tracking";
-import { programProgress, programWindow, useLiveClock } from "@/components/media/live-cards";
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
+import {
+  liveCopy,
+  programProgress,
+  programTime,
+  programWindow,
+  useLiveClock,
+} from "@/components/media/live-cards";
 import { VideoPlayer } from "@/components/player/video-player";
 import { FocusableButton, setFocus } from "@/components/tv";
 import { Badge, ProgressBar } from "@/components/ui";
 import { auraGradient } from "@/lib/aura";
-import type { ChannelCategory } from "@/lib/content/mock/channels";
+import { categoryName, type ChannelCategory } from "@/lib/content/mock/channels";
 import { daySchedule, daysInRange, type EpgTitle } from "@/lib/content/mock/epg";
 import type { Channel, Program } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
+import type { Locale } from "@/lib/i18n/locales";
 import { liveOffset } from "@/lib/player/playback";
 import { cn } from "@/lib/utils/cn";
 import { useHydrated } from "@/lib/utils/use-hydrated";
@@ -33,11 +42,12 @@ export function upcomingPrograms(
   channel: Channel,
   at: number,
   titles: readonly EpgTitle[],
+  locale: Locale,
   count = SHOWN,
 ): Program[] {
   const ref = { id: channel.id, slug: channel.slug, category: channel.category as ChannelCategory };
   return daysInRange(new Date(at), new Date(at + 8 * HOUR))
-    .flatMap((day) => daySchedule(ref, day, titles))
+    .flatMap((day) => daySchedule(ref, day, titles, locale))
     .filter((program) => Date.parse(program.endsAt) > at)
     .slice(0, count);
 }
@@ -50,6 +60,25 @@ const readChannel = () => new URLSearchParams(window.location.search).get(CHANNE
  * (`?canal=` en la URL, así Atrás lo cierra); ahí se hace zapping con las flechas, CH+/CH−
  * o tecleando el número.
  */
+const copy = defineCopy({
+  es: {
+    categories: "Categorías",
+    all: "Todos",
+    guide: "Guía de canales",
+    watch: (parts: readonly string[]) => `Ver canal ${parts.join(", ")}`,
+    next: "Después:",
+    loading: "Cargando la guía",
+  },
+  en: {
+    categories: "Categories",
+    all: "All",
+    guide: "Channel guide",
+    watch: (parts: readonly string[]) => `Watch channel ${parts.join(", ")}`,
+    next: "Up next:",
+    loading: "Loading the guide",
+  },
+});
+
 export function LiveGuide(props: LiveGuideProps) {
   const hydrated = useHydrated();
   if (!hydrated) return <GuideSkeleton />;
@@ -58,6 +87,9 @@ export function LiveGuide(props: LiveGuideProps) {
 
 function Guide({ channels, titles }: LiveGuideProps) {
   const clock = useLiveClock();
+  const t = useCopy(copy);
+  const live = useCopy(liveCopy);
+  const locale = useLocale();
   const [category, setCategory] = useState<string | null>(null);
   const [watching, setWatching] = useState<string | null>(readChannel);
   const [pushed, setPushed] = useState(false);
@@ -125,9 +157,14 @@ function Guide({ channels, titles }: LiveGuideProps) {
         <header className="flex flex-col gap-4 pt-24 tv:pt-10">
           <h1 className="flex items-center gap-3 font-display text-display font-semibold">
             <Radio aria-hidden className="size-[0.8em] text-aura-1" />
-            En vivo
+            {live.live}
           </h1>
-          <div role="group" aria-label="Categorías" data-focus-row className="flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-label={t.categories}
+            data-focus-row
+            className="flex flex-wrap gap-2"
+          >
             {[null, ...categories].map((item, index) => (
               <FocusableButton
                 key={item ?? "all"}
@@ -143,18 +180,18 @@ function Guide({ channels, titles }: LiveGuideProps) {
                   "focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
                 )}
               >
-                {item ?? "Todos"}
+                {item === null ? t.all : categoryName(item, locale)}
               </FocusableButton>
             ))}
           </div>
         </header>
 
-        <ul aria-label="Guía de canales" className="flex flex-col gap-3">
+        <ul aria-label={t.guide} className="flex flex-col gap-3">
           {shown.map((channel) => (
             <ChannelRow
               key={channel.slug}
               channel={channel}
-              programs={clock === null ? [] : upcomingPrograms(channel, clock, titles)}
+              programs={clock === null ? [] : upcomingPrograms(channel, clock, titles, locale)}
               clock={clock}
               onWatch={() => open(channel.slug)}
             />
@@ -165,7 +202,7 @@ function Guide({ channels, titles }: LiveGuideProps) {
       {current && clock !== null && (
         <LivePlayer
           channel={current}
-          programs={upcomingPrograms(current, clock, titles, 2)}
+          programs={upcomingPrograms(current, clock, titles, locale, 2)}
           clock={clock}
           onStep={step}
           onNumber={(number) => {
@@ -191,12 +228,24 @@ function ChannelRow({
   onWatch: () => void;
 }) {
   const [now, ...later] = programs;
+  const t = useCopy(copy);
+  const live = useCopy(liveCopy);
+  const locale = useLocale();
+  const number = String(channel.number).padStart(2, "0");
+  // El nombre accesible repite el texto visible de la fila en el mismo orden (WCAG 2.5.3).
+  const label = t.watch([
+    `${number} ${channel.name}`,
+    live.live,
+    ...(now ? [programWindow(now, locale)] : []),
+    now?.name ?? channel.name,
+    ...later.map((program) => `${programTime(locale, program.startsAt)} ${program.name}`),
+  ]);
   return (
     <li data-focus-row>
       <FocusableButton
         focusKey={`live:row:${channel.slug}`}
         onClick={onWatch}
-        aria-label={`Ver ${channel.name}, canal ${channel.number}${now ? `: ${now.name}` : ""}`}
+        aria-label={label}
         className={cn(
           "group/row relative grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-xl bg-surface-1/70 p-3 text-left ring-1 ring-white/8 transition-[background-color,box-shadow] outline-none",
           "tv:grid-cols-[15rem_minmax(0,1.3fr)_minmax(0,2fr)] tv:p-4 desktop:grid-cols-[13rem_minmax(0,1.3fr)_minmax(0,2fr)]",
@@ -213,37 +262,33 @@ function ChannelRow({
             <Image src={channel.logo} alt="" width={40} height={40} className="size-10" />
           </span>
           <span className="hidden min-w-0 flex-col tv:flex desktop:flex">
-            <span className="text-caption text-text-secondary tabular-nums">
-              {String(channel.number).padStart(2, "0")}
-            </span>
+            <span className="text-caption text-text-secondary tabular-nums">{number}</span>{" "}
             <span className="truncate font-display text-body font-semibold">{channel.name}</span>
           </span>
-        </span>
-
+        </span>{" "}
         <span className="relative flex min-w-0 flex-col gap-1.5">
           <span className="flex items-center gap-2">
             <Badge variant="live" size="sm">
-              En vivo
-            </Badge>
+              {live.live}
+            </Badge>{" "}
             {now && (
               <span className="text-caption text-text-secondary tabular-nums">
-                {programWindow(now)}
+                {programWindow(now, locale)}
               </span>
             )}
-          </span>
+          </span>{" "}
           <span className="truncate font-display text-lead font-semibold">
             {now?.name ?? channel.name}
-          </span>
+          </span>{" "}
           {now && clock !== null && (
             <ProgressBar
               value={programProgress(now, clock) * 100}
               size="thin"
-              label={`Avance de ${now.name}`}
+              label={live.progress(now.name)}
               className="max-w-sm"
             />
           )}
         </span>
-
         <span className="relative hidden min-w-0 gap-2 tv:flex desktop:flex">
           {later.map((program) => (
             <span
@@ -251,13 +296,14 @@ function ChannelRow({
               className="flex min-w-0 flex-1 flex-col gap-0.5 border-l border-white/10 pl-3"
             >
               <span className="text-caption text-text-secondary tabular-nums">
-                {programWindow(program).split(" – ")[0]}
-              </span>
-              <span className="line-clamp-2 text-body text-text-primary/85">{program.name}</span>
+                {programTime(locale, program.startsAt)}
+              </span>{" "}
+              <span className="line-clamp-2 text-body text-text-primary/85">
+                {program.name}
+              </span>{" "}
             </span>
           ))}
         </span>
-
         <span
           aria-hidden
           className="absolute top-1/2 right-4 grid size-11 [transform:translateY(-50%)] place-items-center rounded-full bg-aura text-bg opacity-0 shadow-glow-sm transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-[focused=true]/row:opacity-100"
@@ -287,6 +333,9 @@ function LivePlayer({
   onExit: () => void;
 }) {
   const [now, next] = programs;
+  const t = useCopy(copy);
+  const live = useCopy(liveCopy);
+  const locale = useLocale();
   const start = now ? Date.parse(now.startsAt) : clock;
   const watch = useWatchTracking({
     slug: `canal:${channel.slug}`,
@@ -322,20 +371,20 @@ function LivePlayer({
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
               <p className="text-caption text-text-secondary tabular-nums tv:text-body">
-                Canal {channel.number} · {channel.category}
-                {now && ` · ${programWindow(now)}`}
+                {live.channel(channel.number)} · {categoryName(channel.category, locale)}
+                {now && ` · ${programWindow(now, locale)}`}
               </p>
               {now && (
                 <ProgressBar
                   value={programProgress(now, clock) * 100}
                   size="thin"
-                  label={`Avance de ${now.name}`}
+                  label={live.progress(now.name)}
                   className="max-w-xl"
                 />
               )}
               {next && (
                 <p className="truncate text-caption text-text-secondary tv:text-body">
-                  Después: <span className="text-text-primary">{next.name}</span>
+                  {t.next} <span className="text-text-primary">{next.name}</span>
                 </p>
               )}
             </div>
@@ -347,10 +396,11 @@ function LivePlayer({
 }
 
 function GuideSkeleton() {
+  const t = useCopy(copy);
   return (
     <div
       role="status"
-      aria-label="Cargando la guía"
+      aria-label={t.loading}
       className="flex flex-col gap-6 px-(--rail-inset) pt-24 pb-10 tv:pt-10"
     >
       <div className="h-12 w-56 animate-pulse rounded-lg bg-surface-2" />

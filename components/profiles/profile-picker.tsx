@@ -2,17 +2,19 @@
 
 import { Lock, Pencil, Plus, Settings2 } from "lucide-react";
 import { motion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { PinPrompt } from "@/components/accounts/pin-prompt";
 import { AvatarGlyph } from "@/components/accounts/profile-avatar";
 import { ProfileEditor } from "@/components/accounts/profile-editor";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { useSceneMode } from "@/components/three";
 import { FocusableButton, FocusableLink } from "@/components/tv";
 import { Badge, buttonVariants, useToast } from "@/components/ui";
 import { MAX_PROFILES, useAccount, type AccountProfile } from "@/lib/accounts";
+import { defineCopy } from "@/lib/i18n/copy";
 import {
   accountProfileView,
   demoProfileView,
@@ -33,11 +35,44 @@ const orbSize = "w-28 sm:w-36 tv:w-44";
  * dispositivo y la invitación a ingresar. Al elegir, el orbe crece, el resto se apaga y se
  * entra a la Home (o a Kids).
  */
+const copy = defineCopy({
+  es: {
+    manage: "Administrar perfiles",
+    who: "¿Quién va a mirar?",
+    edit: (name: string) => `Editar a ${name}`,
+    kids: "Kids",
+    withPin: "con PIN",
+    add: "Agregar perfil",
+    done: "Listo",
+    account: "Mi cuenta",
+    demoNote:
+      "Estos perfiles demo se guardan en este dispositivo. Con una cuenta creás los tuyos, con avatar y PIN, y los ves en todas tus pantallas.",
+    signIn: "Ingresar",
+    signUp: "Crear cuenta",
+  },
+  en: {
+    manage: "Manage profiles",
+    who: "Who's watching?",
+    edit: (name: string) => `Edit ${name}`,
+    kids: "Kids",
+    withPin: "PIN protected",
+    add: "Add profile",
+    done: "Done",
+    account: "My account",
+    demoNote:
+      "These demo profiles are saved on this device. With an account you create your own, with an avatar and PIN, and see them on all your screens.",
+    signIn: "Sign in",
+    signUp: "Create account",
+  },
+});
+
 export function ProfilePicker() {
   const mode = useSceneMode("key");
   const reduce = usePrefersReducedMotion();
   const router = useRouter();
   const toast = useToast();
+  const locale = useLocale();
+  const t = copy[locale];
   const { status, snapshot } = useAccount();
   const [hovered, setHovered] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -48,7 +83,7 @@ export function ProfilePicker() {
   const loading = status === "loading" && !snapshot;
   const profiles: ProfileView[] = snapshot
     ? snapshot.profiles.map((profile) => accountProfileView(snapshot.account.id, profile))
-    : PROFILES.map(demoProfileView);
+    : PROFILES.map((profile) => demoProfileView(profile, locale));
   const canAdd = snapshot !== null && snapshot.profiles.length < MAX_PROFILES;
 
   const enter = (profile: ProfileView) => {
@@ -76,7 +111,7 @@ export function ProfilePicker() {
         className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgb(0_221_179/0.12),transparent_70%)]"
       />
       <h1 className="text-center font-display text-headline font-semibold text-balance tv:text-display">
-        {managing ? "Administrar perfiles" : "¿Quién va a mirar?"}
+        {managing ? t.manage : t.who}
       </h1>
 
       {loading ? (
@@ -114,9 +149,9 @@ export function ProfilePicker() {
                   onFocus={() => setHovered(profile.key)}
                   onBlur={() => setHovered(null)}
                   aria-label={[
-                    managing ? `Editar a ${profile.name}` : profile.name,
-                    profile.kids ? "perfil Kids" : null,
-                    profile.locked && !managing ? "con PIN" : null,
+                    managing ? t.edit(profile.name) : profile.name,
+                    profile.kids ? t.kids : null,
+                    profile.locked && !managing ? t.withPin : null,
                   ]
                     .filter(Boolean)
                     .join(", ")}
@@ -164,10 +199,10 @@ export function ProfilePicker() {
                       )}
                     >
                       {profile.name}
-                    </span>
+                    </span>{" "}
                     {profile.kids && (
                       <Badge variant="new" size="sm">
-                        Kids
+                        {t.kids}
                       </Badge>
                     )}
                   </span>
@@ -191,7 +226,7 @@ export function ProfilePicker() {
                   <Plus aria-hidden className="size-[30%] text-text-secondary" />
                 </span>
                 <span className="font-display text-lead font-semibold text-text-secondary tv:text-title">
-                  Agregar perfil
+                  {t.add}
                 </span>
               </FocusableButton>
             </li>
@@ -208,37 +243,34 @@ export function ProfilePicker() {
             className={buttonVariants({ variant: managing ? "primary" : "secondary" })}
           >
             <Settings2 aria-hidden />
-            {managing ? "Listo" : "Administrar perfiles"}
+            {managing ? t.done : t.manage}
           </FocusableButton>
           <FocusableLink
             href="/cuenta"
             focusKey="profiles:account"
             className={buttonVariants({ variant: "ghost" })}
           >
-            Mi cuenta
+            {t.account}
           </FocusableLink>
         </div>
       ) : (
         !loading && (
           <div className="flex max-w-md flex-col items-center gap-4 text-center">
-            <p className="text-caption text-text-secondary">
-              Estos perfiles demo se guardan en este dispositivo. Con una cuenta creás los tuyos,
-              con avatar y PIN, y los ves en todas tus pantallas.
-            </p>
+            <p className="text-caption text-text-secondary">{t.demoNote}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <FocusableLink
                 href="/ingresar"
                 focusKey="profiles:sign-in"
                 className={buttonVariants({ variant: "secondary" })}
               >
-                Ingresar
+                {t.signIn}
               </FocusableLink>
               <FocusableLink
                 href="/crear-cuenta"
                 focusKey="profiles:sign-up"
                 className={buttonVariants({ variant: "ghost" })}
               >
-                Crear cuenta
+                {t.signUp}
               </FocusableLink>
             </div>
           </div>

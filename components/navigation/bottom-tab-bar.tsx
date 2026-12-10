@@ -1,13 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { Link } from "@/components/i18n/link";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { usePathname } from "@/components/i18n/navigation";
 import { haptic } from "@/lib/device";
 import { cn } from "@/lib/utils/cn";
 
-import { activeSection, NAV_ITEMS } from "./nav-items";
+import { activeSection, NAV_ITEMS, NAV_LABEL } from "./nav-items";
 
 /**
  * Mobile: tab bar inferior de vidrio con indicador animado (se desliza a la pestaña activa)
@@ -15,10 +16,11 @@ import { activeSection, NAV_ITEMS } from "./nav-items";
  */
 export function BottomTabBar() {
   const active = activeSection(usePathname());
+  const locale = useLocale();
 
   return (
     <nav
-      aria-label="Principal"
+      aria-label={NAV_LABEL[locale]}
       className="glass fixed inset-x-0 bottom-0 z-40 hidden border-t border-white/8 pb-[env(safe-area-inset-bottom)] mobile:block lite:bg-surface-1"
     >
       <ul className="grid grid-cols-5">
@@ -46,7 +48,7 @@ export function BottomTabBar() {
                   />
                 )}
                 <item.icon aria-hidden className="size-6" />
-                {item.label}
+                {item.label[locale]}
               </Link>
             </li>
           );

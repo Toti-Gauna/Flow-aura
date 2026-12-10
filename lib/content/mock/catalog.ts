@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DEFAULT_AURA, type AuraPalette } from "@/lib/aura/extract";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 import {
   auraPaletteSchema,
@@ -68,14 +69,24 @@ function yearFor(seed: TitleSeed, random: Random): number {
   return CATALOG_YEAR - 1 - Math.floor(random.next() ** 2 * 26);
 }
 
-function castFor(seed: TitleSeed, random: Random): Person[] {
+const ROLES = {
+  es: { director: "Dirección", interview: "Testimonio", voice: (name: string) => `Voz de ${name}` },
+  en: {
+    director: "Director",
+    interview: "Interviewee",
+    voice: (name: string) => `Voice of ${name}`,
+  },
+} as const;
+
+function castFor(seed: TitleSeed, random: Random, locale: Locale): Person[] {
   const size = random.int(4, 6);
   const primary = seed.genres[0];
+  const roles = ROLES[locale];
   return Array.from({ length: size }, (_, i) => {
     const name = fullName(random);
-    if (primary === "documental") return { name, role: i === 0 ? "Dirección" : "Testimonio" };
+    if (primary === "documental") return { name, role: i === 0 ? roles.director : roles.interview };
     const character = random.pick(FIRST_NAMES);
-    return { name, role: primary === "animacion" ? `Voz de ${character}` : character };
+    return { name, role: primary === "animacion" ? roles.voice(character) : character };
   });
 }
 
@@ -104,7 +115,7 @@ function episodeLength(seed: TitleSeed, random: Random): number {
   return random.int(40, 58);
 }
 
-function buildSeasons(seed: TitleSeed, slug: string, count: number): Season[] {
+function buildSeasons(seed: TitleSeed, slug: string, count: number, locale: Locale): Season[] {
   const random = createRandom(`seasons:${slug}`);
   return Array.from({ length: count }, (_, s) => {
     const number = s + 1;
@@ -112,13 +123,14 @@ function buildSeasons(seed: TitleSeed, slug: string, count: number): Season[] {
     const episodes: Episode[] = Array.from({ length: size }, (_, e) => ({
       id: `${slug}-t${number}e${e + 1}`,
       number: e + 1,
-      name: episodeName(s === 0 ? e : e + 1, random),
-      synopsis: episodeSynopsis(random),
+      name: episodeName(s === 0 ? e : e + 1, random, locale),
+      synopsis: episodeSynopsis(random, locale),
       durationMinutes: episodeLength(seed, random),
       still: null,
       streamUrl: demoStream(hashString(`${slug}-${number}-${e}`)),
     }));
-    return { id: `${slug}-t${number}`, number, name: `Temporada ${number}`, episodes };
+    const name = locale === "en" ? `Season ${number}` : `Temporada ${number}`;
+    return { id: `${slug}-t${number}`, number, name, episodes };
   });
 }
 
@@ -127,7 +139,7 @@ interface CatalogEntry {
   seasons: Season[];
 }
 
-function buildEntry(seed: TitleSeed, index: number): CatalogEntry {
+function buildEntry(seed: TitleSeed, index: number, locale: Locale): CatalogEntry {
   const slug = slugify(seed.name);
   const random = createRandom(`title:${slug}`);
   const year = yearFor(seed, random);
@@ -156,8 +168,8 @@ function buildEntry(seed: TitleSeed, index: number): CatalogEntry {
     score: Math.round((6 + random.next() * 3.4) * 10) / 10,
     isNew: seed.isNew,
     isKids: seed.kids,
-    tagline: taglineFor(random),
-    synopsis: synopsisFor(seed.genres[0] ?? "drama", random),
+    tagline: taglineFor(random, locale),
+    synopsis: synopsisFor(seed.genres[0] ?? "drama", random, locale),
     durationMinutes:
       seed.type === "movie"
         ? random.int(82, 148)
@@ -166,7 +178,7 @@ function buildEntry(seed: TitleSeed, index: number): CatalogEntry {
           : null,
     seasonCount,
     releaseDate: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-    cast: castFor(seed, random),
+    cast: castFor(seed, random, locale),
     languages: languagesFor(seed, createRandom(`languages:${slug}`)),
     trailerUrl: demoStream(hashString(`trailer:${slug}`)),
     previewUrl: demoStream(hashString(`trailer:${slug}`)),
@@ -174,13 +186,20 @@ function buildEntry(seed: TitleSeed, index: number): CatalogEntry {
     comingSoon: seed.comingSoon,
     popularity: Math.round((seed.isNew ? 60 : 0) + random.next() * (seed.isNew ? 40 : 90)),
   };
-  return { title, seasons: buildSeasons(seed, slug, seasonCount) };
+  return { title, seasons: buildSeasons(seed, slug, seasonCount, locale) };
 }
 
-let cached: CatalogEntry[] | undefined;
+const cached = new Map<Locale, CatalogEntry[]>();
 
-/** Las 120 entradas del catálogo (se construyen una vez y se reutilizan). */
-export function catalog(): readonly CatalogEntry[] {
-  cached ??= TITLE_SEEDS.map(buildEntry);
-  return cached;
+/**
+ * Las 120 entradas del catálogo en un idioma (se construyen una vez y se reutilizan). Los
+ * nombres son los originales en los dos idiomas; cambian sinopsis, elenco y episodios.
+ */
+export function catalog(locale: Locale = DEFAULT_LOCALE): readonly CatalogEntry[] {
+  let entries = cached.get(locale);
+  if (!entries) {
+    entries = TITLE_SEEDS.map((seed, index) => buildEntry(seed, index, locale));
+    cached.set(locale, entries);
+  }
+  return entries;
 }

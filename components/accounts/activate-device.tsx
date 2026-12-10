@@ -3,17 +3,20 @@
 import { CheckCircle2, Monitor, Smartphone, Tv, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton, FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui";
 import {
   accountErrorMessage,
   accountsBackend,
   AccountError,
+  displayDeviceName,
   formatUserCode,
   normalizeUserCode,
   useAccount,
   type ActivationRequest,
 } from "@/lib/accounts";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { activationPath } from "./activation-url";
@@ -21,6 +24,54 @@ import { TextField } from "./text-field";
 import { withNext } from "./use-next-path";
 
 const noop = () => () => {};
+
+const copy = defineCopy({
+  es: {
+    badCode: "El código tiene 8 letras, como en la TV (por ejemplo, BKTR-MZQW).",
+    checking: "Revisando tu sesión…",
+    signInFirst: "Para activar la TV, ingresá con tu cuenta. Después volvés acá con el código.",
+    signIn: "Ingresar",
+    signUp: "Crear una cuenta",
+    approved: "¡Listo! La TV ya entra con tu cuenta.",
+    denied: "Activación rechazada.",
+    approvedHint: (device: string) =>
+      `${device} aparece en "Mi cuenta", donde la podés desvincular cuando quieras.`,
+    deniedHint: "Nadie entró a tu cuenta. Si fuiste vos, pedí otro código en la TV.",
+    toAccount: "Ir a Mi cuenta",
+    code: (code: string) => `Código ${code}`,
+    confirmBefore: "¿Activar este dispositivo con la cuenta",
+    confirmAfter: "? Va a poder ver tus perfiles.",
+    approve: "Activar",
+    deny: "No fui yo",
+    codeLabel: "Código de la TV",
+    codeHint: "Son 8 letras. El guion es opcional.",
+    searching: "Buscando…",
+    next: "Continuar",
+  },
+  en: {
+    badCode: "The code has 8 letters, like on the TV (for example, BKTR-MZQW).",
+    checking: "Checking your session…",
+    signInFirst:
+      "To activate the TV, sign in with your account. Then come back here with the code.",
+    signIn: "Sign in",
+    signUp: "Create an account",
+    approved: "Done! The TV now uses your account.",
+    denied: "Activation denied.",
+    approvedHint: (device: string) =>
+      `${device} shows up in "My account", where you can unlink it whenever you want.`,
+    deniedHint: "Nobody got into your account. If it was you, ask for a new code on the TV.",
+    toAccount: "Go to My account",
+    code: (code: string) => `Code ${code}`,
+    confirmBefore: "Activate this device with the account",
+    confirmAfter: "? It will be able to see your profiles.",
+    approve: "Activate",
+    deny: "It wasn't me",
+    codeLabel: "TV code",
+    codeHint: "It's 8 letters. The dash is optional.",
+    searching: "Searching…",
+    next: "Continue",
+  },
+});
 const PLATFORM_ICONS = { tv: Tv, desktop: Monitor, mobile: Smartphone } as const;
 
 type Step =
@@ -44,6 +95,8 @@ export function ActivateDevice() {
   const [busy, setBusy] = useState(false);
   const autoLooked = useRef(false);
   const signedIn = snapshot !== null;
+  const locale = useLocale();
+  const t = copy[locale];
 
   const lookup = async (code: string) => {
     setBusy(true);
@@ -51,7 +104,7 @@ export function ActivateDevice() {
     try {
       setStep({ kind: "confirm", request: await accountsBackend().findActivation(code) });
     } catch (cause) {
-      setError(accountErrorMessage(cause));
+      setError(accountErrorMessage(cause, locale));
     } finally {
       setBusy(false);
     }
@@ -71,7 +124,7 @@ export function ActivateDevice() {
       await accountsBackend().answerActivation(request.userCode, approve);
       setStep({ kind: "done", request, approved: approve });
     } catch (cause) {
-      setError(accountErrorMessage(cause));
+      setError(accountErrorMessage(cause, locale));
       if (cause instanceof AccountError && cause.code === "expired-code") {
         setStep({ kind: "enter" });
       }
@@ -84,37 +137,35 @@ export function ActivateDevice() {
     event.preventDefault();
     const code = normalizeUserCode(String(new FormData(event.currentTarget).get("code") ?? ""));
     if (!code) {
-      setError("El código tiene 8 letras, como en la TV (por ejemplo, BKTR-MZQW).");
+      setError(t.badCode);
       return;
     }
     void lookup(code);
   };
 
   if (status === "loading" && !snapshot) {
-    return <p className="text-body text-text-secondary">Revisando tu sesión…</p>;
+    return <p className="text-body text-text-secondary">{t.checking}</p>;
   }
 
   if (!signedIn) {
     const next = activationPath(fromUrl ?? undefined);
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-body text-text-secondary">
-          Para activar la TV, ingresá con tu cuenta. Después volvés acá con el código.
-        </p>
+        <p className="text-body text-text-secondary">{t.signInFirst}</p>
         <FocusableLink
           href={withNext("/ingresar", next)}
           focusKey="activate:sign-in"
           initialFocus
           className={buttonVariants({ variant: "primary", size: "lg", block: true })}
         >
-          Ingresar
+          {t.signIn}
         </FocusableLink>
         <FocusableLink
           href={withNext("/crear-cuenta", next)}
           focusKey="activate:sign-up"
           className={buttonVariants({ variant: "secondary", size: "lg", block: true })}
         >
-          Crear una cuenta
+          {t.signUp}
         </FocusableLink>
       </div>
     );
@@ -129,12 +180,12 @@ export function ActivateDevice() {
           className={cn("size-16", step.approved ? "text-success" : "text-text-secondary")}
         />
         <p className="font-display text-title font-semibold">
-          {step.approved ? "¡Listo! La TV ya entra con tu cuenta." : "Activación rechazada."}
+          {step.approved ? t.approved : t.denied}
         </p>
         <p className="text-body text-text-secondary">
           {step.approved
-            ? `${step.request.deviceName} aparece en "Mi cuenta", donde la podés desvincular cuando quieras.`
-            : "Nadie entró a tu cuenta. Si fuiste vos, pedí otro código en la TV."}
+            ? t.approvedHint(displayDeviceName(step.request.deviceName, locale))
+            : t.deniedHint}
         </p>
         <FocusableLink
           href="/cuenta"
@@ -142,7 +193,7 @@ export function ActivateDevice() {
           initialFocus
           className={buttonVariants({ variant: "secondary" })}
         >
-          Ir a Mi cuenta
+          {t.toAccount}
         </FocusableLink>
       </div>
     );
@@ -155,16 +206,17 @@ export function ActivateDevice() {
         <div className="glass flex items-center gap-4 rounded-2xl p-5">
           <Icon aria-hidden className="size-10 shrink-0 text-aura-1" />
           <div className="flex flex-col">
-            <p className="text-lead font-semibold">{step.request.deviceName}</p>
+            <p className="text-lead font-semibold">
+              {displayDeviceName(step.request.deviceName, locale)}
+            </p>
             <p className="text-caption text-text-secondary">
-              Código {formatUserCode(step.request.userCode)}
+              {t.code(formatUserCode(step.request.userCode))}
             </p>
           </div>
         </div>
         <p className="text-body text-text-secondary">
-          ¿Activar este dispositivo con la cuenta{" "}
-          <strong className="text-text-primary">{snapshot.account.email}</strong>? Va a poder ver
-          tus perfiles.
+          {t.confirmBefore} <strong className="text-text-primary">{snapshot.account.email}</strong>
+          {t.confirmAfter}
         </p>
         <p role="alert" className="min-h-5 text-caption text-danger">
           {error}
@@ -177,7 +229,7 @@ export function ActivateDevice() {
             onClick={() => void answer(step.request, true)}
             className={buttonVariants({ variant: "primary", size: "lg", block: true })}
           >
-            Activar
+            {t.approve}
           </FocusableButton>
           <FocusableButton
             focusKey="activate:deny"
@@ -185,7 +237,7 @@ export function ActivateDevice() {
             onClick={() => void answer(step.request, false)}
             className={buttonVariants({ variant: "ghost", size: "lg", block: true })}
           >
-            No fui yo
+            {t.deny}
           </FocusableButton>
         </div>
       </div>
@@ -195,7 +247,7 @@ export function ActivateDevice() {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       <TextField
-        label="Código de la TV"
+        label={t.codeLabel}
         name="code"
         defaultValue={fromUrl ? formatUserCode(fromUrl) : ""}
         placeholder="BKTR-MZQW"
@@ -207,7 +259,7 @@ export function ActivateDevice() {
         initialFocus
         className="[&_input]:font-display [&_input]:text-title [&_input]:tracking-[0.2em] [&_input]:uppercase"
         error={error || undefined}
-        hint="Son 8 letras. El guion es opcional."
+        hint={t.codeHint}
       />
       <FocusableButton
         type="submit"
@@ -215,7 +267,7 @@ export function ActivateDevice() {
         disabled={busy}
         className={buttonVariants({ variant: "primary", size: "lg", block: true })}
       >
-        {busy ? "Buscando…" : "Continuar"}
+        {busy ? t.searching : t.next}
       </FocusableButton>
     </form>
   );

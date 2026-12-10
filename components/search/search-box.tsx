@@ -4,13 +4,41 @@ import { Clapperboard, Mic, Search, Tag, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId, useState, type KeyboardEvent } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
+import { defineCopy } from "@/lib/i18n/copy";
+import { LOCALE_TAGS } from "@/lib/i18n/locales";
 import type { Suggestion } from "@/lib/search/types";
 import { useVoiceSearch } from "@/lib/search/voice";
 import { cn } from "@/lib/utils/cn";
 
 const KIND_ICON = { title: Clapperboard, person: User, genre: Tag } as const;
-const KIND_LABEL = { title: "Título", person: "Elenco", genre: "Género" } as const;
+const copy = defineCopy({
+  es: {
+    kinds: { title: "Título", person: "Elenco", genre: "Género" },
+    label: "Buscar títulos, elenco o géneros",
+    listening: "Te escucho…",
+    placeholder: "Títulos, elenco o géneros",
+    clear: "Borrar búsqueda",
+    stop: "Dejar de escuchar",
+    voice: "Buscar por voz",
+    listeningStatus: "Escuchando",
+    micError: "No se pudo usar el micrófono",
+    suggestions: "Sugerencias",
+  },
+  en: {
+    kinds: { title: "Title", person: "Cast", genre: "Genre" },
+    label: "Search titles, cast or genres",
+    listening: "I'm listening…",
+    placeholder: "Titles, cast or genres",
+    clear: "Clear search",
+    stop: "Stop listening",
+    voice: "Search by voice",
+    listeningStatus: "Listening",
+    micError: "Couldn't use the microphone",
+    suggestions: "Suggestions",
+  },
+});
 
 export interface SearchBoxProps {
   value: string;
@@ -36,12 +64,14 @@ export function SearchBox({
 }: SearchBoxProps) {
   const listId = useId();
   const reduce = usePrefersReducedMotion();
+  const t = useCopy(copy);
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const voice = useVoiceSearch((text, final) => {
     onChange(text);
     if (final) onSubmit();
-  });
+  }, LOCALE_TAGS[locale]);
   const expanded = open && value.trim().length > 0 && suggestions.length > 0;
   const current = expanded && active >= 0 ? suggestions[active] : undefined;
 
@@ -95,7 +125,7 @@ export function SearchBox({
         <input
           type="search"
           role="combobox"
-          aria-label="Buscar títulos, elenco o géneros"
+          aria-label={t.label}
           aria-autocomplete="list"
           aria-expanded={expanded}
           aria-controls={listId}
@@ -103,7 +133,7 @@ export function SearchBox({
           autoComplete="off"
           enterKeyHint="search"
           spellCheck={false}
-          placeholder={listening ? "Te escucho…" : "Títulos, elenco o géneros"}
+          placeholder={listening ? t.listening : t.placeholder}
           value={value}
           onChange={(event) => {
             onChange(event.target.value);
@@ -118,7 +148,7 @@ export function SearchBox({
         {value && (
           <button
             type="button"
-            aria-label="Borrar búsqueda"
+            aria-label={t.clear}
             onClick={() => onChange("")}
             className="grid size-9 place-items-center rounded-full text-text-secondary hover:bg-white/10 hover:text-text-primary"
           >
@@ -128,7 +158,7 @@ export function SearchBox({
         {voice.supported && (
           <button
             type="button"
-            aria-label={listening ? "Dejar de escuchar" : "Buscar por voz"}
+            aria-label={listening ? t.stop : t.voice}
             aria-pressed={listening}
             onClick={listening ? voice.stop : voice.start}
             className={cn(
@@ -147,14 +177,14 @@ export function SearchBox({
         )}
       </div>
       <p aria-live="polite" className="sr-only">
-        {listening ? "Escuchando" : voice.state === "error" ? "No se pudo usar el micrófono" : ""}
+        {listening ? t.listeningStatus : voice.state === "error" ? t.micError : ""}
       </p>
       <AnimatePresence>
         {expanded && (
           <motion.ul
             id={listId}
             role="listbox"
-            aria-label="Sugerencias"
+            aria-label={t.suggestions}
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -178,7 +208,7 @@ export function SearchBox({
                   <Icon aria-hidden className="size-4 shrink-0 text-aura-1" />
                   <span className="min-w-0 flex-1 truncate">{suggestion.label}</span>
                   <span className="text-caption text-text-secondary">
-                    {KIND_LABEL[suggestion.kind]}
+                    {t.kinds[suggestion.kind]}
                   </span>
                 </li>
               );

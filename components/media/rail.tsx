@@ -15,6 +15,7 @@ import {
 } from "react";
 import { preload } from "react-dom";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusContext, useFocusable } from "@/components/tv";
 import { IconButton } from "@/components/ui";
@@ -179,6 +180,7 @@ export function Rail<T>({
 function RailInfo({ item }: { item: PreviewItem | null }) {
   const reduce = usePrefersReducedMotion();
   const genres = useGenreNames(item?.title.genres ?? [], 2);
+  const locale = useLocale();
   return (
     <div aria-live="polite" className="min-w-0 flex-1">
       <AnimatePresence mode="wait">
@@ -194,9 +196,12 @@ function RailInfo({ item }: { item: PreviewItem | null }) {
             <span className="font-semibold text-text-primary">{item.title.name}</span>
             {" · "}
             {item.note ??
-              [item.title.year, item.title.maturity, TYPE_LABEL[item.title.type], ...genres].join(
-                " · ",
-              )}
+              [
+                item.title.year,
+                item.title.maturity,
+                TYPE_LABEL[locale][item.title.type],
+                ...genres,
+              ].join(" · ")}
           </motion.p>
         )}
       </AnimatePresence>
@@ -215,6 +220,7 @@ function RailArrows({
   count: number;
 }) {
   const [edges, setEdges] = useState({ start: true, end: false });
+  const en = useLocale() === "en";
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -247,7 +253,7 @@ function RailArrows({
     <>
       {!edges.start && (
         <IconButton
-          label={`Anteriores en ${title}`}
+          label={en ? `Previous in ${title}` : `Anteriores en ${title}`}
           onClick={() => page(-1)}
           className={cn(arrow, "left-2")}
         >
@@ -256,7 +262,7 @@ function RailArrows({
       )}
       {!edges.end && (
         <IconButton
-          label={`Siguientes en ${title}`}
+          label={en ? `Next in ${title}` : `Siguientes en ${title}`}
           onClick={() => page(1)}
           className={cn(arrow, "right-2")}
         >

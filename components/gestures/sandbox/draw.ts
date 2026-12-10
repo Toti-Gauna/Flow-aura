@@ -9,6 +9,7 @@ import {
   type Pop,
   type ScreenHand,
 } from "@/lib/gestures/sandbox";
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * Cómo se dibuja cada juego del sandbox en su canvas (en px de CSS: el contexto ya viene
@@ -186,6 +187,7 @@ export function drawSound(
   width: number,
   height: number,
   t: number,
+  locale: Locale,
 ): void {
   ctx.clearRect(0, 0, width, height);
   const lanes = PENTATONIC.length;
@@ -198,7 +200,7 @@ export function drawSound(
     ctx.fillStyle = lit ? "rgb(0 221 179 / 0.14)" : "rgb(255 255 255 / 0.03)";
     ctx.fillRect(0, (i / lanes) * height + 1, width, height / lanes - 2);
     ctx.fillStyle = lit ? TEAL : "rgb(255 255 255 / 0.35)";
-    ctx.fillText(noteName(note), 16, y + 4);
+    ctx.fillText(noteName(note, locale), 16, y + 4);
   }
   for (const voice of voices) {
     if (voice.gain <= 0) continue;
@@ -227,7 +229,7 @@ export function drawSound(
     ctx.fillStyle = "#fff";
     ctx.font = "700 15px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(noteName(voice.note), voice.x, voice.y - 34);
+    ctx.fillText(noteName(voice.note, locale), voice.x, voice.y - 34);
   }
 }
 

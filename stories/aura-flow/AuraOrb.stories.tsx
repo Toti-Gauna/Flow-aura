@@ -30,7 +30,7 @@ export const Paleta = meta.story({
   render: () => (
     <div className="flex flex-wrap gap-6">
       {AURA_PALETTE.map((option, index) => (
-        <AuraOrb key={option.name} name={option.name} color={index} />
+        <AuraOrb key={option.hex} name={option.name.es} color={index} />
       ))}
     </div>
   ),

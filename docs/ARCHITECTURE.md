@@ -34,7 +34,12 @@ lib/accounts           cuentas: contrato AccountsBackend, hashes, códigos de TV
   ├─ store.ts            sesión en el cliente (useAccount) y acciones
   └─ sync.ts             sube y baja los datos de cada perfil (gana el más nuevo)
 lib/profiles           perfil activo, clave de localStorage por perfil (scope.ts), XP y niveles
+lib/i18n               idiomas: rutas, detección de la primera visita, textos ({ es, en }) y formatos Intl
+lib/pwa                manifest de la PWA (el service worker es public/sw.js)
 ```
+
+Idiomas: [I18N.md](I18N.md). PWA y modo sin conexión: [PWA.md](PWA.md). Accesibilidad:
+[ACCESSIBILITY.md](ACCESSIBILITY.md). Presupuesto de JavaScript: [PERFORMANCE.md](PERFORMANCE.md).
 
 Cuentas, perfiles, activación de TV y sincronización: [ACCOUNTS.md](ACCOUNTS.md).
 
@@ -52,11 +57,13 @@ lib/device             plataforma y capacidad
   └─ keys.ts             teclas del control remoto → acciones
 components/tv          navegación espacial (Norigin): FocusRoot, FocusableRail, OverscanSafeArea
 components/navigation  AppShell: barra superior (desktop), tab bar (mobile), menú lateral (TV)
-app/(marketing)        landing (/) y selector de perfiles (/perfiles), sin el shell de la app
-app/(auth)             /ingresar, /crear-cuenta y /activar (código de la TV), sin navegación
-app/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /cuenta, /title/[slug], /party, /gestos
-app/(app)/aura/wrapped Tu año en Aura: historias a pantalla completa, sin navegación principal
-app/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
+app/[lang]                     idioma de la ruta (es sin prefijo, en bajo /en): ver I18N.md
+app/[lang]/(marketing)        landing (/), selector de perfiles (/perfiles) y "Sin conexión" (/offline)
+app/[lang]/(auth)             /ingresar, /crear-cuenta y /activar (código de la TV), sin navegación
+app/[lang]/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /cuenta, /title/[slug], /party, /gestos
+app/[lang]/(app)/aura/wrapped Tu año en Aura: historias a pantalla completa, sin navegación principal
+app/[lang]/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
+app/manifest.webmanifest      manifest de la PWA (route handler por build: ver PWA.md)
 ```
 
 ## Home y medios

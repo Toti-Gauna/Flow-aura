@@ -3,11 +3,14 @@
 import { RotateCcw, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton, FocusableLink, setFocus } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent, ProgressBar } from "@/components/ui";
 import { albumProgress, RARITY, type CollectibleCard } from "@/lib/collectibles";
 import { genreName } from "@/lib/content/mock/genres";
 import { useDeviceTier } from "@/lib/device";
+import { defineCopy } from "@/lib/i18n/copy";
+import { formatList } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils/cn";
 
 import { cardLabel, TiltCard } from "./collectible-card";
@@ -18,6 +21,37 @@ const cardKey = (card: CollectibleCard) => `album:${card.id}`;
  * Álbum de temporada: grilla de cartas en 3D (se inclinan con el puntero; con el control,
  * la enfocada se balancea). Al abrir una se ve grande y se puede dar vuelta.
  */
+const copy = defineCopy({
+  es: {
+    season: "Temporada 1 · Lo más visto",
+    album: "Álbum de cartas",
+    collected: "Cartas conseguidas",
+    progress: (collected: number, total: number) => `${collected} de ${total}`,
+    howTo: "Las cartas que faltan se ganan con misiones, logros, niveles y el pase de temporada.",
+    card: (number: number) => `Carta ${number}`,
+    cardOf: (number: number, total: number) => `Carta #${number} de ${total}`,
+    missing: "Todavía no la tenés",
+    missingHint: "Completá misiones para sumarla a tu álbum.",
+    back: "Aura · Temporada 1",
+    flip: "Dar vuelta",
+    details: "Ver ficha",
+  },
+  en: {
+    season: "Season 1 · Most watched",
+    album: "Card album",
+    collected: "Cards collected",
+    progress: (collected: number, total: number) => `${collected} of ${total}`,
+    howTo: "Earn the missing cards with quests, achievements, levels and the season pass.",
+    card: (number: number) => `Card ${number}`,
+    cardOf: (number: number, total: number) => `Card #${number} of ${total}`,
+    missing: "You don't have it yet",
+    missingHint: "Complete quests to add it to your album.",
+    back: "Aura · Season 1",
+    flip: "Flip",
+    details: "View details",
+  },
+});
+
 export function CardAlbum({
   cards,
   initialFocus = true,
@@ -28,6 +62,8 @@ export function CardAlbum({
 }) {
   const [selected, setSelected] = useState<CollectibleCard | null>(null);
   const tv = useDeviceTier() === "tv";
+  const t = useCopy(copy);
+  const locale = useLocale();
   const { collected, total } = albumProgress(cards);
 
   const close = (open: boolean) => {
@@ -43,10 +79,10 @@ export function CardAlbum({
         <div className="flex flex-col gap-1">
           <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
             <Sparkles aria-hidden className="size-4" />
-            Temporada 1 · Lo más visto
+            {t.season}
           </p>
           <h2 id="album-heading" className="font-display text-title text-text-primary">
-            Álbum de cartas
+            {t.album}
           </h2>
         </div>
         <div className="flex w-full max-w-xs flex-col gap-2">
@@ -56,8 +92,8 @@ export function CardAlbum({
           </p>
           <ProgressBar
             value={(collected / Math.max(total, 1)) * 100}
-            label="Cartas conseguidas"
-            valueText={`${collected} de ${total}`}
+            label={t.collected}
+            valueText={t.progress(collected, total)}
           />
         </div>
       </header>
@@ -67,7 +103,7 @@ export function CardAlbum({
             <FocusableButton
               focusKey={cardKey(card)}
               initialFocus={initialFocus && index === 0}
-              aria-label={cardLabel(card)}
+              aria-label={cardLabel(card, locale)}
               onClick={() => setSelected(card)}
               className="group/card block w-full rounded-lg outline-offset-4"
             >
@@ -79,9 +115,7 @@ export function CardAlbum({
           </li>
         ))}
       </ul>
-      <p className="text-caption text-text-secondary">
-        Las cartas que faltan se ganan con misiones, logros, niveles y el pase de temporada.
-      </p>
+      <p className="text-caption text-text-secondary">{t.howTo}</p>
       <Dialog open={selected !== null} onOpenChange={close}>
         {selected && <CardViewer card={selected} tv={tv} />}
       </Dialog>
@@ -93,6 +127,8 @@ export function CardAlbum({
 function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const rarity = RARITY[card.rarity];
+  const t = useCopy(copy);
+  const locale = useLocale();
 
   useEffect(() => {
     if (tv) void setFocus("album:flip");
@@ -100,7 +136,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
 
   return (
     <DialogContent
-      title={card.collected ? card.title.name : `Carta ${card.number}`}
+      title={card.collected ? card.title.name : t.card(card.number)}
       className="items-center tv:max-w-3xl"
     >
       <div className="w-full max-w-[16rem] [perspective:1200px] sm:max-w-[18rem] tv:max-w-[22rem]">
@@ -122,24 +158,27 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
                 className="text-caption tracking-[0.18em] uppercase"
                 style={{ color: rarity.frame[0] }}
               >
-                {rarity.label}
+                {rarity.label[locale]}
               </p>
               <p className="font-display text-title text-text-primary">
-                Carta #{card.number} de {card.total}
+                {t.cardOf(card.number, card.total)}
               </p>
             </div>
             <div className="flex flex-col gap-2">
               <p className="font-display text-lead text-text-primary">
-                {card.collected ? card.title.name : "Todavía no la tenés"}
+                {card.collected ? card.title.name : t.missing}
               </p>
               <p className="text-body text-text-secondary">
                 {card.collected
-                  ? `${card.title.year} · ${card.title.genres.slice(0, 2).map(genreName).join(", ")}`
-                  : "Completá misiones para sumarla a tu álbum."}
+                  ? `${card.title.year} · ${formatList(
+                      locale,
+                      card.title.genres.slice(0, 2).map((genre) => genreName(genre, locale)),
+                    )}`
+                  : t.missingHint}
               </p>
             </div>
             <p className="text-caption tracking-[0.16em] whitespace-nowrap text-white/50 uppercase">
-              Aura · Temporada 1
+              {t.back}
             </p>
           </div>
         </div>
@@ -155,7 +194,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
           )}
         >
           <RotateCcw aria-hidden />
-          Dar vuelta
+          {t.flip}
         </FocusableButton>
         {card.collected && (
           <FocusableLink
@@ -166,7 +205,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
               "data-[focused=true]:shadow-glow-md",
             )}
           >
-            Ver ficha
+            {t.details}
           </FocusableLink>
         )}
       </div>

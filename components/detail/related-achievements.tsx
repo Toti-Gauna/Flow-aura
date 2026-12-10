@@ -1,6 +1,7 @@
 import { Compass, Film, Trophy, Tv, type LucideIcon } from "lucide-react";
 
 import type { AchievementDef, Rarity } from "@/lib/gamification/catalog";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
 const ICONS: Record<string, LucideIcon> = {
@@ -9,20 +10,26 @@ const ICONS: Record<string, LucideIcon> = {
   genres_explored: Compass,
 };
 
-const RARITY: Record<Rarity, { label: string; className: string }> = {
-  COMMON: { label: "Común", className: "text-text-secondary" },
-  RARE: { label: "Rara", className: "text-brand-cyan" },
-  EPIC: { label: "Épica", className: "text-brand-magenta" },
-  LEGENDARY: { label: "Legendaria", className: "text-warning" },
+const RARITY: Record<Rarity, { label: Record<Locale, string>; className: string }> = {
+  COMMON: { label: { es: "Común", en: "Common" }, className: "text-text-secondary" },
+  RARE: { label: { es: "Rara", en: "Rare" }, className: "text-brand-cyan" },
+  EPIC: { label: { es: "Épica", en: "Epic" }, className: "text-brand-magenta" },
+  LEGENDARY: { label: { es: "Legendaria", en: "Legendary" }, className: "text-warning" },
 };
 
 /** Logros que suma mirar este título (el progreso real llega con la gamificación). */
-export function RelatedAchievements({ achievements }: { achievements: readonly AchievementDef[] }) {
+export function RelatedAchievements({
+  achievements,
+  locale,
+}: {
+  achievements: readonly AchievementDef[];
+  locale: Locale;
+}) {
   if (achievements.length === 0) return null;
   return (
     <section aria-labelledby="related-achievements" className="flex flex-col gap-4">
       <h2 id="related-achievements" className="font-display text-title text-text-primary">
-        Logros que suma
+        {locale === "en" ? "Achievements it counts toward" : "Logros que suma"}
       </h2>
       <ul className="grid gap-3 desktop:grid-cols-2">
         {achievements.map((achievement) => {
@@ -40,7 +47,9 @@ export function RelatedAchievements({ achievements }: { achievements: readonly A
                 <p className="text-body font-semibold text-text-primary">{achievement.name}</p>
                 <p className="text-caption text-text-secondary">{achievement.description}</p>
                 <p className="text-caption">
-                  <span className={cn("font-medium", rarity.className)}>{rarity.label}</span>
+                  <span className={cn("font-medium", rarity.className)}>
+                    {rarity.label[locale]}
+                  </span>
                   <span className="text-text-secondary"> · +{achievement.xp} XP</span>
                 </p>
               </div>

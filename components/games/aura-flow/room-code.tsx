@@ -1,3 +1,7 @@
+"use client";
+
+import { useLocale } from "@/components/i18n/locale-provider";
+import { pick } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 export interface RoomCodeProps {
@@ -9,11 +13,12 @@ export interface RoomCodeProps {
 /** Código de sala en fichas grandes, legible a varios metros de la TV. */
 export function RoomCode({ code, size = "xl", className }: RoomCodeProps) {
   const letters = Array.from(code);
+  const label = pick(useLocale(), { es: "Código de sala", en: "Room code" });
   return (
     <p
       role="group"
       className={cn("flex gap-2", size === "xl" && "gap-3", className)}
-      aria-label={`Código de sala: ${letters.join(" ")}`}
+      aria-label={`${label}: ${letters.join(" ")}`}
     >
       {letters.map((letter, index) => (
         <span

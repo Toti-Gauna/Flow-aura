@@ -9,7 +9,7 @@ test("abrir una Watch Party, sumarse con el código y reaccionar", async ({ cont
   await context.route(/\.(mpd|m3u8)(\?|$)/, (route) => route.abort());
   const host = await context.newPage();
   await host.goto("/title/distrito-neon");
-  await host.getByRole("button", { name: "Ver Distrito Neón juntos en una Watch Party" }).click();
+  await host.getByRole("button", { name: "Ver juntos: Watch Party de Distrito Neón" }).click();
   await expect(host).toHaveURL(/\/watch\/distrito-neon\/?\?.*party=\d{6}&anfitrion=1/);
   const code = new URL(host.url()).searchParams.get("party") ?? "";
   const hostStatus = host.getByRole("status").filter({ hasText: code });

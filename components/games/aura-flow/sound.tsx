@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { AudioEngine } from "@/lib/games/aura-flow/audio/engine";
 import { cueForEvent, tickCue, type Listener } from "@/lib/games/aura-flow/audio/routing";
 import {
@@ -13,6 +14,7 @@ import {
 import type { AuraFlowClient } from "@/lib/games/aura-flow/client/session";
 import { createBrowserStore, type KeyValueStore } from "@/lib/games/aura-flow/client/storage";
 import type { RoomView } from "@/lib/games/aura-flow/protocol";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -141,15 +143,21 @@ function SpeakerIcon({ muted }: { muted: boolean }) {
   );
 }
 
+const copy = defineCopy({
+  es: { unmute: "Activar sonido", mute: "Silenciar", volume: "Volumen" },
+  en: { unmute: "Turn sound on", mute: "Mute", volume: "Volume" },
+});
+
 /** Mute rápido: un toque (o OK en el control remoto). */
 export function SoundToggle({ className }: { className?: string }) {
   const [sound, setSound] = useSoundSettings();
+  const t = copy[useLocale()];
   return (
     <button
       type="button"
       aria-pressed={!sound.muted}
-      aria-label={sound.muted ? "Activar sonido" : "Silenciar"}
-      title={sound.muted ? "Activar sonido" : "Silenciar"}
+      aria-label={sound.muted ? t.unmute : t.mute}
+      title={sound.muted ? t.unmute : t.mute}
       onClick={() => setSound({ muted: !sound.muted })}
       className={cn(
         "grid min-h-12 min-w-12 place-items-center rounded-full border border-white/10 bg-surface-1/80 text-text-secondary backdrop-blur",
@@ -165,11 +173,12 @@ export function SoundToggle({ className }: { className?: string }) {
 /** Mute y volumen de este dispositivo (independiente de la TV y de los demás celulares). */
 export function SoundControl({ className }: { className?: string }) {
   const [sound, setSound] = useSoundSettings();
+  const t = copy[useLocale()];
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <SoundToggle />
       <label className="flex flex-1 items-center gap-3 text-body text-text-secondary">
-        <span className="shrink-0">Volumen</span>
+        <span className="shrink-0">{t.volume}</span>
         <input
           type="range"
           min={0}

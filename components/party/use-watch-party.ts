@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { track } from "@/lib/gamification/store";
+import { pick } from "@/lib/i18n/copy";
 import type { PartyClient, PartyStatus } from "@/lib/party/client";
 import {
   DRIFT_TOLERANCE_S,
@@ -73,7 +75,8 @@ export function useWatchParty({
     context.current = { slug, part, video, onPart, onTitle, members };
   });
 
-  const memberName = (profile?.name ?? "Invitado").slice(0, 24);
+  const guest = pick(useLocale(), { es: "Invitado", en: "Guest" });
+  const memberName = (profile?.name ?? guest).slice(0, 24);
   const memberColor = profile?.palette[0] ?? "#00ddb3";
   const member = useRef<PartyMember>({ id: memberId, name: memberName, color: memberColor, host });
   useEffect(() => {

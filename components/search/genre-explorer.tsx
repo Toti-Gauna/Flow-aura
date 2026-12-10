@@ -5,10 +5,12 @@ import Image from "next/image";
 import type { PointerEvent } from "react";
 
 import { useAuraFocus } from "@/components/aura";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { useTvFocusable } from "@/components/tv";
 import { auraGlow, auraPlaceholder, auraStyle, type AuraPalette } from "@/lib/aura";
 import { useDeviceTier } from "@/lib/device";
+import { plural } from "@/lib/i18n/format";
 import { spring } from "@/lib/motion/tokens";
 
 export interface GenreTile {
@@ -31,10 +33,11 @@ export function GenreExplorer({
   genres: readonly GenreTile[];
   onSelect: (id: string) => void;
 }) {
+  const locale = useLocale();
   return (
     <section aria-labelledby="genre-explorer" className="flex flex-col gap-4">
       <h2 id="genre-explorer" className="font-display text-title text-text-primary">
-        Explorar por género
+        {locale === "en" ? "Browse by genre" : "Explorar por género"}
       </h2>
       <ul
         data-focus-row
@@ -60,6 +63,12 @@ function GenreCard({
   onSelect: () => void;
 }) {
   const reduce = usePrefersReducedMotion();
+  const locale = useLocale();
+  const count = `${genre.count} ${plural(
+    locale,
+    genre.count,
+    locale === "en" ? { one: "title", other: "titles" } : { one: "título", other: "títulos" },
+  )}`;
   const desktop = useDeviceTier() === "desktop";
   const tint = useAuraFocus(genre.palette);
   const { ref } = useTvFocusable<HTMLButtonElement>({
@@ -101,7 +110,7 @@ function GenreCard({
       whileHover={reduce ? undefined : { scale: 1.04 }}
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={spring.snappy}
-      aria-label={`${genre.name}, ${genre.count} títulos`}
+      aria-label={`${genre.name}, ${count}`}
       className="group/genre relative block aspect-[16/10] w-full overflow-hidden rounded-xl text-left ring-aura-1 outline-none focus-visible:shadow-glow-md focus-visible:ring-2 data-[focused=true]:scale-[1.06] data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 motion-safe:transition-[box-shadow,scale]"
     >
       <Image
@@ -128,8 +137,8 @@ function GenreCard({
       >
         <span className="font-display text-title font-semibold text-text-primary">
           {genre.name}
-        </span>
-        <span className="text-caption text-text-secondary">{genre.count} títulos</span>
+        </span>{" "}
+        <span className="text-caption text-text-secondary">{count}</span>
       </span>
     </motion.button>
   );

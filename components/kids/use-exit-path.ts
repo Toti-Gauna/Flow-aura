@@ -1,3 +1,4 @@
+import { useLocale } from "@/components/i18n/locale-provider";
 import { ACCOUNTS_BACKEND } from "@/lib/accounts";
 import { useActiveProfile } from "@/lib/profiles";
 
@@ -7,13 +8,20 @@ import { useActiveProfile } from "@/lib/profiles";
  */
 export function useKidsExit(): { path: string; storage: string } {
   const profile = useActiveProfile();
+  const en = useLocale() === "en";
   const account = profile?.ref.kind === "account";
   return {
     path: account ? "/perfiles" : "/home",
     storage: !account
-      ? "Se guarda en este dispositivo."
+      ? en
+        ? "Saved on this device."
+        : "Se guarda en este dispositivo."
       : ACCOUNTS_BACKEND === "server"
-        ? "Se guarda en tu cuenta y vale en todos tus dispositivos."
-        : "Vale para todos los perfiles de tu cuenta.",
+        ? en
+          ? "Saved to your account and applies on all your devices."
+          : "Se guarda en tu cuenta y vale en todos tus dispositivos."
+        : en
+          ? "Applies to every profile on your account."
+          : "Vale para todos los perfiles de tu cuenta.",
   };
 }

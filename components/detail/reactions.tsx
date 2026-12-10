@@ -3,36 +3,48 @@
 import { Heart, ThumbsDown, ThumbsUp, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton } from "@/components/tv";
+import { defineCopy } from "@/lib/i18n/copy";
+import { formatNumber } from "@/lib/i18n/format";
 import { REACTIONS, reactionCounts, useReaction, type Reaction } from "@/lib/library/reactions";
 import { spring } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils/cn";
 
-const META: Record<Reaction, { label: string; icon: LucideIcon }> = {
-  dislike: { label: "No es para mí", icon: ThumbsDown },
-  like: { label: "Me gusta", icon: ThumbsUp },
-  love: { label: "Me encanta", icon: Heart },
-};
+const ICONS: Record<Reaction, LucideIcon> = { dislike: ThumbsDown, like: ThumbsUp, love: Heart };
 
-const count = new Intl.NumberFormat("es-AR", { notation: "compact" });
+const copy = defineCopy({
+  es: {
+    labels: { dislike: "No es para mí", like: "Me gusta", love: "Me encanta" },
+    question: (name: string) => `¿Qué te pareció ${name}?`,
+  },
+  en: {
+    labels: { dislike: "Not for me", like: "I like it", love: "I love it" },
+    question: (name: string) => `What did you think of ${name}?`,
+  },
+});
 
 /** Reacciones al título: una por perfil, se puede cambiar o quitar. */
 export function Reactions({ slug, name }: { slug: string; name: string }) {
   const [mine, choose] = useReaction(slug);
   const reduce = usePrefersReducedMotion();
   const counts = reactionCounts(slug, mine);
+  const t = useCopy(copy);
+  const locale = useLocale();
+  const count = (value: number) => formatNumber(locale, value, { notation: "compact" });
   return (
-    <div role="group" aria-label={`¿Qué te pareció ${name}?`} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t.question(name)} className="flex flex-wrap gap-2">
       {REACTIONS.map((reaction) => {
-        const { label, icon: Icon } = META[reaction];
+        const label = t.labels[reaction];
+        const Icon = ICONS[reaction];
         const active = mine === reaction;
         return (
           <FocusableButton
             key={reaction}
             focusKey={`reactions:${reaction}`}
             aria-pressed={active}
-            aria-label={`${label} (${count.format(counts[reaction])})`}
+            aria-label={`${label}, ${count(counts[reaction])}`}
             onClick={() => choose(reaction)}
             className={cn(
               "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-body outline-offset-2 transition-colors",
@@ -51,9 +63,9 @@ export function Reactions({ slug, name }: { slug: string; name: string }) {
             >
               <Icon aria-hidden className={cn("size-5", active && "fill-aura-1 text-aura-1")} />
             </motion.span>
-            <span aria-hidden>{label}</span>
+            <span aria-hidden>{label}</span>{" "}
             <span aria-hidden className="text-caption text-text-secondary tabular-nums">
-              {count.format(counts[reaction])}
+              {count(counts[reaction])}
             </span>
           </FocusableButton>
         );

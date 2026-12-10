@@ -2,9 +2,11 @@
 
 import { useRef } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import type { AuraFlowClient, FeedEntry } from "@/lib/games/aura-flow/client/session";
 import type { RoomView } from "@/lib/games/aura-flow/protocol";
 import { effectiveDrawSeconds } from "@/lib/games/aura-flow/settings-options";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
@@ -15,6 +17,31 @@ import { PlayerRoster } from "./player-roster";
 import { RoomCode } from "./room-code";
 import { useReducedMotion } from "./use-aura-flow";
 import { WordMask } from "./word-mask";
+
+const copy = defineCopy({
+  es: {
+    round: (index: number, total: number | null) => `Ronda ${index}${total ? ` de ${total}` : ""}`,
+    draws: (name: string) => `Dibuja ${name}`,
+    inProgress: "Ronda en curso",
+    board: (name: string | null) => (name ? `Pizarra: dibujo de ${name}` : "Pizarra"),
+    choosing: (name: string | null) =>
+      name ? `${name} está eligiendo la palabra…` : "Eligiendo la palabra…",
+    close: "¡Casi!",
+    team: "Equipo",
+    joinWith: "Sumate con",
+  },
+  en: {
+    round: (index: number, total: number | null) => `Round ${index}${total ? ` of ${total}` : ""}`,
+    draws: (name: string) => `${name} is drawing`,
+    inProgress: "Round in progress",
+    board: (name: string | null) => (name ? `Board: ${name}'s drawing` : "Board"),
+    choosing: (name: string | null) =>
+      name ? `${name} is choosing the word…` : "Choosing the word…",
+    close: "So close!",
+    team: "Team",
+    joinWith: "Join with",
+  },
+});
 
 /** Fases en las que la TV muestra la pizarra. */
 export const BOARD_PHASES: ReadonlySet<RoomView["phase"]> = new Set([
@@ -42,7 +69,9 @@ export function BoardStage({
   const drawer = view.players.find((player) => player.id === round?.drawerId) ?? null;
   const reveal = view.phase === "REVEAL";
   const shown = reveal ? round?.word : round?.mask;
-  const message = reveal ? revealMessage(view) : null;
+  const locale = useLocale();
+  const t = copy[locale];
+  const message = reveal ? revealMessage(view, locale) : null;
   const solved = reveal && round?.outcome === "solved";
   const timedOut = reveal && round?.outcome === "unsolved";
   const reducedMotion = useReducedMotion();
@@ -62,11 +91,10 @@ export function BoardStage({
           ) : null}
           <div className="min-w-0">
             <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
-              Ronda {(round?.index ?? 0) + 1}
-              {view.totalRounds ? ` de ${view.totalRounds}` : ""}
+              {t.round((round?.index ?? 0) + 1, view.totalRounds)}
             </p>
             <p className="truncate text-lead font-semibold">
-              {drawer ? `Dibuja ${drawer.name}` : "Ronda en curso"}
+              {drawer ? t.draws(drawer.name) : t.inProgress}
             </p>
           </div>
         </div>
@@ -101,14 +129,14 @@ export function BoardStage({
               model={client.board}
               variant="board"
               role="img"
-              aria-label={drawer ? `Pizarra: dibujo de ${drawer.name}` : "Pizarra"}
+              aria-label={t.board(drawer?.name ?? null)}
               data-moment={solved ? "solved" : timedOut ? "timeout" : undefined}
               className={cn("w-full", timedOut && "[&>canvas]:animate-ink-fade")}
             >
               {view.phase === "CHOOSING" ? (
                 <div className="absolute inset-0 grid animate-fade-up place-items-center">
                   <p className="text-title text-text-secondary">
-                    {drawer ? `${drawer.name} está eligiendo la palabra…` : "Eligiendo la palabra…"}
+                    {t.choosing(drawer?.name ?? null)}
                   </p>
                 </div>
               ) : null}
@@ -125,7 +153,7 @@ export function BoardStage({
                   className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2"
                 >
                   <span className="block animate-pop-in rounded-full bg-warning px-6 py-2 font-display text-title font-bold text-bg shadow-[0_0_40px_var(--color-warning)]">
-                    ¡Casi!
+                    {t.close}
                   </span>
                 </p>
               ) : null}
@@ -144,7 +172,7 @@ export function BoardStage({
             </BoardCanvas>
           </div>
         </div>
-        <aside aria-label="Equipo" className="flex min-h-0 flex-col gap-6">
+        <aside aria-label={t.team} className="flex min-h-0 flex-col gap-6">
           <AuraMeter team={view.team} size="xl" />
           <GuessFeed
             feed={feed}
@@ -161,7 +189,7 @@ export function BoardStage({
       <footer className="flex items-center justify-between gap-8">
         <PlayerRoster players={view.players} size="sm" className="justify-start gap-x-6" />
         <div className="flex shrink-0 items-center gap-4 text-text-secondary">
-          <span className="text-body">Sumate con</span>
+          <span className="text-body">{t.joinWith}</span>
           <RoomCode code={view.code} size="md" />
         </div>
       </footer>

@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { usePathname } from "@/components/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
 import { attachTintScope, resetAura } from "./tint-store";

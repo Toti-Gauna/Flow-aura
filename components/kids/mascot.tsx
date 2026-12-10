@@ -3,18 +3,36 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import { useCopy } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { useTvFocusable } from "@/components/tv";
+import { defineCopy } from "@/lib/i18n/copy";
 import { spring } from "@/lib/motion/tokens";
 
-const PHRASES = [
-  "¡Hola! Soy Auri. ¿Qué miramos hoy?",
-  "¡Me encantan los dibujitos de colores!",
-  "¿Sabías que las ballenas cantan?",
-  "¡Elegí uno y lo guardamos en tu lista!",
-  "¡Choque de cinco!",
-  "Hoy tengo ganas de aventuras.",
-] as const;
+const copy = defineCopy({
+  es: {
+    phrases: [
+      "¡Hola! Soy Auri. ¿Qué miramos hoy?",
+      "¡Me encantan los dibujitos de colores!",
+      "¿Sabías que las ballenas cantan?",
+      "¡Elegí uno y lo guardamos en tu lista!",
+      "¡Choque de cinco!",
+      "Hoy tengo ganas de aventuras.",
+    ],
+    label: "Auri, la mascota. Tocala para saludar",
+  },
+  en: {
+    phrases: [
+      "Hi! I'm Auri. What are we watching today?",
+      "I love colorful cartoons!",
+      "Did you know whales sing?",
+      "Pick one and we'll save it to your list!",
+      "High five!",
+      "I'm in the mood for adventures today.",
+    ],
+    label: "Auri, the mascot. Tap to say hi",
+  },
+});
 
 /** Cuánto siguen los ojos al puntero (px dentro del ojo). */
 const LOOK_RANGE = 5;
@@ -27,7 +45,8 @@ const BLINK_EVERY_MS = 3800;
  */
 export function Mascot({ greeting }: { greeting?: string }) {
   const reduce = usePrefersReducedMotion();
-  const [phrase, setPhrase] = useState<string>(greeting ?? PHRASES[0]);
+  const t = useCopy(copy);
+  const [phrase, setPhrase] = useState<string>(greeting ?? t.phrases[0] ?? "");
   const [hops, setHops] = useState(0);
   const [blink, setBlink] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
@@ -67,7 +86,7 @@ export function Mascot({ greeting }: { greeting?: string }) {
   const cheer = () => {
     setHops((value) => value + 1);
     setPhrase((current) => {
-      const options = PHRASES.filter((item) => item !== current);
+      const options = t.phrases.filter((item) => item !== current);
       return options[Math.floor(Math.random() * options.length)] ?? current;
     });
   };
@@ -78,7 +97,7 @@ export function Mascot({ greeting }: { greeting?: string }) {
         ref={ref}
         type="button"
         onClick={cheer}
-        aria-label="Auri, la mascota. Tocala para saludar"
+        aria-label={t.label}
         className="group/mascot shrink-0 rounded-full outline-offset-4 data-[focused=true]:outline-4 data-[focused=true]:outline-[#ffd166]"
       >
         <motion.svg

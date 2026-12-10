@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { DEMO_MODE } from "@/lib/games/aura-flow/client/demo";
 import {
   AuraFlowClient,
@@ -78,6 +79,8 @@ export function useIsBrowser(): boolean {
 export function useAuraFlowClient(intent: Intent | null): AuraFlowClient | null {
   const runtime = useContext(AuraFlowRuntimeContext);
   const isBrowser = useIsBrowser();
+  // La sala nueva arranca con las palabras en el idioma de la interfaz (se cambia en el lobby).
+  const language = useLocale() === "en" ? "en" : "es-AR";
   const key = intent === null ? null : intent.kind === "board" ? "board" : `player:${intent.code}`;
 
   const client = useMemo(() => {
@@ -88,8 +91,9 @@ export function useAuraFlowClient(intent: Intent | null): AuraFlowClient | null 
       transport: runtime.createTransport(resolved),
       store: runtime.createStore(resolved),
       intent: resolved,
+      initialSettings: { language },
     });
-  }, [isBrowser, key, runtime]);
+  }, [isBrowser, key, runtime, language]);
 
   useEffect(() => {
     if (!client) return;

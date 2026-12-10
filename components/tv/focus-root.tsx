@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
+import { usePathname, useRouter } from "@/components/i18n/navigation";
 import { remoteAction, useDeviceTier } from "@/lib/device";
 import { isTextInput, TIZEN_KEYS } from "@/lib/device/keys";
 

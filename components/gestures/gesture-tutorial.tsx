@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, type CSSProperties, type RefObject } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { SpatialNavigation } from "@/components/tv/spatial";
 import { focusGlow } from "@/components/ui/focus";
@@ -17,70 +18,151 @@ import {
   type Pose,
   type SwipeThresholds,
 } from "@/lib/gestures";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
+import { gestureCopy } from "./copy";
 import { GestureDemo, HandGlyph, poseShape, type DemoKind } from "./hand-art";
 import { TiltDemo } from "./hand-side";
 
-const COPY: Record<CalibrationStep | "done", { title: string; text: string }> = {
-  hand: {
-    title: "Mostrá la mano",
-    text: "Poné la mano abierta frente a la cámara, con la palma hacia la pantalla, y dejala quieta un momento.",
-  },
-  right: {
-    title: "Deslizá a la derecha",
-    text: "Con la mano abierta, movela hacia tu derecha, como pasando una página.",
-  },
-  left: {
-    title: "Deslizá a la izquierda",
-    text: "Ahora hacia tu izquierda. Con un movimiento corto y decidido alcanza.",
-  },
-  "tilt-down": {
-    title: "Bajá las puntas de la mano",
-    text: "Con la palma hacia la pantalla, inclinala un poco hacia adelante, solo con la muñeca: así se baja. Si la dejás inclinada, sigue bajando.",
-  },
-  "tilt-up": {
-    title: "Ahora subí las puntas",
-    text: "Al revés: llevá las puntas hacia vos, como si la palma mirara al techo. Así se sube.",
-  },
-  pinch: {
-    title: "Hacé la pinza",
-    text: "Juntá la punta del pulgar con la del índice: así se elige lo que está marcado.",
-  },
-  fist: {
-    title: "Cerrá el puño y sostenelo",
-    text: "Cerralo y dejalo quieto un segundo: es «volver». Si cerrás la mano al pasar, no pasa nada.",
-  },
-  sections: {
-    title: "Dos manos: cambiar de sección",
-    text: "Mostrá las dos manos abiertas y deslizalas juntas hacia un costado. Es opcional.",
-  },
-  done: {
-    title: "¡Listo!",
-    text: "Los gestos quedaron ajustados a tu movimiento. Esta es la guía; la volvés a ver desde el panel.",
-  },
-};
+type StepText = Record<CalibrationStep | "done", { title: string; text: string }>;
+interface GuideItem {
+  kind: DemoKind;
+  title: string;
+  text: string;
+}
 
-const POSE_LABEL: Record<Pose, string> = {
-  open: "mano abierta",
-  pinch: "pinza",
-  fist: "puño",
-  point: "índice",
-  none: "tu mano",
-};
-
-/** La guía del final: todos los gestos, cada uno con su demostración. */
-const GUIDE: readonly { kind: DemoKind; title: string; text: string }[] = [
-  { kind: "right", title: "A los costados", text: "Mano abierta o índice: deslizala." },
-  {
-    kind: "tilt",
-    title: "Bajar y subir",
-    text: "Inclinala: las puntas hacia la pantalla bajan; hacia vos, suben.",
+const copy = defineCopy({
+  es: {
+    steps: {
+      hand: {
+        title: "Mostrá la mano",
+        text: "Poné la mano abierta frente a la cámara, con la palma hacia la pantalla, y dejala quieta un momento.",
+      },
+      right: {
+        title: "Deslizá a la derecha",
+        text: "Con la mano abierta, movela hacia tu derecha, como pasando una página.",
+      },
+      left: {
+        title: "Deslizá a la izquierda",
+        text: "Ahora hacia tu izquierda. Con un movimiento corto y decidido alcanza.",
+      },
+      "tilt-down": {
+        title: "Bajá las puntas de la mano",
+        text: "Con la palma hacia la pantalla, inclinala un poco hacia adelante, solo con la muñeca: así se baja. Si la dejás inclinada, sigue bajando.",
+      },
+      "tilt-up": {
+        title: "Ahora subí las puntas",
+        text: "Al revés: llevá las puntas hacia vos, como si la palma mirara al techo. Así se sube.",
+      },
+      pinch: {
+        title: "Hacé la pinza",
+        text: "Juntá la punta del pulgar con la del índice: así se elige lo que está marcado.",
+      },
+      fist: {
+        title: "Cerrá el puño y sostenelo",
+        text: "Cerralo y dejalo quieto un segundo: es «volver». Si cerrás la mano al pasar, no pasa nada.",
+      },
+      sections: {
+        title: "Dos manos: cambiar de sección",
+        text: "Mostrá las dos manos abiertas y deslizalas juntas hacia un costado. Es opcional.",
+      },
+      done: {
+        title: "¡Listo!",
+        text: "Los gestos quedaron ajustados a tu movimiento. Esta es la guía; la volvés a ver desde el panel.",
+      },
+    } satisfies StepText,
+    /** La guía del final: todos los gestos, cada uno con su demostración. */
+    guide: [
+      { kind: "right", title: "A los costados", text: "Mano abierta o índice: deslizala." },
+      {
+        kind: "tilt",
+        title: "Bajar y subir",
+        text: "Inclinala: las puntas hacia la pantalla bajan; hacia vos, suben.",
+      },
+      { kind: "pinch", title: "Elegir", text: "Pinza: juntá el pulgar con el índice." },
+      { kind: "fist", title: "Volver", text: "Puño quieto un segundo." },
+      { kind: "sections", title: "Cambiar de sección", text: "Dos manos abiertas, al costado." },
+    ] satisfies readonly GuideItem[],
+    noHand: "No veo tu mano",
+    swipe: "Al costado alcanza con mover la mano un",
+    swipeTail: "del cuadro de la cámara; para bajar y subir, con inclinarla unos",
+    start: "Empezar",
+    finish: "Terminar sin este",
+    skip: "Saltear",
+    kicker: "Calibrar gestos",
+    complete: "Completo",
+    step: (index: number, total: number): string => `Paso ${index} de ${total}`,
+    close: "Cerrar el tutorial",
+    stepsLabel: "Pasos",
+    you: "Vos",
+    nice: "¡Bien!",
   },
-  { kind: "pinch", title: "Elegir", text: "Pinza: juntá el pulgar con el índice." },
-  { kind: "fist", title: "Volver", text: "Puño quieto un segundo." },
-  { kind: "sections", title: "Cambiar de sección", text: "Dos manos abiertas, al costado." },
-];
+  en: {
+    steps: {
+      hand: {
+        title: "Show your hand",
+        text: "Hold your open hand in front of the camera, palm facing the screen, and keep it still for a moment.",
+      },
+      right: {
+        title: "Swipe right",
+        text: "With your hand open, move it to your right, like turning a page.",
+      },
+      left: {
+        title: "Swipe left",
+        text: "Now to your left. A short, decisive movement is enough.",
+      },
+      "tilt-down": {
+        title: "Tip your fingers down",
+        text: "Palm facing the screen, tilt it slightly forward, just from the wrist: that scrolls down. Keep it tilted and it keeps scrolling.",
+      },
+      "tilt-up": {
+        title: "Now tip them up",
+        text: "The other way: bring your fingertips toward you, as if your palm faced the ceiling. That scrolls up.",
+      },
+      pinch: {
+        title: "Pinch",
+        text: "Touch the tip of your thumb to the tip of your index finger: that picks the highlighted item.",
+      },
+      fist: {
+        title: "Make a fist and hold it",
+        text: "Close it and keep it still for a second: that's “back”. Closing your hand in passing does nothing.",
+      },
+      sections: {
+        title: "Two hands: change section",
+        text: "Show both open hands and swipe them together to one side. This one is optional.",
+      },
+      done: {
+        title: "All set!",
+        text: "Gestures are now tuned to how you move. This is the guide; you can open it again from the panel.",
+      },
+    },
+    guide: [
+      { kind: "right", title: "Sideways", text: "Open hand or index finger: swipe it." },
+      {
+        kind: "tilt",
+        title: "Down and up",
+        text: "Tilt it: fingertips toward the screen go down; toward you, up.",
+      },
+      { kind: "pinch", title: "Pick", text: "Pinch: touch your thumb to your index finger." },
+      { kind: "fist", title: "Back", text: "Hold a fist still for a second." },
+      { kind: "sections", title: "Change section", text: "Two open hands, to the side." },
+    ],
+    noHand: "I can't see your hand",
+    swipe: "To the side, moving your hand",
+    swipeTail: "of the camera frame is enough; to scroll, tilting it about",
+    start: "Start",
+    finish: "Finish without this one",
+    skip: "Skip",
+    kicker: "Calibrate gestures",
+    complete: "Complete",
+    step: (index, total) => `Step ${index} of ${total}`,
+    close: "Close the tutorial",
+    stepsLabel: "Steps",
+    you: "You",
+    nice: "Nice!",
+  },
+});
 
 const ACTION_KEY = "gesture-tutorial:action";
 const CLOSE_KEY = "gesture-tutorial:close";
@@ -147,6 +229,9 @@ export function GestureTutorial({
   const titleId = useId();
   const textId = useId();
   const tv = useDeviceTier() === "tv";
+  const locale = useLocale();
+  const t = copy[locale];
+  const g = gestureCopy[locale];
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: boundaryRef, focusKey } = useFocusable<HTMLDivElement>({
     focusKey: "gesture-tutorial",
@@ -155,14 +240,9 @@ export function GestureTutorial({
     trackChildren: false,
   });
   const { step } = view;
-  const copy = COPY[step];
+  const stepText = t.steps[step];
   const done = step === "done";
-  const seen =
-    view.hands === 0
-      ? "No veo tu mano"
-      : view.hands === 2
-        ? "Te veo: dos manos"
-        : `Te veo: ${POSE_LABEL[view.pose]}`;
+  const seen = view.hands === 0 ? t.noHand : view.hands === 2 ? g.seeTwo : g.see(g.pose[view.pose]);
 
   // Modal: la página de atrás no se mueve, el foco entra al tutorial y vuelve al cerrar.
   useEffect(() => {
@@ -213,17 +293,16 @@ export function GestureTutorial({
             <Check aria-hidden className="size-[0.7em]" strokeWidth={3} />
           </span>
         )}
-        {copy.title}
+        {stepText.title}
       </h2>
       <p id={textId} className="max-w-2xl text-lead text-pretty text-text-secondary">
-        {copy.text}
+        {stepText.text}
       </p>
       {done && result && (
         <p className="text-body text-text-secondary">
-          Al costado alcanza con mover la mano un{" "}
-          <strong className="text-text-primary">{Math.round(result.swipeX * 100)} %</strong> del
-          cuadro de la cámara; para bajar y subir, con inclinarla unos{" "}
-          <strong className="text-text-primary">{Math.round(result.tilt)}°</strong>.
+          {t.swipe}{" "}
+          <strong className="text-text-primary">{Math.round(result.swipeX * 100)} %</strong>{" "}
+          {t.swipeTail} <strong className="text-text-primary">{Math.round(result.tilt)}°</strong>.
         </p>
       )}
     </motion.div>
@@ -264,7 +343,7 @@ export function GestureTutorial({
           "tv:focus-visible:[transform:scale(1.06)]",
         )}
       >
-        {done ? "Empezar" : step === "sections" ? "Terminar sin este" : "Saltear"}
+        {done ? t.start : step === "sections" ? t.finish : t.skip}
       </FocusableButton>
     </div>
   );
@@ -297,16 +376,16 @@ export function GestureTutorial({
         <div ref={boundaryRef} className="relative flex min-h-0 flex-1 flex-col">
           <header className="flex items-center gap-4 px-[max(1.25rem,var(--safe-x))] pt-[max(1rem,env(safe-area-inset-top),var(--safe-y))]">
             <p className="text-caption font-semibold tracking-[0.18em] text-brand-teal uppercase">
-              Calibrar gestos
+              {t.kicker}
             </p>
             <p className="text-caption text-text-secondary tabular-nums">
-              {done ? "Completo" : `Paso ${view.index + 1} de ${view.total}`}
+              {done ? t.complete : t.step(view.index + 1, view.total)}
             </p>
             <FocusableButton
               focusKey={CLOSE_KEY}
               remember={false}
               onClick={onClose}
-              aria-label="Cerrar el tutorial"
+              aria-label={t.close}
               className={cn(
                 "ml-auto grid size-11 place-items-center rounded-full text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary focus-visible:bg-white/10 focus-visible:text-text-primary",
                 focusGlow,
@@ -316,7 +395,10 @@ export function GestureTutorial({
             </FocusableButton>
           </header>
 
-          <ol aria-label="Pasos" className="mt-3 flex gap-1.5 px-[max(1.25rem,var(--safe-x))]">
+          <ol
+            aria-label={t.stepsLabel}
+            className="mt-3 flex gap-1.5 px-[max(1.25rem,var(--safe-x))]"
+          >
             {Array.from({ length: view.total }, (_, i) => (
               <li
                 key={i}
@@ -386,6 +468,7 @@ interface StageProps {
 
 /** El escenario de un paso: la demostración, la mano de quien usa la app y el festejo. */
 function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduce }: StageProps) {
+  const t = copy[useLocale()];
   const held = step === "hand" || step === "fist";
   const tilting = step === "tilt-down" || step === "tilt-up";
   return (
@@ -429,7 +512,7 @@ function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduc
           >
             <HandGlyph shape={poseShape(pose)} tone="muted" className="min-h-0 flex-1" />
             <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.6875rem] font-semibold tracking-wide text-white/75 uppercase">
-              Vos
+              {t.you}
             </span>
           </div>
         </div>
@@ -454,7 +537,7 @@ function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduc
               <span className="grid size-28 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_64px_rgb(0_221_179/0.6)]">
                 <Check aria-hidden className="size-16" strokeWidth={3} />
               </span>
-              <span className="font-display text-title font-semibold">¡Bien!</span>
+              <span className="font-display text-title font-semibold">{t.nice}</span>
             </motion.span>
           </motion.div>
         )}
@@ -467,11 +550,12 @@ const CARD_VARS = { "--hand": "58%", "--arrow": "1.75rem" } as CSSProperties;
 
 /** La guía del final, con todos los gestos animados. */
 function Guide({ reduce }: { reduce: boolean }) {
+  const guide = copy[useLocale()].guide;
   return (
     // `my-auto` (y no `items-center`) centra sin dejar fuera de alcance lo que no entra.
     <div className="relative flex flex-1 flex-col px-[max(1.25rem,var(--safe-x))] py-3">
       <ul className="mx-auto my-auto grid w-full max-w-6xl grid-cols-2 gap-x-3 gap-y-4 tv:grid-cols-5 tv:gap-6 desktop:grid-cols-5">
-        {GUIDE.map(({ kind, title, text }, i) => (
+        {guide.map(({ kind, title, text }, i) => (
           <motion.li
             key={kind}
             initial={reduce ? false : { opacity: 0, y: 14 }}

@@ -2,10 +2,29 @@
 
 import { Delete, Space, X } from "lucide-react";
 
+import { useCopy } from "@/components/i18n/locale-provider";
 import { FocusableButton } from "@/components/tv";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 const ROWS = ["abcdefg", "hijklmn", "ñopqrst", "uvwxyz-", "1234567", "890"] as const;
+
+const copy = defineCopy({
+  es: {
+    keyboard: "Teclado en pantalla",
+    hyphen: "Guion",
+    space: "Espacio",
+    delete: "Borrar",
+    clear: "Limpiar búsqueda",
+  },
+  en: {
+    keyboard: "On-screen keyboard",
+    hyphen: "Hyphen",
+    space: "Space",
+    delete: "Delete",
+    clear: "Clear search",
+  },
+});
 
 const key =
   "flex h-12 items-center justify-center rounded-lg bg-white/6 text-lead font-medium text-text-primary uppercase transition-[background-color,transform,box-shadow] duration-(--duration-fast) data-[focused=true]:scale-110 data-[focused=true]:bg-aura-1 data-[focused=true]:text-bg data-[focused=true]:shadow-glow-md";
@@ -23,10 +42,11 @@ export function TvKeyboard({
   onChange: (value: string) => void;
   className?: string;
 }) {
+  const t = useCopy(copy);
   return (
     <div
       role="group"
-      aria-label="Teclado en pantalla"
+      aria-label={t.keyboard}
       data-focus-row
       className={cn("grid w-[26rem] grid-cols-7 gap-2", className)}
     >
@@ -35,7 +55,7 @@ export function TvKeyboard({
           key={letter}
           focusKey={`keyboard:${letter}`}
           initialFocus={letter === "a"}
-          aria-label={letter === "-" ? "Guion" : letter.toUpperCase()}
+          aria-label={letter === "-" ? t.hyphen : letter.toUpperCase()}
           className={key}
           onClick={() => onChange(value + letter)}
         >
@@ -44,7 +64,7 @@ export function TvKeyboard({
       ))}
       <FocusableButton
         focusKey="keyboard:space"
-        aria-label="Espacio"
+        aria-label={t.space}
         className={cn(key, "col-span-2")}
         onClick={() => onChange(value.endsWith(" ") || !value ? value : `${value} `)}
       >
@@ -52,7 +72,7 @@ export function TvKeyboard({
       </FocusableButton>
       <FocusableButton
         focusKey="keyboard:delete"
-        aria-label="Borrar"
+        aria-label={t.delete}
         className={cn(key, "col-span-1")}
         onClick={() => onChange(value.slice(0, -1))}
       >
@@ -60,7 +80,7 @@ export function TvKeyboard({
       </FocusableButton>
       <FocusableButton
         focusKey="keyboard:clear"
-        aria-label="Limpiar búsqueda"
+        aria-label={t.clear}
         className={cn(key, "col-span-1")}
         onClick={() => onChange("")}
       >

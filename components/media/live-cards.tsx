@@ -3,11 +3,15 @@
 import Image from "next/image";
 import { useSyncExternalStore } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { Badge, ProgressBar } from "@/components/ui";
 import { auraGradient } from "@/lib/aura";
 import type { ChannelCategory } from "@/lib/content/mock/channels";
 import { programAt, type EpgTitle } from "@/lib/content/mock/epg";
 import type { Channel, Program } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
+import { dateFormat } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
 import { CardShell } from "./card-shell";
@@ -49,14 +53,38 @@ export function useLiveClock(): number | null {
   );
 }
 
-const timeFormat = new Intl.DateTimeFormat("es-AR", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "America/Argentina/Buenos_Aires",
+/** Textos de la TV en vivo, compartidos con la guía. */
+export const liveCopy = defineCopy({
+  es: {
+    live: "En vivo",
+    channel: (number: number) => `Canal ${number}`,
+    cardLabel: (name: string, number: number, program?: string, window?: string) =>
+      [`En vivo, ${number} · ${name}`, program, window].filter(Boolean).join(", "),
+    progress: (name?: string) => `Avance de ${name ?? "la emisión"}`,
+  },
+  en: {
+    live: "Live",
+    channel: (number: number) => `Channel ${number}`,
+    cardLabel: (name: string, number: number, program?: string, window?: string) =>
+      [`Live, ${number} · ${name}`, program, window].filter(Boolean).join(", "),
+    progress: (name?: string) => `${name ?? "Broadcast"} progress`,
+  },
 });
 
-export function programWindow(program: Pick<Program, "startsAt" | "endsAt">): string {
-  return `${timeFormat.format(new Date(program.startsAt))} – ${timeFormat.format(new Date(program.endsAt))}`;
+/** Hora de la grilla: la programación sigue el huso de Buenos Aires en los dos idiomas. */
+export function programTime(locale: Locale, iso: string): string {
+  return dateFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date(iso));
+}
+
+export function programWindow(
+  program: Pick<Program, "startsAt" | "endsAt">,
+  locale: Locale,
+): string {
+  return `${programTime(locale, program.startsAt)} – ${programTime(locale, program.endsAt)}`;
 }
 
 export function programProgress(program: Pick<Program, "startsAt" | "endsAt">, at: number) {
@@ -76,6 +104,8 @@ export function ChannelCard({
   initialFocus?: boolean;
 }) {
   const clock = useLiveClock();
+  const t = useCopy(liveCopy);
+  const locale = useLocale();
   const program =
     clock === null
       ? null
@@ -83,6 +113,7 @@ export function ChannelCard({
           { id: channel.id, slug: channel.slug, category: channel.category as ChannelCategory },
           new Date(clock),
           titles,
+          locale,
         );
   const progress = program && clock !== null ? programProgress(program, clock) : 0;
 
@@ -91,7 +122,12 @@ export function ChannelCard({
       href={`/live?canal=${channel.slug}`}
       focusKey={`live:${channel.slug}`}
       palette={channel.palette}
-      label={`${channel.name}, canal ${channel.number}, en vivo${program ? `: ${program.name}` : ""}`}
+      label={t.cardLabel(
+        channel.name,
+        channel.number,
+        program?.name,
+        program ? programWindow(program, locale) : undefined,
+      )}
       initialFocus={initialFocus}
       activeScale={1.05}
       className="aspect-video w-72 tv:w-[23rem] desktop:w-80"
@@ -112,12 +148,12 @@ export function ChannelCard({
             className="size-12 rounded-md tv:size-14"
           />
           <Badge size="sm" variant="live">
-            En vivo
+            {t.live}
           </Badge>
-        </div>
+        </div>{" "}
         <div className="flex flex-col gap-1.5">
           <p className="text-caption text-text-secondary">
-            {channel.number} · {channel.name}
+            {channel.number} · {channel.name}{" "}
           </p>
           <p
             className={cn(
@@ -125,17 +161,17 @@ export function ChannelCard({
               !program && "h-[1.5em] w-2/3 animate-pulse rounded bg-white/10",
             )}
           >
-            {program?.name}
+            {program?.name}{" "}
           </p>
           <div className="flex items-center gap-2">
             <ProgressBar
               value={progress * 100}
-              label={`Avance de ${program?.name ?? "la emisión"}`}
+              label={t.progress(program?.name)}
               size="thin"
               className="flex-1"
             />
             <span className="shrink-0 text-[0.6875rem] text-text-secondary tabular-nums">
-              {program ? programWindow(program) : " "}
+              {program ? programWindow(program, locale) : " "}
             </span>
           </div>
         </div>

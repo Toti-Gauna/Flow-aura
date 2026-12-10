@@ -11,11 +11,12 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
+import { Link } from "@/components/i18n/link";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { usePathname, useRouter } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { activeSection, NAV_ITEMS } from "@/components/navigation/nav-items";
 import { SegmentedControl, useToast } from "@/components/ui";
@@ -40,8 +41,11 @@ import {
   type Pose,
   type SwipeThresholds,
 } from "@/lib/gestures";
+import { defineCopy } from "@/lib/i18n/copy";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
+import { gestureCopy, stageLabel } from "./copy";
 import {
   clearGestureFocus,
   clickAt,
@@ -52,7 +56,7 @@ import {
   selectFocused,
 } from "./gesture-actions";
 import { GestureTutorial, placeGhosts } from "./gesture-tutorial";
-import { GestureWelcome, stageLabel } from "./gesture-welcome";
+import { GestureWelcome } from "./gesture-welcome";
 import { HandGlyph, HoldRing } from "./hand-art";
 import { emitHandFrame, registerCameraController, setCameraState, useCamera } from "./hand-bus";
 import {
@@ -65,29 +69,95 @@ import { drawHands } from "./hand-overlay";
 
 type Status = "off" | "loading" | "on";
 
-const POSE_LABEL: Record<Pose, string> = {
-  open: "Mano abierta",
-  pinch: "Pinza",
-  fist: "Puño",
-  point: "Índice",
-  none: "Mano",
-};
-
 const ARROW = { up: "↑", down: "↓", left: "←", right: "→" } as const;
 
 /** Velocidad máxima con la que la inclinación desplaza la página en el modo puntero (px/s). */
 const SCROLL_SPEED = 1400;
 
-function describe(event: GestureEvent, mode: GestureMode): string {
+const copy = defineCopy({
+  es: {
+    move: "Mover",
+    click: "Clic",
+    select: "Seleccionar",
+    back: "Volver",
+    next: "Sección siguiente →",
+    previous: "← Sección anterior",
+    errors: {
+      denied: {
+        title: "Sin permiso para la cámara",
+        text: "Habilitá la cámara para este sitio en el navegador y probá de nuevo.",
+      },
+      model: {
+        title: "No se pudo cargar el modelo de manos",
+        text: "Revisá la conexión y probá de nuevo. Hace falta un navegador actualizado (en iPhone, iOS 16.4 o más).",
+      },
+      unavailable: {
+        title: "No hay una cámara disponible",
+        text: "Probá de nuevo en un rato o desde otro dispositivo.",
+      },
+    },
+    panel: "Control por gestos",
+    noHands: "Sin manos",
+    twoHands: "2 manos · ",
+    modeLabel: "Cómo usar las manos",
+    focus: "Foco",
+    pointer: "Puntero",
+    viewLabel: "Qué mostrar en el panel",
+    camera: "Cámara + mano",
+    hand: "Solo la mano",
+    tutorial: "Tutorial",
+    play: "Jugar",
+    off: "Apagar gestos",
+    on: "Gestos",
+  },
+  en: {
+    move: "Move",
+    click: "Click",
+    select: "Select",
+    back: "Back",
+    next: "Next section →",
+    previous: "← Previous section",
+    errors: {
+      denied: {
+        title: "No camera permission",
+        text: "Allow the camera for this site in your browser and try again.",
+      },
+      model: {
+        title: "Couldn't load the hand model",
+        text: "Check your connection and try again. You need an up-to-date browser (iOS 16.4 or later on iPhone).",
+      },
+      unavailable: {
+        title: "No camera available",
+        text: "Try again in a while or from another device.",
+      },
+    },
+    panel: "Gesture control",
+    noHands: "No hands",
+    twoHands: "2 hands · ",
+    modeLabel: "How to use your hands",
+    focus: "Focus",
+    pointer: "Pointer",
+    viewLabel: "What the panel shows",
+    camera: "Camera + hand",
+    hand: "Hand only",
+    tutorial: "Tutorial",
+    play: "Play",
+    off: "Turn off gestures",
+    on: "Gestures",
+  },
+});
+
+function describe(event: GestureEvent, mode: GestureMode, locale: Locale): string {
+  const t = copy[locale];
   switch (event.type) {
     case "move":
-      return `${ARROW[event.direction]} Mover`;
+      return `${ARROW[event.direction]} ${t.move}`;
     case "select":
-      return mode === "pointer" ? "Clic" : "Seleccionar";
+      return mode === "pointer" ? t.click : t.select;
     case "back":
-      return "Volver";
+      return t.back;
     case "section":
-      return event.direction === "next" ? "Sección siguiente →" : "← Sección anterior";
+      return event.direction === "next" ? t.next : t.previous;
   }
 }
 
@@ -127,6 +197,11 @@ export function GestureControl() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
+  const locale = useLocale();
+  const t = copy[locale];
+  const g = gestureCopy[locale];
+  // El aviso de error sale de un callback que no debe cambiar con el idioma (lo usa el bus).
+  const localeRef = useRef(locale);
   const prefs = useGesturePrefs();
   const { captured } = useCamera();
   const [status, setStatus] = useState<Status>("off");
@@ -136,7 +211,9 @@ export function GestureControl() {
   const [welcome, setWelcome] = useState(false);
   const [calibrated, setCalibrated] = useState<SwipeThresholds | null>(null);
   const session = useRef<CalibrationSession | null>(null);
-  const [last, setLast] = useState<{ id: number; label: string } | null>(null);
+  const [last, setLast] = useState<{ id: number; event: GestureEvent; mode: GestureMode } | null>(
+    null,
+  );
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -184,7 +261,7 @@ export function GestureControl() {
       const next = NAV_ITEMS[(Math.max(current, 0) + step + NAV_ITEMS.length) % NAV_ITEMS.length];
       if (next) nav.push(next.href);
     }
-    setLast((prev) => ({ id: (prev?.id ?? 0) + 1, label: describe(event, mode) }));
+    setLast((prev) => ({ id: (prev?.id ?? 0) + 1, event, mode }));
   }, []);
 
   /** Guarda la calibración (completa o hasta donde se llegó) y la aplica. */
@@ -332,25 +409,16 @@ export function GestureControl() {
       setWelcome(false);
       setCameraState("off", null);
       const reason = error instanceof HandCameraError ? error.reason : "unavailable";
-      toast({
-        tone: "danger",
-        title:
-          reason === "denied"
-            ? "Sin permiso para la cámara"
-            : reason === "model"
-              ? "No se pudo cargar el modelo de manos"
-              : "No hay una cámara disponible",
-        description:
-          reason === "denied"
-            ? "Habilitá la cámara para este sitio en el navegador y probá de nuevo."
-            : reason === "model"
-              ? "Revisá la conexión y probá de nuevo. Hace falta un navegador actualizado (en iPhone, iOS 16.4 o más)."
-              : "Probá de nuevo en un rato o desde otro dispositivo.",
-      });
+      const message = copy[localeRef.current].errors[reason];
+      toast({ tone: "danger", title: message.title, description: message.text });
     } finally {
       starting.current = false;
     }
   }, [apply, commitCalibration, toast]);
+
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
 
   useEffect(() => registerCameraController({ start: () => void start(), stop }), [start, stop]);
 
@@ -382,7 +450,7 @@ export function GestureControl() {
     >
       {/* Siempre montado: el video que recibe la cámara es siempre el mismo elemento. */}
       <motion.section
-        aria-label="Control por gestos"
+        aria-label={t.panel}
         aria-hidden={!shown}
         initial={false}
         animate={
@@ -432,7 +500,7 @@ export function GestureControl() {
               <span aria-hidden className="h-14 opacity-70">
                 <HandGlyph shape="open" tone="muted" />
               </span>
-              Mostrá una mano a la cámara
+              {g.showHand}
             </div>
           )}
           {status === "loading" && (
@@ -442,7 +510,7 @@ export function GestureControl() {
             >
               <span className="flex items-center gap-2">
                 <Loader2 aria-hidden className="size-4 animate-spin text-brand-teal" />
-                {stageLabel(stage)}
+                {stageLabel(stage, locale)}
               </span>
               {stage.stage === "model" && stage.progress !== null && (
                 <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-white/10">
@@ -465,7 +533,7 @@ export function GestureControl() {
                 transition={{ duration: 0.2 }}
                 className="absolute top-2 left-2 rounded-full bg-brand-teal px-3 py-1 text-caption font-semibold text-black"
               >
-                {last.label}
+                {describe(last.event, last.mode, locale)}
               </motion.p>
             )}
           </AnimatePresence>
@@ -473,39 +541,39 @@ export function GestureControl() {
             <div role="status" className="absolute inset-0 grid place-items-center bg-black/35">
               <span className="relative grid size-28 place-items-center">
                 <HoldRing progress={pose.hold} className="absolute inset-0" />
-                <span className="text-caption font-semibold text-text-primary">Volver</span>
+                <span className="text-caption font-semibold text-text-primary">{t.back}</span>
               </span>
             </div>
           )}
           <span className="absolute right-2 bottom-2 rounded-full bg-black/60 px-2.5 py-1 text-caption text-text-primary">
             {pose.hands === 0
-              ? "Sin manos"
-              : `${pose.hands === 2 ? "2 manos · " : ""}${POSE_LABEL[pose.pose]}`}
+              ? t.noHands
+              : `${pose.hands === 2 ? t.twoHands : ""}${g.poseTitle[pose.pose]}`}
           </span>
         </div>
         <div className="flex flex-col gap-2 bg-black/55 p-3">
           <SegmentedControl<GestureMode>
-            label="Cómo usar las manos"
+            label={t.modeLabel}
             size="sm"
             value={prefs.mode}
             defaultValue="focus"
             onValueChange={setMode}
             className="w-full [&>button]:flex-1"
             options={[
-              { value: "focus", label: "Foco", icon: <ScanLine aria-hidden /> },
-              { value: "pointer", label: "Puntero", icon: <MousePointer2 aria-hidden /> },
+              { value: "focus", label: t.focus, icon: <ScanLine aria-hidden /> },
+              { value: "pointer", label: t.pointer, icon: <MousePointer2 aria-hidden /> },
             ]}
           />
           <SegmentedControl<GestureView>
-            label="Qué mostrar en el panel"
+            label={t.viewLabel}
             size="sm"
             value={prefs.view}
             defaultValue="camera"
             onValueChange={setView}
             className="w-full [&>button]:flex-1"
             options={[
-              { value: "camera", label: "Cámara + mano", icon: <Camera aria-hidden /> },
-              { value: "hand", label: "Solo la mano", icon: <Hand aria-hidden /> },
+              { value: "camera", label: t.camera, icon: <Camera aria-hidden /> },
+              { value: "hand", label: t.hand, icon: <Hand aria-hidden /> },
             ]}
           />
           <div className="grid grid-cols-2 gap-2">
@@ -516,14 +584,14 @@ export function GestureControl() {
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-caption font-semibold text-brand-teal ring-1 ring-brand-teal/40 transition-colors hover:bg-brand-teal/10 disabled:opacity-40"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
-              Tutorial
+              {t.tutorial}
             </button>
             <Link
               href="/gestos"
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3 text-caption font-semibold text-text-primary ring-1 ring-white/15 transition-colors hover:bg-white/10"
             >
               <Gamepad2 aria-hidden className="size-4" />
-              Jugar
+              {t.play}
             </Link>
           </div>
         </div>
@@ -575,7 +643,7 @@ export function GestureControl() {
         )}
       >
         {open ? <X aria-hidden className="size-5" /> : <Hand aria-hidden className="size-5" />}
-        {open ? "Apagar gestos" : "Gestos"}
+        {open ? t.off : t.on}
       </button>
     </div>
   );

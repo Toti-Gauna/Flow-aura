@@ -2,6 +2,7 @@
 
 import { Play } from "lucide-react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
 import type { TitleSummary } from "@/lib/content/types";
@@ -32,8 +33,10 @@ export function PlayButton({
 }: PlayButtonProps) {
   const local = useProgress(title.slug);
   const target = playTarget(title.slug, local, demo);
-  const episode = target.episode ? episodeLabel(target.episode) : "";
-  const verb = target.resume ? "Reanudar" : "Reproducir";
+  const locale = useLocale();
+  const episode = target.episode ? episodeLabel(target.episode, locale) : "";
+  const en = locale === "en";
+  const verb = target.resume ? (en ? "Resume" : "Reanudar") : en ? "Play" : "Reproducir";
   return (
     <FocusableLink
       href={target.href}

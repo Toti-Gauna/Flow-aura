@@ -1,7 +1,9 @@
+import { DEFAULT_LOCALE, LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
+
 import { catalog } from "./catalog";
 import { CHANNELS } from "./channels";
 import { daySchedule, daysInRange, localDayKey } from "./epg";
-import { GENRES, genreName } from "./genres";
+import { genreName, localizedGenres } from "./genres";
 import { hashString } from "./random";
 import type {
   Channel,
@@ -23,7 +25,38 @@ export interface MockProviderOptions {
   assetBase?: string;
   /** Reloj inyectable: decide qué programa está "en vivo" y el destacado del día. */
   now?: () => Date;
+  /** Idioma de sinopsis, episodios, rails y grilla (los slugs no cambian). */
+  locale?: Locale;
 }
+
+const RAIL_TITLES = {
+  es: {
+    top10: "Top 10 en Argentina hoy",
+    new: "Nuevos estrenos",
+    trending: "Tendencias",
+    scifi: (genre: string) => `${genre} que brilla`,
+    binge: "Series para maratonear",
+    comedy: "Para reírse un rato",
+    thriller: "Suspenso de principio a fin",
+    kids: "Para toda la familia",
+    documentary: "Historias reales",
+    short: "Películas de menos de 100 minutos",
+    soon: "Próximamente",
+  },
+  en: {
+    top10: "Top 10 in Argentina today",
+    new: "New releases",
+    trending: "Trending",
+    scifi: (genre: string) => `${genre} that shines`,
+    binge: "Series to binge",
+    comedy: "For a good laugh",
+    thriller: "Suspense from start to finish",
+    kids: "For the whole family",
+    documentary: "True stories",
+    short: "Movies under 100 minutes",
+    soon: "Coming soon",
+  },
+} as const;
 
 const DEFAULT_PAGE_SIZE = 24;
 
@@ -38,10 +71,12 @@ export class MockContentProvider implements ContentProvider {
   readonly attribution = null;
   private readonly assetBase: string;
   private readonly now: () => Date;
+  private readonly locale: Locale;
 
   constructor(options: MockProviderOptions = {}) {
     this.assetBase = options.assetBase ?? "";
     this.now = options.now ?? (() => new Date());
+    this.locale = options.locale ?? DEFAULT_LOCALE;
   }
 
   private asset(path: string): string {
@@ -61,7 +96,7 @@ export class MockContentProvider implements ContentProvider {
   }
 
   private titles(): Title[] {
-    return catalog().map((entry) => this.withAssets(entry.title));
+    return catalog(this.locale).map((entry) => this.withAssets(entry.title));
   }
 
   private summaries(list: readonly Title[]): TitleSummary[] {
@@ -73,7 +108,7 @@ export class MockContentProvider implements ContentProvider {
   }
 
   async getGenres(): Promise<Genre[]> {
-    return GENRES.map((genre) => ({ ...genre }));
+    return localizedGenres(this.locale);
   }
 
   async getTitle(slug: string): Promise<Title | null> {
@@ -102,7 +137,7 @@ export class MockContentProvider implements ContentProvider {
         case "score":
           return b.score - a.score;
         case "name":
-          return a.name.localeCompare(b.name, "es");
+          return a.name.localeCompare(b.name, LOCALE_TAGS[this.locale]);
         default:
           return b.popularity - a.popularity;
       }
@@ -118,7 +153,7 @@ export class MockContentProvider implements ContentProvider {
   }
 
   async getSeasons(slug: string): Promise<Season[]> {
-    return catalog().find((entry) => entry.title.slug === slug)?.seasons ?? [];
+    return catalog(this.locale).find((entry) => entry.title.slug === slug)?.seasons ?? [];
   }
 
   async getSimilar(slug: string, limit = 12): Promise<TitleSummary[]> {
@@ -181,41 +216,42 @@ export class MockContentProvider implements ContentProvider {
         title,
         byPopularity.filter((t) => t.genres.includes(genre)),
       );
+    const text = RAIL_TITLES[this.locale];
     const rails = [
-      rail("top10", "top10", "Top 10 en Argentina hoy", byPopularity.slice(0, 10)),
+      rail("top10", "top10", text.top10, byPopularity.slice(0, 10)),
       rail(
         "new",
         "new",
-        "Nuevos estrenos",
+        text.new,
         byPopularity.filter((t) => t.isNew),
       ),
-      rail("trending", "trending", "Tendencias", byPopularity.slice(10)),
-      genreRail("ciencia-ficcion", `${genreName("ciencia-ficcion")} que brilla`),
+      rail("trending", "trending", text.trending, byPopularity.slice(10)),
+      genreRail("ciencia-ficcion", text.scifi(genreName("ciencia-ficcion", this.locale))),
       rail(
         "binge",
         "collection",
-        "Series para maratonear",
+        text.binge,
         byPopularity.filter((t) => t.type === "series" && t.seasonCount >= 3),
       ),
-      genreRail("comedia", "Para reírse un rato"),
-      genreRail("thriller", "Suspenso de principio a fin"),
+      genreRail("comedia", text.comedy),
+      genreRail("thriller", text.thriller),
       rail(
         "kids",
         "kids",
-        "Para toda la familia",
+        text.kids,
         byPopularity.filter((t) => t.isKids),
       ),
-      genreRail("documental", "Historias reales"),
+      genreRail("documental", text.documentary),
       rail(
         "short",
         "collection",
-        "Películas de menos de 100 minutos",
+        text.short,
         byPopularity.filter((t) => t.type === "movie" && (t.durationMinutes ?? 999) < 100),
       ),
       rail(
         "coming-soon",
         "coming-soon",
-        "Próximamente",
+        text.soon,
         this.titles()
           .filter((t) => t.comingSoon)
           .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate)),
@@ -234,7 +270,9 @@ export class MockContentProvider implements ContentProvider {
         if (name.startsWith(needle)) score += 5;
         else if (name.split(/\s+/).some((word) => word.startsWith(needle))) score += 4;
         else if (name.includes(needle)) score += 3;
-        if (title.genres.some((g) => normalize(genreName(g)).startsWith(needle))) score += 2;
+        if (title.genres.some((g) => normalize(genreName(g, this.locale)).startsWith(needle))) {
+          score += 2;
+        }
         if (title.cast.some((person) => normalize(person.name).includes(needle))) score += 1;
         return { title, score };
       })
@@ -254,12 +292,12 @@ export class MockContentProvider implements ContentProvider {
   async getSchedule(channelSlug: string, range: TimeRange): Promise<Program[]> {
     const channel = CHANNELS.find((c) => c.slug === channelSlug);
     if (!channel || range.to <= range.from) return [];
-    const titles = catalog().map((entry) => entry.title);
+    const titles = catalog(this.locale).map((entry) => entry.title);
     const now = this.now().getTime();
     const from = range.from.getTime();
     const to = range.to.getTime();
     return daysInRange(range.from, range.to)
-      .flatMap((day) => daySchedule(channel, day, titles))
+      .flatMap((day) => daySchedule(channel, day, titles, this.locale))
       .filter((program) => Date.parse(program.endsAt) > from && Date.parse(program.startsAt) < to)
       .map((program) => ({
         ...program,

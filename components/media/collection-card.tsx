@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { auraGradient, auraPlaceholder } from "@/lib/aura";
 import type { CollectionSummary } from "@/lib/home/types";
+import { plural } from "@/lib/i18n/format";
 
 import { CardShell } from "./card-shell";
 import { CARD_SIZES } from "./card-sizes";
@@ -16,12 +18,18 @@ export function CollectionCard({
   collection: CollectionSummary;
   initialFocus?: boolean;
 }) {
+  const locale = useLocale();
+  const count = `${collection.count} ${plural(
+    locale,
+    collection.count,
+    locale === "en" ? { one: "title", other: "titles" } : { one: "título", other: "títulos" },
+  )}`;
   return (
     <CardShell
       href={`/collection/${collection.id}`}
       focusKey={`collections:${collection.id}`}
       palette={collection.palette}
-      label={`Colección ${collection.title}, ${collection.count} títulos`}
+      label={`${locale === "en" ? "Collection" : "Colección"} ${collection.title}, ${count}`}
       initialFocus={initialFocus}
       activeScale={1.05}
       className="aspect-video w-72 tv:w-[23rem] desktop:w-80"
@@ -55,9 +63,9 @@ export function CollectionCard({
       </div>
       <div className="relative flex h-full w-1/2 flex-col justify-end gap-1 p-4">
         <p className="font-display text-lead leading-tight font-bold text-text-primary">
-          {collection.title}
+          {collection.title}{" "}
         </p>
-        <p className="text-caption text-text-secondary">{collection.count} títulos</p>
+        <p className="text-caption text-text-secondary">{count}</p>
       </div>
     </CardShell>
   );

@@ -104,7 +104,7 @@ function TitleHero({ slug }: { slug: string }) {
         <h2 className="text-5xl font-bold tracking-tight">{title.name}</h2>
         {title.tagline ? <p className="text-lg font-medium text-aura-1">{title.tagline}</p> : null}
         <p className="text-sm text-text-secondary">
-          {title.year} · {title.genres.map(genreName).join(" · ")} ·{" "}
+          {title.year} · {title.genres.map((genre) => genreName(genre)).join(" · ")} ·{" "}
           {title.durationMinutes
             ? `${title.durationMinutes} min`
             : `${title.seasonCount} temporadas`}

@@ -4,7 +4,10 @@ import { Lock, Star } from "lucide-react";
 import Image from "next/image";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { DecorativeText } from "@/components/ui";
 import { RARITY, type CollectibleCard as Card } from "@/lib/collectibles";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
 /** Inclinación máxima siguiendo el puntero (grados). */
@@ -32,11 +35,16 @@ function resetTilt(event: ReactPointerEvent<HTMLElement>) {
   }
 }
 
-export function cardLabel(card: Card): string {
-  const rarity = RARITY[card.rarity].label;
+export function cardLabel(card: Card, locale: Locale): string {
+  const rarity = RARITY[card.rarity].label[locale].toLowerCase();
+  if (locale === "en") {
+    return card.collected
+      ? `Card ${card.number} of ${card.total}: ${card.title.name}, ${rarity}`
+      : `Card ${card.number} of ${card.total}, ${rarity}, not collected yet`;
+  }
   return card.collected
-    ? `Carta ${card.number} de ${card.total}: ${card.title.name}, ${rarity.toLowerCase()}`
-    : `Carta ${card.number} de ${card.total}, ${rarity.toLowerCase()}, sin conseguir`;
+    ? `Carta ${card.number} de ${card.total}: ${card.title.name}, ${rarity}`
+    : `Carta ${card.number} de ${card.total}, ${rarity}, sin conseguir`;
 }
 
 /**
@@ -46,6 +54,7 @@ export function cardLabel(card: Card): string {
  */
 export function CardFace({ card, size = "md" }: { card: Card; size?: "md" | "lg" }) {
   const rarity = RARITY[card.rarity];
+  const locale = useLocale();
   const [a, b, c] = rarity.frame;
   const large = size === "lg";
   return (
@@ -66,14 +75,13 @@ export function CardFace({ card, size = "md" }: { card: Card; size?: "md" | "lg"
             )}
           />
           <span className="absolute inset-x-0 top-0 flex items-center justify-between bg-linear-to-b from-bg/85 to-transparent px-[7%] pt-[5%] pb-[10%]">
-            <span
+            <DecorativeText
+              text={`#${String(card.number).padStart(2, "0")}`}
               className={cn(
                 "font-display font-bold tabular-nums",
                 large ? "text-lead" : "text-caption",
               )}
-            >
-              #{String(card.number).padStart(2, "0")}
-            </span>
+            />
             <span className="flex gap-0.5" style={{ color: a }}>
               {Array.from({ length: rarity.stars }, (_, index) => (
                 <Star
@@ -100,9 +108,9 @@ export function CardFace({ card, size = "md" }: { card: Card; size?: "md" | "lg"
         >
           <span className="truncate font-display font-semibold text-text-primary">
             {card.collected ? card.title.name : "???"}
-          </span>
+          </span>{" "}
           <span className="truncate text-[0.8em] tracking-[0.08em] uppercase" style={{ color: a }}>
-            {rarity.label}
+            {rarity.label[locale]}
           </span>
         </span>
       </span>

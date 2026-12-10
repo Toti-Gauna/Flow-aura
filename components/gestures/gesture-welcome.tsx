@@ -4,24 +4,58 @@ import { Camera, Hand, Loader2, MousePointer2, ScanLine, X } from "lucide-react"
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { SpatialNavigation } from "@/components/tv/spatial";
 import { focusGlow } from "@/components/ui/focus";
 import { remoteAction, useDeviceTier } from "@/lib/device";
 import type { GestureMode, GestureView, Pose } from "@/lib/gestures";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { CameraView } from "./camera-view";
+import { gestureCopy, stageLabel } from "./copy";
 import { HandGlyph, poseShape } from "./hand-art";
 import type { HandCameraStage } from "./hand-camera";
 
-const POSE_LABEL: Record<Pose, string> = {
-  open: "mano abierta",
-  pinch: "pinza",
-  fist: "puño",
-  point: "índice",
-  none: "tu mano",
-};
+const copy = defineCopy({
+  es: {
+    kicker: "Control por gestos",
+    close: "Cerrar",
+    title: "Así te ve la cámara",
+    text: "Tus manos se dibujan encima de la imagen. Todo corre en este dispositivo: la imagen no se guarda ni se envía.",
+    modeLabel: "Cómo usar las manos",
+    focus: "Foco",
+    focusText: "Saltás de un elemento al otro.",
+    pointer: "Puntero",
+    pointerText: "La mano mueve un cursor; la pinza hace clic.",
+    viewLabel: "Qué mostrar en el panel",
+    camera: "Cámara + mano",
+    cameraText: "La imagen con tu mano dibujada.",
+    hand: "Solo la mano",
+    handText: "Solo el dibujo, sin la imagen.",
+    tutorial: "Ver cómo se usa",
+    skip: "Ya sé usarlo",
+  },
+  en: {
+    kicker: "Gesture control",
+    close: "Close",
+    title: "How the camera sees you",
+    text: "Your hands are drawn over the image. Everything runs on this device: the image is never stored or sent.",
+    modeLabel: "How to use your hands",
+    focus: "Focus",
+    focusText: "Jump from one item to the next.",
+    pointer: "Pointer",
+    pointerText: "Your hand moves a cursor; a pinch clicks.",
+    viewLabel: "What the panel shows",
+    camera: "Camera + hand",
+    cameraText: "The image with your hand drawn on it.",
+    hand: "Hand only",
+    handText: "Just the drawing, no image.",
+    tutorial: "See how it works",
+    skip: "I know how",
+  },
+});
 
 const TUTORIAL_KEY = "gesture-welcome:tutorial";
 
@@ -37,20 +71,6 @@ export interface GestureWelcomeProps {
   onView: (view: GestureView) => void;
   onTutorial: () => void;
   onClose: () => void;
-}
-
-/** Qué se ve mientras carga. */
-export function stageLabel(stage: HandCameraStage): string {
-  switch (stage.stage) {
-    case "camera":
-      return "Pidiendo la cámara…";
-    case "model":
-      return stage.progress === null
-        ? "Bajando el modelo de manos…"
-        : `Bajando el modelo de manos… ${Math.round(stage.progress * 100)} %`;
-    case "starting":
-      return "Preparando el reconocimiento…";
-  }
 }
 
 /**
@@ -74,6 +94,9 @@ export function GestureWelcome({
   const titleId = useId();
   const textId = useId();
   const tv = useDeviceTier() === "tv";
+  const locale = useLocale();
+  const t = copy[locale];
+  const g = gestureCopy[locale];
   const sectionRef = useRef<HTMLElement>(null);
   const { ref: boundaryRef, focusKey } = useFocusable<HTMLDivElement>({
     focusKey: "gesture-welcome",
@@ -109,12 +132,12 @@ export function GestureWelcome({
   }, [onClose]);
 
   const seen = loading
-    ? stageLabel(loading)
+    ? stageLabel(loading, locale)
     : hands === 0
-      ? "Mostrá una mano a la cámara"
+      ? g.showHand
       : hands === 2
-        ? "Te veo: dos manos"
-        : `Te veo: ${POSE_LABEL[pose]}`;
+        ? g.seeTwo
+        : g.see(g.pose[pose]);
 
   return (
     <motion.section
@@ -142,13 +165,13 @@ export function GestureWelcome({
         >
           <header className="flex items-center gap-4">
             <p className="text-caption font-semibold tracking-[0.18em] text-brand-teal uppercase">
-              Control por gestos
+              {t.kicker}
             </p>
             <FocusableButton
               focusKey="gesture-welcome:close"
               remember={false}
               onClick={onClose}
-              aria-label="Cerrar"
+              aria-label={t.close}
               className={cn(
                 "ml-auto grid size-11 place-items-center rounded-full text-text-secondary transition-colors hover:bg-white/10 hover:text-text-primary",
                 focusGlow,
@@ -170,7 +193,7 @@ export function GestureWelcome({
                 >
                   <span className="flex items-center gap-2">
                     <Loader2 aria-hidden className="size-5 animate-spin text-brand-teal" />
-                    {stageLabel(loading)}
+                    {stageLabel(loading, locale)}
                   </span>
                   {loading.stage === "model" && loading.progress !== null && (
                     <span
@@ -210,49 +233,48 @@ export function GestureWelcome({
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
                 <h2 id={titleId} className="font-display text-headline font-semibold text-balance">
-                  Así te ve la cámara
+                  {t.title}
                 </h2>
                 <p id={textId} className="text-lead text-pretty text-text-secondary">
-                  Tus manos se dibujan encima de la imagen. Todo corre en este dispositivo: la
-                  imagen no se guarda ni se envía.
+                  {t.text}
                 </p>
               </div>
 
               <Choice
-                label="Cómo usar las manos"
+                label={t.modeLabel}
                 value={mode}
                 onChange={onMode}
                 options={[
                   {
                     value: "focus",
                     icon: <ScanLine aria-hidden className="size-5" />,
-                    title: "Foco",
-                    text: "Saltás de un elemento al otro.",
+                    title: t.focus,
+                    text: t.focusText,
                   },
                   {
                     value: "pointer",
                     icon: <MousePointer2 aria-hidden className="size-5" />,
-                    title: "Puntero",
-                    text: "La mano mueve un cursor; la pinza hace clic.",
+                    title: t.pointer,
+                    text: t.pointerText,
                   },
                 ]}
               />
               <Choice
-                label="Qué mostrar en el panel"
+                label={t.viewLabel}
                 value={view}
                 onChange={onView}
                 options={[
                   {
                     value: "camera",
                     icon: <Camera aria-hidden className="size-5" />,
-                    title: "Cámara + mano",
-                    text: "La imagen con tu mano dibujada.",
+                    title: t.camera,
+                    text: t.cameraText,
                   },
                   {
                     value: "hand",
                     icon: <Hand aria-hidden className="size-5" />,
-                    title: "Solo la mano",
-                    text: "Solo el dibujo, sin la imagen.",
+                    title: t.hand,
+                    text: t.handText,
                   },
                 ]}
               />
@@ -268,7 +290,7 @@ export function GestureWelcome({
                     focusGlow,
                   )}
                 >
-                  Ver cómo se usa
+                  {t.tutorial}
                 </FocusableButton>
                 <FocusableButton
                   focusKey="gesture-welcome:skip"
@@ -279,7 +301,7 @@ export function GestureWelcome({
                     focusGlow,
                   )}
                 >
-                  Ya sé usarlo
+                  {t.skip}
                 </FocusableButton>
               </div>
             </div>

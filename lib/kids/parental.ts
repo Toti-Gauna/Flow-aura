@@ -122,7 +122,9 @@ export function useParentalSettings(): ParentalSettings {
 }
 
 export interface Challenge {
-  question: string;
+  /** Los dos factores: la pantalla arma la pregunta en su idioma. */
+  a: number;
+  b: number;
   answer: string;
 }
 
@@ -133,5 +135,5 @@ export interface Challenge {
 export function parentalChallenge(random: () => number = Math.random): Challenge {
   const a = 12 + Math.floor(random() * 38);
   const b = 3 + Math.floor(random() * 7);
-  return { question: `¿Cuánto es ${a} × ${b}?`, answer: String(a * b) };
+  return { a, b, answer: String(a * b) };
 }

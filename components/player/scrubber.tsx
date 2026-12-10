@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useTvFocusable } from "@/components/tv";
 import { formatClock, spokenClock } from "@/lib/player/playback";
 import { cn } from "@/lib/utils/cn";
@@ -35,6 +36,7 @@ export function Scrubber({
   focusKey = "player:scrubber",
 }: ScrubberProps) {
   const track = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
   const [drag, setDrag] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const seekBy = (delta: number) => onSeek(clamp(current + delta, 0, duration));
@@ -106,11 +108,11 @@ export function Scrubber({
       }}
       role="slider"
       tabIndex={0}
-      aria-label="Posición"
+      aria-label={locale === "en" ? "Position" : "Posición"}
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(shown)}
-      aria-valuetext={`${spokenClock(shown)} de ${spokenClock(duration)}`}
+      aria-valuetext={`${spokenClock(shown, locale)} ${locale === "en" ? "of" : "de"} ${spokenClock(duration, locale)}`}
       data-scrubbing={drag !== null || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

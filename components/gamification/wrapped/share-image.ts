@@ -1,4 +1,8 @@
 import { hourLabel, type WrappedData } from "@/lib/gamification/wrapped";
+import { formatNumber } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
+
+import { wrappedCopy } from "./copy";
 
 /** Tamaño de la imagen para compartir (4:5, la que mejor entra en las redes). */
 export const SHARE_WIDTH = 1080;
@@ -40,7 +44,9 @@ export function drawShareCard(
   data: WrappedData,
   profileName: string,
   fonts: ShareFonts,
+  locale: Locale,
 ): void {
+  const t = wrappedCopy[locale];
   canvas.width = SHARE_WIDTH;
   canvas.height = SHARE_HEIGHT;
   const context = canvas.getContext("2d");
@@ -65,7 +71,7 @@ export function drawShareCard(
   context.textBaseline = "alphabetic";
   context.fillStyle = "rgba(255,255,255,0.75)";
   context.font = `600 34px ${fonts.body}`;
-  context.fillText("TU AÑO EN AURA", left, 150);
+  context.fillText(t.imageHeading, left, 150);
   context.fillStyle = "#ffffff";
   context.font = `700 150px ${fonts.display}`;
   context.fillText(String(data.year), left - 6, 300);
@@ -76,21 +82,21 @@ export function drawShareCard(
   // Horas, grande.
   context.fillStyle = "#ffffff";
   context.font = `700 220px ${fonts.display}`;
-  const hours = data.hours.toLocaleString("es-AR");
+  const hours = formatNumber(locale, data.hours);
   context.fillText(hours, left - 8, 620);
   const hoursWidth = context.measureText(hours).width;
   context.font = `600 52px ${fonts.display}`;
-  context.fillText(data.hours === 1 ? "hora" : "horas", left + hoursWidth + 18, 620);
+  context.fillText(t.hours(data.hours), left + hoursWidth + 18, 620);
   context.font = `500 36px ${fonts.body}`;
   context.fillStyle = "rgba(255,255,255,0.75)";
-  context.fillText(`${data.days} días con Aura`, left, 680);
+  context.fillText(t.imageDays(data.days), left, 680);
 
   const rows: [string, string][] = [
-    ["Lo más visto", data.titles[0]?.name ?? "—"],
-    ["Tu género", data.genres[0]?.name ?? "—"],
-    ["Tu horario", `${data.persona.name} · ${hourLabel(data.peakHour)}`],
-    ["Nivel", `${data.level} · ${data.tier.name}`],
-    ["Mejor racha", `${data.bestStreak} ${data.bestStreak === 1 ? "día" : "días"}`],
+    [t.mostWatched, data.titles[0]?.name ?? "—"],
+    [t.yourGenre, data.genres[0]?.name ?? "—"],
+    [t.yourHours, `${data.persona.name} · ${hourLabel(data.peakHour, locale)}`],
+    [t.levelRow, `${data.level} · ${data.tier.name[locale]}`],
+    [t.bestStreak, t.streakValue(data.bestStreak)],
   ];
   let y = 790;
   for (const [label, value] of rows) {
@@ -98,7 +104,7 @@ export function drawShareCard(
     context.fillRect(left, y - 60, right - left, 2);
     context.fillStyle = "rgba(255,255,255,0.6)";
     context.font = `500 30px ${fonts.body}`;
-    context.fillText(label.toUpperCase(), left, y - 14);
+    context.fillText(label.toLocaleUpperCase(locale), left, y - 14);
     context.fillStyle = "#ffffff";
     context.font = `600 44px ${fonts.display}`;
     context.fillText(ellipsize(context, value, right - left - 330), left + 330, y - 12);
@@ -107,7 +113,7 @@ export function drawShareCard(
 
   context.fillStyle = "rgba(255,255,255,0.55)";
   context.font = `500 26px ${fonts.body}`;
-  const footer = data.sample ? "Ejemplo · Aura, prototipo de diseño" : "Aura · prototipo de diseño";
+  const footer = t.imageFooter(data.sample);
   context.fillText(footer, left, SHARE_HEIGHT - 70);
   const bar = context.createLinearGradient(left, 0, right, 0);
   bar.addColorStop(0, a);

@@ -1,3 +1,6 @@
+import { dateFormat } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
+
 import { demoState, type DemoTitle } from "./demo";
 import type { GamificationState, YearStats } from "./engine";
 import { levelInfo, type LevelTier } from "./levels";
@@ -53,49 +56,50 @@ export interface WrappedData {
   bestStreak: number;
 }
 
-const MONTHS = [
-  "enero",
-  "febrero",
-  "marzo",
-  "abril",
-  "mayo",
-  "junio",
-  "julio",
-  "agosto",
-  "septiembre",
-  "octubre",
-  "noviembre",
-  "diciembre",
-] as const;
+/** Nombre del mes (0–11) en minúscula: "enero", "january" → se capitaliza al mostrarlo. */
+export const monthName = (month: number, locale: Locale = DEFAULT_LOCALE): string =>
+  dateFormat(locale, { month: "long", timeZone: "UTC" })
+    .format(Date.UTC(2026, month, 15))
+    .toLocaleLowerCase(LOCALE_TAGS[locale]);
 
-export const monthName = (month: number): string => MONTHS[month] ?? "";
+const PERSONAS: Readonly<Record<Locale, readonly WrappedPersona[]>> = {
+  es: [
+    { name: "Búho de medianoche", detail: "Lo tuyo arranca cuando la casa duerme." },
+    { name: "Madrugador", detail: "Un episodio con el primer mate del día." },
+    { name: "Maratonista de mediodía", detail: "El almuerzo viene con capítulo." },
+    { name: "Fan de la siesta", detail: "Las tardes son tu horario central." },
+    { name: "Prime time", detail: "La cena y una buena historia: un clásico." },
+    { name: "Trasnochador", detail: "Siempre hay tiempo para uno más antes de dormir." },
+  ],
+  en: [
+    { name: "Midnight owl", detail: "Your day starts when the house falls asleep." },
+    { name: "Early bird", detail: "An episode with your first coffee of the day." },
+    { name: "Lunchtime binger", detail: "Lunch comes with an episode." },
+    { name: "Afternoon fan", detail: "Afternoons are your prime time." },
+    { name: "Prime time", detail: "Dinner and a good story: a classic." },
+    { name: "Night owl", detail: "There's always time for one more before bed." },
+  ],
+};
 
 /** Qué tipo de espectador sos según la hora en la que más mirás. */
-export function personaFor(hour: number): WrappedPersona {
-  if (hour >= 0 && hour < 5) {
-    return { name: "Búho de medianoche", detail: "Lo tuyo arranca cuando la casa duerme." };
-  }
-  if (hour < 10) {
-    return { name: "Madrugador", detail: "Un episodio con el primer mate del día." };
-  }
-  if (hour < 14) {
-    return { name: "Maratonista de mediodía", detail: "El almuerzo viene con capítulo." };
-  }
-  if (hour < 19) {
-    return { name: "Fan de la siesta", detail: "Las tardes son tu horario central." };
-  }
-  if (hour < 22) {
-    return { name: "Prime time", detail: "La cena y una buena historia: un clásico." };
-  }
-  return { name: "Trasnochador", detail: "Siempre hay tiempo para uno más antes de dormir." };
+export function personaFor(hour: number, locale: Locale = DEFAULT_LOCALE): WrappedPersona {
+  const slot = hour < 5 ? 0 : hour < 10 ? 1 : hour < 14 ? 2 : hour < 19 ? 3 : hour < 22 ? 4 : 5;
+  const personas = PERSONAS[locale];
+  return personas[slot] ?? personas[0] ?? { name: "", detail: "" };
 }
 
 /** Comparación para dimensionar los minutos ("como N películas"). */
-export function minutesComparison(minutes: number): string {
+export function minutesComparison(minutes: number, locale: Locale = DEFAULT_LOCALE): string {
   const movies = Math.round(minutes / 110);
-  if (movies >= 2) return `Es como ver ${movies} películas seguidas.`;
+  const en = locale === "en";
+  if (movies >= 2) {
+    return en
+      ? `That's like ${movies} movies back to back.`
+      : `Es como ver ${movies} películas seguidas.`;
+  }
   const episodes = Math.max(1, Math.round(minutes / 45));
-  return episodes === 1 ? "Es como un episodio largo." : `Es como ${episodes} episodios.`;
+  if (episodes === 1) return en ? "That's like one long episode." : "Es como un episodio largo.";
+  return en ? `That's like ${episodes} episodes.` : `Es como ${episodes} episodios.`;
 }
 
 const indexOfMax = (values: readonly number[]) =>
@@ -116,6 +120,7 @@ export function wrappedFrom(
     genreNames?: Readonly<Record<string, string>>;
     /** Títulos para el ejemplo cuando no hay datos. */
     sampleTitles?: readonly DemoTitle[];
+    locale?: Locale;
   },
 ): WrappedData | null {
   let source = state;
@@ -161,7 +166,7 @@ export function wrappedFrom(
     genres,
     byHour: [...stats.hours],
     peakHour,
-    persona: personaFor(peakHour),
+    persona: personaFor(peakHour, options.locale),
     byMonth: [...stats.months],
     bestMonth: indexOfMax(stats.months),
     level: info.level,
@@ -172,5 +177,6 @@ export function wrappedFrom(
   };
 }
 
-/** "21 h" o "21 a 22 h". */
-export const hourLabel = (hour: number): string => `${hour} a ${(hour + 1) % 24} h`;
+/** "21 a 22 h" / "21:00–22:00". */
+export const hourLabel = (hour: number, locale: Locale = DEFAULT_LOCALE): string =>
+  locale === "en" ? `${hour}:00–${(hour + 1) % 24}:00` : `${hour} a ${(hour + 1) % 24} h`;

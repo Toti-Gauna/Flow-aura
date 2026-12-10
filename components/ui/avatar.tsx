@@ -5,6 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils/cn";
 
+import { DecorativeText } from "./decorative-text";
+
 export const avatarVariants = cva(
   "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 font-semibold text-text-primary select-none",
   {
@@ -48,7 +50,7 @@ export function Avatar({ name, src, size, active, className }: AvatarProps) {
         delayMs={src ? 400 : undefined}
         className="flex size-full items-center justify-center bg-[linear-gradient(135deg,color-mix(in_oklab,var(--aura-1)_70%,#000),color-mix(in_oklab,var(--aura-2)_60%,#000))]"
       >
-        <span aria-hidden>{initials(name)}</span>
+        <DecorativeText text={initials(name)} />
         <span className="sr-only">{name}</span>
       </AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>

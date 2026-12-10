@@ -1,5 +1,8 @@
+"use client";
+
 import { useId, type ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import type { Settings, SettingsPatch } from "@/lib/games/aura-flow/protocol";
 import {
   DRAW_SECONDS_OPTIONS,
@@ -13,7 +16,35 @@ import {
   stepOption,
   wordsLabel,
 } from "@/lib/games/aura-flow/settings-options";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
+
+const copy = defineCopy({
+  es: {
+    mode: "Modo",
+    rounds: "Rondas",
+    drawTime: "Tiempo para dibujar",
+    words: "Palabras",
+    kidsHint: "Pack para chicos: sin conceptos abstractos ni temas sensibles",
+    extra: "Tiempo extra",
+    extraLong: "Tiempo extra por ronda",
+    noExtra: "Sin extra",
+    less: (label: string) => `Menos ${label.toLowerCase()}`,
+    more: (label: string) => `Más ${label.toLowerCase()}`,
+  },
+  en: {
+    mode: "Mode",
+    rounds: "Rounds",
+    drawTime: "Drawing time",
+    words: "Words",
+    kidsHint: "Kids pack: no abstract concepts or sensitive topics",
+    extra: "Extra time",
+    extraLong: "Extra time per round",
+    noExtra: "No extra",
+    less: (label: string) => `Less ${label.toLowerCase()}`,
+    more: (label: string) => `More ${label.toLowerCase()}`,
+  },
+});
 
 export interface SettingsPanelProps {
   settings: Settings;
@@ -35,30 +66,34 @@ export function SettingsPanel({
   compact = false,
   className,
 }: SettingsPanelProps) {
+  const locale = useLocale();
+  const t = copy[locale];
   if (!editable) {
     return (
       <dl className={cn("grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-body", className)}>
-        <dt className="text-text-secondary">Modo</dt>
-        <dd>{modeLabel(settings.mode)}</dd>
+        <dt className="text-text-secondary">{t.mode}</dt>
+        <dd>{modeLabel(settings.mode, locale)}</dd>
         {settings.mode !== "marathon" ? (
           <>
-            <dt className="text-text-secondary">Rondas</dt>
-            <dd>{roundsLabel(settings.rounds, playerCount)}</dd>
+            <dt className="text-text-secondary">{t.rounds}</dt>
+            <dd>{roundsLabel(settings.rounds, playerCount, false, locale)}</dd>
           </>
         ) : null}
-        <dt className="text-text-secondary">Tiempo para dibujar</dt>
+        <dt className="text-text-secondary">{t.drawTime}</dt>
         <dd>{effectiveDrawSeconds(settings)} s</dd>
-        <dt className="text-text-secondary">Palabras</dt>
+        <dt className="text-text-secondary">{t.words}</dt>
         <dd>{wordsLabel(settings)}</dd>
       </dl>
     );
   }
 
-  const description = MODE_OPTIONS.find((option) => option.value === settings.mode)?.description;
+  const description = MODE_OPTIONS.find((option) => option.value === settings.mode)?.description[
+    locale
+  ];
 
   return (
     <div className={cn("flex flex-col", compact ? "gap-6" : "gap-5", className)}>
-      <Row label="Modo">
+      <Row label={t.mode}>
         {(labelId) => (
           <div role="group" aria-labelledby={labelId} className="grid grid-cols-3 gap-2">
             {MODE_OPTIONS.map((option) => (
@@ -66,7 +101,7 @@ export function SettingsPanel({
                 key={option.value}
                 type="button"
                 aria-pressed={settings.mode === option.value}
-                title={option.description}
+                title={option.description[locale]}
                 onClick={() => onChange({ mode: option.value })}
                 className={cn(
                   "min-h-12 rounded-md border px-3 font-medium transition-colors duration-(--duration-fast)",
@@ -75,7 +110,7 @@ export function SettingsPanel({
                     : "border-white/10 bg-surface-2 text-text-secondary hover:text-text-primary",
                 )}
               >
-                {option.label}
+                {option.label[locale]}
               </button>
             ))}
           </div>
@@ -83,7 +118,7 @@ export function SettingsPanel({
       </Row>
       {compact ? null : <p className="-mt-3 text-caption text-text-secondary">{description}</p>}
 
-      <Row label="Palabras">
+      <Row label={t.words}>
         {(labelId) => (
           <div role="group" aria-labelledby={labelId} className="grid grid-cols-4 gap-2">
             {LANGUAGE_OPTIONS.map((option) => (
@@ -97,7 +132,7 @@ export function SettingsPanel({
             ))}
             <Choice
               pressed={settings.kidsMode}
-              title="Pack para chicos: sin conceptos abstractos ni temas sensibles"
+              title={t.kidsHint}
               onClick={() => onChange({ kidsMode: !settings.kidsMode })}
             >
               Kids
@@ -109,9 +144,9 @@ export function SettingsPanel({
       <div className={compact ? "grid grid-cols-3 gap-6" : "contents"}>
         {settings.mode !== "marathon" ? (
           <Stepper
-            label="Rondas"
+            label={t.rounds}
             compact={compact}
-            value={roundsLabel(settings.rounds, playerCount, compact)}
+            value={roundsLabel(settings.rounds, playerCount, compact, locale)}
             canDecrease={settings.rounds !== ROUND_OPTIONS[0]}
             canIncrease={settings.rounds !== ROUND_OPTIONS.at(-1)}
             onStep={(delta) =>
@@ -122,7 +157,7 @@ export function SettingsPanel({
 
         {settings.mode === "classic" ? (
           <Stepper
-            label="Tiempo para dibujar"
+            label={t.drawTime}
             compact={compact}
             value={`${settings.drawSeconds} s`}
             canDecrease={settings.drawSeconds > DRAW_SECONDS_OPTIONS[0]!}
@@ -136,9 +171,9 @@ export function SettingsPanel({
         ) : null}
 
         <Stepper
-          label={compact ? "Tiempo extra" : "Tiempo extra por ronda"}
+          label={compact ? t.extra : t.extraLong}
           compact={compact}
-          value={settings.extraSeconds === 0 ? "Sin extra" : `+${settings.extraSeconds} s`}
+          value={settings.extraSeconds === 0 ? t.noExtra : `+${settings.extraSeconds} s`}
           canDecrease={settings.extraSeconds > 0}
           canIncrease={settings.extraSeconds < EXTRA_SECONDS_OPTIONS.at(-1)!}
           onStep={(delta) =>
@@ -177,6 +212,7 @@ interface StepperProps {
 }
 
 function Stepper({ label, compact, value, canDecrease, canIncrease, onStep }: StepperProps) {
+  const t = copy[useLocale()];
   return (
     <Row label={label}>
       {(labelId) => (
@@ -186,7 +222,7 @@ function Stepper({ label, compact, value, canDecrease, canIncrease, onStep }: St
           className={cn("flex items-center", compact ? "gap-2" : "gap-3")}
         >
           <StepButton
-            label={`Menos ${label.toLowerCase()}`}
+            label={t.less(label)}
             compact={compact}
             disabled={!canDecrease}
             onClick={() => onStep(-1)}
@@ -203,7 +239,7 @@ function Stepper({ label, compact, value, canDecrease, canIncrease, onStep }: St
             {value}
           </output>
           <StepButton
-            label={`Más ${label.toLowerCase()}`}
+            label={t.more(label)}
             compact={compact}
             disabled={!canIncrease}
             onClick={() => onStep(1)}

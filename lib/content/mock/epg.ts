@@ -1,5 +1,7 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+
 import type { Program, Title } from "../types";
-import type { ChannelCategory } from "./channels";
+import { categoryName, type ChannelCategory } from "./channels";
 import { createRandom, type Random } from "./random";
 
 /**
@@ -136,6 +138,73 @@ const POOLS: Record<ChannelCategory, readonly string[]> = {
   Series: ["Avances de la semana", "Maratón de estrenos"],
 };
 
+/** Los mismos programas en inglés, en el mismo orden (el PRNG elige la misma posición). */
+const POOLS_EN: Record<ChannelCategory, readonly string[]> = {
+  Noticias: [
+    "Early Morning",
+    "Panorama 24",
+    "Midday News",
+    "Prime Edition",
+    "News at Night",
+    "The World Today",
+    "Economy in Focus",
+    "Weather and Roads",
+  ],
+  Deportes: [
+    "Top-Flight Football",
+    "Matchday Recap",
+    "National Basketball",
+    "Tour of the Valley",
+    "Tennis: Río de la Plata Open",
+    "National Volleyball",
+    "Polo: Winter Open",
+    "Analysis Desk",
+  ],
+  Música: [
+    "Live Sessions",
+    "Weekly Chart",
+    "Classic Argentine Rock",
+    "Folk Songwriters",
+    "Electronic Night",
+    "Rooftop Acoustics",
+    "Tango to Listen To",
+  ],
+  Gastronomía: [
+    "Neighborhood Kitchen",
+    "The Clay Oven",
+    "Markets of the Country",
+    "Sweet and Savory",
+    "The Science of the Grill",
+    "15-Minute Recipes",
+  ],
+  Viajes: [
+    "Towns with History",
+    "Wine Routes",
+    "Backpack On",
+    "Wild Patagonia",
+    "Cities at Night",
+    "Islands and Coasts",
+  ],
+  Cultura: [
+    "Between Books",
+    "Open Museum",
+    "Stages",
+    "Auteur Cinema: A Talk",
+    "Street Art",
+    "Radio Stories",
+  ],
+  Documentales: [
+    "Blue Planet",
+    "Great Inventions",
+    "Life in the Mountains",
+    "Cities That Breathe",
+    "Animals of the Scrubland",
+  ],
+  Infantil: ["Story Time", "Crazy Experiments", "Draw With Me", "Playground Songs", "Mini Chefs"],
+  Cine: ["Premiere Talk", "Behind the Camera"],
+  Series: ["This Week's Previews", "Premiere Marathon"],
+};
+
 const DURATIONS: Record<ChannelCategory, readonly number[]> = {
   Noticias: [30, 60, 60],
   Deportes: [60, 90, 120],
@@ -171,7 +240,12 @@ function eligible(category: ChannelCategory, titles: readonly EpgTitle[]): EpgTi
 const roundTo = (minutes: number, step: number) =>
   Math.max(step, Math.round(minutes / step) * step);
 
-function nextSlot(category: ChannelCategory, catalog: readonly EpgTitle[], random: Random): Slot {
+function nextSlot(
+  category: ChannelCategory,
+  catalog: readonly EpgTitle[],
+  random: Random,
+  locale: Locale,
+): Slot {
   const titles = eligible(category, catalog);
   const useCatalog =
     titles.length > 0 && random.chance(category === "Cine" || category === "Series" ? 0.85 : 0.4);
@@ -181,7 +255,7 @@ function nextSlot(category: ChannelCategory, catalog: readonly EpgTitle[], rando
       const season = random.int(1, Math.max(1, title.seasonCount));
       const episode = random.int(1, 8);
       return {
-        name: `${title.name} · T${season} E${episode}`,
+        name: `${title.name} · ${locale === "en" ? "S" : "T"}${season} E${episode}`,
         synopsis: title.synopsis,
         genre: title.genres[0] ?? category,
         minutes: title.isKids ? 30 : roundTo(title.genres[0] === "comedia" ? 30 : 60, 30),
@@ -196,10 +270,16 @@ function nextSlot(category: ChannelCategory, catalog: readonly EpgTitle[], rando
       titleSlug: title.slug,
     };
   }
-  const name = random.pick(POOLS[category]);
+  const picked = random.pick(POOLS[category]);
+  const name =
+    locale === "en" ? (POOLS_EN[category][POOLS[category].indexOf(picked)] ?? picked) : picked;
+  const kind = categoryName(category, locale).toLocaleLowerCase(locale);
   return {
     name,
-    synopsis: `${name}: programación de ${category.toLowerCase()} de Aura.`,
+    synopsis:
+      locale === "en"
+        ? `${name}: ${kind} programming on Aura.`
+        : `${name}: programación de ${kind} de Aura.`,
     genre: category,
     minutes: random.pick(DURATIONS[category]),
     titleSlug: null,
@@ -211,6 +291,7 @@ export function daySchedule(
   channel: { id: string; slug: string; category: ChannelCategory },
   dayKey: string,
   catalog: readonly EpgTitle[],
+  locale: Locale = DEFAULT_LOCALE,
 ): Program[] {
   const random = createRandom(`epg:${channel.slug}:${dayKey}`);
   const start = localMidnight(dayKey).getTime();
@@ -218,7 +299,7 @@ export function daySchedule(
   const programs: Program[] = [];
   let cursor = start;
   while (cursor < end) {
-    const slot = nextSlot(channel.category, catalog, random);
+    const slot = nextSlot(channel.category, catalog, random, locale);
     const finish = Math.min(end, cursor + slot.minutes * MINUTE);
     programs.push({
       id: `${channel.slug}-${dayKey}-${programs.length + 1}`,
@@ -241,9 +322,10 @@ export function programAt(
   channel: { id: string; slug: string; category: ChannelCategory },
   at: Date,
   catalog: readonly EpgTitle[],
+  locale: Locale = DEFAULT_LOCALE,
 ): Program | null {
   const now = at.getTime();
-  const program = daySchedule(channel, localDayKey(at), catalog).find(
+  const program = daySchedule(channel, localDayKey(at), catalog, locale).find(
     (item) => Date.parse(item.startsAt) <= now && now < Date.parse(item.endsAt),
   );
   return program ? { ...program, isLive: true } : null;

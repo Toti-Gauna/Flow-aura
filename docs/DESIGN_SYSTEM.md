@@ -33,7 +33,7 @@ Radios `sm 6 · md 12 · lg 20 · xl 28` px. Sombras `glow-sm/md/lg` teñidas co
 Escala fluida con `clamp()`: `caption`, `body`, `lead`, `title`, `headline`, `display`. En TV (`html[data-device="tv"]`) el tamaño raíz sube al 150 %, de modo que el cuerpo parte de 24 px.
 
 - Texto: **Inter** variable (`next/font/google`), variable CSS `--font-inter`.
-- Display: **Outfit** variable (`next/font/google`), geométrica y redondeada como el wordmark de Aura. Expone `--font-display-loaded`, que alimenta `--font-display` (títulos, hero y Kids). Se suma en `app/layout.tsx` y en `.storybook/preview.tsx`.
+- Display: **Outfit** variable (`next/font/google`), geométrica y redondeada como el wordmark de Aura. Expone `--font-display-loaded`, que alimenta `--font-display` (títulos, hero y Kids). Se suma en `app/[lang]/layout.tsx` y en `.storybook/preview.tsx`.
 
 ## Marca
 
@@ -48,7 +48,7 @@ Utility `glass`: fondo `surface-2` al 62 %, `backdrop-blur` 20 px + saturación,
 
 ## Plataforma y capacidad
 
-`<UIProvider>` (en `app/layout.tsx` y en el decorator de Storybook) publica en `<html>`:
+`<UIProvider>` (en `app/[lang]/layout.tsx` y en el decorator de Storybook) publica en `<html>`:
 
 - `data-capability`: `ultra | high | balanced | lite`. Variante Tailwind `lite:` (sin blur, sin shimmer).
 - `data-device`: `tv | mobile | desktop`. Variante `tv:` (UI de 10 pies). El layout lo fija en `desktop`; el provider solo lo pisa si recibe `device` (Storybook, tests).

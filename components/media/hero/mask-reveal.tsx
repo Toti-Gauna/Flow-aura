@@ -26,7 +26,8 @@ export function MaskReveal({ text, className }: { text: string; className?: stri
     );
   }
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       {words.map((word, index) => (
         <Fragment key={`${word}-${index}`}>
           {index > 0 && " "}

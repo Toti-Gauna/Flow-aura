@@ -11,14 +11,17 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { LanguageSwitch } from "@/components/i18n/language-switch";
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { FocusableButton, FocusableLink } from "@/components/tv";
 import { Badge, buttonVariants, EmptyState, ProgressBar, useToast } from "@/components/ui";
 import {
   accountErrorMessage,
   accountsBackend,
+  displayDeviceName,
   MAX_PROFILES,
   paletteColors,
   signOut,
@@ -29,6 +32,9 @@ import {
 import { useDeviceTier } from "@/lib/device";
 import { levelInfo } from "@/lib/gamification/levels";
 import { useGamification } from "@/lib/gamification/store";
+import { defineCopy } from "@/lib/i18n/copy";
+import { dateFormat, formatNumber } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 import { useActiveProfile } from "@/lib/profiles";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,10 +42,86 @@ import { ProfileAvatar } from "./profile-avatar";
 import { ProfileEditor } from "./profile-editor";
 
 const PLATFORM_ICONS = { tv: Tv, desktop: Monitor, mobile: Smartphone } as const;
-const dateFormat = new Intl.DateTimeFormat("es-AR", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
+const longDate = (locale: Locale, iso: string) =>
+  dateFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+
+const copy = defineCopy({
+  es: {
+    levelOf: "Nivel de",
+    level: "Nivel",
+    levelProgress: "Avance del nivel",
+    levelText: (xp: string, toNext: string, next: number) =>
+      `${xp} XP, faltan ${toNext} para el nivel ${next}`,
+    xpHint: "XP · mirando, jugando Aura Flow y cumpliendo misiones se suma XP.",
+    seeAura: "Ver tu Aura",
+    unlinked: (name: string) => `Se desvinculó ${name}`,
+    loading: "Cargando…",
+    noDevices:
+      "Todavía no activaste ninguna TV. En la TV, elegí “Ingresar” y escribí acá el código que te muestra.",
+    thisDevice: "Este dispositivo",
+    activated: (date: string) => `Activada el ${date}`,
+    lastSeen: (date: string) => ` · última vez el ${date}`,
+    unlink: "Desvincular",
+    unlinkLabel: (name: string) => `Desvincular ${name}`,
+    signedOut: "No ingresaste",
+    signedOutText:
+      "Con una cuenta tenés hasta 6 perfiles, tu lista y tu progreso en todas tus pantallas.",
+    signIn: "Ingresar",
+    signUp: "Crear cuenta",
+    hello: (name: string) => `Hola, ${name}`,
+    signOut: "Cerrar sesión",
+    profiles: "Perfiles",
+    switchProfile: "Cambiar de perfil",
+    withPin: "Con PIN",
+    watching: "Mirando ahora",
+    edit: "Editar",
+    editLabel: (name: string) => `Editar a ${name}`,
+    add: "Agregar perfil",
+    devices: "Dispositivos",
+    activate: "Activar una TV",
+    language: "Idioma",
+    deviceNote:
+      "Demo sin servidor: la cuenta y sus datos viven en este navegador (con hash de la contraseña y los PIN).",
+    serverNote: "Tus perfiles, Mi Lista, reacciones y progreso se sincronizan con tu cuenta.",
+  },
+  en: {
+    levelOf: "Level of",
+    level: "Level",
+    levelProgress: "Level progress",
+    levelText: (xp: string, toNext: string, next: number) =>
+      `${xp} XP, ${toNext} to go for level ${next}`,
+    xpHint: "XP · you earn XP by watching, playing Aura Flow and completing quests.",
+    seeAura: "See your Aura",
+    unlinked: (name: string) => `${name} was unlinked`,
+    loading: "Loading…",
+    noDevices:
+      "You haven't activated a TV yet. On the TV, choose “Sign in” and type the code it shows here.",
+    thisDevice: "This device",
+    activated: (date: string) => `Activated on ${date}`,
+    lastSeen: (date: string) => ` · last seen on ${date}`,
+    unlink: "Unlink",
+    unlinkLabel: (name: string) => `Unlink ${name}`,
+    signedOut: "You're not signed in",
+    signedOutText:
+      "With an account you get up to 6 profiles, your list and your progress on all your screens.",
+    signIn: "Sign in",
+    signUp: "Create account",
+    hello: (name: string) => `Hi, ${name}`,
+    signOut: "Sign out",
+    profiles: "Profiles",
+    switchProfile: "Switch profile",
+    withPin: "PIN protected",
+    watching: "Watching now",
+    edit: "Edit",
+    editLabel: (name: string) => `Edit ${name}`,
+    add: "Add profile",
+    devices: "Devices",
+    activate: "Activate a TV",
+    language: "Language",
+    deviceNote:
+      "Serverless demo: the account and its data live in this browser (with hashed password and PINs).",
+    serverNote: "Your profiles, My List, reactions and progress sync with your account.",
+  },
 });
 
 function Section({
@@ -74,30 +156,35 @@ function Section({
 function LevelCard({ name }: { name: string }) {
   const state = useGamification();
   const { level, tier, progress, toNext } = levelInfo(state.xp);
+  const t = useCopy(copy);
+  const locale = useLocale();
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-white/5 p-4">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-body text-text-secondary">
-          Nivel de <strong className="text-text-primary">{name}</strong>
+          {t.levelOf} <strong className="text-text-primary">{name}</strong>
         </p>
         <p className="font-display text-headline font-semibold tabular-nums">
-          Nivel {level} · {tier.name}
+          {t.level} {level} · {tier.name[locale]}
         </p>
       </div>
       <ProgressBar
         value={progress * 100}
-        label="Avance del nivel"
-        valueText={`${state.xp} XP, faltan ${toNext} para el nivel ${level + 1}`}
+        label={t.levelProgress}
+        valueText={t.levelText(
+          formatNumber(locale, state.xp),
+          formatNumber(locale, toNext),
+          level + 1,
+        )}
       />
       <p className="text-caption text-text-secondary">
-        {state.xp.toLocaleString("es-AR")} XP · mirando, jugando Aura Flow y cumpliendo misiones se
-        suma XP.{" "}
+        {formatNumber(locale, state.xp)} {t.xpHint}{" "}
         <FocusableLink
           focusKey="account:aura"
           href="/aura"
           className="text-text-primary underline underline-offset-2 data-[focused=true]:text-brand-teal"
         >
-          Ver tu Aura
+          {t.seeAura}
         </FocusableLink>
       </p>
     </div>
@@ -110,6 +197,8 @@ function DeviceList() {
   const [devices, setDevices] = useState<LinkedDevice[] | null>(null);
   const [error, setError] = useState("");
   const [round, setRound] = useState(0);
+  const t = useCopy(copy);
+  const locale = useLocale();
 
   useEffect(() => {
     let cancelled = false;
@@ -120,67 +209,65 @@ function DeviceList() {
           if (!cancelled) setDevices(list);
         },
         (cause: unknown) => {
-          if (!cancelled) setError(accountErrorMessage(cause));
+          if (!cancelled) setError(accountErrorMessage(cause, locale));
         },
       );
     return () => {
       cancelled = true;
     };
-  }, [round]);
+  }, [round, locale]);
 
   const revoke = async (device: LinkedDevice) => {
     try {
       await accountsBackend().revokeDevice(device.id);
-      toast({ title: `Se desvinculó ${device.name}`, tone: "neutral", duration: 3000 });
+      toast({
+        title: t.unlinked(displayDeviceName(device.name, locale)),
+        tone: "neutral",
+        duration: 3000,
+      });
       if (device.current) {
         await signOut();
         router.push("/perfiles");
       } else setRound((value) => value + 1);
     } catch (cause) {
-      toast({ title: accountErrorMessage(cause), tone: "danger", duration: 4000 });
+      toast({ title: accountErrorMessage(cause, locale), tone: "danger", duration: 4000 });
     }
   };
 
   if (error) return <p className="text-body text-text-secondary">{error}</p>;
-  if (!devices) return <p className="text-body text-text-secondary">Cargando…</p>;
+  if (!devices) return <p className="text-body text-text-secondary">{t.loading}</p>;
   if (devices.length === 0) {
-    return (
-      <p className="text-body text-text-secondary">
-        Todavía no activaste ninguna TV. En la TV, elegí &quot;Ingresar&quot; y escribí acá el
-        código que te muestra.
-      </p>
-    );
+    return <p className="text-body text-text-secondary">{t.noDevices}</p>;
   }
   return (
     <ul className="flex flex-col divide-y divide-white/8">
       {devices.map((device) => {
         const Icon = PLATFORM_ICONS[device.platform];
+        const name = displayDeviceName(device.name, locale);
         return (
           <li key={device.id} className="flex flex-wrap items-center gap-4 py-3">
             <Icon aria-hidden className="size-8 shrink-0 text-text-secondary" />
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="flex items-center gap-2 text-body font-semibold">
-                {device.name}
+                {name}
                 {device.current && (
                   <Badge variant="new" size="sm">
-                    Este dispositivo
+                    {t.thisDevice}
                   </Badge>
                 )}
               </p>
               <p className="text-caption text-text-secondary">
-                Activada el {dateFormat.format(new Date(device.approvedAt))}
-                {device.lastSeenAt
-                  ? ` · última vez el ${dateFormat.format(new Date(device.lastSeenAt))}`
-                  : ""}
+                {t.activated(longDate(locale, device.approvedAt))}
+                {device.lastSeenAt ? t.lastSeen(longDate(locale, device.lastSeenAt)) : ""}
               </p>
             </div>
             <FocusableButton
               focusKey={`account:device:${device.id}`}
               onClick={() => void revoke(device)}
-              aria-label={`Desvincular ${device.name}`}
+              aria-label={t.unlinkLabel(name)}
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
-              Desvincular
+              {t.unlink}
             </FocusableButton>
           </li>
         );
@@ -198,6 +285,7 @@ export function AccountScreen() {
   const toast = useToast();
   const [editing, setEditing] = useState<{ profile: AccountProfile | null } | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const t = useCopy(copy);
 
   if (status === "loading" && !snapshot) {
     return <div aria-hidden className="h-64 animate-pulse rounded-[1.75rem] bg-white/5" />;
@@ -207,8 +295,8 @@ export function AccountScreen() {
     return (
       <EmptyState
         icon={UserRound}
-        title="No ingresaste"
-        description="Con una cuenta tenés hasta 6 perfiles, tu lista y tu progreso en todas tus pantallas."
+        title={t.signedOut}
+        description={t.signedOutText}
         action={
           <>
             <FocusableLink
@@ -217,15 +305,16 @@ export function AccountScreen() {
               initialFocus
               className={buttonVariants({ variant: "primary" })}
             >
-              Ingresar
+              {t.signIn}
             </FocusableLink>
             <FocusableLink
               href="/crear-cuenta"
               focusKey="account:sign-up"
               className={buttonVariants({ variant: "secondary" })}
             >
-              Crear cuenta
+              {t.signUp}
             </FocusableLink>
+            <LanguageSwitch variant="pill" focusKey="account:language" />
           </>
         }
       />
@@ -247,7 +336,7 @@ export function AccountScreen() {
           />
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate font-display text-title font-semibold">Hola, {account.name}</p>
+          <p className="truncate font-display text-title font-semibold">{t.hello(account.name)}</p>
           <p className="truncate text-body text-text-secondary">{account.email}</p>
         </div>
         <FocusableButton
@@ -261,13 +350,14 @@ export function AccountScreen() {
           className={buttonVariants({ variant: "secondary" })}
         >
           <LogOut aria-hidden />
-          Cerrar sesión
+          {t.signOut}
         </FocusableButton>
+        <LanguageSwitch variant="pill" focusKey="account:language" />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2 tv:grid-cols-2 tv:gap-8">
         <Section
-          title="Perfiles"
+          title={t.profiles}
           icon={Users}
           action={
             <FocusableLink
@@ -276,7 +366,7 @@ export function AccountScreen() {
               initialFocus
               className={buttonVariants({ variant: "secondary", size: "sm" })}
             >
-              Cambiar de perfil
+              {t.switchProfile}
             </FocusableLink>
           }
         >
@@ -297,20 +387,20 @@ export function AccountScreen() {
                     </Badge>
                   )}
                   {profile.locked && (
-                    <Lock aria-label="Con PIN" className="size-4 shrink-0 text-text-secondary" />
+                    <Lock aria-label={t.withPin} className="size-4 shrink-0 text-text-secondary" />
                   )}
                   {accountActive?.id === profile.id && (
-                    <span className="text-caption text-aura-1">Mirando ahora</span>
+                    <span className="text-caption text-aura-1">{t.watching}</span>
                   )}
                 </span>
                 <FocusableButton
                   focusKey={`account:profile:${profile.id}`}
-                  aria-label={`Editar a ${profile.name}`}
+                  aria-label={t.editLabel(profile.name)}
                   onClick={() => setEditing({ profile })}
                   className={buttonVariants({ variant: "ghost", size: "sm" })}
                 >
                   <Pencil aria-hidden />
-                  Editar
+                  {t.edit}
                 </FocusableButton>
               </li>
             ))}
@@ -322,14 +412,14 @@ export function AccountScreen() {
               className={cn(buttonVariants({ variant: "secondary" }), "self-start")}
             >
               <Plus aria-hidden />
-              Agregar perfil
+              {t.add}
             </FocusableButton>
           )}
           {accountActive && <LevelCard name={accountActive.name} />}
         </Section>
 
         <Section
-          title="Dispositivos"
+          title={t.devices}
           icon={Tv}
           action={
             tier !== "tv" ? (
@@ -338,7 +428,7 @@ export function AccountScreen() {
                 focusKey="account:activate"
                 className={buttonVariants({ variant: "secondary", size: "sm" })}
               >
-                Activar una TV
+                {t.activate}
               </FocusableLink>
             ) : undefined
           }
@@ -348,9 +438,7 @@ export function AccountScreen() {
       </div>
 
       <p className="max-w-2xl text-caption text-text-secondary">
-        {accountsBackend().kind === "device"
-          ? "Demo sin servidor: la cuenta y sus datos viven en este navegador (con hash de la contraseña y los PIN)."
-          : "Tus perfiles, Mi Lista, reacciones y progreso se sincronizan con tu cuenta."}
+        {accountsBackend().kind === "device" ? t.deviceNote : t.serverNote}
       </p>
 
       <ProfileEditor

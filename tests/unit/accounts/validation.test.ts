@@ -35,6 +35,11 @@ describe("validación de la cuenta", () => {
       email: "Ingresá un email válido.",
       password: "La contraseña necesita al menos 8 caracteres.",
     });
+    expect(fieldErrors(result.error, "en")).toEqual({
+      name: "What's your name?",
+      email: "Enter a valid email.",
+      password: "Your password needs at least 8 characters.",
+    });
   });
 
   it("para ingresar alcanza con cualquier contraseña no vacía", () => {
@@ -67,6 +72,7 @@ describe("avatares y auras", () => {
     expect(isAvatarId("cohete")).toBe(true);
     expect(isAvatarId("persona")).toBe(false);
     expect(avatarLabel("gato")).toBe("Gato");
+    expect(avatarLabel("gato", "en")).toBe("Cat");
     expect(isPaletteId("lima")).toBe(true);
     for (const id of PALETTE_IDS) expect(paletteColors(id)).toHaveLength(3);
     expect(paletteColors("inexistente")).toEqual(paletteColors(PALETTE_IDS[0]));

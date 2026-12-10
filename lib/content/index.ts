@@ -1,13 +1,15 @@
 import { parseEnv, type Env } from "@/lib/env";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 import { ClosedCatalogProvider } from "./closed-catalog";
 import { MockContentProvider } from "./mock/provider";
+import { TMDB_DEFAULT_LANGUAGE } from "./tmdb/client";
 import { TMDB_PLACEHOLDERS, TmdbContentProvider } from "./tmdb/provider";
 import type { ContentProvider } from "./types";
 
 export * from "./types";
 export { MockContentProvider } from "./mock/provider";
-export { TMDB_ATTRIBUTION, TmdbContentProvider } from "./tmdb/provider";
+export { TMDB_ATTRIBUTION, tmdbAttribution, TmdbContentProvider } from "./tmdb/provider";
 export { ClosedCatalogProvider } from "./closed-catalog";
 
 export interface ContentProviderOverrides {
@@ -17,7 +19,12 @@ export interface ContentProviderOverrides {
   staticExport?: boolean;
   /** Build de producción: cachea las respuestas de TMDB en disco. */
   building?: boolean;
+  /** Idioma de textos y metadatos (los slugs no cambian). */
+  locale?: Locale;
 }
+
+/** Idioma de TMDB para la interfaz en inglés. */
+export const TMDB_ENGLISH = "en-US";
 
 /**
  * Elige el proveedor según el entorno. Sin configuración usa el mock local: `pnpm dev`
@@ -29,7 +36,8 @@ export function createContentProvider(
   overrides: ContentProviderOverrides = {},
 ): ContentProvider {
   const assetBase = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-  const mock = new MockContentProvider({ assetBase, now: overrides.now });
+  const locale = overrides.locale ?? DEFAULT_LOCALE;
+  const mock = new MockContentProvider({ assetBase, now: overrides.now, locale });
   const choice = env.CONTENT_PROVIDER ?? (env.TMDB_API_KEY || env.TMDB_SNAPSHOT ? "tmdb" : "mock");
   if (choice === "mock") return mock;
   if (!env.TMDB_API_KEY && !env.TMDB_SNAPSHOT) {
@@ -44,7 +52,10 @@ export function createContentProvider(
   const building = overrides.building ?? process.env.NEXT_PHASE === "phase-production-build";
   const tmdb = new TmdbContentProvider({
     apiKey: env.TMDB_API_KEY,
-    language: env.TMDB_LANGUAGE,
+    // En inglés, textos de TMDB en inglés y slugs con el nombre en español (la misma URL).
+    language: locale === "en" ? TMDB_ENGLISH : env.TMDB_LANGUAGE,
+    slugLanguage: env.TMDB_LANGUAGE ?? TMDB_DEFAULT_LANGUAGE,
+    locale,
     region: env.TMDB_REGION,
     apiUrl: env.TMDB_API_URL,
     imagesUrl: env.TMDB_IMAGES_URL,
@@ -68,10 +79,14 @@ export function createContentProvider(
   return staticExport ? new ClosedCatalogProvider(tmdb) : tmdb;
 }
 
-let shared: ContentProvider | undefined;
+const shared = new Map<Locale, ContentProvider>();
 
-/** Proveedor compartido del proceso. */
-export function getContentProvider(): ContentProvider {
-  shared ??= createContentProvider();
-  return shared;
+/** Proveedor compartido del proceso, uno por idioma. */
+export function getContentProvider(locale: Locale = DEFAULT_LOCALE): ContentProvider {
+  let provider = shared.get(locale);
+  if (!provider) {
+    provider = createContentProvider(parseEnv(), { locale });
+    shared.set(locale, provider);
+  }
+  return provider;
 }

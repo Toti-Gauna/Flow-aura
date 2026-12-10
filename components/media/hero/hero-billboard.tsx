@@ -13,6 +13,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { usePageAura } from "@/components/aura";
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { PlayButton } from "@/components/player/play-button";
 import { FocusableButton, FocusableLink } from "@/components/tv";
@@ -20,6 +21,8 @@ import { Badge, buttonVariants, iconButtonVariants } from "@/components/ui";
 import { auraGlow, auraPlaceholder } from "@/lib/aura";
 import type { Title } from "@/lib/content/types";
 import { useCapability, useDeviceTier } from "@/lib/device";
+import { defineCopy } from "@/lib/i18n/copy";
+import { plural } from "@/lib/i18n/format";
 import { durationSec, easing } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils/cn";
 
@@ -49,7 +52,34 @@ const isServer = () => false;
  * (scroll y mouse), título con reveal por máscara y trailer en crossfade a los 3 s según el
  * tier del equipo. La página toma el aura del destacado.
  */
+const copy = defineCopy({
+  es: {
+    carousel: "carrusel",
+    featured: "Destacados",
+    details: "Ver ficha",
+    unmute: "Activar sonido del trailer",
+    mute: "Silenciar trailer",
+    seasons: { one: "temporada", other: "temporadas" },
+    new: "Nuevo",
+    choose: "Elegir destacado",
+    slide: (index: number, count: number, name: string) =>
+      `Destacado ${index} de ${count}: ${name}`,
+  },
+  en: {
+    carousel: "carousel",
+    featured: "Featured",
+    details: "View details",
+    unmute: "Turn on trailer sound",
+    mute: "Mute trailer",
+    seasons: { one: "season", other: "seasons" },
+    new: "New",
+    choose: "Choose a featured title",
+    slide: (index: number, count: number, name: string) => `Featured ${index} of ${count}: ${name}`,
+  },
+});
+
 export function HeroBillboard({ titles }: HeroBillboardProps) {
+  const t = useCopy(copy);
   const [index, setIndex] = useState(0);
   const [engaged, setEngaged] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -111,8 +141,8 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
   return (
     <section
       ref={sectionRef}
-      aria-roledescription="carrusel"
-      aria-label="Destacados"
+      aria-roledescription={t.carousel}
+      aria-label={t.featured}
       data-focus-row
       onPointerEnter={(event) => event.pointerType === "mouse" && setEngaged(true)}
       onPointerLeave={(event) => event.pointerType === "mouse" && setEngaged(false)}
@@ -160,13 +190,13 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
             )}
           >
             <Info aria-hidden />
-            Ver ficha
+            {t.details}
           </FocusableLink>
           <MyListButton title={title} focusKey="hero:my-list" />
           {trailerVisible && (
             <FocusableButton
               focusKey="hero:mute"
-              aria-label={muted ? "Activar sonido del trailer" : "Silenciar trailer"}
+              aria-label={muted ? t.unmute : t.mute}
               aria-pressed={!muted}
               onClick={() => setMuted((value) => !value)}
               className={cn(iconButtonVariants({ variant: "ghost" }), "ml-auto")}
@@ -194,11 +224,13 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
 function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
   const genres = useGenreNames(title.genres, 2);
   const quality = topQuality(title);
+  const t = useCopy(copy);
+  const locale = useLocale();
   const meta = [
     String(title.year),
-    TYPE_LABEL[title.type],
+    TYPE_LABEL[locale][title.type],
     title.type === "series"
-      ? `${title.seasonCount} ${title.seasonCount === 1 ? "temporada" : "temporadas"}`
+      ? `${title.seasonCount} ${plural(locale, title.seasonCount, t.seasons)}`
       : title.durationMinutes
         ? `${Math.floor(title.durationMinutes / 60)} h ${title.durationMinutes % 60} min`
         : null,
@@ -217,7 +249,7 @@ function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
       className="flex max-w-2xl flex-col gap-3 tv:max-w-[60%]"
     >
       <div className="flex flex-wrap items-center gap-2">
-        {title.isNew && <Badge variant="new">Nuevo</Badge>}
+        {title.isNew && <Badge variant="new">{t.new}</Badge>}
         <Badge>{title.maturity}</Badge>
         {quality && <Badge variant="quality">{quality}</Badge>}
       </div>
@@ -379,14 +411,15 @@ function HeroProgress({
   onSelect: (index: number) => void;
   onDone: () => void;
 }) {
+  const t = useCopy(copy);
   return (
-    <div role="group" aria-label="Elegir destacado" className="flex items-center gap-2 pt-2">
+    <div role="group" aria-label={t.choose} className="flex items-center gap-2 pt-2">
       {Array.from({ length: count }, (_, i) => (
         <FocusableButton
           key={i}
           focusKey={`hero:slide-${i}`}
           remember={false}
-          aria-label={`Destacado ${i + 1} de ${count}: ${names[i]}`}
+          aria-label={t.slide(i + 1, count, names[i] ?? "")}
           aria-current={i === index ? "true" : undefined}
           onClick={() => onSelect(i)}
           className="group/dot flex h-6 items-center rounded-full px-0.5 outline-offset-2"

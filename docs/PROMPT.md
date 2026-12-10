@@ -55,7 +55,7 @@ originales.
    tipos (Norigin), declarás la firma a partir de su `dist`.
 4. **Sin TODOs:** ni código comentado ni "para después" en el código. Lo diferido va en
    `docs/ROADMAP.md`, bajo "Fase N: para más adelante".
-5. **Cierre de fase** (ver §19): lint, formato, typecheck, unit, build, build de Pages,
+5. **Cierre de fase** (ver §20): lint, formato, typecheck, unit, build, build de Pages,
    Storybook y e2e en verde; docs actualizadas; capturas a 2x; commit convencional; push a
    `main`; Pages desplegado y verificado.
 6. **Originalidad y marcas:** logo propio en SVG, arte mock propio, textos propios, sin assets
@@ -687,7 +687,48 @@ despliegue del servicio en Fly.io.
   pestañas.
 - Docs: `docs/GAMIFICATION.md` y `docs/WATCH_PARTY.md`.
 
-## 17. Video promocional (HyperFrames)
+## 17. Fase 11: idiomas, PWA, accesibilidad y performance
+
+- **Rutas por idioma:** todas las páginas bajo `app/[lang]`; español sin prefijo (`/home`) e
+  inglés bajo `/en` (`/en/home`). Con servidor, `rewrites` lleva lo que no tiene prefijo a
+  `/es/…` y `redirects` saca `/es`; en Pages, `scripts/pages-locales.mjs` sube `out/es` a la
+  raíz. `Link`, `useRouter` y `usePathname` propios (`components/i18n`) mantienen el idioma
+  (ESLint prohíbe los de Next). `lib/i18n/locales.ts`: `localizePath` (respeta query y hash),
+  `stripLocale`, `preferredLocale`.
+- **Primera visita:** script inline en el `<head>` (`lib/i18n/boot.ts`) que, si el navegador
+  prefiere otro idioma, abre la misma pantalla en ese idioma antes de pintar y lo recuerda en
+  `localStorage` (`flow-aura:locale`); después mandan la dirección y el selector. No redirige
+  con `navigator.webdriver`.
+- **Textos:** `defineCopy({ es, en })` en cada componente (el inglés con la misma forma que el
+  español), `pick()` para sueltos, `useLocale()`/`useCopy()` en el cliente, `getLocale()` y
+  `localizedMetadata()` en el servidor; formatos con `Intl` cacheados por idioma
+  (`es-AR`/`en-US`). El aviso legal del pie queda en español (`lang="es"`) con su traducción.
+- **Contenido en inglés:** catálogo mock con plantillas paralelas (el PRNG elige lo mismo:
+  mismos slugs y estructura), grilla con los mismos horarios, categorías traducidas sobre ids
+  en español, TMDB con `language=en-US` y slugs desde el nombre en `es-MX` (mismas claves de
+  cache, snapshot con los dos idiomas), gamificación, Aura Flow (palabras del idioma de la TV,
+  errores por código) y gestos.
+- **PWA:** manifest como route handler (`route.server.ts` con servidor, `route.static.ts` con
+  `force-static` en el export, porque Cache Components no admite `dynamic`), íconos 192/512 y
+  maskable generados con sharp, `public/sw.js` en JS plano: páginas y RSC primero la red (con
+  claves separadas), assets con hash primero la cache, nada de API ni otros orígenes; página
+  "Sin conexión" por idioma precargada, con "Reintentar" que es un link (llega sin JS). La URL
+  del registro lleva la versión del deploy (`sw.js?v=<commit>`): el worker nuevo espera y la
+  app ofrece **Actualizar**; invitación a instalar descartable (nunca en TV) y aviso
+  `role="status"` sin conexión.
+- **Accesibilidad:** axe WCAG 2.1 A/AA sin violaciones en las pantallas principales en los dos
+  idiomas. Nombre accesible que contiene el texto visible en el mismo orden (2.5.3) en
+  tarjetas, episodios, filas de la guía, reacciones y perfiles; espacios reales entre textos
+  de un mismo control; iniciales y números decorativos pintados con CSS (`DecorativeText`);
+  contraste del texto secundario sin transparencia; tiras con scroll sin controles como región
+  enfocable.
+- **Performance:** `pnpm budget` mide el JavaScript inicial gzip de cada pantalla exportada y
+  falla si pasa su tope (lo medido + ~7 %); corre en Pages junto con `pnpm e2e:pwa`.
+- **Pruebas:** unit de rutas, detección y formatos, contenido en inglés y PWA; e2e en inglés,
+  axe en los dos idiomas y la PWA de producción sobre `out/` (offline, actualizar, instalar).
+- Docs: `docs/I18N.md`, `docs/PWA.md`, `docs/ACCESSIBILITY.md` y `docs/PERFORMANCE.md`.
+
+## 18. Video promocional (HyperFrames)
 
 1080 × 1920, 30 fps, 24 s, mudo, hecho con HyperFrames (HTML + GSAP, timeline pausado en
 `window.__timelines`). Siete escenas: el logo se construye (guías, wireframe con nodos,
@@ -701,7 +742,7 @@ en `docs/media/flow-aura-promo.mp4`.
 
 ---
 
-## 18. Calidad, CI y despliegue
+## 19. Calidad, CI y despliegue
 
 - **Unit (Vitest + jsdom):** tokens, aura, mock determinista y arte, TMDB (zod, cache,
   snapshot, closed catalog), búsqueda, biblioteca, detección de dispositivo con user agents
@@ -714,7 +755,7 @@ en `docs/media/flow-aura-promo.mp4`.
 - **e2e (Playwright):** proyectos `mobile` (iPhone 14), `desktop` (1440 × 900), `tv` (1920 ×
   1080, UA de Tizen 7, sin touch, solo teclado), `multi-device` (Aura Flow) y `performance`
   (los fps de Aura Flow, que depende de los demás: corre al final y sin carga); `next dev` en
-  el puerto 3100 y el servicio realtime en 4101; axe en los e2e de Aura Flow (y en todas las
+  el puerto 3100 y el servicio realtime en 4101; axe en los e2e de Aura Flow y en las pantallas principales en español e inglés (y en todas las
   stories, con addon-a11y).
   `PW_CHROMIUM_PATH` permite usar un Chromium ya instalado; la traza va apagada.
 - **Storybook:** Foundations, design system, medios, catálogo con auras, navegación, Aura
@@ -726,12 +767,13 @@ en `docs/media/flow-aura-promo.mp4`.
   `pnpm test:db` con Postgres; build de Storybook; e2e con reporte HTML si falla.
 - **Pages** (`pages.yml`): en cada push a `main`, `build:pages` con
   `CONTENT_PROVIDER=tmdb`, `TMDB_SNAPSHOT=content/tmdb`, el `basePath` de Pages, la cache
-  `.next/cache/tmdb` y la verificación del runtime de MediaPipe; después `deploy-pages`.
+  `.next/cache/tmdb` y la verificación del runtime de MediaPipe; después el presupuesto de
+  JavaScript (`pnpm budget`), la PWA sobre `out/` (`pnpm e2e:pwa`) y `deploy-pages`.
 - **Realtime** (`deploy-realtime.yml`): Docker + Fly.io si existe `FLY_API_TOKEN`.
 
 ---
 
-## 19. Fases
+## 20. Fases
 
 | #   | Fase                                                        | Criterio de aceptación                                                      |
 | --- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -746,10 +788,11 @@ en `docs/media/flow-aura-promo.mp4`.
 | 8   | 3D: intro, perfiles, Top 10, landing, cartas                | Cada escena con versión 2D, 3D diferido y según capacidad, e2e en 2D        |
 | 9   | Auth + perfiles + activación por código en TV               | Cuenta, perfiles con PIN, TV activada desde el celular, datos por perfil    |
 | 10  | Gamificación + Aura Hub + Watch Party + Wrapped             | Motor puro e idempotente, hub en TV, party sincronizada, Wrapped exportable |
+| 11  | PWA/offline, i18n, accesibilidad, performance               | Todo en es/en, offline en Pages, axe sin violaciones, presupuesto de JS     |
 | G   | Aura Flow (G1 a G8)                                         | Ver su prompt                                                               |
 
-Las fases 11 y 12 del plan original (PWA e i18n, empaquetado de TV) siguen pendientes; lo que
-quedó para después de cada fase vive en el roadmap.
+La fase 12 del plan original (QA final y empaquetado de TV) sigue pendiente; lo que quedó para
+después de cada fase vive en el roadmap.
 
 ### Checklist de cierre de cada fase
 
@@ -758,7 +801,7 @@ quedó para después de cada fase vive en el roadmap.
 2. `pnpm build:pages` con `CONTENT_PROVIDER=tmdb TMDB_SNAPSHOT=content/tmdb
 NEXT_PUBLIC_BASE_PATH=/<repo>` y sin la clave en el entorno (prueba que el snapshot
    alcanza).
-3. `pnpm build-storybook`.
+3. `pnpm budget` y `pnpm e2e:pwa` sobre ese `out/`, y `pnpm build-storybook`.
 4. `pnpm e2e` sin otra carga en la máquina (los tests de rendimiento de Aura Flow son
    sensibles).
 5. Capturas a 2x de mobile, desktop y TV de lo nuevo, revisadas antes de mostrarlas.

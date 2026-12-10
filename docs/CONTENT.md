@@ -72,8 +72,10 @@ tendencias, colecciones temáticas (rails `collection` y `genre`, cada una con s
   de un PRNG sembrado con el slug: dos ejecuciones dan exactamente los mismos datos.
 - **120 títulos:** 60 películas, 50 series (1 a 4 temporadas de 6 a 10 episodios) y 10
   especiales; 22 aptos para Kids y algunos "Próximamente" sin stream.
-- **Textos originales** en español rioplatense: sinopsis, elencos y episodios se arman con
-  plantillas propias, sin nombres de obras ni personas reales.
+- **Textos originales** en español rioplatense y en inglés (`catalog(locale)`): sinopsis,
+  elencos y episodios se arman con plantillas propias, sin nombres de obras ni personas
+  reales. Las plantillas de los dos idiomas son listas paralelas, así que el generador elige
+  lo mismo: mismos títulos, slugs, temporadas y duraciones (ver [I18N.md](I18N.md)).
 - **20 canales** con grilla de programas generada por día local de Argentina (UTC−3). Los
   canales de cine, series, infantiles, documentales y música emiten títulos del catálogo.
 - **Destacado** rotativo por día entre los estrenos más populares.
@@ -85,6 +87,11 @@ Opcional. Con `TMDB_API_KEY` (clave v3 o token de lectura v4; el token va como `
 catálogo sale de la API de TMDB en `TMDB_LANGUAGE` (por defecto `es-MX`) y con estrenos y
 calificaciones de `TMDB_REGION` (por defecto `AR`): pósters, fondos, nombres, sinopsis,
 elenco, temporadas e idiomas. El aura de cada título se extrae de su póster.
+
+En inglés (`/en/…`) el catálogo se pide con `language=en-US` (nombres, sinopsis, temporadas y
+logos en inglés). Los slugs siguen saliendo del nombre en `TMDB_LANGUAGE` (`slugLanguage`):
+el proveedor pide también los nombres en ese idioma con las mismas claves de cache, así que un
+título tiene la misma dirección en los dos idiomas.
 
 #### Cómo conectar la clave
 
@@ -132,8 +139,8 @@ durante el build. CI (`ci.yml`) usa siempre el mock, para que los tests sean det
 
 #### Snapshot: catálogo real sin clave
 
-`content/tmdb/` guarda las respuestas de TMDB que usa el build (unas 5.000, ~9 MB), ya
-validadas y recortadas por los esquemas zod. Con `TMDB_SNAPSHOT=content/tmdb` el cliente lee
+`content/tmdb/` guarda las respuestas de TMDB que usa el build, en español y en inglés (unas
+9.400, ~22 MB), ya validadas y recortadas por los esquemas zod. Con `TMDB_SNAPSHOT=content/tmdb` el cliente lee
 primero de ahí (sin vencimiento), después de la cache de 12 h y, solo si hay clave, de la
 red; sin clave, lo que no está en el snapshot se trata como 404. Así el sitio de Pages tiene
 portadas, fondos, logos y nombres reales sin ningún secreto, y cada build da lo mismo.
@@ -159,7 +166,7 @@ para un proxy propio o para un TMDB falso local). Así se verificó el build est
 
 ## Ficha del título
 
-`/title/[slug]` (`app/(app)/(shell)/title/[slug]/page.tsx`) se genera en el build. Hero con el
+`/title/[slug]` (`app/[lang]/(app)/(shell)/title/[slug]/page.tsx`) se genera en el build. Hero con el
 backdrop (acercamiento lento, sin movimiento si se pide reducirlo), "Ver tráiler" (YouTube
 embebido sin cookies para TMDB, el reproductor propio para el mock), Mi Lista, "Recordarme" en
 los próximos estrenos, reacciones (`lib/library/reactions.ts`), "Seguís en…" con el progreso

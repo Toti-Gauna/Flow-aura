@@ -2,11 +2,13 @@
  * Aura Levels: 50 niveles en 6 rangos. La curva crece con una potencia (los primeros niveles
  * salen rápido; el 50 pide unos 75 000 XP: meses de uso diario).
  */
+import type { Locale } from "@/lib/i18n/locales";
+
 export const MAX_LEVEL = 50;
 
 export interface LevelTier {
   key: string;
-  name: string;
+  name: Readonly<Record<Locale, string>>;
   /** Primer nivel del rango. */
   from: number;
   /** Degradé del orbe y la insignia (tres colores). */
@@ -14,12 +16,42 @@ export interface LevelTier {
 }
 
 export const LEVEL_TIERS: readonly LevelTier[] = [
-  { key: "chispa", name: "Chispa", from: 1, colors: ["#00ddb3", "#22d3ee", "#0e7c86"] },
-  { key: "resplandor", name: "Resplandor", from: 6, colors: ["#22d3ee", "#60a5fa", "#7b5cff"] },
-  { key: "flujo", name: "Flujo", from: 13, colors: ["#7b5cff", "#a78bfa", "#22d3ee"] },
-  { key: "prisma", name: "Prisma", from: 23, colors: ["#f472b6", "#a78bfa", "#00ddb3"] },
-  { key: "aurora", name: "Aurora", from: 35, colors: ["#ffd76a", "#f472b6", "#7b5cff"] },
-  { key: "supernova", name: "Supernova", from: 50, colors: ["#fff3c4", "#ffd76a", "#f59e0b"] },
+  {
+    key: "chispa",
+    name: { es: "Chispa", en: "Spark" },
+    from: 1,
+    colors: ["#00ddb3", "#22d3ee", "#0e7c86"],
+  },
+  {
+    key: "resplandor",
+    name: { es: "Resplandor", en: "Glow" },
+    from: 6,
+    colors: ["#22d3ee", "#60a5fa", "#7b5cff"],
+  },
+  {
+    key: "flujo",
+    name: { es: "Flujo", en: "Flow" },
+    from: 13,
+    colors: ["#7b5cff", "#a78bfa", "#22d3ee"],
+  },
+  {
+    key: "prisma",
+    name: { es: "Prisma", en: "Prism" },
+    from: 23,
+    colors: ["#f472b6", "#a78bfa", "#00ddb3"],
+  },
+  {
+    key: "aurora",
+    name: { es: "Aurora", en: "Aurora" },
+    from: 35,
+    colors: ["#ffd76a", "#f472b6", "#7b5cff"],
+  },
+  {
+    key: "supernova",
+    name: { es: "Supernova", en: "Supernova" },
+    from: 50,
+    colors: ["#fff3c4", "#ffd76a", "#f59e0b"],
+  },
 ];
 
 /** XP total para llegar a un nivel (el 1 arranca en 0). Redondeado a decenas. */

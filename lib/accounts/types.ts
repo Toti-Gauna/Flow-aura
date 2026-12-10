@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+
 import type { AvatarId, PaletteId } from "./avatars";
 
 /** Dónde viven las cuentas: en este navegador (demo sin servidor) o en la base (Postgres). */
@@ -114,25 +116,44 @@ export class AccountError extends Error {
   }
 }
 
-export const ACCOUNT_ERROR_MESSAGES: Record<AccountErrorCode, string> = {
-  "invalid-input": "Revisá los datos e intentá de nuevo.",
-  "email-taken": "Ya hay una cuenta con ese email. Probá ingresar.",
-  "invalid-credentials": "El email o la contraseña no coinciden.",
-  "no-session": "Tu sesión terminó. Ingresá de nuevo.",
-  "not-found": "No lo encontramos. Puede que ya no exista.",
-  "profile-limit": "Llegaste al máximo de 6 perfiles.",
-  "last-profile": "La cuenta necesita al menos un perfil.",
-  "wrong-pin": "PIN incorrecto.",
-  "rate-limited": "Demasiados intentos. Esperá un rato y probá de nuevo.",
-  "expired-code": "El código venció o no existe. Pedí uno nuevo en la TV.",
-  forbidden: "Pedido rechazado.",
-  unavailable: "No pudimos conectarnos. Probá de nuevo en un momento.",
+export const ACCOUNT_ERROR_MESSAGES: Record<Locale, Record<AccountErrorCode, string>> = {
+  es: {
+    "invalid-input": "Revisá los datos e intentá de nuevo.",
+    "email-taken": "Ya hay una cuenta con ese email. Probá ingresar.",
+    "invalid-credentials": "El email o la contraseña no coinciden.",
+    "no-session": "Tu sesión terminó. Ingresá de nuevo.",
+    "not-found": "No lo encontramos. Puede que ya no exista.",
+    "profile-limit": "Llegaste al máximo de 6 perfiles.",
+    "last-profile": "La cuenta necesita al menos un perfil.",
+    "wrong-pin": "PIN incorrecto.",
+    "rate-limited": "Demasiados intentos. Esperá un rato y probá de nuevo.",
+    "expired-code": "El código venció o no existe. Pedí uno nuevo en la TV.",
+    forbidden: "Pedido rechazado.",
+    unavailable: "No pudimos conectarnos. Probá de nuevo en un momento.",
+  },
+  en: {
+    "invalid-input": "Check the details and try again.",
+    "email-taken": "There's already an account with that email. Try signing in.",
+    "invalid-credentials": "The email or password doesn't match.",
+    "no-session": "Your session ended. Sign in again.",
+    "not-found": "We couldn't find it. It may no longer exist.",
+    "profile-limit": "You've reached the limit of 6 profiles.",
+    "last-profile": "The account needs at least one profile.",
+    "wrong-pin": "Wrong PIN.",
+    "rate-limited": "Too many attempts. Wait a while and try again.",
+    "expired-code": "The code expired or doesn't exist. Get a new one on the TV.",
+    forbidden: "Request denied.",
+    unavailable: "We couldn't connect. Try again in a moment.",
+  },
 };
 
-export function accountErrorMessage(error: unknown): string {
-  return error instanceof AccountError
-    ? error.message !== error.code
-      ? error.message
-      : ACCOUNT_ERROR_MESSAGES[error.code]
-    : ACCOUNT_ERROR_MESSAGES.unavailable;
+/**
+ * Mensaje para la pantalla. Un error con texto propio (del servidor, en español) se muestra
+ * tal cual en español; en inglés se usa el genérico de su código.
+ */
+export function accountErrorMessage(error: unknown, locale: Locale = DEFAULT_LOCALE): string {
+  const messages = ACCOUNT_ERROR_MESSAGES[locale];
+  if (!(error instanceof AccountError)) return messages.unavailable;
+  if (error.message !== error.code && locale === DEFAULT_LOCALE) return error.message;
+  return messages[error.code];
 }

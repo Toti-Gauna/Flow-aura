@@ -2,9 +2,11 @@
 
 import { useId } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { ProfileOrb } from "@/components/profiles/profile-orb";
 import type { SceneMode } from "@/components/three";
 import type { LevelTier } from "@/lib/gamification/levels";
+import { pick } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 const RADIUS = 47;
@@ -29,6 +31,7 @@ export function LevelOrb({
   className?: string;
 }) {
   const gradient = useId();
+  const locale = useLocale();
   const dash = CIRCUMFERENCE * Math.min(1, Math.max(0, progress));
   return (
     <div className={cn("relative aspect-square", className)}>
@@ -67,7 +70,7 @@ export function LevelOrb({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center [text-shadow:0_2px_18px_rgb(0_0_0/0.55)]">
         <span className="text-caption font-semibold tracking-[0.3em] text-white/85 uppercase">
-          Nivel
+          {pick(locale, { es: "Nivel", en: "Level" })}
         </span>
         <span className="font-display text-[clamp(3rem,9vw,5.5rem)] leading-none font-bold text-white tabular-nums tv:text-[6.5rem]">
           {level}

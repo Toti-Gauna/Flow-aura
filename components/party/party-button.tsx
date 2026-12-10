@@ -1,15 +1,25 @@
 "use client";
 
 import { Popcorn } from "lucide-react";
-import { useRouter } from "next/navigation";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
 import type { TitleSummary } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
 import type { ContinueWatching } from "@/lib/library/types";
 import { withParty } from "@/lib/party/links";
 import { newPartyCode } from "@/lib/party/protocol";
 import { playTarget, useProgress } from "@/lib/player/progress";
+
+const copy = defineCopy({
+  es: { label: (name: string) => `Ver juntos: Watch Party de ${name}`, button: "Ver juntos" },
+  en: {
+    label: (name: string) => `Watch together: ${name} Watch Party`,
+    button: "Watch together",
+  },
+});
 
 export interface PartyButtonProps {
   title: Pick<TitleSummary, "slug" | "name">;
@@ -24,10 +34,11 @@ export interface PartyButtonProps {
 export function PartyButton({ title, demo = null, focusKey }: PartyButtonProps) {
   const router = useRouter();
   const local = useProgress(title.slug);
+  const t = copy[useLocale()];
   return (
     <FocusableButton
       focusKey={focusKey}
-      aria-label={`Ver ${title.name} juntos en una Watch Party`}
+      aria-label={t.label(title.name)}
       className={buttonVariants({ variant: "secondary" })}
       onClick={() => {
         const target = playTarget(title.slug, local, demo);
@@ -35,7 +46,7 @@ export function PartyButton({ title, demo = null, focusKey }: PartyButtonProps) 
       }}
     >
       <Popcorn aria-hidden />
-      Ver juntos
+      {t.button}
     </FocusableButton>
   );
 }

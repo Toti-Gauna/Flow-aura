@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { toastsFor } from "@/components/gamification/gamification-toasts";
 import { ACHIEVEMENTS, QUESTS } from "@/lib/gamification/catalog";
@@ -21,6 +21,9 @@ const ANA = { kind: "account", accountId: "cuenta_ana", id: "perfil_mora" } as c
 const SCOPED = `${GAMIFICATION_KEY}@cuenta_ana.perfil_mora`;
 
 beforeEach(() => {
+  // A media tarde: de madrugada, el primer evento también desbloquea «Trasnoche».
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 5, 15, 16, 0));
   window.localStorage.clear();
   resetScopeCache();
   resetGamificationCache();
@@ -29,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   window.localStorage.clear();
   resetGamificationCache();
+  vi.useRealTimers();
 });
 
 describe("store de gamificación", () => {

@@ -1,7 +1,24 @@
+import type { Locale } from "@/lib/i18n/locales";
+
 import type { GenreId } from "./genres";
 import type { Random } from "./random";
 
-/** Vocabulario para sinopsis, elencos y episodios del catálogo mock. Todo inventado. */
+/**
+ * Vocabulario para sinopsis, elencos y episodios del catálogo mock. Todo inventado.
+ * Las listas en inglés son paralelas a las de español (mismo largo y orden): el PRNG elige
+ * la misma posición en los dos idiomas, así el catálogo es el mismo y solo cambia el texto.
+ */
+
+/** Elige de la lista en español y devuelve lo que está en la misma posición del idioma. */
+function pickIn(
+  random: Random,
+  locale: Locale,
+  es: readonly string[],
+  en: readonly string[],
+): string {
+  const item = random.pick(es);
+  return locale === "en" ? (en[es.indexOf(item)] ?? item) : item;
+}
 
 export const FIRST_NAMES = [
   "Lucía",
@@ -81,6 +98,24 @@ export const PLACES = [
   "Salta",
 ] as const;
 
+const PLACES_EN: readonly string[] = [
+  "Ushuaia",
+  "a village in the Puna",
+  "Rosario",
+  "the Atlantic coast",
+  "Buenos Aires",
+  "Mendoza",
+  "an Antarctic base",
+  "the Paraná Delta",
+  "Bariloche",
+  "Córdoba",
+  "Mar del Plata",
+  "Jujuy",
+  "a nameless island",
+  "Puerto Madryn",
+  "Salta",
+];
+
 const TEMPLATES: Record<GenreId, readonly string[]> = {
   accion: [
     "{a} tiene una sola noche para cruzar {place} y evitar que un cargamento robado cambie de manos.",
@@ -144,6 +179,69 @@ const TEMPLATES: Record<GenreId, readonly string[]> = {
   ],
 };
 
+const TEMPLATES_EN: Record<GenreId, readonly string[]> = {
+  accion: [
+    "{a} has a single night to cross {place} and stop a stolen shipment from changing hands.",
+    "A former rescue team member, {a} is pulled back into action when {b} vanishes in {place}.",
+  ],
+  aventura: [
+    "An unfinished map leads {a} and {b} from {place} to a place no one has found since.",
+    "{a} agrees to guide an expedition through {place} without knowing its real goal.",
+  ],
+  animacion: [
+    "In a world made of paper and light, {a} discovers they can draw doors to other places.",
+    "{a} and a pocket-sized robot set out to bring the colors back to {place}.",
+  ],
+  "ciencia-ficcion": [
+    "In 2089, {a} receives a message sent from {place} forty years before it was written.",
+    "A fault in the power grid of {place} reveals that {a} isn't who they think they are.",
+  ],
+  comedia: [
+    "{a} lies in a job interview and now has to run a hotel in {place}.",
+    "Two families who can't stand each other end up sharing the same summer house in {place}.",
+  ],
+  crimen: [
+    "A string of perfect robberies in {place} leads {a} to an old acquaintance on the force.",
+    "{a} takes over as prosecutor in {place} and inherits a case everyone would rather forget.",
+  ],
+  documental: [
+    "An intimate journey through {place}, told by the people who live there and keep it going.",
+    "Hidden cameras, ten years of filming and one question: what's left of {place} when no one is watching.",
+  ],
+  drama: [
+    "{a} returns to {place} after twenty years to close up the family home and reopens everything else.",
+    "When {b} falls ill, {a} has to take over the workshop they swore never to inherit.",
+  ],
+  familia: [
+    "{a} and their grandfather build the strangest cart in the yearly race of {place}.",
+    "An unexpected pet turns {a}'s family vacation in {place} upside down.",
+  ],
+  fantasia: [
+    "In {place} the clocks stop every full moon, and only {a} knows why.",
+    "{a} finds a book that writes, all by itself, what will happen tomorrow.",
+  ],
+  misterio: [
+    "A lighthouse that turns itself on, an unsigned diary and {a} with one goal: understand what's happening in {place}.",
+    "Every letter that reaches {place} foretells a disappearance. {a} gets the next one.",
+  ],
+  musica: [
+    "{a} puts together a band of strangers to play a single night in {place}.",
+    "Between rehearsals, tours and fights, {a} and {b} try to record the album that changed their lives.",
+  ],
+  romance: [
+    "{a} and {b} cross paths on the same train every day and have never spoken. Until today.",
+    "One summer in {place}, a promise and, ten years later, the same street corner.",
+  ],
+  terror: [
+    "{a}'s new house in {place} has a room that appears on no blueprint.",
+    "A group of friends rents a cabin in {place}. The owner asked them for just one thing.",
+  ],
+  thriller: [
+    "{a} accidentally overhears a call they were never meant to hear. Since then, someone has followed their every step.",
+    "Twelve hours, an elevator stuck in {place} and {a} starts to suspect everyone.",
+  ],
+};
+
 const TAGLINES = [
   "Algunas historias brillan en la oscuridad.",
   "Nada vuelve a ser igual.",
@@ -154,6 +252,17 @@ const TAGLINES = [
   "Lo imposible es solo el comienzo.",
   "Mirá de nuevo.",
 ] as const;
+
+const TAGLINES_EN: readonly string[] = [
+  "Some stories shine in the dark.",
+  "Nothing will ever be the same.",
+  "The truth always leaves a trace.",
+  "Some journeys have no way back.",
+  "The south exists too.",
+  "One night can change everything.",
+  "The impossible is only the beginning.",
+  "Look again.",
+];
 
 const EPISODE_WORDS = [
   "El regreso",
@@ -182,6 +291,33 @@ const EPISODE_WORDS = [
   "Final abierto",
 ] as const;
 
+const EPISODE_WORDS_EN: readonly string[] = [
+  "The Return",
+  "Signals",
+  "The Other Shore",
+  "Blind Spot",
+  "Tide",
+  "What Remained",
+  "Interference",
+  "Ashes",
+  "The Promise",
+  "Out of Focus",
+  "Vigil",
+  "Crossing",
+  "Doors",
+  "The Pact",
+  "Glow",
+  "Below Zero",
+  "Echoes",
+  "The Fall",
+  "August",
+  "Lost Road",
+  "Before Dawn",
+  "Roots",
+  "Password",
+  "Open Ending",
+];
+
 const EPISODE_TEMPLATES = [
   "{a} encuentra una pista que cambia todo lo que creía saber.",
   "Una visita inesperada obliga a {a} a elegir de qué lado está.",
@@ -195,32 +331,48 @@ const EPISODE_TEMPLATES = [
   "El plan sale perfecto. Demasiado perfecto.",
 ] as const;
 
+const EPISODE_TEMPLATES_EN: readonly string[] = [
+  "{a} finds a clue that changes everything they thought they knew.",
+  "An unexpected visit forces {a} to choose a side.",
+  "{a} and {b} break the only rule they had set for themselves.",
+  "A secret from the past comes out at the worst possible moment.",
+  "The storm leaves everyone cut off and the tension boils over.",
+  "{a} tries to fix a mistake before {b} finds out.",
+  "A long night, a hard decision and nothing is the same again.",
+  "{b} disappears and {a} follows the only trail they left.",
+  "Everything seems calm until the phone rings.",
+  "The plan goes perfectly. Too perfectly.",
+];
+
 export function fullName(random: Random): string {
   return `${random.pick(FIRST_NAMES)} ${random.pick(LAST_NAMES)}`;
 }
 
-export function synopsisFor(genre: GenreId, random: Random): string {
-  const template = random.pick(TEMPLATES[genre]);
+export function synopsisFor(genre: GenreId, random: Random, locale: Locale): string {
+  const template = pickIn(random, locale, TEMPLATES[genre], TEMPLATES_EN[genre]);
   const a = random.pick(FIRST_NAMES);
   let b = random.pick(FIRST_NAMES);
   while (b === a) b = random.pick(FIRST_NAMES);
   return template
     .replaceAll("{a}", a)
     .replaceAll("{b}", b)
-    .replaceAll("{place}", random.pick(PLACES));
+    .replaceAll("{place}", pickIn(random, locale, PLACES, PLACES_EN));
 }
 
-export function episodeSynopsis(random: Random): string {
+export function episodeSynopsis(random: Random, locale: Locale): string {
   const a = random.pick(FIRST_NAMES);
   let b = random.pick(FIRST_NAMES);
   while (b === a) b = random.pick(FIRST_NAMES);
-  return random.pick(EPISODE_TEMPLATES).replaceAll("{a}", a).replaceAll("{b}", b);
+  return pickIn(random, locale, EPISODE_TEMPLATES, EPISODE_TEMPLATES_EN)
+    .replaceAll("{a}", a)
+    .replaceAll("{b}", b);
 }
 
-export function taglineFor(random: Random): string | null {
-  return random.chance(0.7) ? random.pick(TAGLINES) : null;
+export function taglineFor(random: Random, locale: Locale): string | null {
+  return random.chance(0.7) ? pickIn(random, locale, TAGLINES, TAGLINES_EN) : null;
 }
 
-export function episodeName(index: number, random: Random): string {
-  return index === 0 ? "Piloto" : random.pick(EPISODE_WORDS);
+export function episodeName(index: number, random: Random, locale: Locale): string {
+  if (index === 0) return locale === "en" ? "Pilot" : "Piloto";
+  return pickIn(random, locale, EPISODE_WORDS, EPISODE_WORDS_EN);
 }

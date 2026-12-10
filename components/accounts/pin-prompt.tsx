@@ -3,6 +3,7 @@
 import { motion, useAnimationControls } from "motion/react";
 import { useState } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { NumberPad, PinDots } from "@/components/tv";
 import { Dialog, DialogContent } from "@/components/ui";
@@ -18,11 +19,13 @@ export function PinPrompt({
   onOpenChange: (open: boolean) => void;
   onPass: () => void;
 }) {
+  const en = useLocale() === "en";
+  const title = profile ? (en ? `${profile.name}'s PIN` : `PIN de ${profile.name}`) : "PIN";
   return (
     <Dialog open={profile !== null} onOpenChange={onOpenChange}>
       <DialogContent
-        title={profile ? `PIN de ${profile.name}` : "PIN"}
-        description="Este perfil está protegido."
+        title={title}
+        description={en ? "This profile is protected." : "Este perfil está protegido."}
         className="max-w-sm tv:max-w-md"
       >
         {profile && <PinBody profileId={profile.id} onPass={onPass} />}
@@ -37,6 +40,7 @@ function PinBody({ profileId, onPass }: { profileId: string; onPass: () => void 
   const [busy, setBusy] = useState(false);
   const shake = useAnimationControls();
   const reduce = usePrefersReducedMotion();
+  const locale = useLocale();
 
   const submit = async (pin: string) => {
     if (pin.length !== 4 || busy) return;
@@ -47,8 +51,10 @@ function PinBody({ profileId, onPass }: { profileId: string; onPass: () => void 
     } catch (cause) {
       setError(
         cause instanceof AccountError && cause.code === "wrong-pin"
-          ? "PIN incorrecto. Probá de nuevo."
-          : accountErrorMessage(cause),
+          ? locale === "en"
+            ? "Wrong PIN. Try again."
+            : "PIN incorrecto. Probá de nuevo."
+          : accountErrorMessage(cause, locale),
       );
       setValue("");
       setBusy(false);

@@ -3,10 +3,12 @@
 import { Award, Lock } from "lucide-react";
 import { useState } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton } from "@/components/tv";
 import { ProgressBar } from "@/components/ui";
-import { ACHIEVEMENTS, type AchievementDef } from "@/lib/gamification/catalog";
+import { ACHIEVEMENTS, achievementText, type AchievementDef } from "@/lib/gamification/catalog";
 import { metricValue, type GamificationState } from "@/lib/gamification/engine";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { FocusableTile } from "./focusable-tile";
@@ -14,11 +16,34 @@ import { ACHIEVEMENT_ICONS, RARITY_STYLE } from "./visuals";
 
 type Filter = "todos" | "conseguidos" | "pendientes";
 
-const FILTERS: { key: Filter; label: string }[] = [
-  { key: "todos", label: "Todos" },
-  { key: "conseguidos", label: "Conseguidos" },
-  { key: "pendientes", label: "Por conseguir" },
-];
+const FILTERS: readonly Filter[] = ["todos", "conseguidos", "pendientes"];
+
+const copy = defineCopy({
+  es: {
+    filters: { todos: "Todos", conseguidos: "Conseguidos", pendientes: "Por conseguir" },
+    eyebrow: "Logros",
+    count: (unlocked: number, total: number) => `${unlocked} de ${total}`,
+    filter: "Filtrar logros",
+    secret: "Secreto",
+    secretHint: "Un logro secreto. Se revela cuando lo conseguís.",
+    complete: "Completaste toda la familia.",
+    progress: (name: string) => `Avance de ${name}`,
+    value: (value: number, goal: number) => `${value} de ${goal}`,
+    levels: (done: number, total: number) => `${done} de ${total} niveles`,
+  },
+  en: {
+    filters: { todos: "All", conseguidos: "Unlocked", pendientes: "Locked" },
+    eyebrow: "Achievements",
+    count: (unlocked: number, total: number) => `${unlocked} of ${total}`,
+    filter: "Filter achievements",
+    secret: "Secret",
+    secretHint: "A secret achievement. It's revealed when you unlock it.",
+    complete: "You completed the whole set.",
+    progress: (name: string) => `Progress toward ${name}`,
+    value: (value: number, goal: number) => `${value} of ${goal}`,
+    levels: (done: number, total: number) => `${done} of ${total} levels`,
+  },
+});
 
 /** Logros agrupados por familia (cinco niveles cada una). */
 function families(): AchievementDef[][] {
@@ -38,6 +63,7 @@ const FAMILIES = families();
  */
 export function AchievementsSection({ state }: { state: GamificationState }) {
   const [filter, setFilter] = useState<Filter>("todos");
+  const t = copy[useLocale()];
   const unlocked = Object.keys(state.achievements).length;
   const shown = FAMILIES.filter((family) => {
     const done = family.filter((item) => state.achievements[item.key] !== undefined).length;
@@ -51,28 +77,28 @@ export function AchievementsSection({ state }: { state: GamificationState }) {
         <div className="flex flex-col gap-1">
           <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
             <Award aria-hidden className="size-4" />
-            Logros
+            {t.eyebrow}
           </p>
-          <h2 id="achievements-heading" className="font-display text-title">
-            <span className="tabular-nums">{unlocked}</span> de {ACHIEVEMENTS.length}
+          <h2 id="achievements-heading" className="font-display text-title tabular-nums">
+            {t.count(unlocked, ACHIEVEMENTS.length)}
           </h2>
         </div>
-        <div role="group" aria-label="Filtrar logros" className="flex gap-2" data-focus-row>
+        <div role="group" aria-label={t.filter} className="flex gap-2" data-focus-row>
           {FILTERS.map((item) => (
             <FocusableButton
-              key={item.key}
-              focusKey={`hub:achievements:${item.key}`}
-              aria-pressed={filter === item.key}
-              onClick={() => setFilter(item.key)}
+              key={item}
+              focusKey={`hub:achievements:${item}`}
+              aria-pressed={filter === item}
+              onClick={() => setFilter(item)}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-caption font-semibold transition-colors",
-                filter === item.key
+                filter === item
                   ? "border-transparent bg-text-primary text-black"
                   : "border-white/12 bg-white/5 text-text-secondary hover:text-text-primary",
                 "data-[focused=true]:shadow-glow-md",
               )}
             >
-              {item.label}
+              {t.filters[item]}
             </FocusableButton>
           ))}
         </div>
@@ -97,6 +123,10 @@ function FamilyCard({ family, state }: { family: AchievementDef[]; state: Gamifi
   const Icon = hidden ? Lock : (ACHIEVEMENT_ICONS[first.icon] ?? Award);
   const color = last ? RARITY_STYLE[last.rarity].color : "#5d6473";
   const value = metricValue(state, first.metric);
+  const locale = useLocale();
+  const t = copy[locale];
+  const text = (item: AchievementDef) => achievementText(item, locale);
+  const nextText = next && text(next);
   return (
     <FocusableTile
       focusKey={`hub:achievement:${first.key}`}
@@ -112,32 +142,28 @@ function FamilyCard({ family, state }: { family: AchievementDef[]; state: Gamifi
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-caption tracking-wide text-text-secondary uppercase">
-            {hidden ? "Secreto" : first.category}
+            {hidden ? t.secret : text(first).category}
           </p>
           <p className="truncate font-semibold text-text-primary">
-            {hidden ? "???" : (last?.name ?? next?.name ?? first.name)}
+            {hidden ? "???" : text(last ?? next ?? first).name}
           </p>
           <p className="text-caption text-text-secondary">
-            {hidden
-              ? "Un logro secreto. Se revela cuando lo conseguís."
-              : next
-                ? next.description
-                : "Completaste toda la familia."}
+            {hidden ? t.secretHint : nextText ? nextText.description : t.complete}
           </p>
         </div>
       </div>
-      {!hidden && next && (
+      {!hidden && next && nextText && (
         <ProgressBar
           size="md"
           value={(Math.min(value, next.threshold) / next.threshold) * 100}
-          label={`Avance de ${next.name}`}
-          valueText={`${Math.min(value, next.threshold)} de ${next.threshold}`}
+          label={t.progress(nextText.name)}
+          valueText={t.value(Math.min(value, next.threshold), next.threshold)}
         />
       )}
       <div
         role="img"
         className="mt-auto flex items-center gap-1.5"
-        aria-label={`${done.length} de ${family.length} niveles`}
+        aria-label={t.levels(done.length, family.length)}
       >
         {family.map((item) => {
           const got = state.achievements[item.key] !== undefined;

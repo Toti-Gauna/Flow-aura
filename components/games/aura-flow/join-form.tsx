@@ -2,14 +2,37 @@
 
 import { useId, useState, type FormEvent } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/games/aura-flow/client/session";
 import { MAX_NAME_LENGTH } from "@/lib/games/aura-flow/constants";
 import { AURA_PALETTE } from "@/lib/games/aura-flow/palette";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
 import { Spinner } from "./status";
+
+const copy = defineCopy({
+  es: {
+    room: (code: string) => `Sala ${code}`,
+    title: "¿Cómo te llamamos?",
+    name: "Tu nombre",
+    placeholder: "Ej.: Sofi",
+    color: "Tu color de aura",
+    joining: "Entrando…",
+    join: "Entrar a la sala",
+  },
+  en: {
+    room: (code: string) => `Room ${code}`,
+    title: "What should we call you?",
+    name: "Your name",
+    placeholder: "E.g.: Sam",
+    color: "Your aura color",
+    joining: "Joining…",
+    join: "Join the room",
+  },
+});
 
 export interface JoinFormProps {
   code: string;
@@ -26,6 +49,8 @@ export function JoinForm({ code, initialProfile, busy = false, error, onSubmit }
   const nameId = useId();
   const errorId = useId();
   const trimmed = name.trim();
+  const locale = useLocale();
+  const t = copy[locale];
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -38,14 +63,16 @@ export function JoinForm({ code, initialProfile, busy = false, error, onSubmit }
       <header className="flex flex-col items-center gap-4 text-center">
         <AuraOrb name={trimmed || "?"} color={color} size="lg" showName={false} />
         <div>
-          <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">Sala {code}</p>
-          <h1 className="font-display text-title font-semibold">¿Cómo te llamamos?</h1>
+          <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
+            {t.room(code)}
+          </p>
+          <h1 className="font-display text-title font-semibold">{t.title}</h1>
         </div>
       </header>
 
       <div className="flex flex-col gap-2">
         <label htmlFor={nameId} className="text-body font-medium">
-          Tu nombre
+          {t.name}
         </label>
         <input
           id={nameId}
@@ -59,17 +86,17 @@ export function JoinForm({ code, initialProfile, busy = false, error, onSubmit }
           required
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          placeholder="Ej.: Sofi"
+          placeholder={t.placeholder}
           className="h-14 rounded-lg border border-white/12 bg-surface-2 px-4 text-lead text-text-primary placeholder:text-text-secondary/60 focus:border-transparent"
         />
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-body font-medium">Tu color de aura</legend>
+        <legend className="mb-3 text-body font-medium">{t.color}</legend>
         <div className="grid grid-cols-4 gap-3">
           {AURA_PALETTE.map((option, index) => (
             <label
-              key={option.name}
+              key={option.hex}
               className="group relative flex cursor-pointer flex-col items-center gap-1"
             >
               <input
@@ -93,7 +120,7 @@ export function JoinForm({ code, initialProfile, busy = false, error, onSubmit }
                   boxShadow: `0 0 18px -4px ${option.hex}`,
                 }}
               />
-              <span className="text-caption text-text-secondary">{option.name}</span>
+              <span className="text-caption text-text-secondary">{option.name[locale]}</span>
             </label>
           ))}
         </div>
@@ -112,10 +139,10 @@ export function JoinForm({ code, initialProfile, busy = false, error, onSubmit }
       <Button type="submit" variant="primary" size="lg" disabled={!trimmed || busy}>
         {busy ? (
           <>
-            <Spinner className="size-5 border-bg/30 border-t-bg" /> Entrando…
+            <Spinner className="size-5 border-bg/30 border-t-bg" /> {t.joining}
           </>
         ) : (
-          "Entrar a la sala"
+          t.join
         )}
       </Button>
     </form>

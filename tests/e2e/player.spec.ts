@@ -41,9 +41,9 @@ test("la guía en vivo abre un canal, cambia con el número y Atrás la cierra",
   await page.goto("/live");
   await expect(page.getByRole("heading", { level: 1, name: "En vivo" })).toBeVisible();
   const guide = page.getByRole("list", { name: "Guía de canales" });
-  await expect(guide.getByRole("button", { name: /^Ver Aura Uno, canal 1/ })).toBeVisible();
+  await expect(guide.getByRole("button", { name: /^Ver canal 01 Aura Uno/ })).toBeVisible();
 
-  await guide.getByRole("button", { name: /^Ver Aura Uno, canal 1/ }).click();
+  await guide.getByRole("button", { name: /^Ver canal 01 Aura Uno/ }).click();
   await expect(page).toHaveURL(/\?canal=aura-uno$/);
   await expect(player(page).getByRole("heading", { level: 1, name: "Aura Uno" })).toBeVisible();
   await expect(player(page).getByText("En vivo", { exact: true })).toBeVisible();

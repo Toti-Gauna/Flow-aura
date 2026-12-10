@@ -20,7 +20,7 @@ test("la landing muestra la marca y su versión 2D, y lleva a elegir perfil", as
 
 test("elegir Kids abre Kids y el resto de los perfiles, la Home", async ({ page }) => {
   await page.goto("/perfiles");
-  await page.getByRole("button", { name: "Kids, perfil Kids" }).click();
+  await page.getByRole("button", { name: "Kids, Kids" }).click();
   await expect(page).toHaveURL(/\/kids$/);
   expect(await page.evaluate(() => localStorage.getItem("flow-aura:profile"))).toBe("kids");
 

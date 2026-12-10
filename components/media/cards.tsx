@@ -3,9 +3,11 @@
 import { Play } from "lucide-react";
 import Image from "next/image";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { Badge, ProgressBar } from "@/components/ui";
 import { auraPlaceholder, auraStyle } from "@/lib/aura";
 import type { TitleSummary } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
 import {
   episodeLabel,
   formatRemaining,
@@ -51,16 +53,50 @@ function Art({
   );
 }
 
+const copy = defineCopy({
+  es: {
+    new: "Nuevo",
+    rank: (rank: number) => `Puesto ${rank}`,
+    rankNote: (rank: number) => `Puesto ${rank} en Argentina hoy`,
+    resume: (name: string) => `Seguir viendo ${name}`,
+    progress: (name: string) => `Progreso de ${name}`,
+  },
+  en: {
+    new: "New",
+    rank: (rank: number) => `Number ${rank}`,
+    rankNote: (rank: number) => `Number ${rank} in Argentina today`,
+    resume: (name: string) => `Continue watching ${name}`,
+    progress: (name: string) => `${name} progress`,
+  },
+});
+
+/** Textos de las insignias de la tarjeta, en el orden en que se ven. */
+function badgeTexts(title: TitleSummary, newLabel: string): string[] {
+  const quality = topQuality(title);
+  return [title.isNew ? newLabel : null, quality ?? null].filter((text) => text !== null);
+}
+
+/**
+ * Nombre accesible de una tarjeta de título: nombre, insignias visibles, tipo y año. Incluye el
+ * texto visible en el mismo orden (WCAG 2.5.3).
+ */
+function useTitleCardLabel(title: TitleSummary): string {
+  const t = useCopy(copy);
+  const locale = useLocale();
+  return cardLabel(title, locale, badgeTexts(title, t.new));
+}
+
 function CardBadges({ title }: { title: TitleSummary }) {
   const quality = topQuality(title);
+  const t = useCopy(copy);
   if (!title.isNew && !quality) return null;
   return (
     <div className="absolute top-2 right-2 flex flex-col items-end gap-1">
       {title.isNew && (
         <Badge size="sm" variant="new">
-          Nuevo
+          {t.new}
         </Badge>
-      )}
+      )}{" "}
       {quality && (
         <Badge size="sm" variant="quality" className="bg-black/40">
           {quality}
@@ -83,12 +119,13 @@ export interface TitleCardProps {
 
 /** Póster vertical 2:3. */
 export function PosterCard({ title, initialFocus, focusKey, fluid, preload }: TitleCardProps) {
+  const label = useTitleCardLabel(title);
   return (
     <CardShell
       href={titleHref(title)}
       focusKey={focusKey}
       palette={title.palette}
-      label={cardLabel(title)}
+      label={label}
       initialFocus={initialFocus}
       preview={{ title, href: titleHref(title) }}
       className={cn("aspect-[2/3]", fluid ? "w-full" : POSTER_WIDTH)}
@@ -106,11 +143,12 @@ export function PosterCard({ title, initialFocus, focusKey, fluid, preload }: Ti
 
 /** Tarjeta horizontal 16:9 con el fondo del título y su nombre. */
 export function LandscapeCard({ title, initialFocus, preload }: TitleCardProps) {
+  const label = useTitleCardLabel(title);
   return (
     <CardShell
       href={titleHref(title)}
       palette={title.palette}
-      label={cardLabel(title)}
+      label={label}
       initialFocus={initialFocus}
       preview={{ title, href: titleHref(title) }}
       activeScale={1.05}
@@ -124,7 +162,7 @@ export function LandscapeCard({ title, initialFocus, preload }: TitleCardProps) 
       />
       <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-bg/90 to-transparent" />
       <p className="absolute right-4 bottom-3 left-4 line-clamp-2 font-display text-lead font-bold text-text-primary">
-        {title.name}
+        {title.name}{" "}
       </p>
       <CardBadges title={title} />
     </CardShell>
@@ -180,6 +218,8 @@ export function Top10Card({
   initialFocus,
   preload,
 }: TitleCardProps & { rank: number }) {
+  const t = useCopy(copy);
+  const locale = useLocale();
   return (
     <div className="group/top10 relative flex items-end" style={auraStyle(title.palette)}>
       <Top10Numeral rank={rank} />
@@ -187,9 +227,9 @@ export function Top10Card({
         <CardShell
           href={titleHref(title)}
           palette={title.palette}
-          label={`Puesto ${rank}: ${cardLabel(title)}`}
+          label={`${t.rank(rank)}: ${cardLabel(title, locale)}`}
           initialFocus={initialFocus}
-          preview={{ title, href: titleHref(title), note: `Puesto ${rank} en Argentina hoy` }}
+          preview={{ title, href: titleHref(title), note: t.rankNote(rank) }}
           className={cn("aspect-[2/3]", "w-28 sm:w-36 tv:w-44 desktop:w-40")}
         >
           <Art
@@ -215,15 +255,17 @@ export function ContinueWatchingCard({
   preload?: boolean;
 }) {
   const { title, episode } = entry;
-  const remaining = formatRemaining(remainingMinutes(entry));
-  const episodeText = episodeLabel(episode);
+  const t = useCopy(copy);
+  const locale = useLocale();
+  const remaining = formatRemaining(remainingMinutes(entry), locale);
+  const episodeText = episodeLabel(episode, locale);
   const note = [episodeText, remaining].filter(Boolean).join(" · ");
   return (
     <div className={cn("flex flex-col gap-2", LANDSCAPE_WIDTH)}>
       <CardShell
         href={watchHref(title.slug, episode, watchProgress(entry))}
         palette={title.palette}
-        label={`Seguir viendo ${title.name}${episodeText ? `, ${episodeText}` : ""}. ${remaining}`}
+        label={`${t.resume(title.name)}${episodeText ? `, ${episodeText}` : ""}. ${remaining}`}
         initialFocus={initialFocus}
         preview={{ title, href: titleHref(title), note }}
         activeScale={1.05}
@@ -244,7 +286,7 @@ export function ContinueWatchingCard({
         </p>
         <ProgressBar
           value={watchProgress(entry) * 100}
-          label={`Progreso de ${title.name}`}
+          label={t.progress(title.name)}
           valueText={remaining}
           size="thin"
           className="absolute inset-x-0 bottom-0 rounded-none"
@@ -268,13 +310,14 @@ export function UpcomingCard({
   releaseDate: string;
   railId: string;
 }) {
-  const release = releaseLabel(releaseDate);
+  const locale = useLocale();
+  const release = releaseLabel(releaseDate, locale);
   return (
     <div className={cn("flex flex-col gap-2", POSTER_WIDTH)}>
       <CardShell
         href={titleHref(title)}
         palette={title.palette}
-        label={`${cardLabel(title)}. ${release}`}
+        label={`${cardLabel(title, locale)}. ${release}`}
         preview={{ title, href: titleHref(title), note: release, upcoming: true }}
         className="aspect-[2/3] w-full"
       >

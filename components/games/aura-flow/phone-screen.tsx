@@ -3,10 +3,13 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
+import { gameErrorMessage } from "@/lib/games/aura-flow/client/errors";
 import type { AuraFlowClient } from "@/lib/games/aura-flow/client/session";
 import { AURA_PALETTE } from "@/lib/games/aura-flow/palette";
 import { RoomCodeSchema, type RoomView } from "@/lib/games/aura-flow/protocol";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
@@ -20,11 +23,47 @@ import { SoundControl } from "./sound";
 import { CenteredMessage, ConnectionBanner, EndedMessage, Spinner } from "./status";
 import { useAuraFlowClient, useAuraFlowState, useWakeLock } from "./use-aura-flow";
 
+const copy = defineCopy({
+  es: {
+    connecting: "Conectando con la sala…",
+    connectingTo: (code: string) => `Conectando con la sala ${code}…`,
+    room: (code: string) => `Sala ${code}`,
+    hello: (name: string) => `¡Hola, ${name}!`,
+    backupHost: "Sos anfitrión de respaldo: podés configurar y empezar desde acá.",
+    waiting: (host: string | null) => `Esperando a que ${host ?? "la TV"} empiece la partida…`,
+    changeColor: "Cambiar color",
+    pickColor: "Elegí tu color",
+    team: (count: number, max: number) => `Equipo · ${count} de ${max}`,
+    alone: "Todavía estás solo. Pasale el código a alguien.",
+    game: "Partida",
+    sound: "Sonido en este celular",
+    start: "Empezar partida",
+    needPlayers: "Hacen falta al menos 2 jugadores.",
+  },
+  en: {
+    connecting: "Connecting to the room…",
+    connectingTo: (code: string) => `Connecting to room ${code}…`,
+    room: (code: string) => `Room ${code}`,
+    hello: (name: string) => `Hi, ${name}!`,
+    backupHost: "You're the backup host: you can set up and start from here.",
+    waiting: (host: string | null) => `Waiting for ${host ?? "the TV"} to start the game…`,
+    changeColor: "Change color",
+    pickColor: "Pick your color",
+    team: (count: number, max: number) => `Team · ${count} of ${max}`,
+    alone: "You're alone so far. Share the code with someone.",
+    game: "Game",
+    sound: "Sound on this phone",
+    start: "Start game",
+    needPlayers: "You need at least 2 players.",
+  },
+});
+
 /** Contenido estático mientras se lee el código de la URL (prerender con Suspense). */
 export function PhoneScreenFallback() {
+  const t = copy[useLocale()];
   return (
     <PhoneShell>
-      <CenteredMessage title="Conectando con la sala…">
+      <CenteredMessage title={t.connecting}>
         <Spinner className="mx-auto size-10" />
       </CenteredMessage>
     </PhoneShell>
@@ -93,13 +132,16 @@ export function PhoneScreen({ rawCode }: { rawCode: string }) {
   const state = useAuraFlowState(client);
   useWakeLock(state?.stage === "in-room");
   const drawing = state?.view?.phase === "DRAWING" && state.view.role === "drawer";
+  const locale = useLocale();
+  const t = copy[locale];
+  const error = gameErrorMessage(state?.error ?? null, locale);
 
   let content: ReactNode;
   if (!code) {
-    content = <CodeEntry initialError="Ese código no existe: tiene que tener 4 letras." />;
+    content = <CodeEntry invalidCode />;
   } else if (!client || !state || state.stage === "connecting") {
     content = (
-      <CenteredMessage title={`Conectando con la sala ${code}…`}>
+      <CenteredMessage title={t.connectingTo(code)}>
         <Spinner className="mx-auto size-10" />
       </CenteredMessage>
     );
@@ -111,21 +153,21 @@ export function PhoneScreen({ rawCode }: { rawCode: string }) {
         code={code}
         initialProfile={client.savedProfile()}
         busy={state.stage === "joining"}
-        error={state.error?.message ?? null}
+        error={error}
         onSubmit={(profile) => client.join(profile)}
       />
     );
   } else if (state.view) {
     content =
       state.view.phase === "LOBBY" ? (
-        <PhoneLobby client={client} view={state.view} error={state.error?.message ?? null} />
+        <PhoneLobby client={client} view={state.view} error={error} />
       ) : (
         <PhoneMatch
           client={client}
           view={state.view}
           feed={state.feed}
           drawings={state.drawings}
-          error={state.error?.message ?? null}
+          error={error}
         />
       );
   }
@@ -157,6 +199,8 @@ function PhoneLobby({
   const isHost = me !== undefined && me.id === view.hostId;
   const [editingColor, setEditingColor] = useState(false);
   const connected = view.players.filter((player) => player.connected).length;
+  const locale = useLocale();
+  const t = copy[locale];
 
   if (!me) return null;
 
@@ -164,7 +208,7 @@ function PhoneLobby({
     <div className="flex w-full flex-col gap-8">
       <header className="flex flex-col items-center gap-4 text-center">
         <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
-          Sala {view.code}
+          {t.room(view.code)}
         </p>
         <AuraOrb
           name={me.name}
@@ -175,11 +219,9 @@ function PhoneLobby({
           landing
         />
         <div>
-          <h1 className="font-display text-title font-semibold">¡Hola, {me.name}!</h1>
+          <h1 className="font-display text-title font-semibold">{t.hello(me.name)}</h1>
           <p className="text-body text-text-secondary">
-            {isHost
-              ? "Sos anfitrión de respaldo: podés configurar y empezar desde acá."
-              : `Esperando a que ${host?.name ?? "la TV"} empiece la partida…`}
+            {isHost ? t.backupHost : t.waiting(host?.name ?? null)}
           </p>
         </div>
         <Button
@@ -187,19 +229,19 @@ function PhoneLobby({
           onClick={() => setEditingColor((value) => !value)}
           aria-expanded={editingColor}
         >
-          Cambiar color
+          {t.changeColor}
         </Button>
         {editingColor ? (
           <div
             role="group"
-            aria-label="Elegí tu color"
+            aria-label={t.pickColor}
             className="grid animate-fade-up grid-cols-8 gap-2"
           >
             {AURA_PALETTE.map((option, index) => (
               <button
-                key={option.name}
+                key={option.hex}
                 type="button"
-                aria-label={option.name}
+                aria-label={option.name[locale]}
                 aria-pressed={me.color === index}
                 onClick={() => {
                   client.updateProfile({ color: index });
@@ -222,14 +264,12 @@ function PhoneLobby({
           id="team-title"
           className="text-caption tracking-[0.14em] text-text-secondary uppercase"
         >
-          Equipo · {view.players.length} de 8
+          {t.team(view.players.length, 8)}
         </h2>
         {others.length > 0 ? (
           <PlayerRoster players={others} size="sm" />
         ) : (
-          <p className="text-body text-text-secondary">
-            Todavía estás solo. Pasale el código a alguien.
-          </p>
+          <p className="text-body text-text-secondary">{t.alone}</p>
         )}
       </section>
 
@@ -238,7 +278,7 @@ function PhoneLobby({
           id="settings-title"
           className="text-caption tracking-[0.14em] text-text-secondary uppercase"
         >
-          Partida
+          {t.game}
         </h2>
         <SettingsPanel
           settings={view.settings}
@@ -253,7 +293,7 @@ function PhoneLobby({
           id="sound-title"
           className="text-caption tracking-[0.14em] text-text-secondary uppercase"
         >
-          Sonido en este celular
+          {t.sound}
         </h2>
         <SoundControl />
       </section>
@@ -266,12 +306,10 @@ function PhoneLobby({
             disabled={connected < 2}
             onClick={() => client.startGame()}
           >
-            Empezar partida
+            {t.start}
           </Button>
           {connected < 2 ? (
-            <p className="text-center text-caption text-text-secondary">
-              Hacen falta al menos 2 jugadores.
-            </p>
+            <p className="text-center text-caption text-text-secondary">{t.needPlayers}</p>
           ) : null}
         </div>
       ) : null}

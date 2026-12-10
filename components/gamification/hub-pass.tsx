@@ -13,8 +13,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { ProgressBar } from "@/components/ui";
-import { SEASON_PASS_REWARDS, type SeasonPassRewardDef } from "@/lib/gamification/catalog";
+import {
+  rewardLabel,
+  SEASON_PASS_REWARDS,
+  type SeasonPassRewardDef,
+} from "@/lib/gamification/catalog";
 import {
   PASS_TIERS,
   PASS_XP_PER_TIER,
@@ -23,6 +28,7 @@ import {
   type GamificationState,
 } from "@/lib/gamification/engine";
 import { seasonOf } from "@/lib/gamification/time";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { FocusableTile } from "./focusable-tile";
@@ -35,6 +41,46 @@ const KIND_ICON: Record<SeasonPassRewardDef["kind"], LucideIcon> = {
   carta: Layers,
   xp: Sparkles,
 };
+
+const copy = defineCopy({
+  es: {
+    eyebrow: "Pase de temporada",
+    premiumOn: "Aura+ está habilitado: las recompensas se suman solas.",
+    premiumOff: (level: number) => `El carril Aura+ se habilita en el nivel ${level} de Aura.`,
+    passLevel: "Nivel del pase",
+    of: "de",
+    progress: "Avance del pase",
+    complete: "Pase completo",
+    progressValue: (into: number, span: number, next: number) =>
+      `${into} de ${span} XP para el nivel ${next}`,
+    lanes: "Carriles del pase",
+    track: "Niveles del pase y sus recompensas",
+    free: "Gratis (arriba)",
+    plus: "Aura+ (abajo)",
+    tier: (tier: number, reached: boolean) =>
+      `Nivel ${tier} del pase${reached ? ", alcanzado" : ""}`,
+    claimed: "Conseguida",
+    locked: (level: number) => `Bloqueada hasta el nivel ${level}`,
+  },
+  en: {
+    eyebrow: "Season pass",
+    premiumOn: "Aura+ is enabled: rewards are added automatically.",
+    premiumOff: (level: number) => `The Aura+ track unlocks at Aura level ${level}.`,
+    passLevel: "Pass level",
+    of: "of",
+    progress: "Pass progress",
+    complete: "Pass complete",
+    progressValue: (into: number, span: number, next: number) =>
+      `${into} of ${span} XP to level ${next}`,
+    lanes: "Pass tracks",
+    track: "Pass tiers and their rewards",
+    free: "Free (top)",
+    plus: "Aura+ (bottom)",
+    tier: (tier: number, reached: boolean) => `Pass level ${tier}${reached ? ", reached" : ""}`,
+    claimed: "Claimed",
+    locked: (level: number) => `Locked until level ${level}`,
+  },
+});
 
 const TIERS = Array.from({ length: PASS_TIERS }, (_, i) => i + 1);
 
@@ -51,6 +97,8 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
   const into = seasonXp - tier * PASS_XP_PER_TIER;
   const claimed = (reward: SeasonPassRewardDef) =>
     current && (reward.premium ? state.pass.premium : state.pass.free).includes(reward.tier);
+  const locale = useLocale();
+  const t = copy[locale];
 
   return (
     <section aria-labelledby="pass-heading" className="flex flex-col gap-6">
@@ -58,51 +106,48 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
         <div className="flex flex-col gap-1">
           <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
             <Gift aria-hidden className="size-4" />
-            Pase de temporada
+            {t.eyebrow}
           </p>
           <h2 id="pass-heading" className="font-display text-title">
-            {season.name}
+            {season.name[locale]}
           </h2>
           <p className="text-caption text-text-secondary">
-            {premium
-              ? "Aura+ está habilitado: las recompensas se suman solas."
-              : `El carril Aura+ se habilita en el nivel ${PREMIUM_LEVEL} de Aura.`}
+            {premium ? t.premiumOn : t.premiumOff(PREMIUM_LEVEL)}
           </p>
         </div>
         <div className="flex w-full max-w-sm flex-col gap-2">
           <p className="text-body text-text-secondary">
-            Nivel del pase{" "}
-            <span className="font-semibold text-text-primary tabular-nums">{tier}</span> de{" "}
+            {t.passLevel}{" "}
+            <span className="font-semibold text-text-primary tabular-nums">{tier}</span> {t.of}{" "}
             {PASS_TIERS}
           </p>
           <ProgressBar
             value={tier >= PASS_TIERS ? 100 : (into / PASS_XP_PER_TIER) * 100}
-            label="Avance del pase"
+            label={t.progress}
             valueText={
-              tier >= PASS_TIERS
-                ? "Pase completo"
-                : `${into} de ${PASS_XP_PER_TIER} XP para el nivel ${tier + 1}`
+              tier >= PASS_TIERS ? t.complete : t.progressValue(into, PASS_XP_PER_TIER, tier + 1)
             }
           />
         </div>
       </header>
-      <ul
-        aria-label="Carriles del pase"
-        className="-mt-2 flex gap-4 text-caption text-text-secondary"
-      >
+      <ul aria-label={t.lanes} className="-mt-2 flex gap-4 text-caption text-text-secondary">
         <li className="flex items-center gap-2">
           <span aria-hidden className="size-2.5 rounded-full bg-aura-1" />
-          Gratis (arriba)
+          {t.free}
         </li>
         <li className="flex items-center gap-2">
           <span aria-hidden className="size-2.5 rounded-full bg-fuchsia-400" />
-          Aura+ (abajo)
+          {t.plus}
         </li>
       </ul>
+      {/* Con teclado, la tira se enfoca entera y se recorre con las flechas. */}
       <div
         data-rail-scroller
         data-focus-row
-        className="-mx-(--page-inset) [scrollbar-width:none] overflow-x-auto px-(--page-inset) pb-2 tv:mx-0 tv:overflow-x-hidden tv:px-0"
+        role="region"
+        aria-label={t.track}
+        tabIndex={0}
+        className="-mx-(--page-inset) [scrollbar-width:none] overflow-x-auto rounded-2xl px-(--page-inset) pb-2 outline-none focus-visible:ring-2 focus-visible:ring-aura-1 tv:mx-0 tv:overflow-x-hidden tv:px-0"
       >
         <ol className="flex w-max gap-2">
           {TIERS.map((number) => {
@@ -115,7 +160,7 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
                 <FocusableTile
                   focusKey={`hub:pass:${number}`}
                   role="group"
-                  aria-label={`Nivel ${number} del pase${reached ? ", alcanzado" : ""}`}
+                  aria-label={t.tier(number, reached)}
                   className={cn(
                     "flex w-28 flex-col gap-2 rounded-2xl border p-2 tv:w-36",
                     number === tier + 1
@@ -161,6 +206,8 @@ function RewardCell({
   locked: boolean;
   plus?: boolean;
 }) {
+  const locale = useLocale();
+  const t = copy[locale];
   if (!reward) {
     return <span aria-hidden className="h-20 rounded-xl border border-dashed border-white/6" />;
   }
@@ -175,18 +222,18 @@ function RewardCell({
     >
       <Icon aria-hidden className="size-5" />
       <span className="line-clamp-2 text-[0.7rem] leading-tight text-text-primary tv:text-caption">
-        {reward.label}
+        {rewardLabel(reward, locale)}
       </span>
       {claimed && (
         <span className="absolute top-1 right-1 grid size-4 place-items-center rounded-full bg-aura-1 text-black">
           <Check aria-hidden className="size-3" />
-          <span className="sr-only">Conseguida</span>
+          <span className="sr-only">{t.claimed}</span>
         </span>
       )}
       {locked && !claimed && (
         <span className="absolute top-1 right-1 text-white/60">
           <Lock aria-hidden className="size-3.5" />
-          <span className="sr-only">Bloqueada hasta el nivel {PREMIUM_LEVEL}</span>
+          <span className="sr-only">{t.locked(PREMIUM_LEVEL)}</span>
         </span>
       )}
     </span>

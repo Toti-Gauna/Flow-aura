@@ -11,6 +11,12 @@ const eslintConfig = defineConfig([
     // eslint-config-next ya registra los plugins react, react-hooks, import y jsx-a11y.
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
+      // Una tira con scroll horizontal sin controles adentro se enfoca entera (role="region"
+      // con nombre) para recorrerla con el teclado, como pide axe (scrollable-region-focusable).
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
       "import/order": [
         "error",
         {
@@ -22,7 +28,28 @@ const eslintConfig = defineConfig([
         },
       ],
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
+      // Los links y el router de la app llevan el idioma (docs/I18N.md).
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/link",
+              message: "Usá Link de @/components/i18n/link (respeta el idioma).",
+            },
+            {
+              name: "next/navigation",
+              importNames: ["useRouter", "usePathname"],
+              message: "Usá @/components/i18n/navigation (respeta el idioma).",
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    files: ["components/i18n/**"],
+    rules: { "no-restricted-imports": "off" },
   },
   prettier,
   globalIgnores([

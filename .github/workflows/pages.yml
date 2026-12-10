@@ -55,6 +55,17 @@ jobs:
       # Sin el runtime de MediaPipe en el sitio, el control por gestos no arranca.
       - name: Verificar el runtime de los gestos
         run: test -s out/mediapipe/wasm/vision_wasm_internal.js && test -s out/mediapipe/wasm/vision_wasm_internal.wasm
+      # JavaScript inicial por ruta dentro de su presupuesto (docs/PERFORMANCE.md).
+      - name: Presupuesto de JavaScript
+        run: pnpm budget
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      # El service worker del sitio que se publica: offline, actualizar e instalar (docs/PWA.md).
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: PWA y modo sin conexión
+        run: pnpm e2e:pwa
+        env:
+          PWA_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

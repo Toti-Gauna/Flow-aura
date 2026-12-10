@@ -44,9 +44,10 @@ describe("Avatar", () => {
   });
 
   it("el fallback anuncia el nombre completo", () => {
-    render(<Avatar name="Beto Ruiz" />);
+    const { container } = render(<Avatar name="Beto Ruiz" />);
     expect(screen.getByText("Beto Ruiz")).toHaveClass("sr-only");
-    expect(screen.getByText("BR")).toHaveAttribute("aria-hidden", "true");
+    // Las iniciales son decorativas: se pintan con CSS y no forman parte del nombre.
+    expect(container.querySelector("[data-text='BR']")).toHaveAttribute("aria-hidden", "true");
   });
 });
 

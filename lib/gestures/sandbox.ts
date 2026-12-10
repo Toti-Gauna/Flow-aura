@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+
 import {
   classifyPose,
   LANDMARK,
@@ -353,7 +355,11 @@ export class AuraField {
 
 /** Escala pentatónica menor de La en dos octavas (semitonos desde La 3, 220 Hz). */
 export const PENTATONIC = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24] as const;
-const NOTE_NAMES = ["La", "La♯", "Si", "Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯"];
+/** Nombres de las notas desde La: en español, solfeo; en inglés, letras. */
+const NOTE_NAMES: Record<Locale, readonly string[]> = {
+  es: ["La", "La♯", "Si", "Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯"],
+  en: ["A", "A♯", "B", "C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯"],
+};
 
 /** Nota para una altura de la pantalla (0 arriba, 1 abajo): más alto, más agudo. */
 export function noteFor(y01: number): number {
@@ -366,9 +372,10 @@ export function frequency(semitones: number): number {
   return 220 * 2 ** (semitones / 12);
 }
 
-export function noteName(semitones: number): string {
+export function noteName(semitones: number, locale: Locale = DEFAULT_LOCALE): string {
   const octave = 3 + Math.floor((semitones + 9) / 12);
-  return `${NOTE_NAMES[((semitones % 12) + 12) % 12] ?? "La"}${octave}`;
+  const names = NOTE_NAMES[locale];
+  return `${names[((semitones % 12) + 12) % 12] ?? names[0]}${octave}`;
 }
 
 /** Volumen de una mano: abierta suena, a medio cerrar más bajo, el puño la calla. */

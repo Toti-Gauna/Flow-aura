@@ -95,7 +95,7 @@ export const ReaccionesYLogros = meta.story({
       <Section title="Reacciones">
         <Reactions slug={series.title.slug} name={series.title.name} />
       </Section>
-      <RelatedAchievements achievements={relatedAchievements(series.title)} />
+      <RelatedAchievements achievements={relatedAchievements(series.title)} locale="es" />
     </div>
   ),
   play: async ({ canvas }) => {

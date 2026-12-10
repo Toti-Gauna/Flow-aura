@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { useTvFocusable } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
@@ -19,6 +20,7 @@ export function BackButton({
   className?: string;
 }) {
   const router = useRouter();
+  const locale = useLocale();
   const { ref } = useTvFocusable<HTMLButtonElement>({
     focusKey: "detail:back",
     initialFocus,
@@ -31,7 +33,7 @@ export function BackButton({
       className={cn(buttonVariants({ variant: "secondary" }), className)}
     >
       <ArrowLeft aria-hidden />
-      Volver
+      {locale === "en" ? "Back" : "Volver"}
     </button>
   );
 }

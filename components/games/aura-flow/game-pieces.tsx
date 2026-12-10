@@ -1,7 +1,13 @@
+"use client";
+
+import { useLocale } from "@/components/i18n/locale-provider";
 import type { FeedEntry } from "@/lib/games/aura-flow/client/session";
 import { HINTS_PER_GAME, SPARKS_PER_GAME } from "@/lib/games/aura-flow/constants";
 import { auraColor } from "@/lib/games/aura-flow/palette";
 import type { PlayerView, RoomView, TeamView } from "@/lib/games/aura-flow/protocol";
+import { defineCopy } from "@/lib/i18n/copy";
+import { formatNumber } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -10,6 +16,74 @@ import { cn } from "@/lib/utils/cn";
  */
 
 type Size = "md" | "xl";
+
+const copy = defineCopy({
+  es: {
+    someone: "Alguien",
+    feed: "Intentos del equipo",
+    feedEmpty: "Los intentos del equipo aparecen acá.",
+    close: "¡Casi!",
+    gotIt: "¡Lo tenemos!",
+    hint: "Pista",
+    passed: (name: string | null) => `${name ?? "Quien dibuja"} pasó la palabra`,
+    cheat: (count: number, needed: number) => `Reporte de trampa ${count} de ${needed}`,
+    aura: "Aura",
+    teamAura: "Aura del equipo",
+    time: "Tiempo",
+    secondsLeft: (seconds: number) => `Quedan ${seconds} segundos`,
+    hints: (left: number) => `${left} ${left === 1 ? "pista disponible" : "pistas disponibles"}`,
+    sparks: (count: number) => `${count} ${count === 1 ? "chispa" : "chispas"}`,
+    stars: (count: number) => `${count} de 3 estrellas`,
+    solvedDetail: (name: string | null, points: number) =>
+      `${name ?? "El equipo"} acertó · +${points} de Aura`,
+    voided: "Ronda anulada",
+    voidedDetail: "El equipo reportó trampa. No se pierde nada.",
+    timeUp: "Se acabó el tiempo",
+    timeUpDetail: "El equipo pierde una chispa.",
+    guessed: "Adivinadas",
+    guessedValue: (solved: number, played: number) => `${solved} de ${played}`,
+    bestCombo: "Mejor combo",
+    results: "Resultados",
+    rounds: (count: number) => `${count} rondas`,
+    titles: [
+      "Fue un buen calentamiento",
+      "¡Buen equipo!",
+      "¡Equipazo!",
+      "¡Aura perfecta!",
+    ] as readonly string[],
+    marathon: "¡Qué maratón!",
+  },
+  en: {
+    someone: "Someone",
+    feed: "Team guesses",
+    feedEmpty: "The team's guesses show up here.",
+    close: "So close!",
+    gotIt: "Got it!",
+    hint: "Hint",
+    passed: (name: string | null) => `${name ?? "The drawer"} passed the word`,
+    cheat: (count: number, needed: number) => `Cheating report ${count} of ${needed}`,
+    aura: "Aura",
+    teamAura: "Team aura",
+    time: "Time",
+    secondsLeft: (seconds: number) => `${seconds} seconds left`,
+    hints: (left: number) => `${left} ${left === 1 ? "hint available" : "hints available"}`,
+    sparks: (count: number) => `${count} ${count === 1 ? "spark" : "sparks"}`,
+    stars: (count: number) => `${count} of 3 stars`,
+    solvedDetail: (name: string | null, points: number) =>
+      `${name ?? "The team"} got it · +${points} Aura`,
+    voided: "Round voided",
+    voidedDetail: "The team reported cheating. Nothing is lost.",
+    timeUp: "Time's up",
+    timeUpDetail: "The team loses a spark.",
+    guessed: "Guessed",
+    guessedValue: (solved: number, played: number) => `${solved} of ${played}`,
+    bestCombo: "Best combo",
+    results: "Results",
+    rounds: (count: number) => `${count} rounds`,
+    titles: ["A good warm-up", "Nice team!", "Great team!", "Perfect aura!"],
+    marathon: "What a marathon!",
+  },
+});
 
 // ── Intentos ────────────────────────────────────────────────────────────────
 
@@ -31,18 +105,17 @@ export function GuessFeed({
   settled?: boolean;
   className?: string;
 }) {
+  const t = copy[useLocale()];
   const byId = new Map(players.map((player) => [player.id, player]));
-  const nameOf = (id: string) => byId.get(id)?.name ?? "Alguien";
+  const nameOf = (id: string) => byId.get(id)?.name ?? t.someone;
   const entries = feed.slice(-limit);
   return (
     <ol
-      aria-label="Intentos del equipo"
+      aria-label={t.feed}
       aria-live="polite"
       className={cn("flex flex-col justify-end gap-2", size === "xl" && "gap-3", className)}
     >
-      {entries.length === 0 ? (
-        <li className="text-text-secondary">Los intentos del equipo aparecen acá.</li>
-      ) : null}
+      {entries.length === 0 ? <li className="text-text-secondary">{t.feedEmpty}</li> : null}
       {entries.map((entry) => {
         const bubble = cn(
           "flex animate-fade-up items-center gap-3 rounded-2xl border px-4 py-2",
@@ -66,7 +139,7 @@ export function GuessFeed({
                 <span className="min-w-0 truncate text-text-secondary">{entry.text}</span>
                 {entry.near ? (
                   <span className="ml-auto shrink-0 rounded-full bg-warning px-2 text-caption font-bold text-bg">
-                    ¡Casi!
+                    {t.close}
                   </span>
                 ) : null}
               </li>
@@ -76,7 +149,7 @@ export function GuessFeed({
             return (
               <li key={entry.id} className={cn(bubble, "border-success/50 bg-success/15")}>
                 <Dot color={byId.get(entry.playerId)?.color ?? 0} />
-                <span className="font-semibold whitespace-nowrap">¡Lo tenemos!</span>
+                <span className="font-semibold whitespace-nowrap">{t.gotIt}</span>
                 <span className="min-w-0 truncate text-text-secondary">
                   {nameOf(entry.playerId)}
                 </span>
@@ -86,7 +159,7 @@ export function GuessFeed({
           case "hint":
             return (
               <li key={entry.id} className={cn(bubble, "border-brand-cyan/40 bg-brand-cyan/10")}>
-                <span className="font-semibold">Pista</span>
+                <span className="font-semibold">{t.hint}</span>
                 <span className="tracking-[0.2em] text-text-secondary">{entry.mask}</span>
               </li>
             );
@@ -94,16 +167,14 @@ export function GuessFeed({
             return (
               <li key={entry.id} className={cn(bubble, "border-white/8 bg-surface-1/80")}>
                 <span className="text-text-secondary">
-                  {drawerId ? nameOf(drawerId) : "Quien dibuja"} pasó la palabra
+                  {t.passed(drawerId ? nameOf(drawerId) : null)}
                 </span>
               </li>
             );
           case "cheat":
             return (
               <li key={entry.id} className={cn(bubble, "border-danger/40 bg-danger/10")}>
-                <span className="text-text-secondary">
-                  Reporte de trampa {entry.count} de {entry.needed}
-                </span>
+                <span className="text-text-secondary">{t.cheat(entry.count, entry.needed)}</span>
               </li>
             );
         }
@@ -135,18 +206,22 @@ export function AuraMeter({
   size?: Size;
   className?: string;
 }) {
+  const locale = useLocale();
+  const t = copy[locale];
   const ratio = team.maxAura > 0 ? Math.min(1, team.aura / team.maxAura) : 0;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-caption tracking-[0.14em] text-text-secondary uppercase">Aura</span>
+        <span className="text-caption tracking-[0.14em] text-text-secondary uppercase">
+          {t.aura}
+        </span>
         <span
           className={cn(
             "font-display font-semibold tabular-nums",
             size === "xl" ? "text-title" : "text-lead",
           )}
         >
-          {team.aura.toLocaleString("es-AR")}
+          {formatNumber(locale, team.aura)}
           {team.combo > 1 ? (
             <span className="ml-2 text-body text-warning">combo ×{team.combo}</span>
           ) : null}
@@ -154,7 +229,7 @@ export function AuraMeter({
       </div>
       <div
         role="meter"
-        aria-label="Aura del equipo"
+        aria-label={t.teamAura}
         aria-valuemin={0}
         aria-valuemax={team.maxAura}
         aria-valuenow={team.aura}
@@ -202,12 +277,13 @@ export function TimerRing({
   urgent: boolean;
   className?: string;
 }) {
+  const t = copy[useLocale()];
   const ratio = seconds === null || total <= 0 ? 1 : Math.min(1, seconds / total);
   const circumference = 2 * Math.PI * 44;
   return (
     <div
       role="timer"
-      aria-label={seconds === null ? "Tiempo" : `Quedan ${seconds} segundos`}
+      aria-label={seconds === null ? t.time : t.secondsLeft(seconds)}
       className={cn("relative grid size-[2.6em] place-items-center", className)}
     >
       <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90">
@@ -239,10 +315,11 @@ export function TimerRing({
 }
 
 export function HintTokens({ left, className }: { left: number; className?: string }) {
+  const t = copy[useLocale()];
   return (
     <span
       role="img"
-      aria-label={`${left} ${left === 1 ? "pista disponible" : "pistas disponibles"}`}
+      aria-label={t.hints(left)}
       className={cn("inline-flex items-center gap-1.5", className)}
     >
       {Array.from({ length: HINTS_PER_GAME }, (_, i) => (
@@ -264,10 +341,11 @@ export function HintTokens({ left, className }: { left: number; className?: stri
 }
 
 export function Sparks({ count, className }: { count: number; className?: string }) {
+  const t = copy[useLocale()];
   return (
     <span
       role="img"
-      aria-label={`${count} ${count === 1 ? "chispa" : "chispas"}`}
+      aria-label={t.sparks(count)}
       className={cn("inline-flex items-center gap-1", className)}
     >
       {Array.from({ length: SPARKS_PER_GAME }, (_, i) => (
@@ -288,10 +366,11 @@ export function Sparks({ count, className }: { count: number; className?: string
 }
 
 export function Stars({ count, className }: { count: number; className?: string }) {
+  const t = copy[useLocale()];
   return (
     <span
       role="img"
-      aria-label={`${count} de 3 estrellas`}
+      aria-label={t.stars(count)}
       className={cn("inline-flex items-center gap-[0.2em]", className)}
     >
       {[0, 1, 2].map((i) => (
@@ -317,19 +396,17 @@ export function Stars({ count, className }: { count: number; className?: string 
 // ── Revelación y resultados ─────────────────────────────────────────────────
 
 /** Mensaje de la revelación: quién acertó, o por qué no se resolvió. */
-export function revealMessage(view: RoomView): { title: string; detail: string } {
+export function revealMessage(view: RoomView, locale: Locale): { title: string; detail: string } {
+  const t = copy[locale];
   const round = view.round;
   const solver = view.players.find((player) => player.id === round?.solvedBy);
   switch (round?.outcome) {
     case "solved":
-      return {
-        title: "¡Lo tenemos!",
-        detail: `${solver?.name ?? "El equipo"} acertó · +${round.points} de Aura`,
-      };
+      return { title: t.gotIt, detail: t.solvedDetail(solver?.name ?? null, round.points) };
     case "voided":
-      return { title: "Ronda anulada", detail: "El equipo reportó trampa. No se pierde nada." };
+      return { title: t.voided, detail: t.voidedDetail };
     default:
-      return { title: "Se acabó el tiempo", detail: "El equipo pierde una chispa." };
+      return { title: t.timeUp, detail: t.timeUpDetail };
   }
 }
 
@@ -345,24 +422,29 @@ export function ResultsSummary({
   const result = view.result;
   const team = view.team;
   const stars = result?.stars ?? team.stars;
+  const locale = useLocale();
+  const t = copy[locale];
   const stats: [string, string][] = [
-    ["Aura", (result?.aura ?? team.aura).toLocaleString("es-AR")],
+    [t.aura, formatNumber(locale, result?.aura ?? team.aura)],
     [
-      "Adivinadas",
-      `${result?.solvedCount ?? team.solvedCount} de ${result?.playedCount ?? team.playedCount}`,
+      t.guessed,
+      t.guessedValue(
+        result?.solvedCount ?? team.solvedCount,
+        result?.playedCount ?? team.playedCount,
+      ),
     ],
-    ["Mejor combo", `×${result?.bestCombo ?? team.bestCombo}`],
+    [t.bestCombo, `×${result?.bestCombo ?? team.bestCombo}`],
   ];
   return (
     <section
-      aria-label="Resultados"
+      aria-label={t.results}
       className={cn("flex flex-col items-center gap-6 text-center", className)}
     >
       {stars !== null ? (
         <Stars count={stars} className={size === "xl" ? "text-[min(7vw,11vh)]" : "text-7xl"} />
       ) : (
         <p className="font-display text-headline font-semibold">
-          {result?.roundsPlayed ?? view.roundsPlayed} rondas
+          {t.rounds(result?.roundsPlayed ?? view.roundsPlayed)}
         </p>
       )}
       <h2
@@ -371,7 +453,7 @@ export function ResultsSummary({
           size === "xl" ? "text-[min(4vw,7vh)]" : "text-headline",
         )}
       >
-        {resultTitle(stars)}
+        {stars === null ? t.marathon : t.titles[stars]}
       </h2>
       <dl
         className={cn(
@@ -390,9 +472,4 @@ export function ResultsSummary({
       </dl>
     </section>
   );
-}
-
-function resultTitle(stars: number | null): string {
-  if (stars === null) return "¡Qué maratón!";
-  return ["Fue un buen calentamiento", "¡Buen equipo!", "¡Equipazo!", "¡Aura perfecta!"][stars]!;
 }

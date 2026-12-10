@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useLiveClock } from "@/components/media/live-cards";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton, FocusableLink, useTvFocusable } from "@/components/tv";
@@ -18,9 +19,12 @@ import {
   wrappedFrom,
   type WrappedData,
 } from "@/lib/gamification/wrapped";
+import { formatNumber } from "@/lib/i18n/format";
+import type { Locale } from "@/lib/i18n/locales";
 import { useActiveProfile } from "@/lib/profiles";
 import { cn } from "@/lib/utils/cn";
 
+import { wrappedCopy } from "./copy";
 import { canvasToBlob, drawShareCard, resolveShareFonts } from "./share-image";
 
 /** Lo mínimo de cada título del catálogo para mostrar el póster. */
@@ -47,17 +51,6 @@ const SLIDES = [
 ] as const;
 type SlideKey = (typeof SLIDES)[number];
 
-const SLIDE_LABEL: Record<SlideKey, string> = {
-  intro: "Tu año en Aura",
-  tiempo: "Tu tiempo",
-  titulos: "Tus títulos",
-  generos: "Tus géneros",
-  horario: "Tu horario",
-  meses: "Tus meses",
-  aura: "Tu Aura",
-  resumen: "Tu resumen",
-};
-
 /** Cada diapositiva tiñe el fondo con un par de colores propio. */
 const SLIDE_GLOW: Record<SlideKey, [string, string]> = {
   intro: ["#00ddb3", "#7b5cff"],
@@ -70,7 +63,11 @@ const SLIDE_GLOW: Record<SlideKey, [string, string]> = {
   resumen: ["#00ddb3", "#f472b6"],
 };
 
-const number = (value: number) => value.toLocaleString("es-AR");
+/** Textos e idioma de la pantalla, para las diapositivas. */
+function useWrappedCopy() {
+  const locale = useLocale();
+  return { locale, t: wrappedCopy[locale], number: (value: number) => formatNumber(locale, value) };
+}
 
 /**
  * "Tu año en Aura": el resumen del año del perfil en diapositivas a pantalla completa (horas,
@@ -81,9 +78,10 @@ export function AuraWrapped({ posters, genreNames, sampleTitles }: AuraWrappedPr
   const now = useLiveClock();
   const state = useGamification();
   const profile = useActiveProfile();
+  const { locale, t } = useWrappedCopy();
   const data = useMemo(
-    () => (now === null ? null : wrappedFrom(state, { now, genreNames, sampleTitles })),
-    [state, now, genreNames, sampleTitles],
+    () => (now === null ? null : wrappedFrom(state, { now, genreNames, sampleTitles, locale })),
+    [state, now, genreNames, sampleTitles, locale],
   );
 
   if (now === null) {
@@ -97,23 +95,23 @@ export function AuraWrapped({ posters, genreNames, sampleTitles }: AuraWrappedPr
     return (
       <div className="fixed inset-0 z-[70] grid place-items-center bg-bg p-6 text-center">
         <div className="flex max-w-md flex-col items-center gap-4">
-          <p className="font-display text-title font-semibold">Todavía no hay un año para contar</p>
-          <p className="text-body text-text-secondary">
-            Mirá algo y volvé: tu resumen se arma solo con lo que ves.
-          </p>
+          <p className="font-display text-title font-semibold">{t.emptyTitle}</p>
+          <p className="text-body text-text-secondary">{t.emptyBody}</p>
           <FocusableLink
             href="/home"
             focusKey="wrapped:empty-home"
             initialFocus
             className={buttonVariants({ variant: "primary" })}
           >
-            Ir al inicio
+            {t.toHome}
           </FocusableLink>
         </div>
       </div>
     );
   }
-  return <WrappedStory data={data} posters={posters} profileName={profile?.name ?? "Tu perfil"} />;
+  return (
+    <WrappedStory data={data} posters={posters} profileName={profile?.name ?? t.yourProfile} />
+  );
 }
 
 function WrappedStory({
@@ -126,6 +124,7 @@ function WrappedStory({
   profileName: string;
 }) {
   const reduce = usePrefersReducedMotion();
+  const { t } = useWrappedCopy();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const slide = SLIDES[index] ?? "intro";
@@ -199,17 +198,17 @@ function WrappedStory({
         </div>
         <div className="flex items-center justify-between gap-3">
           <p className="text-caption font-semibold tracking-wide text-white/75 uppercase">
-            Tu año en Aura · {data.year}
+            {t.title} · {data.year}
             {data.sample && (
               <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-white normal-case">
-                Ejemplo
+                {t.sample}
               </span>
             )}
           </p>
           <FocusableLink
             href="/aura"
             focusKey="wrapped:close"
-            aria-label="Cerrar y volver a Tu Aura"
+            aria-label={t.close}
             className="grid size-10 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
           >
             <X aria-hidden className="size-5" />
@@ -221,8 +220,8 @@ function WrappedStory({
       <div
         ref={stageRef}
         role="group"
-        aria-roledescription="diapositiva"
-        aria-label={`${SLIDE_LABEL[slide]} (${index + 1} de ${SLIDES.length})`}
+        aria-roledescription={t.slide}
+        aria-label={t.slideLabel(t.slides[slide], index + 1, SLIDES.length)}
         className="absolute inset-0 z-10 outline-none"
       >
         <AnimatePresence mode="wait" initial={false} custom={direction}>
@@ -272,7 +271,7 @@ function WrappedStory({
       <div className="pointer-events-none absolute inset-x-0 bottom-[max(env(safe-area-inset-bottom),1.25rem)] z-20 flex items-center justify-center gap-4 tv:bottom-(--safe-y)">
         <button
           type="button"
-          aria-label="Anterior"
+          aria-label={t.previous}
           disabled={index === 0}
           onClick={() => go(-1)}
           className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 disabled:opacity-30"
@@ -284,7 +283,7 @@ function WrappedStory({
         </span>
         <button
           type="button"
-          aria-label="Siguiente"
+          aria-label={t.next}
           disabled={last}
           onClick={() => go(1)}
           className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 disabled:opacity-30"
@@ -322,6 +321,7 @@ function SlideBody({
   posters: Readonly<Record<string, WrappedPoster>>;
   profileName: string;
 }) {
+  const { locale, t, number } = useWrappedCopy();
   switch (slide) {
     case "intro":
       return (
@@ -336,31 +336,29 @@ function SlideBody({
           />
           <Kicker>{profileName}</Kicker>
           <h1 className="font-display text-[clamp(3rem,10vw,6.5rem)] leading-[0.95] font-bold tracking-tight">
-            Tu año en Aura
+            {t.title}
           </h1>
           <p className="font-display text-[clamp(2.5rem,8vw,5rem)] leading-none font-bold text-white/85">
             {data.year}
           </p>
           <p className="max-w-md text-body text-text-secondary">
-            {data.sample
-              ? "Todavía no hay datos tuyos suficientes: esto es un ejemplo de cómo se va a ver."
-              : "Lo que miraste, cuándo y cómo, en un repaso de un minuto."}
+            {data.sample ? t.introSample : t.introReal}
           </p>
         </div>
       );
     case "tiempo":
       return (
         <div className="flex max-w-3xl flex-col items-center gap-6 text-center">
-          <Kicker>Este año pasaste</Kicker>
-          <BigNumber value={number(data.hours)} unit={data.hours === 1 ? "hora" : "horas"} />
+          <Kicker>{t.timeKicker}</Kicker>
+          <BigNumber value={number(data.hours)} unit={t.hours(data.hours)} />
           <p className="text-lead text-white/85">
-            en {number(data.days)} {data.days === 1 ? "día" : "días"} con Aura.{" "}
-            {minutesComparison(data.minutes + data.liveMinutes)}
+            {t.daysWith(number(data.days), data.days)}{" "}
+            {minutesComparison(data.minutes + data.liveMinutes, locale)}
           </p>
           <div className="grid w-full max-w-xl grid-cols-3 gap-3">
-            <Stat value={number(data.episodes)} label="episodios" />
-            <Stat value={number(data.movies)} label="películas" />
-            <Stat value={number(Math.round(data.liveMinutes / 60))} label="horas en vivo" />
+            <Stat value={number(data.episodes)} label={t.episodes} />
+            <Stat value={number(data.movies)} label={t.movies} />
+            <Stat value={number(Math.round(data.liveMinutes / 60))} label={t.liveHours} />
           </div>
         </div>
       );
@@ -369,9 +367,9 @@ function SlideBody({
     case "generos":
       return (
         <div className="flex w-full max-w-2xl flex-col gap-6">
-          <Kicker>Tu género del año</Kicker>
+          <Kicker>{t.genreKicker}</Kicker>
           <p className="font-display text-[clamp(2.75rem,9vw,5.5rem)] leading-none font-bold">
-            {data.genres[0]?.name ?? "Variado"}
+            {data.genres[0]?.name ?? t.varied}
           </p>
           <ul className="flex flex-col gap-3">
             {data.genres.map((genre, position) => (
@@ -405,9 +403,9 @@ function SlideBody({
     case "aura":
       return (
         <div className="flex w-full max-w-3xl flex-col items-center gap-6 text-center">
-          <Kicker>Tu Aura</Kicker>
+          <Kicker>{t.auraKicker}</Kicker>
           <p className="font-display text-[clamp(2.75rem,9vw,5.5rem)] leading-none font-bold">
-            Nivel {data.level}
+            {t.level(data.level)}
           </p>
           <p
             className="rounded-full px-4 py-1 text-lead font-semibold text-black"
@@ -415,15 +413,15 @@ function SlideBody({
               background: `linear-gradient(90deg, ${data.tier.colors[0]}, ${data.tier.colors[1]})`,
             }}
           >
-            {data.tier.name}
+            {data.tier.name[locale]}
           </p>
           <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
-            <Stat value={number(data.achievements)} label="logros" />
-            <Stat value={number(data.cards)} label="cartas" />
-            <Stat value={number(data.bestStreak)} label="días de mejor racha" />
-            <Stat value={number(data.rounds)} label="rondas de Aura Flow" />
-            <Stat value={number(data.parties)} label="Watch Parties" />
-            <Stat value={number(data.ratings)} label="calificaciones" />
+            <Stat value={number(data.achievements)} label={t.achievements} />
+            <Stat value={number(data.cards)} label={t.cards} />
+            <Stat value={number(data.bestStreak)} label={t.bestStreakDays} />
+            <Stat value={number(data.rounds)} label={t.rounds} />
+            <Stat value={number(data.parties)} label={t.parties} />
+            <Stat value={number(data.ratings)} label={t.ratings} />
           </div>
         </div>
       );
@@ -450,14 +448,15 @@ function TitlesSlide({
   data: WrappedData;
   posters: Readonly<Record<string, WrappedPoster>>;
 }) {
+  const { locale, t } = useWrappedCopy();
   const [top, ...rest] = data.titles;
   if (!top) {
-    return <p className="text-lead text-white/80">Todavía no hay títulos este año.</p>;
+    return <p className="text-lead text-white/80">{t.noTitles}</p>;
   }
   const topPoster = posters[top.slug];
   return (
     <div className="flex w-full max-w-4xl flex-col gap-5 sm:gap-6">
-      <Kicker>Lo que más miraste</Kicker>
+      <Kicker>{t.titlesKicker}</Kicker>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:gap-6">
         <div
           className="relative aspect-[2/3] w-28 overflow-hidden rounded-2xl bg-white/10 shadow-[0_24px_60px_rgb(0_0_0/0.5)] sm:w-40"
@@ -474,7 +473,9 @@ function TitlesSlide({
           <p className="font-display text-[clamp(1.75rem,6vw,3.75rem)] leading-tight font-bold">
             {top.name}
           </p>
-          <p className="text-lead text-white/80">{formatMinutes(top.minutes)} juntos.</p>
+          <p className="text-lead text-white/80">
+            {t.together(formatMinutes(top.minutes, locale))}
+          </p>
         </div>
       </div>
       {rest.length > 0 && (
@@ -502,7 +503,7 @@ function TitlesSlide({
                 </span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{title.name}</span>
                 <span className="text-caption text-white/70 tabular-nums">
-                  {formatMinutes(title.minutes)}
+                  {formatMinutes(title.minutes, locale)}
                 </span>
               </li>
             );
@@ -513,28 +514,25 @@ function TitlesSlide({
   );
 }
 
-function formatMinutes(minutes: number): string {
+function formatMinutes(minutes: number, locale: Locale): string {
   if (minutes < 60) return `${minutes} min`;
-  const hours = Math.round(minutes / 6) / 10;
-  return `${hours.toLocaleString("es-AR")} h`;
+  return `${formatNumber(locale, Math.round(minutes / 6) / 10)} h`;
 }
 
 function HoursSlide({ data }: { data: WrappedData }) {
   const max = Math.max(1, ...data.byHour);
+  const { locale, t } = useWrappedCopy();
+  const peak = hourLabel(data.peakHour, locale);
   return (
     <div className="flex w-full max-w-3xl flex-col gap-6">
-      <Kicker>Tu horario</Kicker>
+      <Kicker>{t.hoursKicker}</Kicker>
       <p className="font-display text-[clamp(2.5rem,8vw,5rem)] leading-none font-bold">
         {data.persona.name}
       </p>
       <p className="text-lead text-white/85">
-        {data.persona.detail} Tu hora pico: {hourLabel(data.peakHour)}.
+        {data.persona.detail} {t.peak(peak)}
       </p>
-      <div
-        role="img"
-        aria-label={`Minutos por hora del día; el pico es de ${hourLabel(data.peakHour)}`}
-        className="flex h-40 items-end gap-1 tv:h-56"
-      >
+      <div role="img" aria-label={t.hoursChart(peak)} className="flex h-40 items-end gap-1 tv:h-56">
         {data.byHour.map((minutes, hour) => (
           <span
             key={hour}
@@ -559,18 +557,20 @@ function HoursSlide({ data }: { data: WrappedData }) {
 
 function MonthsSlide({ data }: { data: WrappedData }) {
   const max = Math.max(1, ...data.byMonth);
+  const { locale, t } = useWrappedCopy();
+  const best = monthName(data.bestMonth, locale);
   return (
     <div className="flex w-full max-w-3xl flex-col gap-6">
-      <Kicker>Tu mejor mes</Kicker>
+      <Kicker>{t.monthKicker}</Kicker>
       <p className="font-display text-[clamp(2.75rem,9vw,5.5rem)] leading-none font-bold capitalize">
-        {monthName(data.bestMonth)}
+        {best}
       </p>
       <p className="text-lead text-white/85">
-        {formatMinutes(data.byMonth[data.bestMonth] ?? 0)} de Aura en un solo mes.
+        {t.monthBody(formatMinutes(data.byMonth[data.bestMonth] ?? 0, locale))}
       </p>
       <div
         role="img"
-        aria-label={`Minutos por mes; el mejor fue ${monthName(data.bestMonth)}`}
+        aria-label={t.monthsChart(best)}
         className="flex h-40 items-end gap-2 tv:h-56"
       >
         {data.byMonth.map((minutes, month) => (
@@ -586,7 +586,7 @@ function MonthsSlide({ data }: { data: WrappedData }) {
               style={{ height: `${Math.max(3, (minutes / max) * 100)}%` }}
             />
             <span aria-hidden className="text-[0.65rem] text-white/60 uppercase">
-              {monthName(month).slice(0, 1)}
+              {monthName(month, locale).slice(0, 1)}
             </span>
           </span>
         ))}
@@ -597,29 +597,28 @@ function MonthsSlide({ data }: { data: WrappedData }) {
 
 function SummaryCard({ data, profileName }: { data: WrappedData; profileName: string }) {
   const [a, b, c] = data.tier.colors;
+  const { locale, t, number } = useWrappedCopy();
   const rows: [string, string][] = [
-    ["Lo más visto", data.titles[0]?.name ?? "—"],
-    ["Tu género", data.genres[0]?.name ?? "—"],
-    ["Tu horario", data.persona.name],
-    ["Nivel", `${data.level} · ${data.tier.name}`],
-    ["Mejor racha", `${data.bestStreak} ${data.bestStreak === 1 ? "día" : "días"}`],
+    [t.mostWatched, data.titles[0]?.name ?? "—"],
+    [t.yourGenre, data.genres[0]?.name ?? "—"],
+    [t.yourHours, data.persona.name],
+    [t.levelRow, `${data.level} · ${data.tier.name[locale]}`],
+    [t.bestStreak, t.streakValue(data.bestStreak)],
   ];
   return (
     <figure
-      aria-label="Tu resumen del año"
+      aria-label={t.summary}
       className="relative flex w-full max-w-[22rem] flex-col gap-2 overflow-hidden rounded-3xl border border-white/15 bg-[#06070b] p-5 shadow-[0_30px_80px_rgb(0_0_0/0.55)] sm:aspect-[4/5] sm:w-[min(22rem,46dvh)] sm:gap-3 sm:p-6"
       style={{
         backgroundImage: `radial-gradient(70% 50% at 15% 10%, ${a}88, transparent 70%), radial-gradient(60% 45% at 95% 40%, ${b}77, transparent 70%), radial-gradient(70% 50% at 35% 100%, ${c}77, transparent 70%)`,
       }}
     >
-      <p className="text-caption font-semibold tracking-wide text-white/75 uppercase">
-        Tu año en Aura
-      </p>
+      <p className="text-caption font-semibold tracking-wide text-white/75 uppercase">{t.title}</p>
       <p className="-mt-2 font-display text-[3rem] leading-none font-bold">{data.year}</p>
       <p className="truncate text-body text-white/80">{profileName}</p>
       <p className="font-display text-[3.25rem] leading-none font-bold">
         {number(data.hours)}
-        <span className="ml-2 text-title">{data.hours === 1 ? "hora" : "horas"}</span>
+        <span className="ml-2 text-title">{t.hours(data.hours)}</span>
       </p>
       <dl className="mt-2 flex flex-col sm:mt-auto">
         {rows.map(([label, value]) => (
@@ -633,9 +632,7 @@ function SummaryCard({ data, profileName }: { data: WrappedData; profileName: st
         ))}
       </dl>
       {data.sample && (
-        <figcaption className="text-[0.65rem] text-white/60">
-          Ejemplo con datos de muestra
-        </figcaption>
+        <figcaption className="text-[0.65rem] text-white/60">{t.sampleCaption}</figcaption>
       )}
     </figure>
   );
@@ -653,11 +650,12 @@ function ShareActions({
   onRestart: () => void;
 }) {
   const [status, setStatus] = useState<ShareStatus>("idle");
+  const { locale, t } = useWrappedCopy();
 
   const render = async (): Promise<File | null> => {
     await document.fonts.ready;
     const canvas = document.createElement("canvas");
-    drawShareCard(canvas, data, profileName, resolveShareFonts());
+    drawShareCard(canvas, data, profileName, resolveShareFonts(), locale);
     const blob = await canvasToBlob(canvas);
     return blob ? new File([blob], `aura-${data.year}.png`, { type: "image/png" }) : null;
   };
@@ -677,9 +675,9 @@ function ShareActions({
     setStatus("working");
     try {
       const file = await render();
-      if (!file) throw new Error("sin imagen");
+      if (!file) throw new Error("no image");
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `Mi año en Aura ${data.year}` });
+        await navigator.share({ files: [file], title: t.shareTitle(data.year) });
         setStatus("shared");
       } else {
         download(file);
@@ -711,17 +709,17 @@ function ShareActions({
           className={buttonVariants({ variant: "primary" })}
         >
           <Share2 aria-hidden />
-          Compartir
+          {t.share}
         </FocusableButton>
         <FocusableButton
           focusKey="wrapped:download"
-          aria-label="Guardar la imagen"
+          aria-label={t.saveImage}
           disabled={status === "working"}
           onClick={() => void save()}
           className={buttonVariants({ variant: "secondary" })}
         >
           <Download aria-hidden />
-          Guardar
+          {t.save}
         </FocusableButton>
         <FocusableButton
           focusKey="wrapped:restart"
@@ -729,19 +727,11 @@ function ShareActions({
           className={cn(buttonVariants({ variant: "ghost" }), "max-sm:px-3")}
         >
           <RotateCcw aria-hidden />
-          <span className="max-sm:sr-only">Ver de nuevo</span>
+          <span className="max-sm:sr-only">{t.restart}</span>
         </FocusableButton>
       </div>
       <p role="status" className="min-h-5 text-caption text-white/75">
-        {status === "working"
-          ? "Armando la imagen…"
-          : status === "shared"
-            ? "¡Listo!"
-            : status === "saved"
-              ? "Imagen guardada."
-              : status === "error"
-                ? "No se pudo armar la imagen. Probá de nuevo."
-                : ""}
+        {status === "idle" ? "" : t[status]}
       </p>
     </div>
   );

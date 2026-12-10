@@ -1,8 +1,17 @@
+"use client";
+
+import { useLocale } from "@/components/i18n/locale-provider";
 import { MAX_PLAYERS } from "@/lib/games/aura-flow/constants";
 import type { PlayerView } from "@/lib/games/aura-flow/protocol";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
+
+const copy = defineCopy({
+  es: { players: "Jugadores", options: ": opciones", free: "Libre" },
+  en: { players: "Players", options: ": options", free: "Free" },
+});
 
 export interface PlayerRosterProps {
   players: readonly PlayerView[];
@@ -29,12 +38,13 @@ export function PlayerRoster({
   size = "md",
   className,
 }: PlayerRosterProps) {
+  const t = copy[useLocale()];
   const empty = showEmptySlots ? Math.max(0, MAX_PLAYERS - players.length) : 0;
 
   return (
     <ul
       className={cn("flex flex-wrap justify-center gap-x-5 gap-y-6", className)}
-      aria-label="Jugadores"
+      aria-label={t.players}
     >
       {players.map((player) => {
         const orb = (
@@ -62,7 +72,7 @@ export function PlayerRoster({
               >
                 {orb}
                 {/* El nombre accesible empieza con lo que se ve (WCAG 2.5.3). */}
-                <span className="sr-only">: opciones</span>
+                <span className="sr-only">{t.options}</span>
               </button>
             ) : (
               orb
@@ -78,7 +88,7 @@ export function PlayerRoster({
               size === "lg" ? "size-24" : size === "md" ? "size-16" : "size-10",
             )}
           />
-          <span className="text-caption text-text-secondary/60">Libre</span>
+          <span className="text-caption text-text-secondary/60">{t.free}</span>
         </li>
       ))}
     </ul>

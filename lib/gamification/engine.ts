@@ -126,12 +126,21 @@ export interface YearStats {
 
 export type LogKind = "level" | "achievement" | "quest" | "card" | "streak" | "freeze" | "pass";
 
+/**
+ * Una línea de la actividad. Guarda el dato del evento, no el texto, así se muestra en el
+ * idioma de la pantalla (`logText` en la UI): la clave del logro o la misión, el nivel, el
+ * número de carta, los días de racha, `earned`/`used:N` para los congeladores,
+ * `tier:premium|free` para el pase y `week` cuando se completa la semana.
+ */
 export interface LogEntry {
   at: number;
   kind: LogKind;
-  label: string;
+  ref: string;
   xp: number;
 }
+
+/** `ref` de la línea que se agrega al completar todas las misiones de la semana. */
+export const WEEK_COMPLETE = "week";
 
 export interface GamificationState {
   v: 1;
@@ -501,10 +510,7 @@ function touchStreak(state: GamificationState, outcome: Outcome, at: number): vo
       log(state, {
         at,
         kind: "freeze",
-        label:
-          missed === 1
-            ? "Un congelador salvó tu racha"
-            : `${missed} congeladores salvaron tu racha`,
+        ref: `used:${missed}`,
         xp: 0,
       });
     } else {
@@ -522,10 +528,10 @@ function touchStreak(state: GamificationState, outcome: Outcome, at: number): vo
   if (streak.current % FREEZE_EVERY === 0 && streak.freezes < MAX_FREEZES) {
     streak.freezes += 1;
     outcome.freezesEarned += 1;
-    log(state, { at, kind: "freeze", label: "Ganaste un congelador de racha", xp: 0 });
+    log(state, { at, kind: "freeze", ref: "earned", xp: 0 });
   }
   if (streak.current > 1 && streak.current % FREEZE_EVERY === 0) {
-    log(state, { at, kind: "streak", label: `Racha de ${streak.current} días`, xp: 0 });
+    log(state, { at, kind: "streak", ref: String(streak.current), xp: 0 });
   }
 }
 
@@ -667,7 +673,7 @@ function dropCard(state: GamificationState, outcome: Outcome, at: number, source
   for (const period of periodsAt(state, at)) {
     period.metrics.cards_collected = (period.metrics.cards_collected ?? 0) + 1;
   }
-  log(state, { at, kind: "card", label: `Carta #${picked} para el álbum`, xp: 0 });
+  log(state, { at, kind: "card", ref: String(picked), xp: 0 });
 }
 
 /* ── Logros, misiones y pase ──────────────────────────────────────────────────────────── */
@@ -732,7 +738,7 @@ function settle(state: GamificationState, outcome: Outcome, at: number): void {
     const { level } = levelInfo(state.xp);
     if (level > state.level) {
       for (let next = state.level + 1; next <= level; next++) {
-        log(state, { at, kind: "level", label: `Nivel ${next}`, xp: 0 });
+        log(state, { at, kind: "level", ref: String(next), xp: 0 });
         if (next % CARD_LEVEL_EVERY === 0) dropCard(state, outcome, at, `nivel:${next}`);
       }
       state.level = level;
@@ -746,7 +752,7 @@ function settle(state: GamificationState, outcome: Outcome, at: number): void {
       state.achievements[achievement.key] = at;
       outcome.achievements.push(achievement);
       bump(state, at, "achievements_unlocked");
-      log(state, { at, kind: "achievement", label: achievement.name, xp: achievement.xp });
+      log(state, { at, kind: "achievement", ref: achievement.key, xp: achievement.xp });
       grant(state, outcome, at, achievement.xp);
       if (achievement.rarity === "EPIC" || achievement.rarity === "LEGENDARY") {
         dropCard(state, outcome, at, `logro:${achievement.key}`);
@@ -763,7 +769,7 @@ function settle(state: GamificationState, outcome: Outcome, at: number): void {
       }
       period.done.push(quest.key);
       outcome.quests.push(quest);
-      log(state, { at, kind: "quest", label: quest.name, xp: quest.xp });
+      log(state, { at, kind: "quest", ref: quest.key, xp: quest.xp });
       grant(state, outcome, at, quest.xp);
       if (quest.cadence === "DAILY") {
         state.dailyDone += 1;
@@ -773,7 +779,7 @@ function settle(state: GamificationState, outcome: Outcome, at: number): void {
       } else if (quest.cadence === "SEASONAL") {
         dropCard(state, outcome, at, `mision:${period.key}:${quest.key}`);
       } else if (quests.weekly.every((weekly) => period.done.includes(weekly.key))) {
-        log(state, { at, kind: "quest", label: "Semana completa", xp: 0 });
+        log(state, { at, kind: "quest", ref: WEEK_COMPLETE, xp: 0 });
         dropCard(state, outcome, at, `semana:${period.key}`);
       }
       changed = true;
@@ -788,7 +794,12 @@ function settle(state: GamificationState, outcome: Outcome, at: number): void {
         if (reward.premium && state.level < PREMIUM_LEVEL) continue;
         claimed.push(reward.tier);
         outcome.rewards.push(reward);
-        log(state, { at, kind: "pass", label: `Pase ${reward.tier}: ${reward.label}`, xp: 0 });
+        log(state, {
+          at,
+          kind: "pass",
+          ref: `${reward.tier}:${reward.premium ? "premium" : "free"}`,
+          xp: 0,
+        });
         if (reward.kind === "xp") {
           grant(state, outcome, at, reward.tier * 5, { season: false });
         } else if (reward.kind === "carta") {
@@ -1038,7 +1049,7 @@ export function parseState(
           (entry): entry is LogEntry =>
             isObject(entry) &&
             typeof entry.at === "number" &&
-            typeof entry.label === "string" &&
+            typeof entry.ref === "string" &&
             typeof entry.kind === "string",
         )
         .slice(0, LOG_MAX)

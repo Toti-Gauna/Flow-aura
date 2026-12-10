@@ -1,13 +1,18 @@
 import { BASE_PATH, DEMO_MODE, STATIC_SITE } from "@/lib/games/aura-flow/client/demo";
+import { DEFAULT_LOCALE, type Locale, localizePath } from "@/lib/i18n/locales";
 
 /** Ruta para sumarse a una Watch Party (la del QR). El sitio estático usa `/party/?code=`. */
 export function partyJoinPath(code: string, staticSite: boolean = STATIC_SITE): string {
   return staticSite ? `/party/?code=${code}` : `/party?code=${code}`;
 }
 
-/** URL absoluta para el QR y para compartir. */
-export function partyJoinUrl(origin: string, code: string): string {
-  return `${origin}${BASE_PATH}${partyJoinPath(code)}`;
+/** URL absoluta para el QR y para compartir (en el idioma de quien invita). */
+export function partyJoinUrl(
+  origin: string,
+  code: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return `${origin}${BASE_PATH}${localizePath(partyJoinPath(code), locale)}`;
 }
 
 /** Agrega la sala a una URL del player (`/watch/<slug>?t=1&e=2`). */

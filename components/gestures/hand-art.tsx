@@ -4,7 +4,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FIST_HOLD_MS, type CalibrationStep, type Pose } from "@/lib/gestures";
+import { pick } from "@/lib/i18n/copy";
+import { formatNumber } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils/cn";
 
 import { TiltDemo } from "./hand-side";
@@ -551,11 +554,19 @@ export function GestureDemo({ kind, reduce, progress }: GestureDemoProps) {
             className="absolute bottom-[6%] left-1/2 rounded-full bg-black/60 px-3 py-1 text-caption font-semibold whitespace-nowrap text-brand-teal tabular-nums"
             style={{ transform: "translateX(-50%)" }}
           >
-            {progress !== undefined && progress > 0
-              ? `${((1 - Math.min(1, progress)) * (FIST_HOLD_MS / 1000)).toFixed(1).replace(".", ",")} s`
-              : "1 s quieto"}
+            <HoldLabel progress={progress} />
           </span>
         </>
       );
   }
+}
+
+/** La cuenta regresiva del puño (o la consigna, mientras no se cierra). */
+function HoldLabel({ progress }: { progress: number | undefined }) {
+  const locale = useLocale();
+  if (progress === undefined || progress <= 0) {
+    return pick(locale, { es: "1 s quieto", en: "Hold 1 s" });
+  }
+  const seconds = (1 - Math.min(1, progress)) * (FIST_HOLD_MS / 1000);
+  return `${formatNumber(locale, seconds, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 }

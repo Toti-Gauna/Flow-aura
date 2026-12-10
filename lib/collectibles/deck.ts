@@ -1,5 +1,6 @@
 import { createRandom } from "@/lib/content/mock/random";
 import type { TitleSummary } from "@/lib/content/types";
+import type { Locale } from "@/lib/i18n/locales";
 
 /**
  * Cartas coleccionables (fase 8: la carta 3D y el álbum; la fase 10 las va a entregar por
@@ -9,7 +10,7 @@ import type { TitleSummary } from "@/lib/content/types";
 export type Rarity = "comun" | "rara" | "epica" | "legendaria";
 
 export interface RarityInfo {
-  label: string;
+  label: Readonly<Record<Locale, string>>;
   /** 1 a 4. */
   stars: number;
   /** Marco: degradé de tres colores. */
@@ -19,11 +20,26 @@ export interface RarityInfo {
 }
 
 export const RARITY: Record<Rarity, RarityInfo> = {
-  comun: { label: "Común", stars: 1, frame: ["#9aa3b2", "#5d6473", "#c9d0dc"], foil: false },
-  rara: { label: "Rara", stars: 2, frame: ["#00ddb3", "#22d3ee", "#0e7c86"], foil: true },
-  epica: { label: "Épica", stars: 3, frame: ["#a78bfa", "#7b5cff", "#f472b6"], foil: true },
+  comun: {
+    label: { es: "Común", en: "Common" },
+    stars: 1,
+    frame: ["#9aa3b2", "#5d6473", "#c9d0dc"],
+    foil: false,
+  },
+  rara: {
+    label: { es: "Rara", en: "Rare" },
+    stars: 2,
+    frame: ["#00ddb3", "#22d3ee", "#0e7c86"],
+    foil: true,
+  },
+  epica: {
+    label: { es: "Épica", en: "Epic" },
+    stars: 3,
+    frame: ["#a78bfa", "#7b5cff", "#f472b6"],
+    foil: true,
+  },
   legendaria: {
-    label: "Legendaria",
+    label: { es: "Legendaria", en: "Legendary" },
     stars: 4,
     frame: ["#ffd76a", "#f59e0b", "#fff3c4"],
     foil: true,

@@ -3,6 +3,7 @@
 import { Check, Delete } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { useDeviceTier } from "@/lib/device";
 import { cn } from "@/lib/utils/cn";
 
@@ -26,6 +27,7 @@ export function NumberPad({
   focusPrefix: string;
 }) {
   const tv = useDeviceTier() === "tv";
+  const en = useLocale() === "en";
   useEffect(() => {
     if (tv) void setFocus(`${focusPrefix}:5`);
   }, [tv, focusPrefix]);
@@ -56,12 +58,26 @@ export function NumberPad({
   }, [tv]);
 
   return (
-    <div role="group" aria-label="Teclado numérico" className="grid grid-cols-3 gap-2">
+    <div
+      role="group"
+      aria-label={en ? "Number pad" : "Teclado numérico"}
+      className="grid grid-cols-3 gap-2"
+    >
       {PAD_KEYS.map((key) => (
         <FocusableButton
           key={key}
           focusKey={`${focusPrefix}:${key}`}
-          aria-label={key === "delete" ? "Borrar" : key === "ok" ? "Confirmar" : key}
+          aria-label={
+            key === "delete"
+              ? en
+                ? "Delete"
+                : "Borrar"
+              : key === "ok"
+                ? en
+                  ? "Confirm"
+                  : "Confirmar"
+                : key
+          }
           onClick={() => press(key)}
           className={cn(
             "flex h-14 items-center justify-center rounded-2xl text-title font-semibold transition-[background-color,transform] active:[transform:scale(0.95)]",

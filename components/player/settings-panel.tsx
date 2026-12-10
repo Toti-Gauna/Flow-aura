@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton, setFocus } from "@/components/tv";
 import { cn } from "@/lib/utils/cn";
@@ -39,6 +40,7 @@ const optionKey = (section: string, option: string) => `player:panel:${section}:
 export function SettingsPanel({ label, sections, onSelect, tv, onClose }: SettingsPanelProps) {
   const reduce = usePrefersReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
   const first = sections.find((section) => section.options.length > 0);
   const firstActive = first?.options.find((option) => option.active) ?? first?.options[0];
   const entry = first && firstActive ? optionKey(first.id, firstActive.id) : null;
@@ -58,7 +60,7 @@ export function SettingsPanel({ label, sections, onSelect, tv, onClose }: Settin
     <>
       <button
         type="button"
-        aria-label="Cerrar"
+        aria-label={locale === "en" ? "Close" : "Cerrar"}
         tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 z-30 cursor-default"

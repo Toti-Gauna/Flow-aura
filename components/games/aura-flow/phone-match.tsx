@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import type {
   AuraFlowClient,
@@ -10,6 +11,7 @@ import type {
 } from "@/lib/games/aura-flow/client/session";
 import { MAX_GUESS_LENGTH } from "@/lib/games/aura-flow/constants";
 import type { RoomView } from "@/lib/games/aura-flow/protocol";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { AuraOrb } from "./aura-orb";
@@ -23,6 +25,57 @@ import { PhoneResults } from "./results";
 import { SoundToggle, useGameSounds } from "./sound";
 import { useCountdown } from "./use-aura-flow";
 import { WordMask } from "./word-mask";
+
+const copy = defineCopy({
+  es: {
+    roundDrawing: "El dibujo de la ronda",
+    wordWas: "La palabra era",
+    choosing: (name: string) => `${name} está eligiendo la palabra…`,
+    yourTurn: "Te toca dibujar",
+    pickWord: "Elegí una palabra",
+    autoPick: (seconds: number) => `Si no elegís en ${seconds} s, va una al azar.`,
+    noLetters: "Sin letras ni números en el dibujo. Más difícil, más Aura.",
+    difficulty: ["Fácil", "Media", "Difícil"] as readonly string[],
+    difficultyLabel: (label: string) => `Dificultad ${label}`,
+    passConfirm: "¿Pasar? −50 %",
+    pass: "Pasar",
+    draws: (name: string) => `Dibuja ${name}`,
+    secondsLeft: (seconds: number) => `Quedan ${seconds} segundos`,
+    drawingOf: (name: string | null) => `Lo que dibuja ${name ?? "quien dibuja"}`,
+    yourGuess: "Tu intento",
+    placeholder: "¿Qué es?",
+    guess: "Probar",
+    hint: "Pedir pista",
+    report: "Reportar trampa",
+    reportQuestion: "¿Está escribiendo letras o números? La ronda se anula sin penalidad.",
+    no: "No",
+    reportConfirm: "Reportar",
+  },
+  en: {
+    roundDrawing: "This round's drawing",
+    wordWas: "The word was",
+    choosing: (name: string) => `${name} is choosing the word…`,
+    yourTurn: "Your turn to draw",
+    pickWord: "Pick a word",
+    autoPick: (seconds: number) => `If you don't pick in ${seconds} s, one is chosen at random.`,
+    noLetters: "No letters or numbers in the drawing. Harder words, more Aura.",
+    difficulty: ["Easy", "Medium", "Hard"],
+    difficultyLabel: (label: string) => `${label} difficulty`,
+    passConfirm: "Pass? −50 %",
+    pass: "Pass",
+    draws: (name: string) => `${name} is drawing`,
+    secondsLeft: (seconds: number) => `${seconds} seconds left`,
+    drawingOf: (name: string | null) => (name ? `What ${name} is drawing` : "The drawing"),
+    yourGuess: "Your guess",
+    placeholder: "What is it?",
+    guess: "Guess",
+    hint: "Get a hint",
+    report: "Report cheating",
+    reportQuestion: "Are they writing letters or numbers? The round is voided with no penalty.",
+    no: "No",
+    reportConfirm: "Report",
+  },
+});
 
 /** El celular durante la partida: cambia según la fase y el rol de la ronda. */
 export function PhoneMatch({
@@ -44,6 +97,8 @@ export function PhoneMatch({
   const me = view.players.find((player) => player.id === view.you);
   const round = view.round;
   const drawer = view.players.find((player) => player.id === round?.drawerId) ?? null;
+  const locale = useLocale();
+  const t = copy[locale];
 
   if (view.phase === "DRAWING" && view.role === "drawer") {
     return (
@@ -80,19 +135,17 @@ export function PhoneMatch({
   }
 
   if (view.phase === "REVEAL" && round) {
-    const message = revealMessage(view);
+    const message = revealMessage(view, locale);
     return (
       <div className="flex w-full flex-col items-center gap-6 text-center">
         <BoardCanvas
           model={client.board}
           variant="preview"
           role="img"
-          aria-label="El dibujo de la ronda"
+          aria-label={t.roundDrawing}
           className="w-full"
         />
-        <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
-          La palabra era
-        </p>
+        <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">{t.wordWas}</p>
         <p className="font-display text-headline font-semibold" data-testid="phone-word">
           {round.word}
         </p>
@@ -121,9 +174,7 @@ export function PhoneMatch({
     <div className="flex w-full flex-col items-center gap-10">
       <MatchStatus view={view} secondsLeft={secondsLeft} />
       {view.phase === "CHOOSING" && drawer ? (
-        <p className="animate-fade-up text-lead text-text-secondary">
-          {drawer.name} está eligiendo la palabra…
-        </p>
+        <p className="animate-fade-up text-lead text-text-secondary">{t.choosing(drawer.name)}</p>
       ) : null}
       <PlayerRoster players={view.players} youId={view.you} size="sm" />
       <LeaveButton client={client} />
@@ -142,20 +193,19 @@ function WordChoice({
   secondsLeft: number | null;
   onChoose: (index: number) => void;
 }) {
+  const t = copy[useLocale()];
   return (
     <section
       aria-labelledby="choose-title"
       className="flex w-full flex-col items-center gap-6 text-center"
     >
       <div className="flex flex-col items-center gap-2">
-        <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">
-          Te toca dibujar
-        </p>
+        <p className="text-caption tracking-[0.2em] text-text-secondary uppercase">{t.yourTurn}</p>
         <h1 id="choose-title" className="font-display text-headline font-semibold">
-          Elegí una palabra
+          {t.pickWord}
         </h1>
         <p className="text-body text-text-secondary">
-          {secondsLeft !== null ? `Si no elegís en ${secondsLeft} s, va una al azar.` : ""}
+          {secondsLeft !== null ? t.autoPick(secondsLeft) : ""}
         </p>
       </div>
       <div className="flex w-full flex-col gap-3">
@@ -178,17 +228,17 @@ function WordChoice({
           </button>
         ))}
       </div>
-      <p className="text-caption text-text-secondary">
-        Sin letras ni números en el dibujo. Más difícil, más Aura.
-      </p>
+      <p className="text-caption text-text-secondary">{t.noLetters}</p>
     </section>
   );
 }
 
 function Difficulty({ level }: { level: 1 | 2 | 3 }) {
-  const label = ["Fácil", "Media", "Difícil"][level - 1]!;
+  const t = copy[useLocale()];
+  const label = t.difficulty[level - 1] ?? "";
   return (
-    <span className="flex shrink-0 flex-col items-end gap-1" aria-label={`Dificultad ${label}`}>
+    <span className="flex shrink-0 flex-col items-end gap-1">
+      <span className="sr-only">{t.difficultyLabel(label)}</span>
       <span aria-hidden className="flex gap-1">
         {[1, 2, 3].map((dot) => (
           <span
@@ -207,6 +257,7 @@ function Difficulty({ level }: { level: 1 | 2 | 3 }) {
 /** Pasar la palabra: una vez por ronda, con confirmación (cuesta la mitad del puntaje). */
 function PassButton({ client, passed }: { client: AuraFlowClient; passed: boolean }) {
   const [confirming, setConfirming] = useState(false);
+  const t = copy[useLocale()];
   if (passed) return null;
   return confirming ? (
     <button
@@ -218,7 +269,7 @@ function PassButton({ client, passed }: { client: AuraFlowClient; passed: boolea
       onBlur={() => setConfirming(false)}
       className="min-h-11 animate-fade-up rounded-lg bg-warning px-3 text-body font-semibold text-bg"
     >
-      ¿Pasar? −50 %
+      {t.passConfirm}
     </button>
   ) : (
     <button
@@ -226,7 +277,7 @@ function PassButton({ client, passed }: { client: AuraFlowClient; passed: boolea
       onClick={() => setConfirming(true)}
       className="min-h-11 rounded-lg border border-white/10 bg-surface-2 px-3 text-body text-text-secondary"
     >
-      Pasar
+      {t.pass}
     </button>
   );
 }
@@ -251,6 +302,7 @@ function GuessPanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const round = view.round;
   const drawer = view.players.find((player) => player.id === round?.drawerId);
+  const t = copy[useLocale()];
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -269,7 +321,7 @@ function GuessPanel({
             <AuraOrb name={drawer.name} color={drawer.color} size="sm" showName={false} />
           ) : null}
           <div className="min-w-0">
-            <p className="truncate text-body font-semibold">Dibuja {drawer?.name ?? "…"}</p>
+            <p className="truncate text-body font-semibold">{t.draws(drawer?.name ?? "…")}</p>
             <p className="text-caption text-text-secondary">{round?.category ?? ""}</p>
           </div>
         </div>
@@ -280,7 +332,7 @@ function GuessPanel({
               "font-display text-title font-semibold tabular-nums",
               secondsLeft !== null && secondsLeft <= 10 && "text-danger",
             )}
-            aria-label={secondsLeft !== null ? `Quedan ${secondsLeft} segundos` : undefined}
+            aria-label={secondsLeft !== null ? t.secondsLeft(secondsLeft) : undefined}
           >
             {secondsLeft ?? ""}
           </p>
@@ -291,14 +343,14 @@ function GuessPanel({
         model={client.board}
         variant="preview"
         role="img"
-        aria-label={`Lo que dibuja ${drawer?.name ?? "quien dibuja"}`}
+        aria-label={t.drawingOf(drawer?.name ?? null)}
         className="w-full"
       />
       <WordMask text={round?.mask ?? ""} data-testid="phone-word" />
 
       <form onSubmit={submit} className="flex gap-2">
         <label htmlFor="guess" className="sr-only">
-          Tu intento
+          {t.yourGuess}
         </label>
         <input
           ref={inputRef}
@@ -311,11 +363,11 @@ function GuessPanel({
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="send"
-          placeholder="¿Qué es?"
+          placeholder={t.placeholder}
           className="min-h-14 min-w-0 flex-1 rounded-xl border border-white/12 bg-surface-1 px-4 text-lead outline-none focus:border-brand-violet focus:shadow-glow-md"
         />
         <Button type="submit" variant="primary" disabled={!text.trim()}>
-          Probar
+          {t.guess}
         </Button>
       </form>
       {error ? (
@@ -330,7 +382,7 @@ function GuessPanel({
           disabled={view.team.hintsLeft === 0}
           onClick={() => client.send({ type: "hint.use" })}
         >
-          Pedir pista <HintTokens left={view.team.hintsLeft} />
+          {t.hint} <HintTokens left={view.team.hintsLeft} />
         </Button>
         <Sparks count={view.team.sparks} className="text-lead" />
       </div>
@@ -340,15 +392,13 @@ function GuessPanel({
       {reporting ? (
         <div
           role="group"
-          aria-label="Reportar trampa"
+          aria-label={t.report}
           className="flex animate-fade-up items-center justify-between gap-3 rounded-xl border border-danger/30 p-3"
         >
-          <p className="text-body">
-            ¿Está escribiendo letras o números? La ronda se anula sin penalidad.
-          </p>
+          <p className="text-body">{t.reportQuestion}</p>
           <div className="flex shrink-0 gap-2">
             <Button variant="ghost" onClick={() => setReporting(false)}>
-              No
+              {t.no}
             </Button>
             <Button
               variant="danger"
@@ -357,13 +407,13 @@ function GuessPanel({
                 setReporting(false);
               }}
             >
-              Reportar
+              {t.reportConfirm}
             </Button>
           </div>
         </div>
       ) : (
         <Button variant="ghost" className="self-center" onClick={() => setReporting(true)}>
-          Reportar trampa
+          {t.report}
         </Button>
       )}
     </div>

@@ -1,3 +1,6 @@
+import { formatNumber } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+
 import type { GameResult, RoundRecord, VoteTally } from "./protocol";
 
 /** Estadísticas de la pantalla de resultados (todas cooperativas: nada es individual). */
@@ -40,7 +43,7 @@ export function bestDrawingRound(
   return { round: fallback, votes: 0 };
 }
 
-/** "4,2 s" */
-export function formatSeconds(ms: number): string {
-  return `${(ms / 1000).toLocaleString("es-AR", { maximumFractionDigits: 1 })} s`;
+/** "4,2 s" / "4.2 s" */
+export function formatSeconds(ms: number, locale: Locale = DEFAULT_LOCALE): string {
+  return `${formatNumber(locale, ms / 1000, { maximumFractionDigits: 1 })} s`;
 }

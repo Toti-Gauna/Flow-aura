@@ -80,6 +80,7 @@ describe("reloj", () => {
     expect(spokenClock(120)).toBe("2 minutos");
     expect(spokenClock(0)).toBe("0 segundos");
     expect(spokenClock(7201)).toBe("2 horas 1 segundo");
+    expect(spokenClock(3723, "en")).toBe("1 hour 2 minutes 3 seconds");
   });
 });
 

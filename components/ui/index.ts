@@ -2,6 +2,7 @@ export { Avatar, avatarVariants, initials, type AvatarProps } from "./avatar";
 export { Badge, badgeVariants, LiveDot, type BadgeProps } from "./badge";
 export { Button, buttonVariants, type ButtonProps, type ButtonVariant } from "./button";
 export { Chip, type ChipProps } from "./chip";
+export { DecorativeText } from "./decorative-text";
 export {
   Dialog,
   DialogClose,

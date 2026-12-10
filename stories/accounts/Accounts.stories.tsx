@@ -28,12 +28,12 @@ export const AvataresYAuras = meta.story({
         {AVATARS.map((avatar, index) => (
           <li key={avatar.id} className="flex flex-col items-center gap-2">
             <ProfileAvatar
-              name={avatar.label}
+              name={avatar.label.es}
               avatar={avatar.id}
               palette={paletteColors(AURA_PALETTES[index % AURA_PALETTES.length]!.id)}
               className="size-16"
             />
-            <span className="text-caption text-text-secondary">{avatar.label}</span>
+            <span className="text-caption text-text-secondary">{avatar.label.es}</span>
           </li>
         ))}
       </ul>
@@ -41,12 +41,12 @@ export const AvataresYAuras = meta.story({
         {AURA_PALETTES.map((palette) => (
           <li key={palette.id} className="flex flex-col items-center gap-2">
             <ProfileAvatar
-              name={palette.label}
+              name={palette.label.es}
               avatar="orbe"
               palette={palette.colors}
               className="size-12"
             />
-            <span className="text-caption text-text-secondary">{palette.label}</span>
+            <span className="text-caption text-text-secondary">{palette.label.es}</span>
           </li>
         ))}
       </ul>

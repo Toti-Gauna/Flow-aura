@@ -2,9 +2,10 @@
 
 import { Info, Star } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Link } from "@/components/i18n/link";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Badge, buttonVariants } from "@/components/ui";
 import { auraPlaceholder, auraStyle } from "@/lib/aura";
 import { cn } from "@/lib/utils/cn";
@@ -26,6 +27,8 @@ export function PreviewBody({ item, onNavigate }: { item: PreviewItem; onNavigat
   const { title } = item;
   const genres = useGenreNames(title.genres);
   const quality = topQuality(title);
+  const locale = useLocale();
+  const en = locale === "en";
   const policy = useTrailerPolicy();
   const delay = isPlayableVideo(title.previewUrl)
     ? trailerDelay(policy, PREVIEW_TRAILER_MS, PREVIEW_LONG_FOCUS_MS)
@@ -69,13 +72,13 @@ export function PreviewBody({ item, onNavigate }: { item: PreviewItem; onNavigat
             className={cn(buttonVariants({ variant: "primary", size: "sm" }), "flex-1")}
           >
             <Info aria-hidden />
-            Ver ficha
+            {en ? "View details" : "Ver ficha"}
           </Link>
           {item.upcoming ? (
             <ReminderButton
               slug={title.slug}
               name={title.name}
-              release={item.note ?? "Próximamente"}
+              release={item.note ?? (en ? "Coming soon" : "Próximamente")}
               compact
             />
           ) : (
@@ -95,7 +98,7 @@ export function PreviewBody({ item, onNavigate }: { item: PreviewItem; onNavigat
               {quality}
             </Badge>
           )}
-          <span>{TYPE_LABEL[title.type]}</span>
+          <span>{TYPE_LABEL[locale][title.type]}</span>
         </div>
         {genres.length > 0 && (
           <p className="text-caption text-text-secondary">{genres.join(" · ")}</p>

@@ -1,6 +1,11 @@
+"use client";
+
 import type { CSSProperties } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { auraColor } from "@/lib/games/aura-flow/palette";
+import { defineCopy } from "@/lib/i18n/copy";
+import { LOCALE_TAGS } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils/cn";
 
 export interface AuraOrbProps {
@@ -23,6 +28,27 @@ const SIZES = {
   lg: "size-24 text-4xl",
 } as const;
 
+const copy = defineCopy({
+  es: {
+    you: "vos",
+    host: "anfitrión",
+    offline: "desconectado",
+    label: (name: string, color: string) => `${name}, color ${color}`,
+    reconnecting: "Reconectando…",
+    youTag: "Vos",
+    hostTag: "Anfitrión",
+  },
+  en: {
+    you: "you",
+    host: "host",
+    offline: "disconnected",
+    label: (name: string, color: string) => `${name}, ${color.toLowerCase()} color`,
+    reconnecting: "Reconnecting…",
+    youTag: "You",
+    hostTag: "Host",
+  },
+});
+
 /** Avatar de jugador: un orbe de luz del color de su aura, con inicial y estado. */
 export function AuraOrb({
   name,
@@ -35,12 +61,15 @@ export function AuraOrb({
   showName = true,
   className,
 }: AuraOrbProps) {
+  const locale = useLocale();
+  const t = copy[locale];
   const aura = auraColor(color);
-  const initial = Array.from(name.trim())[0]?.toLocaleUpperCase("es") ?? "?";
+  const colorName = aura.name[locale];
+  const initial = Array.from(name.trim())[0]?.toLocaleUpperCase(LOCALE_TAGS[locale]) ?? "?";
   const status = [
-    isYou ? "vos" : null,
-    isHost ? "anfitrión" : null,
-    connected ? null : "desconectado",
+    isYou ? t.you : null,
+    isHost ? t.host : null,
+    connected ? null : t.offline,
   ].filter(Boolean);
   const style = { "--orb": aura.hex } as CSSProperties;
 
@@ -62,7 +91,7 @@ export function AuraOrb({
         ) : null}
         <span
           role="img"
-          aria-label={`${name}, color ${aura.name}${status.length ? `, ${status.join(", ")}` : ""}`}
+          aria-label={`${t.label(name, colorName)}${status.length ? `, ${status.join(", ")}` : ""}`}
           className={cn(
             "relative flex items-center justify-center rounded-full font-display font-semibold text-bg transition-[filter,opacity] duration-(--duration-slow)",
             "bg-[radial-gradient(circle_at_32%_28%,#fff_0%,var(--orb)_38%,color-mix(in_oklab,var(--orb)_55%,#07070b)_100%)]",
@@ -91,7 +120,7 @@ export function AuraOrb({
             {name}
           </span>
           <span className="text-caption text-text-secondary" aria-hidden>
-            {!connected ? "Reconectando…" : isYou ? "Vos" : isHost ? "Anfitrión" : aura.name}
+            {!connected ? t.reconnecting : isYou ? t.youTag : isHost ? t.hostTag : colorName}
           </span>
         </span>
       ) : null}

@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { scrimVariants, surfaceVariants } from "@/lib/motion/presets";
 import { cn } from "@/lib/utils/cn";
@@ -67,6 +68,7 @@ export function DialogContent({
   children,
 }: DialogContentProps) {
   const { open } = useOverlay("DialogContent");
+  const locale = useLocale();
   const reduce = usePrefersReducedMotion();
   return (
     <AnimatePresence>
@@ -104,7 +106,7 @@ export function DialogContent({
                 {!hideClose && (
                   <DialogPrimitive.Close asChild>
                     <IconButton
-                      label="Cerrar"
+                      label={locale === "en" ? "Close" : "Cerrar"}
                       variant="ghost"
                       size="sm"
                       className="absolute top-4 right-4"

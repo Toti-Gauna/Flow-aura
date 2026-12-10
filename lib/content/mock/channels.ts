@@ -1,5 +1,6 @@
 import { oklchToHex } from "@/lib/aura/color";
 import type { AuraPalette } from "@/lib/aura/extract";
+import type { Locale } from "@/lib/i18n/locales";
 
 import type { Channel } from "../types";
 import { slugify } from "./random";
@@ -16,6 +17,24 @@ export type ChannelCategory =
   | "Gastronomía"
   | "Viajes"
   | "Cultura";
+
+const CATEGORY_EN: Record<ChannelCategory, string> = {
+  Series: "Series",
+  Noticias: "News",
+  Cine: "Movies",
+  Deportes: "Sports",
+  Infantil: "Kids",
+  Música: "Music",
+  Documentales: "Documentaries",
+  Gastronomía: "Food",
+  Viajes: "Travel",
+  Cultura: "Culture",
+};
+
+/** La categoría es un id (en español); esto es lo que se muestra. */
+export function categoryName(category: string, locale: Locale): string {
+  return locale === "en" ? (CATEGORY_EN[category as ChannelCategory] ?? category) : category;
+}
 
 const RAW: readonly [name: string, category: ChannelCategory, hue: number][] = [
   ["Aura Uno", "Series", 285],

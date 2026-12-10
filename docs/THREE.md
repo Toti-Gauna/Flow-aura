@@ -51,7 +51,7 @@ chunk llega tarde, la línea de tiempo se corre hasta 0,6 s.
 
 ## Landing y perfiles
 
-- **`/`** (grupo `app/(marketing)`, sin el shell de la app): túnel o pared de pósters, el
+- **`/`** (grupo `app/[lang]/(marketing)`, sin el shell de la app): túnel o pared de pósters, el
   logo como `h1`, "Tu streaming, con aura propia.", **Empezar a ver** (→ `/perfiles`, foco
   inicial en TV) y **TV en vivo**; debajo, seis funciones, un cierre y los créditos con el
   aviso de prototipo.

@@ -2,21 +2,44 @@
 
 import { ChevronDown, Clapperboard, Smile, Tv } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { Link } from "@/components/i18n/link";
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
-import { GENRES } from "@/lib/content/mock/genres";
+import { GENRES, genreName } from "@/lib/content/mock/genres";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 /** Pausa antes de abrir o cerrar con el mouse (evita aperturas al pasar de largo). */
 const HOVER_DELAY_MS = 140;
 
 const SHORTCUTS = [
-  { href: "/search?type=movie", label: "Películas", icon: Clapperboard },
-  { href: "/search?type=series", label: "Series", icon: Tv },
-  { href: "/kids", label: "Kids", icon: Smile },
+  { href: "/search?type=movie", key: "movies", icon: Clapperboard },
+  { href: "/search?type=series", key: "series", icon: Tv },
+  { href: "/kids", key: "kids", icon: Smile },
 ] as const;
+
+const copy = defineCopy({
+  es: {
+    categories: "Categorías",
+    genres: "Géneros",
+    shortcuts: "Atajos",
+    explore: "Explorar",
+    movies: "Películas",
+    series: "Series",
+    kids: "Kids",
+  },
+  en: {
+    categories: "Categories",
+    genres: "Genres",
+    shortcuts: "Shortcuts",
+    explore: "Explore",
+    movies: "Movies",
+    series: "Series",
+    kids: "Kids",
+  },
+});
 
 /**
  * Mega-menú de categorías (desktop): géneros y atajos que abren la búsqueda filtrada. Patrón
@@ -25,6 +48,8 @@ const SHORTCUTS = [
  */
 export function CategoriesMenu() {
   const [open, setOpen] = useState(false);
+  const t = useCopy(copy);
+  const locale = useLocale();
   const panelId = useId();
   const reduce = usePrefersReducedMotion();
   const root = useRef<HTMLLIElement>(null);
@@ -85,7 +110,7 @@ export function CategoriesMenu() {
           "aria-expanded:bg-white/8 aria-expanded:text-text-primary",
         )}
       >
-        Categorías
+        {t.categories}
         <ChevronDown
           aria-hidden
           className={cn(
@@ -104,9 +129,9 @@ export function CategoriesMenu() {
             transition={{ duration: 0.16 }}
             className="glass absolute inset-x-(--page-inset) top-full mt-2 grid grid-cols-[minmax(0,1fr)_14rem] gap-8 rounded-2xl p-6 shadow-xl"
           >
-            <nav aria-label="Géneros">
+            <nav aria-label={t.genres}>
               <p className="mb-3 text-caption font-medium tracking-wide text-text-secondary uppercase">
-                Géneros
+                {t.genres}
               </p>
               <ul className="grid grid-cols-3 gap-1 xl:grid-cols-5">
                 {GENRES.map((genre) => (
@@ -116,15 +141,15 @@ export function CategoriesMenu() {
                       onClick={() => setOpen(false)}
                       className="block rounded-lg px-3 py-2 text-body text-text-primary transition-colors hover:bg-white/8 hover:text-aura-1"
                     >
-                      {genre.name}
+                      {genreName(genre.id, locale)}
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
-            <nav aria-label="Atajos" className="border-l border-white/10 pl-6">
+            <nav aria-label={t.shortcuts} className="border-l border-white/10 pl-6">
               <p className="mb-3 text-caption font-medium tracking-wide text-text-secondary uppercase">
-                Explorar
+                {t.explore}
               </p>
               <ul className="flex flex-col gap-1">
                 {SHORTCUTS.map((item) => (
@@ -135,7 +160,7 @@ export function CategoriesMenu() {
                       className="flex items-center gap-3 rounded-lg px-3 py-2 text-body text-text-primary transition-colors hover:bg-white/8 hover:text-aura-1"
                     >
                       <item.icon aria-hidden className="size-4 text-aura-1" />
-                      {item.label}
+                      {t[item.key]}
                     </Link>
                   </li>
                 ))}

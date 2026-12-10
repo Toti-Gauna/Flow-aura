@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, type Locale, localizePath } from "@/lib/i18n/locales";
+
 import { BASE_PATH, DEMO_MODE, phonePath, STATIC_SITE } from "./demo";
 import { REALTIME_DEFAULT_PORT } from "../constants";
 
@@ -40,16 +42,17 @@ export function resolveJoinBase(page: PageLocation, lanAddresses: readonly strin
   return `${page.protocol}//${lan}${page.port ? `:${page.port}` : ""}`;
 }
 
-/** URL absoluta del celular para una sala (QR y botón de la demo). */
+/** URL absoluta del celular para una sala (QR y botón de la demo), en el idioma de la TV. */
 export function joinUrl(
   base: string,
   code: string,
   {
     staticSite = STATIC_SITE || DEMO_MODE,
     basePath = BASE_PATH,
-  }: { staticSite?: boolean; basePath?: string } = {},
+    locale = DEFAULT_LOCALE,
+  }: { staticSite?: boolean; basePath?: string; locale?: Locale } = {},
 ): string {
-  return `${base}${basePath}${phonePath(code, staticSite)}`;
+  return `${base}${basePath}${localizePath(phonePath(code, staticSite), locale)}`;
 }
 
 /** Texto corto para mostrar debajo del QR (sin protocolo). */

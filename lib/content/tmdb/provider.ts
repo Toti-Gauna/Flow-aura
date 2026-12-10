@@ -1,7 +1,8 @@
 import { DEFAULT_AURA, type AuraPalette } from "@/lib/aura/extract";
 import { auraFromUrl } from "@/lib/aura/server";
+import { DEFAULT_LOCALE, LOCALE_TAGS, type Locale } from "@/lib/i18n/locales";
 
-import { GENRES } from "../mock/genres";
+import { localizedGenres } from "../mock/genres";
 import { MockContentProvider } from "../mock/provider";
 import { slugify } from "../mock/random";
 import { demoStream } from "../mock/streams";
@@ -37,6 +38,45 @@ export const TMDB_ATTRIBUTION: Attribution = {
   notice: "Este producto usa la API de TMDB, pero no está avalado ni certificado por TMDB.",
   url: "https://www.themoviedb.org",
 };
+
+/** El aviso que TMDB exige, en el idioma de la interfaz. */
+export function tmdbAttribution(locale: Locale): Attribution {
+  return locale === "en"
+    ? {
+        ...TMDB_ATTRIBUTION,
+        notice: "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+      }
+    : TMDB_ATTRIBUTION;
+}
+
+const RAIL_TITLES = {
+  es: {
+    top10: "Top 10 de hoy",
+    new: "Nuevos estrenos",
+    trending: "Tendencias de la semana",
+    series: "Series populares",
+    scifi: "Ciencia ficción",
+    topRated: "Las mejor puntuadas",
+    comedy: "Para reírse un rato",
+    kids: "Para toda la familia",
+    documentary: "Historias reales",
+    soon: "Próximamente",
+    untitled: "Sin título",
+  },
+  en: {
+    top10: "Today's Top 10",
+    new: "New releases",
+    trending: "Trending this week",
+    series: "Popular series",
+    scifi: "Science fiction",
+    topRated: "Top rated",
+    comedy: "For a good laugh",
+    kids: "For the whole family",
+    documentary: "True stories",
+    soon: "Coming soon",
+    untitled: "Untitled",
+  },
+} as const;
 
 type Media = "movie" | "tv";
 
@@ -101,6 +141,23 @@ export interface TmdbProviderOptions extends TmdbClientOptions {
   now?: () => Date;
   /** Arte de reemplazo para títulos sin póster o sin fondo en TMDB. */
   placeholders?: { poster: string; backdrop: string };
+  /** Idioma de la interfaz: títulos de los rails, aviso de TMDB y logo preferido. */
+  locale?: Locale;
+  /**
+   * Idioma de los nombres que forman los slugs. Si es otro que `language`, cada lista y cada
+   * ficha se piden también en este idioma (salen del snapshot o de la cache) y el slug usa ese
+   * nombre: la misma ficha tiene la misma URL en español y en inglés.
+   */
+  slugLanguage?: string;
+}
+
+/** Nombres de una lista para los slugs, por `media:id`. */
+type SlugNames = ReadonlyMap<string, string>;
+
+const NO_NAMES: SlugNames = new Map();
+
+function itemName(item: TmdbListItem, media: Media): string | undefined {
+  return (media === "movie" ? item.title : item.name) ?? item.title ?? item.name;
 }
 
 /** Rutas del arte de reemplazo (en `public/`), sin el base path. */
@@ -109,18 +166,21 @@ export const TMDB_PLACEHOLDERS = {
   backdrop: "/content/placeholder-backdrop.svg",
 } as const;
 
-/** Logos en español, en inglés o sin texto (en ese orden de preferencia). */
+/** Logos en español, en inglés o sin texto (el pedido es el mismo en los dos idiomas). */
 const LOGO_LANGUAGES = "es,en,null";
 
 /**
- * Logo del título para el hero: primero en español, después en inglés o sin idioma. Los muy
- * verticales no entran en el espacio del título y se descartan.
+ * Logo del título para el hero: primero en el idioma de la interfaz, después en el otro o sin
+ * idioma. Los muy verticales no entran en el espacio del título y se descartan.
  */
 export function pickLogo(
   logos: readonly { file_path: string; iso_639_1?: string | null; aspect_ratio: number }[] = [],
+  locale: Locale = DEFAULT_LOCALE,
 ): string | null {
   const wide = logos.filter((logo) => logo.aspect_ratio >= 1.2);
-  const rank = (code: string | null | undefined) => (code === "es" ? 0 : code === "en" ? 1 : 2);
+  const first = locale === "en" ? "en" : "es";
+  const rank = (code: string | null | undefined) =>
+    code === first ? 0 : code === "es" || code === "en" ? 1 : 2;
   const best = [...wide].sort((a, b) => rank(a.iso_639_1) - rank(b.iso_639_1))[0];
   return best?.file_path ?? null;
 }
@@ -133,8 +193,10 @@ const DAY = 86_400_000;
 /** Catálogo real desde TMDB. Los streams son de demostración (TMDB no provee video). */
 export class TmdbContentProvider implements ContentProvider {
   readonly id = "tmdb" as const;
-  readonly attribution = TMDB_ATTRIBUTION;
+  readonly attribution: Attribution;
   private readonly client: TmdbClient;
+  private readonly locale: Locale;
+  private readonly slugLanguage: string | null;
   private readonly extractPalettes: boolean;
   private readonly live: ContentProvider;
   private readonly now: () => Date;
@@ -146,6 +208,40 @@ export class TmdbContentProvider implements ContentProvider {
     this.extractPalettes = options.extractPalettes ?? true;
     this.live = options.live ?? new MockContentProvider({ now: options.now });
     this.now = options.now ?? (() => new Date());
+    this.locale = options.locale ?? DEFAULT_LOCALE;
+    this.attribution = tmdbAttribution(this.locale);
+    this.slugLanguage =
+      options.slugLanguage && options.slugLanguage !== this.client.language
+        ? options.slugLanguage
+        : null;
+  }
+
+  /**
+   * Los nombres de una lista en el idioma de los slugs (vacío si es el mismo idioma). Si ese
+   * pedido falla, los slugs usan el nombre del idioma pedido: la ficha igual se encuentra
+   * (el slug se lee por el id).
+   */
+  private async slugNames(
+    path: string,
+    fallback: Media,
+    params: Record<string, string | number | boolean | undefined> = {},
+  ): Promise<SlugNames> {
+    if (!this.slugLanguage) return NO_NAMES;
+    try {
+      const page = await this.client.get(path, tmdbPageSchema, {
+        language: this.slugLanguage,
+        ...params,
+      });
+      const names = new Map<string, string>();
+      for (const item of page.results) {
+        const media = this.mediaOf(item, fallback);
+        const name = media && itemName(item, media);
+        if (media && name) names.set(`${media}:${item.id}`, name);
+      }
+      return names;
+    } catch {
+      return NO_NAMES;
+    }
   }
 
   private palette(posterPath: string | null | undefined): Promise<AuraPalette> {
@@ -159,15 +255,18 @@ export class TmdbContentProvider implements ContentProvider {
     return item.media_type ?? fallback;
   }
 
-  private async summary(item: TmdbListItem, media: Media): Promise<TitleSummary> {
-    const name =
-      (media === "movie" ? item.title : item.name) ?? item.title ?? item.name ?? "Sin título";
+  private async summary(
+    item: TmdbListItem,
+    media: Media,
+    slugName?: string,
+  ): Promise<TitleSummary> {
+    const name = itemName(item, media) ?? RAIL_TITLES[this.locale].untitled;
     const date = (media === "movie" ? item.release_date : item.first_air_date) || "";
     const kids = !item.adult && item.genre_ids.some((id) => TMDB_KIDS_GENRES.has(id));
     const released = Date.parse(date);
     return {
       id: `tmdb-${media}-${item.id}`,
-      slug: tmdbSlug(media, item.id, name),
+      slug: tmdbSlug(media, item.id, slugName ?? name),
       type: media === "movie" ? "movie" : "series",
       name,
       year: Number(date.slice(0, 4)) || this.now().getFullYear(),
@@ -194,13 +293,16 @@ export class TmdbContentProvider implements ContentProvider {
   private async summaries(
     items: readonly TmdbListItem[],
     fallback: Media,
+    names: SlugNames = NO_NAMES,
   ): Promise<TitleSummary[]> {
     // En rails y listas solo van títulos con póster: sin arte, la tarjeta no dice nada.
     const usable = items.flatMap((item) => {
       const media = this.mediaOf(item, fallback);
       return media && item.poster_path ? [{ item, media }] : [];
     });
-    return mapLimit(usable, 8, ({ item, media }) => this.summary(item, media));
+    return mapLimit(usable, 8, ({ item, media }) =>
+      this.summary(item, media, names.get(`${media}:${item.id}`)),
+    );
   }
 
   private async list(
@@ -208,12 +310,15 @@ export class TmdbContentProvider implements ContentProvider {
     media: Media,
     params?: Record<string, string | number>,
   ): Promise<TitleSummary[]> {
-    const page = await this.client.get(path, tmdbPageSchema, params);
-    return this.summaries(page.results, media);
+    const [page, names] = await Promise.all([
+      this.client.get(path, tmdbPageSchema, params),
+      this.slugNames(path, media, params),
+    ]);
+    return this.summaries(page.results, media, names);
   }
 
   async getGenres(): Promise<Genre[]> {
-    return GENRES.map((genre) => ({ ...genre }));
+    return localizedGenres(this.locale);
   }
 
   private trailer(videos: TmdbMovie["videos"]): string | null {
@@ -224,28 +329,49 @@ export class TmdbContentProvider implements ContentProvider {
   private async detail(
     media: Media,
     id: number,
+    language?: string,
   ): Promise<{ data: TmdbMovie | TmdbTv; media: Media } | null> {
     if (media === "movie") {
       const data = await this.client.find(`/movie/${id}`, tmdbMovieSchema, {
+        language,
         append_to_response: "credits,videos,release_dates,images",
         include_image_language: LOGO_LANGUAGES,
       });
       return data && { data, media };
     }
     const data = await this.client.find(`/tv/${id}`, tmdbTvSchema, {
+      language,
       append_to_response: "credits,videos,content_ratings,images",
       include_image_language: LOGO_LANGUAGES,
     });
     return data && { data, media };
   }
 
+  /** El nombre de una ficha en el idioma de los slugs (undefined si es el mismo). */
+  private async slugNameOf(media: Media, id: number): Promise<string | undefined> {
+    if (!this.slugLanguage) return undefined;
+    try {
+      const found = await this.detail(media, id, this.slugLanguage);
+      return found ? itemName({ ...found.data, genre_ids: [] }, media) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   async getTitle(slug: string): Promise<Title | null> {
     const ref = parseTmdbSlug(slug);
     if (!ref) return null;
-    const found = await this.detail(ref.media, ref.id);
+    const [found, slugName] = await Promise.all([
+      this.detail(ref.media, ref.id),
+      this.slugNameOf(ref.media, ref.id),
+    ]);
     if (!found) return null;
     const { data, media } = found;
-    const base = await this.summary({ ...data, genre_ids: data.genres.map((g) => g.id) }, media);
+    const base = await this.summary(
+      { ...data, genre_ids: data.genres.map((g) => g.id) },
+      media,
+      slugName,
+    );
     const region = this.client.region;
     const certification =
       "release_dates" in data && data.release_dates
@@ -260,7 +386,10 @@ export class TmdbContentProvider implements ContentProvider {
     const isTv = media === "tv" && "number_of_seasons" in data;
     return {
       ...base,
-      images: { ...base.images, logo: this.client.image(pickLogo(data.images?.logos), "w500") },
+      images: {
+        ...base.images,
+        logo: this.client.image(pickLogo(data.images?.logos, this.locale), "w500"),
+      },
       maturity: mapCertification(certification) ?? base.maturity,
       tagline: data.tagline || null,
       synopsis: data.overview,
@@ -312,7 +441,7 @@ export class TmdbContentProvider implements ContentProvider {
             : sort === "score"
               ? "vote_average.desc"
               : "popularity.desc";
-        const result = await this.client.get(`/discover/${media}`, tmdbPageSchema, {
+        const params = {
           page,
           sort_by: sortBy,
           with_genres: withGenres || undefined,
@@ -320,17 +449,23 @@ export class TmdbContentProvider implements ContentProvider {
           "vote_count.gte": sort === "score" ? 200 : undefined,
           include_adult: false,
           watch_region: this.client.region,
-        });
-        return { media, result };
+        };
+        const [result, names] = await Promise.all([
+          this.client.get(`/discover/${media}`, tmdbPageSchema, params),
+          this.slugNames(`/discover/${media}`, media, params),
+        ]);
+        return { media, result, names };
       }),
     );
     const found = pages.filter((p) => p !== null);
     const lists = await Promise.all(
-      found.map(({ media, result }) => this.summaries(result.results, media)),
+      found.map(({ media, result, names }) => this.summaries(result.results, media, names)),
     );
     // Películas y series vienen en páginas separadas: se intercalan para no favorecer a ninguna.
     const items = interleave(lists);
-    if (sort === "name") items.sort((a, b) => a.name.localeCompare(b.name, "es"));
+    if (sort === "name") {
+      items.sort((a, b) => a.name.localeCompare(b.name, LOCALE_TAGS[this.locale]));
+    }
     if (sort === "score") items.sort((a, b) => b.score - a.score);
     if (sort === "newest") items.sort((a, b) => b.year - a.year);
     return {
@@ -410,30 +545,21 @@ export class TmdbContentProvider implements ContentProvider {
     const region = { region: this.client.region };
     const discover = (media: Media, genre: number) =>
       this.list(`/discover/${media}`, media, { with_genres: genre, sort_by: "popularity.desc" });
+    const text = RAIL_TITLES[this.locale];
     const specs: [string, Rail["kind"], string, () => Promise<TitleSummary[]>][] = [
-      ["top10", "top10", "Top 10 de hoy", () => this.getTop10()],
-      ["new", "new", "Nuevos estrenos", () => this.list("/movie/now_playing", "movie", region)],
-      [
-        "trending",
-        "trending",
-        "Tendencias de la semana",
-        () => this.list("/trending/all/week", "movie"),
-      ],
-      ["series", "collection", "Series populares", () => this.list("/tv/popular", "tv")],
-      ["genre-ciencia-ficcion", "genre", "Ciencia ficción", () => discover("movie", 878)],
-      [
-        "top-rated",
-        "collection",
-        "Las mejor puntuadas",
-        () => this.list("/movie/top_rated", "movie"),
-      ],
-      ["genre-comedia", "genre", "Para reírse un rato", () => discover("movie", 35)],
-      ["kids", "kids", "Para toda la familia", () => discover("movie", 10751)],
-      ["genre-documental", "genre", "Historias reales", () => discover("movie", 99)],
+      ["top10", "top10", text.top10, () => this.getTop10()],
+      ["new", "new", text.new, () => this.list("/movie/now_playing", "movie", region)],
+      ["trending", "trending", text.trending, () => this.list("/trending/all/week", "movie")],
+      ["series", "collection", text.series, () => this.list("/tv/popular", "tv")],
+      ["genre-ciencia-ficcion", "genre", text.scifi, () => discover("movie", 878)],
+      ["top-rated", "collection", text.topRated, () => this.list("/movie/top_rated", "movie")],
+      ["genre-comedia", "genre", text.comedy, () => discover("movie", 35)],
+      ["kids", "kids", text.kids, () => discover("movie", 10751)],
+      ["genre-documental", "genre", text.documentary, () => discover("movie", 99)],
       [
         "coming-soon",
         "coming-soon",
-        "Próximamente",
+        text.soon,
         () => this.list("/movie/upcoming", "movie", region),
       ],
     ];
@@ -450,11 +576,12 @@ export class TmdbContentProvider implements ContentProvider {
 
   async search(query: string, limit = 20): Promise<TitleSummary[]> {
     if (query.trim().length === 0) return [];
-    const page = await this.client.get("/search/multi", tmdbPageSchema, {
-      query,
-      include_adult: false,
-    });
-    return (await this.summaries(page.results, "movie")).slice(0, limit);
+    const params = { query, include_adult: false };
+    const [page, names] = await Promise.all([
+      this.client.get("/search/multi", tmdbPageSchema, params),
+      this.slugNames("/search/multi", "movie", params),
+    ]);
+    return (await this.summaries(page.results, "movie", names)).slice(0, limit);
   }
 
   getChannels(): Promise<Channel[]> {

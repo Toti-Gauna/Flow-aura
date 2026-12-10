@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -13,6 +12,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { usePathname } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { Sheet, SheetContent } from "@/components/ui";
 import { spring } from "@/lib/motion/tokens";
@@ -105,6 +106,7 @@ export function popoverPosition(
  */
 function PreviewPopover({ state, onClose }: { state: PreviewState | null; onClose: () => void }) {
   const reduce = usePrefersReducedMotion();
+  const preview = useLocale() === "en" ? "Preview" : "Vista previa";
 
   useEffect(() => {
     if (!state) return;
@@ -129,7 +131,7 @@ function PreviewPopover({ state, onClose }: { state: PreviewState | null; onClos
         <motion.div
           key={state.item.title.slug}
           role="dialog"
-          aria-label={`Vista previa: ${state.item.title.name}`}
+          aria-label={`${preview}: ${state.item.title.name}`}
           data-preview-popover=""
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: from }}
           animate={{ opacity: 1, scale: 1 }}

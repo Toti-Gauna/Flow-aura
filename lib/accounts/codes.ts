@@ -55,3 +55,11 @@ export function deviceName(userAgent: string, platform: string): string {
   if (platform === "mobile") return "Celular";
   return "Navegador";
 }
+
+/** Los nombres genéricos se guardan en español: en inglés se muestran traducidos. */
+export function displayDeviceName(name: string, locale: "es" | "en"): string {
+  if (locale === "es") return name;
+  if (name === "Celular") return "Phone";
+  if (name === "Navegador") return "Browser";
+  return name;
+}

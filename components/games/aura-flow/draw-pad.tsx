@@ -8,14 +8,47 @@ import {
   type ReactNode,
 } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { AURA_PALETTE } from "@/lib/games/aura-flow/palette";
 import type { BoardModel, StrokeMeta } from "@/lib/games/aura-flow/stroke/board-model";
 import { toLogical, type BrushSize } from "@/lib/games/aura-flow/stroke/geometry";
 import { acceptsPointer, newStrokeId } from "@/lib/games/aura-flow/stroke/input";
 import { StrokeRecorder, type RecorderOptions } from "@/lib/games/aura-flow/stroke/recorder";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { BoardCanvas } from "./board-canvas";
+
+const copy = defineCopy({
+  es: {
+    yourWord: "Tu palabra",
+    secondsLeft: (seconds: number) => `Quedan ${seconds} segundos`,
+    canvas: "Tu lienzo: dibujá con el dedo o el lápiz",
+    rotate: "Girá el celular para tener un lienzo más grande.",
+    tools: "Herramientas de dibujo",
+    color: "Color",
+    eraser: "Borrador",
+    thickness: "Grosor",
+    sizes: ["Fino", "Medio", "Grueso"] as readonly string[],
+    undo: "Deshacer",
+    confirmClear: "¿Borrar todo?",
+    clear: "Limpiar el lienzo",
+  },
+  en: {
+    yourWord: "Your word",
+    secondsLeft: (seconds: number) => `${seconds} seconds left`,
+    canvas: "Your canvas: draw with your finger or a stylus",
+    rotate: "Turn your phone sideways for a bigger canvas.",
+    tools: "Drawing tools",
+    color: "Color",
+    eraser: "Eraser",
+    thickness: "Thickness",
+    sizes: ["Thin", "Medium", "Thick"],
+    undo: "Undo",
+    confirmClear: "Clear everything?",
+    clear: "Clear the canvas",
+  },
+});
 
 /**
  * Pad de quien dibuja. Cada punto se pinta en el celular en el mismo evento (sin esperar a
@@ -56,6 +89,8 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
   const [tool, setTool] = useState<StrokeMeta["tool"]>("pen");
   const [size, setSize] = useState<BrushSize>(2);
   const [confirmClear, setConfirmClear] = useState(false);
+  const locale = useLocale();
+  const t = copy[locale];
   const active = useRef<ActivePointer | null>(null);
   const penSeenAt = useRef(Number.NEGATIVE_INFINITY);
   const flushTimer = useRef<number | null>(null);
@@ -173,7 +208,7 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
         <header className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-caption tracking-[0.14em] text-text-secondary uppercase">
-              Tu palabra
+              {t.yourWord}
             </p>
             {/* La palabra "carga" con un pulso (también al pasar a otra). */}
             <p
@@ -193,7 +228,7 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
                   "font-display text-title font-semibold tabular-nums",
                   secondsLeft <= 10 && "text-danger",
                 )}
-                aria-label={`Quedan ${secondsLeft} segundos`}
+                aria-label={t.secondsLeft(secondsLeft)}
               >
                 {secondsLeft}
               </p>
@@ -206,7 +241,7 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
             model={model}
             variant="pad"
             role="img"
-            aria-label="Tu lienzo: dibujá con el dedo o el lápiz"
+            aria-label={t.canvas}
             className={cn(
               "touch-none select-none",
               tool === "eraser" ? "cursor-cell" : "cursor-crosshair",
@@ -220,28 +255,26 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
             onContextMenu={(event) => event.preventDefault()}
           />
         </div>
-        <p className="text-center text-caption text-text-secondary landscape:hidden">
-          Girá el celular para tener un lienzo más grande.
-        </p>
+        <p className="text-center text-caption text-text-secondary landscape:hidden">{t.rotate}</p>
       </div>
 
       <div
         role="toolbar"
-        aria-label="Herramientas de dibujo"
+        aria-label={t.tools}
         className="flex shrink-0 flex-col gap-3 landscape:w-52 landscape:justify-center"
       >
         <div
           role="group"
-          aria-label="Color"
+          aria-label={t.color}
           className="grid grid-cols-8 gap-1.5 landscape:grid-cols-4"
         >
           {AURA_PALETTE.map((option, index) => {
             const selected = tool === "pen" && color === index;
             return (
               <button
-                key={option.name}
+                key={option.hex}
                 type="button"
-                aria-label={option.name}
+                aria-label={option.name[locale]}
                 aria-pressed={selected}
                 onClick={() => {
                   setColor(index);
@@ -259,17 +292,17 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
 
         <div className="flex items-center gap-1.5 landscape:flex-wrap">
           <ToolButton
-            label="Borrador"
+            label={t.eraser}
             pressed={tool === "eraser"}
             onClick={() => setTool("eraser")}
           >
             <EraserIcon />
           </ToolButton>
-          <div role="group" aria-label="Grosor" className="flex gap-1.5">
+          <div role="group" aria-label={t.thickness} className="flex gap-1.5">
             {([1, 2, 3] as const).map((value) => (
               <ToolButton
                 key={value}
-                label={["Fino", "Medio", "Grueso"][value - 1]!}
+                label={t.sizes[value - 1] ?? ""}
                 pressed={size === value}
                 onClick={() => setSize(value)}
               >
@@ -281,7 +314,7 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
             ))}
           </div>
           <span className="flex-1 landscape:hidden" />
-          <ToolButton label="Deshacer" onClick={undo}>
+          <ToolButton label={t.undo} onClick={undo}>
             <UndoIcon />
           </ToolButton>
           {confirmClear ? (
@@ -290,10 +323,10 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
               onClick={clear}
               className="min-h-11 animate-fade-up rounded-lg bg-danger px-3 text-body font-semibold"
             >
-              ¿Borrar todo?
+              {t.confirmClear}
             </button>
           ) : (
-            <ToolButton label="Limpiar el lienzo" onClick={() => setConfirmClear(true)}>
+            <ToolButton label={t.clear} onClick={() => setConfirmClear(true)}>
               <TrashIcon />
             </ToolButton>
           )}

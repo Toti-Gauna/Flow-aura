@@ -2,6 +2,8 @@
  * Calendario del motor: días, semanas (ISO, de lunes a domingo) y temporadas de 90 días, en la
  * hora local del dispositivo (una racha se cuenta en los días de quien mira).
  */
+import type { Locale } from "@/lib/i18n/locales";
+
 const DAY_MS = 86_400_000;
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -51,13 +53,30 @@ export function comparePeriod(a: string, b: string): number {
 /** Las temporadas duran 90 días desde el 1 de noviembre de 2026. */
 export const SEASON_DAYS = 90;
 const SEASON_EPOCH = "2026-11-01";
-const SEASON_NAMES = ["Aurora", "Boreal", "Cénit", "Marea", "Eclipse", "Halo"] as const;
+const SEASON_NAMES: Readonly<Record<Locale, readonly string[]>> = {
+  es: [
+    "Temporada Aurora",
+    "Temporada Boreal",
+    "Temporada Cénit",
+    "Temporada Marea",
+    "Temporada Eclipse",
+    "Temporada Halo",
+  ],
+  en: [
+    "Aurora Season",
+    "Boreal Season",
+    "Zenith Season",
+    "Tide Season",
+    "Eclipse Season",
+    "Halo Season",
+  ],
+};
 
 export interface Season {
   /** `s1`, `s2`… */
   key: string;
   number: number;
-  name: string;
+  name: Readonly<Record<Locale, string>>;
   /** Primer y último día (`AAAA-MM-DD`). */
   start: string;
   end: string;
@@ -73,7 +92,10 @@ export function seasonOf(at: number | Date): Season {
   return {
     key: `s${index + 1}`,
     number: index + 1,
-    name: `Temporada ${SEASON_NAMES[index % SEASON_NAMES.length] ?? "Aurora"}`,
+    name: {
+      es: SEASON_NAMES.es[index % SEASON_NAMES.es.length] ?? "Temporada Aurora",
+      en: SEASON_NAMES.en[index % SEASON_NAMES.en.length] ?? "Aurora Season",
+    },
     start,
     end,
     daysLeft: Math.max(1, daysBetween(today, end) + 1),

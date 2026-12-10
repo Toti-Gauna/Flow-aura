@@ -2,15 +2,18 @@
 
 import { History, SearchX, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
+import { useRouter, useSearchParams } from "@/components/i18n/navigation";
 import { PosterCard } from "@/components/media/cards";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton } from "@/components/tv";
 import { Chip, EmptyState } from "@/components/ui";
 import { useDeviceTier } from "@/lib/device";
 import { noteSearchResults } from "@/lib/gamification/signals";
+import { defineCopy } from "@/lib/i18n/copy";
+import { plural } from "@/lib/i18n/format";
 import { clearLibrary, rememberSearch, useLibraryList } from "@/lib/library/store";
 import { createSearchEngine } from "@/lib/search/engine";
 import { filtersFromParams, searchParamsFor } from "@/lib/search/params";
@@ -36,11 +39,40 @@ export interface MegaSearchProps {
  * arma en el build), sugerencias, búsquedas recientes, filtros, voz y teclado en pantalla en
  * TV. La URL refleja la búsqueda, así se puede compartir o volver atrás.
  */
+const copy = defineCopy({
+  es: {
+    none: "Sin resultados",
+    moreThan: (count: number) => `Más de ${count}`,
+    results: { one: "resultado", other: "resultados" },
+    search: "Buscar",
+    typeHint: "Buscá con el teclado",
+    recent: "Búsquedas recientes",
+    clear: "Borrar",
+    notFound: (query: string) => `No encontramos “${query}”`,
+    nothing: "Nada con estos filtros",
+    tryAgain: "Probá con otro título, un nombre del elenco o sacá algún filtro.",
+  },
+  en: {
+    none: "No results",
+    moreThan: (count: number) => `More than ${count}`,
+    results: { one: "result", other: "results" },
+    search: "Search",
+    typeHint: "Type with the keyboard",
+    recent: "Recent searches",
+    clear: "Clear",
+    notFound: (query: string) => `We couldn't find “${query}”`,
+    nothing: "Nothing matches these filters",
+    tryAgain: "Try another title, a cast member's name, or remove a filter.",
+  },
+});
+
 export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
   const params = useSearchParams();
   const router = useRouter();
   const tv = useDeviceTier() === "tv";
   const reduce = usePrefersReducedMotion();
+  const t = useCopy(copy);
+  const locale = useLocale();
 
   const urlQuery = params.get("q") ?? "";
   const filters = useMemo(() => filtersFromParams(params), [params]);
@@ -111,8 +143,8 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
 
   const summary = searching
     ? results.length === 0
-      ? "Sin resultados"
-      : `${results.length === 60 ? "Más de 60" : results.length} ${results.length === 1 ? "resultado" : "resultados"}`
+      ? t.none
+      : `${results.length === 60 ? t.moreThan(60) : results.length} ${plural(locale, results.length, t.results)}`
     : "";
 
   return (
@@ -122,14 +154,14 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
         tv && "grid grid-cols-[26rem_minmax(0,1fr)] items-start gap-10",
       )}
     >
-      <h1 className="sr-only">Buscar</h1>
+      <h1 className="sr-only">{t.search}</h1>
       {tv ? (
         <div className="sticky top-(--safe-y) flex flex-col gap-4">
           <p
             aria-live="polite"
             className="glass flex h-16 items-center rounded-full px-6 text-lead text-text-primary"
           >
-            {text || <span className="text-text-secondary">Buscá con el teclado</span>}
+            {text || <span className="text-text-secondary">{t.typeHint}</span>}
           </p>
           <TvKeyboard value={text} onChange={setText} />
         </div>
@@ -160,7 +192,7 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
               <section aria-labelledby="recent-searches" className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
                   <h2 id="recent-searches" className="font-display text-title text-text-primary">
-                    Búsquedas recientes
+                    {t.recent}
                   </h2>
                   <FocusableButton
                     focusKey="recents:clear"
@@ -168,7 +200,7 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
                     className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-caption text-text-secondary hover:text-text-primary data-[focused=true]:bg-white/10"
                   >
                     <X aria-hidden className="size-4" />
-                    Borrar
+                    {t.clear}
                   </FocusableButton>
                 </div>
                 <ul data-focus-row className="flex flex-wrap gap-2">
@@ -190,8 +222,8 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
         ) : results.length === 0 ? (
           <EmptyState
             icon={SearchX}
-            title={query.trim() ? `No encontramos “${query.trim()}”` : "Nada con estos filtros"}
-            description="Probá con otro título, un nombre del elenco o sacá algún filtro."
+            title={query.trim() ? t.notFound(query.trim()) : t.nothing}
+            description={t.tryAgain}
           />
         ) : (
           <ul

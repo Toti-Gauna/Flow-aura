@@ -2,10 +2,11 @@
 
 import { Lock, LogOut, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { AuraLogo } from "@/components/brand/aura-logo";
+import { useCopy } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { MyListButton } from "@/components/media/library-actions";
 import { Rail } from "@/components/media/rail";
 import { useRail } from "@/components/media/rail-context";
@@ -13,6 +14,7 @@ import { FocusableButton, useTvFocusable } from "@/components/tv";
 import { Dialog, DialogContent } from "@/components/ui";
 import { auraPlaceholder, auraStyle } from "@/lib/aura";
 import type { TitleSummary } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
 import { allowedInKids, useParentalSettings } from "@/lib/kids/parental";
 import { useLibraryList } from "@/lib/library/store";
 import { cn } from "@/lib/utils/cn";
@@ -42,6 +44,29 @@ type Gate = "exit" | "settings" | null;
  * Kids: estantes coloridos, la mascota y tarjetas grandes que abren una ficha simple (sin
  * tráiler automático). Salir o cambiar el control parental pide el PIN o una cuenta.
  */
+const copy = defineCopy({
+  es: {
+    myList: "Mi lista",
+    parents: "Padres",
+    exit: "Salir",
+    welcome: "Bienvenida",
+    hello: "¡Hola! ¿Qué vemos?",
+    stories: (count: number) => `${count} historias para descubrir`,
+    exitTitle: "Salir de Kids",
+    parental: "Control parental",
+  },
+  en: {
+    myList: "My list",
+    parents: "Parents",
+    exit: "Exit",
+    welcome: "Welcome",
+    hello: "Hi there! What shall we watch?",
+    stories: (count: number) => `${count} stories to discover`,
+    exitTitle: "Exit Kids",
+    parental: "Parental controls",
+  },
+});
+
 export function KidsHome({
   titles,
   shelves,
@@ -53,6 +78,7 @@ export function KidsHome({
   const myList = useLibraryList("myList");
   const router = useRouter();
   const exit = useKidsExit();
+  const t = useCopy(copy);
   const [gate, setGate] = useState<Gate>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selected, setSelected] = useState<KidsTitle | null>(null);
@@ -64,7 +90,7 @@ export function KidsHome({
   const rails = useMemo(() => {
     const saved = myList.flatMap((slug) => allowed.filter((title) => title.slug === slug));
     const list = [
-      { id: "kids-my-list", title: "Mi lista", items: saved },
+      { id: "kids-my-list", title: t.myList, items: saved },
       ...shelves.map((shelf) => ({
         id: shelf.id,
         title: shelf.title,
@@ -75,7 +101,7 @@ export function KidsHome({
     ];
     // Un estante de género con uno o dos títulos se ve vacío: queda para cuando haya más.
     return list.filter((rail) => rail.items.length >= (rail.id === "kids-my-list" ? 1 : 3));
-  }, [allowed, myList, shelves]);
+  }, [allowed, myList, shelves, t.myList]);
 
   return (
     <div className="flex flex-col gap-8 pb-12">
@@ -94,7 +120,7 @@ export function KidsHome({
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
           >
             <Lock aria-hidden className="size-4" />
-            Padres
+            {t.parents}
           </FocusableButton>
           <FocusableButton
             focusKey="kids:exit"
@@ -102,23 +128,21 @@ export function KidsHome({
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
           >
             <LogOut aria-hidden className="size-4" />
-            Salir
+            {t.exit}
           </FocusableButton>
         </div>
       </header>
 
       <section
         data-focus-row
-        aria-label="Bienvenida"
+        aria-label={t.welcome}
         className="flex flex-col gap-4 px-(--page-inset) tv:px-0 desktop:flex-row desktop:items-end desktop:justify-between"
       >
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-display font-bold text-balance text-white">
-            ¡Hola! ¿Qué vemos?
-          </h1>
+          <h1 className="font-display text-display font-bold text-balance text-white">{t.hello}</h1>
           <p className="flex items-center gap-2 text-lead text-white/80">
             <Sparkles aria-hidden className="size-5 text-[#ffd166]" />
-            {allowed.length} historias para descubrir
+            {t.stories(allowed.length)}
           </p>
         </div>
         <Mascot />
@@ -177,7 +201,7 @@ export function KidsHome({
       <ParentalGate
         open={gate !== null}
         onOpenChange={(open) => !open && setGate(null)}
-        title={gate === "exit" ? "Salir de Kids" : "Control parental"}
+        title={gate === "exit" ? t.exitTitle : t.parental}
         onPass={() => {
           const target = gate;
           setGate(null);

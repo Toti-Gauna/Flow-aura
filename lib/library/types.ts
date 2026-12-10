@@ -1,4 +1,5 @@
 import type { TitleSummary } from "@/lib/content/types";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 export interface WatchEpisode {
   season: number;
@@ -30,17 +31,26 @@ export function remainingMinutes(
 }
 
 /** "Faltan 23 min", "Faltan 1 h 5 min", "Falta 1 min". */
-export function formatRemaining(minutes: number): string {
-  if (minutes <= 1) return "Falta 1 min";
-  if (minutes < 60) return `Faltan ${minutes} min`;
+export function formatRemaining(minutes: number, locale: Locale = DEFAULT_LOCALE): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
+  if (locale === "en") {
+    if (minutes <= 1) return "1 min left";
+    if (minutes < 60) return `${minutes} min left`;
+    return rest === 0 ? `${hours} h left` : `${hours} h ${rest} min left`;
+  }
+  if (minutes <= 1) return "Falta 1 min";
+  if (minutes < 60) return `Faltan ${minutes} min`;
   return rest === 0 ? `Faltan ${hours} h` : `Faltan ${hours} h ${rest} min`;
 }
 
-/** "T2 · E5" para series; vacío en películas. */
-export function episodeLabel(episode: WatchEpisode | null): string {
-  return episode ? `T${episode.season} · E${episode.number}` : "";
+/** "T2 · E5" / "S2 · E5" para series; vacío en películas. */
+export function episodeLabel(
+  episode: WatchEpisode | null,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  if (!episode) return "";
+  return `${locale === "en" ? "S" : "T"}${episode.season} · E${episode.number}`;
 }
 
 /**

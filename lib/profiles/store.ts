@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { paletteColors, type AvatarId } from "@/lib/accounts/avatars";
 import { accountProfile, useAccount } from "@/lib/accounts/store";
 import type { AccountProfile } from "@/lib/accounts/types";
 import type { AuraPalette } from "@/lib/aura/extract";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 import {
   parseProfileRef,
@@ -34,6 +36,17 @@ export const PROFILES: readonly Profile[] = [
   { id: "kids", name: "Kids", palette: ["#a3e635", "#facc15", "#38bdf8"], kids: true },
 ];
 
+/** El nombre de los perfiles demo en inglés ("Kids" queda igual). */
+const DEMO_NAMES_EN: Readonly<Record<string, string>> = {
+  principal: "Main",
+  invitado: "Guest",
+  familia: "Family",
+};
+
+export function demoProfileName(profile: Profile, locale: Locale): string {
+  return locale === "en" ? (DEMO_NAMES_EN[profile.id] ?? profile.name) : profile.name;
+}
+
 /** Un perfil como lo muestra la UI, sea demo o de una cuenta. */
 export interface ProfileView {
   /** Único entre todos los perfiles (para `key` y el foco). */
@@ -49,12 +62,12 @@ export interface ProfileView {
   locked: boolean;
 }
 
-export function demoProfileView(profile: Profile): ProfileView {
+export function demoProfileView(profile: Profile, locale: Locale = DEFAULT_LOCALE): ProfileView {
   return {
     key: `demo:${profile.id}`,
     ref: { kind: "demo", id: profile.id },
     id: profile.id,
-    name: profile.name,
+    name: demoProfileName(profile, locale),
     palette: profile.palette,
     kids: profile.kids,
     avatar: null,
@@ -98,11 +111,12 @@ export function selectProfile(profile: Pick<ProfileView, "ref">): void {
 export function useActiveProfile(): ProfileView | null {
   const raw = useSyncExternalStore(subscribeScope, profileRefRaw, () => null);
   const { snapshot } = useAccount();
+  const locale = useLocale();
   const ref = parseProfileRef(raw);
   if (!ref) return null;
   if (ref.kind === "demo") {
     const profile = profileById(ref.id);
-    return profile ? demoProfileView(profile) : null;
+    return profile ? demoProfileView(profile, locale) : null;
   }
   const profile = accountProfile(snapshot, ref.accountId, ref.id);
   return profile ? accountProfileView(ref.accountId, profile) : null;

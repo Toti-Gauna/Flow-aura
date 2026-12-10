@@ -4,9 +4,11 @@ import { ArrowRight, Radio } from "lucide-react";
 import { lazy, Suspense, useRef, useState } from "react";
 
 import { AuraLogo } from "@/components/brand/aura-logo";
+import { useCopy } from "@/components/i18n/locale-provider";
 import { SceneBoundary, useInView, useSceneMode } from "@/components/three";
 import { FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { PosterWall } from "./poster-wall";
@@ -22,8 +24,26 @@ export interface LandingHeroProps {
  * Portada: el túnel 3D de pósters (o la pared 2D inclinada) detrás del logo, la promesa y
  * las dos entradas. La pared 2D es el primer pintado; la escena 3D aparece encima al cargar.
  */
+const copy = defineCopy({
+  es: {
+    tagline: "Tu streaming, con aura propia.",
+    pitch:
+      "Películas, series y TV en vivo en la tele, la compu y el celular. Cada título tiñe la pantalla con sus colores, y lo manejás con el control, el teclado o las manos.",
+    start: "Empezar a ver",
+    live: "TV en vivo",
+  },
+  en: {
+    tagline: "Your streaming, with an aura of its own.",
+    pitch:
+      "Movies, series and live TV on your TV, computer and phone. Every title tints the screen with its colors, and you drive it with the remote, the keyboard or your hands.",
+    start: "Start watching",
+    live: "Live TV",
+  },
+});
+
 export function LandingHero({ posters, tints }: LandingHeroProps) {
   const mode = useSceneMode("key");
+  const t = useCopy(copy);
   const section = useRef<HTMLElement>(null);
   const visible = useInView(section);
   const [ready, setReady] = useState(false);
@@ -80,12 +100,9 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
           />
         </h1>
         <p className="font-display text-headline font-semibold text-balance tv:text-display">
-          Tu streaming, con aura propia.
+          {t.tagline}
         </p>
-        <p className="max-w-xl text-lead text-text-secondary">
-          Películas, series y TV en vivo en la tele, la compu y el celular. Cada título tiñe la
-          pantalla con sus colores, y lo manejás con el control, el teclado o las manos.
-        </p>
+        <p className="max-w-xl text-lead text-text-secondary">{t.pitch}</p>
         <div className="flex flex-wrap gap-3">
           <FocusableLink
             href="/perfiles"
@@ -96,7 +113,7 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
               "data-[focused=true]:shadow-glow-lg",
             )}
           >
-            Empezar a ver
+            {t.start}
             <ArrowRight aria-hidden />
           </FocusableLink>
           <FocusableLink
@@ -108,7 +125,7 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
             )}
           >
             <Radio aria-hidden />
-            TV en vivo
+            {t.live}
           </FocusableLink>
         </div>
       </div>

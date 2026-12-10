@@ -71,7 +71,8 @@ describe("resolveJoinBase", () => {
 describe("paleta de aura", () => {
   it("tiene 8 colores con nombre y normaliza índices fuera de rango", () => {
     expect(AURA_PALETTE).toHaveLength(8);
-    expect(new Set(AURA_PALETTE.map((c) => c.name)).size).toBe(8);
+    expect(new Set(AURA_PALETTE.map((c) => c.name.es)).size).toBe(8);
+    expect(new Set(AURA_PALETTE.map((c) => c.name.en)).size).toBe(8);
     expect(auraColor(9)).toBe(AURA_PALETTE[1]);
     expect(auraColor(-1)).toBe(AURA_PALETTE[7]);
   });

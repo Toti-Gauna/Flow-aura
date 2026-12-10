@@ -1,5 +1,8 @@
+"use client";
+
 import type { LucideIcon } from "lucide-react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -15,6 +18,7 @@ export interface SectionPlaceholderProps {
 
 /** Sección todavía sin contenido: estado vacío con una salida clara a Inicio. */
 export function SectionPlaceholder({ title, icon, heading, description }: SectionPlaceholderProps) {
+  const locale = useLocale();
   return (
     <div className="flex min-h-[70dvh] flex-col justify-center">
       <h1 className="sr-only">{title}</h1>
@@ -29,7 +33,7 @@ export function SectionPlaceholder({ title, icon, heading, description }: Sectio
             initialFocus
             className={buttonVariants({ variant: "secondary" })}
           >
-            Ir al inicio
+            {locale === "en" ? "Go home" : "Ir al inicio"}
           </FocusableLink>
         }
       />

@@ -1,11 +1,13 @@
 "use client";
 
 import { LoaderCircle, Popcorn } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { useRouter } from "@/components/i18n/navigation";
 import { FocusableButton, FocusableLink, NumberPad } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
+import { defineCopy } from "@/lib/i18n/copy";
 import type { PartyClient } from "@/lib/party/client";
 import { LOCAL_PARTY, withParty } from "@/lib/party/links";
 import { PARTY_CODE_LENGTH, type PartyError } from "@/lib/party/protocol";
@@ -22,16 +24,50 @@ type Step =
   | { kind: "looking"; code: string; waiting: boolean }
   | { kind: "error"; reason: PartyError | "timeout" };
 
-const ERRORS: Record<PartyError | "timeout", string> = {
-  "not-found": LOCAL_PARTY
-    ? "No encontramos esa sala. En esta demo, la Watch Party funciona entre pestañas del mismo navegador: abrila con “Ver juntos” en otra pestaña."
-    : "No encontramos esa sala. Revisá el código o pedile a quien la abrió que te lo pase de nuevo.",
-  full: "La sala está llena (son hasta 12).",
-  taken: "Ese código ya está en uso.",
-  invalid: "El código tiene 6 números.",
-  "slow-down": "Demasiados intentos. Probá de nuevo en un momento.",
-  timeout: "La sala no respondió. Probá de nuevo en un momento.",
-};
+const copy = defineCopy({
+  es: {
+    errors: {
+      "not-found": LOCAL_PARTY
+        ? "No encontramos esa sala. En esta demo, la Watch Party funciona entre pestañas del mismo navegador: abrila con “Ver juntos” en otra pestaña."
+        : "No encontramos esa sala. Revisá el código o pedile a quien la abrió que te lo pase de nuevo.",
+      full: "La sala está llena (son hasta 12).",
+      taken: "Ese código ya está en uso.",
+      invalid: "El código tiene 6 números.",
+      "slow-down": "Demasiados intentos. Probá de nuevo en un momento.",
+      timeout: "La sala no respondió. Probá de nuevo en un momento.",
+    } satisfies Record<PartyError | "timeout", string>,
+    guest: "Invitado",
+    title: "Sumate a una Watch Party",
+    intro: "Escribí el código de 6 números que aparece en la pantalla de quien abrió la sala.",
+    code: (digits: string) => `Código: ${digits || "vacío"}`,
+    waiting: "Adentro. Esperando a que el anfitrión le dé play…",
+    looking: "Buscando la sala…",
+    cancel: "Cancelar",
+    open: "¿Querés abrir una? Elegí un título y tocá “Ver juntos”.",
+    home: "Ir al inicio",
+  },
+  en: {
+    errors: {
+      "not-found": LOCAL_PARTY
+        ? "We couldn't find that room. In this demo, Watch Party works between tabs of the same browser: open it with “Watch together” in another tab."
+        : "We couldn't find that room. Check the code or ask whoever opened it to send it again.",
+      full: "The room is full (up to 12 people).",
+      taken: "That code is already in use.",
+      invalid: "The code has 6 digits.",
+      "slow-down": "Too many attempts. Try again in a moment.",
+      timeout: "The room didn't answer. Try again in a moment.",
+    },
+    guest: "Guest",
+    title: "Join a Watch Party",
+    intro: "Type the 6-digit code shown on the screen of whoever opened the room.",
+    code: (digits: string) => `Code: ${digits || "empty"}`,
+    waiting: "You're in. Waiting for the host to press play…",
+    looking: "Looking for the room…",
+    cancel: "Cancel",
+    open: "Want to open one? Pick a title and tap “Watch together”.",
+    home: "Go home",
+  },
+});
 
 /** Hasta que el anfitrión manda qué se está viendo (si todavía no le dio play, se espera). */
 const LOOKUP_TIMEOUT_MS = 12_000;
@@ -56,6 +92,7 @@ export function PartyJoin() {
   const [step, setStep] = useState<Step>({ kind: "enter" });
   const client = useRef<PartyClient | null>(null);
   const autoJoined = useRef(false);
+  const t = copy[useLocale()];
 
   const stop = () => {
     client.current?.leave();
@@ -95,7 +132,7 @@ export function PartyJoin() {
     });
     party.join(target, {
       id: partyMemberId(),
-      name: (profile?.name ?? "Invitado").slice(0, 24),
+      name: (profile?.name ?? t.guest).slice(0, 24),
       color: profile?.palette[0] ?? "#00ddb3",
       host: false,
     });
@@ -119,18 +156,12 @@ export function PartyJoin() {
       </span>
       <div className="flex flex-col gap-2">
         <h1 id="party-join-title" className="font-display text-headline font-semibold">
-          Sumate a una Watch Party
+          {t.title}
         </h1>
-        <p className="text-body text-text-secondary">
-          Escribí el código de 6 números que aparece en la pantalla de quien abrió la sala.
-        </p>
+        <p className="text-body text-text-secondary">{t.intro}</p>
       </div>
 
-      <div
-        role="group"
-        aria-label={`Código: ${code ? code.split("").join(" ") : "vacío"}`}
-        className="flex gap-2"
-      >
+      <div role="group" aria-label={t.code(code.split("").join(" "))} className="flex gap-2">
         {Array.from({ length: PARTY_CODE_LENGTH }, (_, index) => (
           <span
             key={index}
@@ -150,12 +181,10 @@ export function PartyJoin() {
         {step.kind === "looking" ? (
           <span className="inline-flex items-center gap-2 text-text-secondary">
             <LoaderCircle aria-hidden className="size-5 animate-spin" />
-            {step.waiting
-              ? "Adentro. Esperando a que el anfitrión le dé play…"
-              : "Buscando la sala…"}
+            {step.waiting ? t.waiting : t.looking}
           </span>
         ) : step.kind === "error" ? (
-          <span className="text-danger">{ERRORS[step.reason]}</span>
+          <span className="text-danger">{t.errors[step.reason]}</span>
         ) : null}
       </p>
 
@@ -169,7 +198,7 @@ export function PartyJoin() {
           }}
           className={buttonVariants({ variant: "secondary" })}
         >
-          Cancelar
+          {t.cancel}
         </FocusableButton>
       ) : (
         <div className="w-full max-w-xs">
@@ -187,13 +216,13 @@ export function PartyJoin() {
       )}
 
       <p className="text-caption text-text-secondary">
-        ¿Querés abrir una? Elegí un título y tocá “Ver juntos”.{" "}
+        {t.open}{" "}
         <FocusableLink
           href="/home"
           focusKey="party-join:home"
           className="font-semibold text-aura-1 underline-offset-4 hover:underline data-[focused=true]:underline"
         >
-          Ir al inicio
+          {t.home}
         </FocusableLink>
       </p>
     </section>

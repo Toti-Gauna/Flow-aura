@@ -48,8 +48,14 @@ describe("progreso", () => {
     expect(formatRemaining(minutes)).toBe(text);
   });
 
+  it("en inglés", () => {
+    expect(formatRemaining(1, "en")).toBe("1 min left");
+    expect(formatRemaining(65, "en")).toBe("1 h 5 min left");
+  });
+
   it("etiqueta de episodio", () => {
     expect(episodeLabel({ season: 2, number: 5, name: "x" })).toBe("T2 · E5");
+    expect(episodeLabel({ season: 2, number: 5, name: "x" }, "en")).toBe("S2 · E5");
     expect(episodeLabel(null)).toBe("");
   });
 });

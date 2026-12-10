@@ -2,8 +2,9 @@
 
 import { Check, Target } from "lucide-react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { ProgressBar } from "@/components/ui";
-import type { QuestDef } from "@/lib/gamification/catalog";
+import { questText, type QuestDef } from "@/lib/gamification/catalog";
 import {
   activeQuests,
   questValue,
@@ -11,10 +12,36 @@ import {
   type Period,
 } from "@/lib/gamification/engine";
 import { addDays, dayKey, dayStart, seasonOf, weekKey } from "@/lib/gamification/time";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { FocusableTile } from "./focusable-tile";
 import { renewsIn } from "./visuals";
+
+const copy = defineCopy({
+  es: {
+    today: "Hoy",
+    week: "Esta semana",
+    season: "Temporada",
+    renews: (when: string) => `Se renuevan ${when}`,
+    ends: (when: string) => `Termina ${when}`,
+    eyebrow: "Misiones",
+    title: "Sumá XP mirando y jugando",
+    done: "Cumplida",
+    progress: (value: number, goal: number) => `${value} de ${goal}`,
+  },
+  en: {
+    today: "Today",
+    week: "This week",
+    season: "Season",
+    renews: (when: string) => `Renew ${when}`,
+    ends: (when: string) => `Ends ${when}`,
+    eyebrow: "Quests",
+    title: "Earn XP by watching and playing",
+    done: "Complete",
+    progress: (value: number, goal: number) => `${value} of ${goal}`,
+  },
+});
 
 interface Column {
   key: "daily" | "weekly" | "seasonal";
@@ -34,30 +61,32 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
   const weekday = (new Date(now).getDay() + 6) % 7;
   const nextMonday = dayStart(addDays(today, 7 - weekday));
   const season = seasonOf(now);
+  const locale = useLocale();
+  const t = copy[locale];
   const columns: Column[] = [
     {
       key: "daily",
-      title: "Hoy",
+      title: t.today,
       quests: quests.daily,
       period: state.day,
       current: state.day.key === today,
-      renews: `Se renuevan ${renewsIn(tomorrow - now)}`,
+      renews: t.renews(renewsIn(tomorrow - now, locale)),
     },
     {
       key: "weekly",
-      title: "Esta semana",
+      title: t.week,
       quests: quests.weekly,
       period: state.week,
       current: state.week.key === weekKey(now),
-      renews: `Se renuevan ${renewsIn(nextMonday - now)}`,
+      renews: t.renews(renewsIn(nextMonday - now, locale)),
     },
     {
       key: "seasonal",
-      title: "Temporada",
+      title: t.season,
       quests: quests.seasonal,
       period: state.season,
       current: state.season.key === season.key,
-      renews: `Termina ${renewsIn(dayStart(addDays(season.end, 1)) - now)}`,
+      renews: t.ends(renewsIn(dayStart(addDays(season.end, 1)) - now, locale)),
     },
   ];
   return (
@@ -65,10 +94,10 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
       <header className="flex flex-col gap-1">
         <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
           <Target aria-hidden className="size-4" />
-          Misiones
+          {t.eyebrow}
         </p>
         <h2 id="quests-heading" className="font-display text-title">
-          Sumá XP mirando y jugando
+          {t.title}
         </h2>
       </header>
       <div className="grid gap-6 tv:grid-cols-3 desktop:grid-cols-3">
@@ -83,6 +112,7 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
                 const value = column.current ? questValue(column.period, quest.metric) : 0;
                 const done = column.current && column.period.done.includes(quest.key);
                 const shown = Math.min(value, quest.goal);
+                const text = questText(quest, locale);
                 return (
                   <li key={quest.key}>
                     <FocusableTile
@@ -94,8 +124,8 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
                     >
                       <div className="flex items-start gap-3">
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                          <p className="font-semibold text-text-primary">{quest.name}</p>
-                          <p className="text-caption text-text-secondary">{quest.description}</p>
+                          <p className="font-semibold text-text-primary">{text.name}</p>
+                          <p className="text-caption text-text-secondary">{text.description}</p>
                         </div>
                         <span
                           className={cn(
@@ -110,8 +140,8 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
                         <ProgressBar
                           className="flex-1"
                           value={(shown / quest.goal) * 100}
-                          label={quest.name}
-                          valueText={done ? "Cumplida" : `${shown} de ${quest.goal}`}
+                          label={text.name}
+                          valueText={done ? t.done : t.progress(shown, quest.goal)}
                         />
                         <span className="text-caption text-text-secondary tabular-nums">
                           {shown}/{quest.goal}

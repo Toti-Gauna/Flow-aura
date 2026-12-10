@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-
+import { Link } from "@/components/i18n/link";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { usePathname } from "@/components/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
 import { CategoriesMenu } from "./categories-menu";
-import { activeSection, HOME_HREF, NAV_ITEMS } from "./nav-items";
+import { activeSection, HOME_HREF, NAV_ITEMS, NAV_LABEL } from "./nav-items";
 import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 import { useScrolled } from "./use-scrolled";
 
@@ -20,6 +20,7 @@ export function TopNav() {
   const active = activeSection(pathname);
   const scrolled = useScrolled();
   const profile = useProfileLabel();
+  const locale = useLocale();
 
   return (
     <header
@@ -32,10 +33,14 @@ export function TopNav() {
         "lite:data-[scrolled=true]:bg-surface-1 lite:data-[scrolled=true]:backdrop-blur-none",
       )}
     >
-      <Link href={HOME_HREF} className="rounded-md text-title" aria-label="Aura, inicio">
+      <Link
+        href={HOME_HREF}
+        className="rounded-md text-title"
+        aria-label={locale === "en" ? "Aura, home" : "Aura, inicio"}
+      >
         <Brand />
       </Link>
-      <nav aria-label="Principal">
+      <nav aria-label={NAV_LABEL[locale]}>
         <ul className="flex items-center gap-1">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
@@ -49,7 +54,7 @@ export function TopNav() {
                 )}
               >
                 <item.icon aria-hidden className="size-4" />
-                {item.label}
+                {item.label[locale]}
               </Link>
             </li>
           ))}

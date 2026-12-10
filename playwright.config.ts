@@ -28,6 +28,9 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // El idioma del navegador decide la primera visita (docs/I18N.md): los tests arrancan en
+    // español y los de inglés lo piden con `test.use({ locale: "en-US" })`.
+    locale: "es-AR",
     trace: "off",
     launchOptions: {
       executablePath,

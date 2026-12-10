@@ -2,6 +2,8 @@ import { DEFAULT_AURA } from "@/lib/aura";
 import { catalog } from "@/lib/content/mock/catalog";
 import { compactEpgTitles } from "@/lib/content/mock/epg";
 import type { ContentProvider, Rail, TitleSummary } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { getDemoActivity, recommend } from "@/lib/library";
 
 import type { CollectionSummary, GameSummary, HomeFeed, HomeSection, UpcomingTitle } from "./types";
@@ -23,6 +25,39 @@ export function toCollection(rail: Rail): CollectionSummary | null {
   };
 }
 
+const copy = defineCopy({
+  es: {
+    continue: "Seguir viendo",
+    forYou: "Tu Aura recomienda",
+    top10: "Top 10 en Argentina hoy",
+    live: "En vivo ahora",
+    new: "Nuevos estrenos",
+    because: (name: string) => `Porque viste ${name}`,
+    trending: "Tendencias",
+    games: "Jugá en familia",
+    kids: "Para toda la familia",
+    enterKids: "Entrar a Kids",
+    comingSoon: "Próximamente",
+    collections: "Colecciones",
+    auraFlow: "Dibujen y adivinen títulos desde el celular, con la TV como tablero.",
+  },
+  en: {
+    continue: "Continue watching",
+    forYou: "Your Aura recommends",
+    top10: "Top 10 in Argentina today",
+    live: "Live now",
+    new: "New releases",
+    because: (name: string) => `Because you watched ${name}`,
+    trending: "Trending",
+    games: "Play as a family",
+    kids: "For the whole family",
+    enterKids: "Go to Kids",
+    comingSoon: "Coming soon",
+    collections: "Collections",
+    auraFlow: "Draw and guess titles from your phone, with the TV as the board.",
+  },
+});
+
 const findRail = (rails: readonly Rail[], kind: Rail["kind"]) =>
   rails.find((rail) => rail.kind === kind);
 
@@ -30,7 +65,11 @@ const findRail = (rails: readonly Rail[], kind: Rail["kind"]) =>
  * Contenido de la Home, en el orden en que se muestra. Combina el catálogo (proveedor) con
  * la actividad demo; lo que vio el perfil activo se suma en el cliente (`home-sections`).
  */
-export async function getHomeFeed(provider: ContentProvider): Promise<HomeFeed> {
+export async function getHomeFeed(
+  provider: ContentProvider,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<HomeFeed> {
+  const t = copy[locale];
   const [billboard, rails, top10, activity, popular, channels, genres] = await Promise.all([
     provider.getBillboard(5),
     provider.getHomeRails(),
@@ -50,36 +89,36 @@ export async function getHomeFeed(provider: ContentProvider): Promise<HomeFeed> 
 
   const sections: (HomeSection | null)[] = [
     activity.length > 0
-      ? { kind: "continue", id: "continue", title: "Seguir viendo", entries: activity }
+      ? { kind: "continue", id: "continue", title: t.continue, entries: activity }
       : null,
-    titlesSection("for-you", "Tu Aura recomienda", "poster", recommend(history, popular.items)),
-    top10.length > 0
-      ? { kind: "top10", id: "top10", title: "Top 10 en Argentina hoy", items: top10 }
-      : null,
+    titlesSection("for-you", t.forYou, "poster", recommend(history, popular.items)),
+    top10.length > 0 ? { kind: "top10", id: "top10", title: t.top10, items: top10 } : null,
     channels.length > 0
       ? {
           kind: "live",
           id: "live",
-          title: "En vivo ahora",
+          title: t.live,
           lineup: { channels, titles: compactEpgTitles(catalog().map((entry) => entry.title)) },
         }
       : null,
-    titlesSection("new", "Nuevos estrenos", "poster", findRail(rails, "new")?.items ?? []),
+    titlesSection("new", t.new, "poster", findRail(rails, "new")?.items ?? []),
     lastWatched
-      ? titlesSection("because", `Porque viste ${lastWatched.name}`, "landscape", because)
+      ? titlesSection("because", t.because(lastWatched.name), "landscape", because)
       : null,
-    titlesSection("trending", "Tendencias", "poster", findRail(rails, "trending")?.items ?? []),
-    collectionsSection(rails),
-    { kind: "games", id: "games", title: "Jugá en familia", games: GAMES },
-    titlesSection(
-      "kids",
-      "Para toda la familia",
-      "landscape",
-      findRail(rails, "kids")?.items ?? [],
-      { href: "/kids", label: "Entrar a Kids" },
-    ),
+    titlesSection("trending", t.trending, "poster", findRail(rails, "trending")?.items ?? []),
+    collectionsSection(rails, t.collections),
+    {
+      kind: "games",
+      id: "games",
+      title: t.games,
+      games: [{ ...AURA_FLOW, description: t.auraFlow }],
+    },
+    titlesSection("kids", t.kids, "landscape", findRail(rails, "kids")?.items ?? [], {
+      href: "/kids",
+      label: t.enterKids,
+    }),
     upcoming.length > 0
-      ? { kind: "coming-soon", id: "coming-soon", title: "Próximamente", items: upcoming }
+      ? { kind: "coming-soon", id: "coming-soon", title: t.comingSoon, items: upcoming }
       : null,
   ];
 
@@ -91,15 +130,12 @@ export async function getHomeFeed(provider: ContentProvider): Promise<HomeFeed> 
 }
 
 /** Juegos en la Home: por ahora Aura Flow, con la paleta de la marca. */
-const GAMES: GameSummary[] = [
-  {
-    id: "aura-flow",
-    title: "Aura Flow",
-    description: "Dibujen y adivinen títulos desde el celular, con la TV como tablero.",
-    href: "/games/aura-flow",
-    palette: DEFAULT_AURA,
-  },
-];
+const AURA_FLOW: Omit<GameSummary, "description"> = {
+  id: "aura-flow",
+  title: "Aura Flow",
+  href: "/games/aura-flow",
+  palette: DEFAULT_AURA,
+};
 
 function titlesSection(
   id: string,
@@ -113,13 +149,13 @@ function titlesSection(
     : null;
 }
 
-function collectionsSection(rails: readonly Rail[]): HomeSection | null {
+function collectionsSection(rails: readonly Rail[], title: string): HomeSection | null {
   const collections = rails
     .filter(isCollectionRail)
     .map(toCollection)
     .filter((collection): collection is CollectionSummary => collection !== null);
   return collections.length > 0
-    ? { kind: "collections", id: "collections", title: "Colecciones", collections }
+    ? { kind: "collections", id: "collections", title, collections }
     : null;
 }
 

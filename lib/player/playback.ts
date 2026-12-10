@@ -1,4 +1,6 @@
 import type { Season } from "@/lib/content/types";
+import { plural } from "@/lib/i18n/format";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import type { WatchEpisode } from "@/lib/library/types";
 
 /** "4:05", "12:30", "1:02:03". */
@@ -12,15 +14,29 @@ export function formatClock(totalSeconds: number): string {
 }
 
 /** "1 hora 2 minutos 3 segundos", para lectores de pantalla. */
-export function spokenClock(totalSeconds: number): string {
+const UNITS = {
+  es: {
+    hour: { one: "hora", other: "horas" },
+    minute: { one: "minuto", other: "minutos" },
+    second: { one: "segundo", other: "segundos" },
+  },
+  en: {
+    hour: { one: "hour", other: "hours" },
+    minute: { one: "minute", other: "minutes" },
+    second: { one: "second", other: "seconds" },
+  },
+} as const;
+
+export function spokenClock(totalSeconds: number, locale: Locale = DEFAULT_LOCALE): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));
+  const units = UNITS[locale];
   const parts: string[] = [];
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
-  if (h) parts.push(`${h} ${h === 1 ? "hora" : "horas"}`);
-  if (m) parts.push(`${m} ${m === 1 ? "minuto" : "minutos"}`);
-  if (s || parts.length === 0) parts.push(`${s} ${s === 1 ? "segundo" : "segundos"}`);
+  if (h) parts.push(`${h} ${plural(locale, h, units.hour)}`);
+  if (m) parts.push(`${m} ${plural(locale, m, units.minute)}`);
+  if (s || parts.length === 0) parts.push(`${s} ${plural(locale, s, units.second)}`);
   return parts.join(" ");
 }
 

@@ -52,9 +52,8 @@ describe("control parental", () => {
   it("la cuenta para adultos tiene la respuesta correcta", () => {
     const values = [0, 0.5, 0.999];
     for (const value of values) {
-      const { question, answer } = parentalChallenge(() => value);
-      const [, a, b] = /(\d+) × (\d+)/.exec(question)!;
-      expect(Number(answer)).toBe(Number(a) * Number(b));
+      const { a, b, answer } = parentalChallenge(() => value);
+      expect(Number(answer)).toBe(a * b);
     }
   });
 });

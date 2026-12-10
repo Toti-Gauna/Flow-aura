@@ -97,8 +97,14 @@ test("código inválido o inexistente desde el celular", async ({ browser, baseU
   const phone = await openPhone(browser, baseURL!, "ZZ");
   await expect(phone.getByText("Ese código no existe: tiene que tener 4 letras.")).toBeVisible();
 
-  await phone.getByLabel("Código de sala").fill("zzzz");
-  await phone.getByRole("button", { name: "Continuar" }).click();
+  // Lo escrito antes de hidratar se pierde (el input es controlado): se reintenta hasta que
+  // el botón se habilita.
+  const next = phone.getByRole("button", { name: "Continuar" });
+  await expect(async () => {
+    await phone.getByLabel("Código de sala").fill("zzzz");
+    await expect(next).toBeEnabled({ timeout: 1_000 });
+  }).toPass();
+  await next.click();
   await expect(phone).toHaveURL(/\/j\/ZZZZ$/);
   await phone.getByLabel("Tu nombre").fill("Ana");
   await phone.getByRole("button", { name: "Entrar a la sala" }).click();

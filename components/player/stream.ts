@@ -1,4 +1,5 @@
 import { languageName } from "@/lib/content/languages";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 /** Pista elegible en los paneles del player (audio, subtítulos o calidad). */
 export interface StreamTrack {
@@ -37,7 +38,14 @@ export interface AttachOptions {
   onError?: (error: unknown) => void;
   /** Segundos de buffer por delante (las previews piden menos). */
   bufferingGoal?: number;
+  /** Idioma de los nombres de las pistas. */
+  locale?: Locale;
 }
+
+const FALLBACK = {
+  es: { audio: "Original", text: "Subtítulos" },
+  en: { audio: "Original", text: "Subtitles" },
+} as const;
 
 const EMPTY_TRACKS: StreamTracks = { audio: [], text: [], quality: [], autoQuality: true };
 
@@ -50,10 +58,15 @@ const nativeHls = (video: HTMLVideoElement) =>
 const hasMediaSource = () =>
   typeof window !== "undefined" && ("MediaSource" in window || "ManagedMediaSource" in window);
 
-function trackLabel(language: string, label: string | null, fallback: string): string {
+function trackLabel(
+  language: string,
+  label: string | null,
+  fallback: string,
+  locale: Locale,
+): string {
   if (label && !/^(und|unknown)$/i.test(label)) return label;
   if (!language || language === "und") return fallback;
-  return languageName(language);
+  return languageName(language, locale);
 }
 
 /** Sin repetidos: varias pistas del mismo idioma (bitrates) se muestran una vez. */
@@ -84,10 +97,18 @@ export async function attachStream(
   src: string,
   options: AttachOptions = {},
 ): Promise<StreamHandle> {
-  const { startTime = 0, textContainer, onTracksChange, onError, bufferingGoal = 30 } = options;
+  const {
+    startTime = 0,
+    textContainer,
+    onTracksChange,
+    onError,
+    bufferingGoal = 30,
+    locale = DEFAULT_LOCALE,
+  } = options;
+  const fallback = FALLBACK[locale];
 
   if (!isAdaptive(src) || (src.includes(".m3u8") && nativeHls(video) && !hasMediaSource())) {
-    return attachNative(video, src, startTime, onTracksChange);
+    return attachNative(video, src, startTime, locale, onTracksChange);
   }
 
   const { default: shaka } = await import("shaka-player");
@@ -126,12 +147,12 @@ export async function attachStream(
       return {
         audio: audio.map((t) => ({
           id: `${t.language}:${t.label ?? ""}`,
-          label: trackLabel(t.language, t.label, "Original"),
+          label: trackLabel(t.language, t.label, fallback.audio, locale),
           active: t.active,
         })),
         text: text.map((t) => ({
           id: String(t.id),
-          label: trackLabel(t.language, t.label, "Subtítulos"),
+          label: trackLabel(t.language, t.label, fallback.text, locale),
           active: t.active,
         })),
         quality: video.map((t) => ({
@@ -173,6 +194,7 @@ function attachNative(
   video: HTMLVideoElement,
   src: string,
   startTime: number,
+  locale: Locale,
   onTracksChange?: () => void,
 ): StreamHandle {
   const seek = () => {
@@ -193,7 +215,7 @@ function attachNative(
         audio: [],
         text: textTracks().map((t, index) => ({
           id: String(index),
-          label: trackLabel(t.language, t.label, "Subtítulos"),
+          label: trackLabel(t.language, t.label, FALLBACK[locale].text, locale),
           active: t.mode === "showing",
         })),
         quality: [],

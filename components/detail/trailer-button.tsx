@@ -3,6 +3,7 @@
 import { Clapperboard, Play } from "lucide-react";
 import { useState } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { TrailerVideo } from "@/components/media/trailer-video";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent, type ButtonVariant } from "@/components/ui";
@@ -48,6 +49,8 @@ export function TrailerButton({
 }) {
   const [open, setOpen] = useState(false);
   const youtube = youtubeId(url);
+  const en = useLocale() === "en";
+  const label = en ? `${name} trailer` : `Tráiler de ${name}`;
   return (
     <>
       <FocusableButton
@@ -64,14 +67,17 @@ export function TrailerButton({
         ) : (
           <Clapperboard aria-hidden />
         )}
-        Ver tráiler
+        {en ? "Watch trailer" : "Ver tráiler"}
       </FocusableButton>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title={`Tráiler: ${name}`} className="max-w-4xl tv:max-w-6xl">
+        <DialogContent
+          title={`${en ? "Trailer" : "Tráiler"}: ${name}`}
+          className="max-w-4xl tv:max-w-6xl"
+        >
           <div className="relative aspect-video overflow-hidden rounded-lg bg-black">
             {youtube ? (
               <iframe
-                title={`Tráiler de ${name}`}
+                title={label}
                 src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
@@ -82,7 +88,7 @@ export function TrailerButton({
                 src={url}
                 active={open}
                 muted={false}
-                controls={{ label: `Tráiler de ${name}` }}
+                controls={{ label }}
                 className="absolute inset-0 size-full"
               />
             )}

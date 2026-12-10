@@ -30,7 +30,7 @@ test("crear cuenta, sumar un perfil Kids con PIN y entrar con el PIN", async ({ 
   await expect(editor).toBeHidden();
   await page.getByRole("button", { name: "Listo" }).click();
 
-  await page.getByRole("button", { name: "Peques, perfil Kids, con PIN" }).click();
+  await page.getByRole("button", { name: "Peques, Kids, con PIN" }).click();
   const prompt = page.getByRole("dialog", { name: "PIN de Peques" });
   await expect(prompt).toBeVisible();
   await page.keyboard.type("1111");

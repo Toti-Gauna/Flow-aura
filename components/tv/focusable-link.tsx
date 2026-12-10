@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import type { ComponentProps } from "react";
+
+import { Link } from "@/components/i18n/link";
 
 import { useTvFocusable, type TvFocusableOptions } from "./use-tv-focusable";
 

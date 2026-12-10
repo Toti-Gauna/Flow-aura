@@ -3,6 +3,7 @@
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import type { ComponentProps } from "react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/utils/cn";
 
 import { focusGlow } from "./focus";
@@ -27,6 +28,7 @@ export function Slider({
 }: SliderProps) {
   // Controlado internamente para que aria-valuetext acompañe al valor actual.
   const [values, setValues] = useControllableState(value, defaultValue ?? [0], onValueChange);
+  const en = useLocale() === "en";
   return (
     <SliderPrimitive.Root
       value={values}
@@ -44,7 +46,11 @@ export function Slider({
       {values.map((thumbValue, index) => (
         <SliderPrimitive.Thumb
           key={index}
-          aria-label={values.length > 1 ? `${label} ${index === 0 ? "mínimo" : "máximo"}` : label}
+          aria-label={
+            values.length > 1
+              ? `${label} ${index === 0 ? (en ? "minimum" : "mínimo") : en ? "maximum" : "máximo"}`
+              : label
+          }
           aria-valuetext={formatValue?.(thumbValue)}
           className={cn(
             "block size-5 cursor-grab rounded-full bg-text-primary shadow-glow-sm",

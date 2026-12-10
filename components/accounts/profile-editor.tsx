@@ -3,6 +3,7 @@
 import { Lock, LockOpen, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton, NumberPad, PinDots, setFocus } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent } from "@/components/ui";
 import {
@@ -22,6 +23,7 @@ import {
   type PaletteId,
 } from "@/lib/accounts";
 import { useDeviceTier } from "@/lib/device";
+import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
 import { AVATAR_ICONS, ProfileAvatar } from "./profile-avatar";
@@ -34,6 +36,65 @@ const choice = cn(
 );
 
 /** Editor de un perfil de la cuenta (o uno nuevo, con `profile` en `null`). */
+const copy = defineCopy({
+  es: {
+    edit: (name: string) => `Editar a ${name}`,
+    newProfile: "Nuevo perfil",
+    saved: "Perfil guardado",
+    created: (name: string) => `Listo: ${name} ya tiene su perfil`,
+    deleted: (name: string) => `Se borró el perfil de ${name}`,
+    choosePin: (name: string) => `Elegí un PIN de 4 dígitos para ${name}`,
+    thisProfile: "este perfil",
+    cancel: "Cancelar",
+    name: "Nombre",
+    avatar: "Avatar",
+    aura: "Aura",
+    kids: "Perfil Kids",
+    kidsHint: "Solo títulos para chicos; salir pide el control parental.",
+    withPin: "Con PIN",
+    withoutPin: "Sin PIN",
+    pinSaved: "Se guarda con el perfil.",
+    pinAsks: "Entrar pide el PIN.",
+    anyone: "Cualquiera puede entrar.",
+    changePin: "Cambiar PIN",
+    setPin: "Poner PIN",
+    remove: "Quitar",
+    confirmDelete: "¿Seguro? Borrar perfil",
+    delete: "Borrar perfil",
+    saving: "Guardando…",
+    save: "Guardar",
+    create: "Crear perfil",
+  },
+  en: {
+    edit: (name: string) => `Edit ${name}`,
+    newProfile: "New profile",
+    saved: "Profile saved",
+    created: (name: string) => `Done: ${name} has a profile now`,
+    deleted: (name: string) => `${name}'s profile was deleted`,
+    choosePin: (name: string) => `Choose a 4-digit PIN for ${name}`,
+    thisProfile: "this profile",
+    cancel: "Cancel",
+    name: "Name",
+    avatar: "Avatar",
+    aura: "Aura",
+    kids: "Kids profile",
+    kidsHint: "Only titles for children; leaving asks for parental controls.",
+    withPin: "PIN protected",
+    withoutPin: "No PIN",
+    pinSaved: "Saved with the profile.",
+    pinAsks: "Entering asks for the PIN.",
+    anyone: "Anyone can enter.",
+    changePin: "Change PIN",
+    setPin: "Set PIN",
+    remove: "Remove",
+    confirmDelete: "Sure? Delete profile",
+    delete: "Delete profile",
+    saving: "Saving…",
+    save: "Save",
+    create: "Create profile",
+  },
+});
+
 export function ProfileEditor({
   open,
   onOpenChange,
@@ -48,10 +109,11 @@ export function ProfileEditor({
   count: number;
   onSaved?: (message: string) => void;
 }) {
+  const t = useCopy(copy);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        title={profile ? `Editar a ${profile.name}` : "Nuevo perfil"}
+        title={profile ? t.edit(profile.name) : t.newProfile}
         className="max-w-xl tv:max-w-4xl"
       >
         <EditorBody
@@ -77,6 +139,8 @@ function EditorBody({
   onDone: (message: string) => void;
 }) {
   const tv = useDeviceTier() === "tv";
+  const t = useCopy(copy);
+  const locale = useLocale();
   const look = suggestedLook(count);
   const [name, setName] = useState(profile?.name ?? "");
   const [avatar, setAvatar] = useState<AvatarId>(profile?.avatar ?? look.avatar);
@@ -99,7 +163,7 @@ function EditorBody({
     event?.preventDefault();
     const parsed = profileSchema.safeParse({ name, avatar, palette, kids, pin });
     if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+      setErrors(fieldErrors(parsed.error, locale));
       return;
     }
     setBusy(true);
@@ -107,9 +171,9 @@ function EditorBody({
     try {
       if (profile) await updateProfile(profile.id, parsed.data);
       else await createProfile(parsed.data);
-      onDone(profile ? "Perfil guardado" : `Listo: ${parsed.data.name} ya tiene su perfil`);
+      onDone(profile ? t.saved : t.created(parsed.data.name));
     } catch (error) {
-      setErrors({ form: accountErrorMessage(error) });
+      setErrors({ form: accountErrorMessage(error, locale) });
       setBusy(false);
     }
   };
@@ -123,9 +187,9 @@ function EditorBody({
     setBusy(true);
     try {
       await deleteProfile(profile.id);
-      onDone(`Se borró el perfil de ${profile.name}`);
+      onDone(t.deleted(profile.name));
     } catch (error) {
-      setErrors({ form: accountErrorMessage(error) });
+      setErrors({ form: accountErrorMessage(error, locale) });
       setBusy(false);
     }
   };
@@ -134,7 +198,7 @@ function EditorBody({
     return (
       <div className="flex flex-col gap-5">
         <p className="text-center text-lead text-text-primary">
-          Elegí un PIN de 4 dígitos para {name || "este perfil"}
+          {t.choosePin(name || t.thisProfile)}
         </p>
         <PinDots length={4} filled={draftPin.length} />
         <NumberPad
@@ -157,7 +221,7 @@ function EditorBody({
           }}
           className={buttonVariants({ variant: "ghost" })}
         >
-          Cancelar
+          {t.cancel}
         </FocusableButton>
       </div>
     );
@@ -173,7 +237,7 @@ function EditorBody({
           className="size-20 text-headline tv:size-28"
         />
         <TextField
-          label="Nombre"
+          label={t.name}
           value={name}
           onChange={(event) => setName(event.currentTarget.value)}
           maxLength={PROFILE_NAME_MAX}
@@ -185,7 +249,7 @@ function EditorBody({
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-caption font-semibold text-text-secondary">Avatar</legend>
+        <legend className="mb-3 text-caption font-semibold text-text-secondary">{t.avatar}</legend>
         <div className="grid grid-cols-8 gap-2" data-focus-row>
           {AVATARS.map((item) => {
             const Icon = AVATAR_ICONS[item.id];
@@ -194,7 +258,7 @@ function EditorBody({
                 key={item.id}
                 focusKey={`editor:avatar:${item.id}`}
                 aria-pressed={avatar === item.id}
-                aria-label={item.label}
+                aria-label={item.label[locale]}
                 onClick={() => setAvatar(item.id)}
                 className={cn(choice, "aspect-square bg-white/5 tv:rounded-3xl")}
               >
@@ -216,7 +280,7 @@ function EditorBody({
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-caption font-semibold text-text-secondary">Aura</legend>
+        <legend className="mb-3 text-caption font-semibold text-text-secondary">{t.aura}</legend>
         <div className="grid grid-cols-8 gap-2" data-focus-row>
           {AURA_PALETTES.map((item) => {
             const [a, b, c] = item.colors;
@@ -225,7 +289,7 @@ function EditorBody({
                 key={item.id}
                 focusKey={`editor:palette:${item.id}`}
                 aria-pressed={palette === item.id}
-                aria-label={`Aura ${item.label}`}
+                aria-label={`${t.aura} ${item.label[locale]}`}
                 onClick={() => setPalette(item.id)}
                 className={cn(choice, "aspect-square rounded-full p-1")}
               >
@@ -249,10 +313,8 @@ function EditorBody({
           className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4 text-left transition-colors hover:bg-white/8 data-[focused=true]:bg-white/10 data-[focused=true]:shadow-glow-md"
         >
           <span className="flex flex-col">
-            <span className="text-body font-semibold text-text-primary">Perfil Kids</span>
-            <span className="text-caption text-text-secondary">
-              Solo títulos para chicos; salir pide el control parental.
-            </span>
+            <span className="text-body font-semibold text-text-primary">{t.kids}</span>
+            <span className="text-caption text-text-secondary">{t.kidsHint}</span>
           </span>
           <span
             aria-hidden
@@ -279,14 +341,10 @@ function EditorBody({
             )}
             <span className="flex flex-col">
               <span className="text-body font-semibold text-text-primary">
-                {hasPin ? "Con PIN" : "Sin PIN"}
+                {hasPin ? t.withPin : t.withoutPin}
               </span>
               <span className="text-caption text-text-secondary">
-                {hasPin
-                  ? pin
-                    ? "Se guarda con el perfil."
-                    : "Entrar pide el PIN."
-                  : "Cualquiera puede entrar."}
+                {hasPin ? (pin ? t.pinSaved : t.pinAsks) : t.anyone}
               </span>
             </span>
           </span>
@@ -296,7 +354,7 @@ function EditorBody({
               onClick={() => setEditingPin(true)}
               className={buttonVariants({ variant: "secondary", size: "sm" })}
             >
-              {hasPin ? "Cambiar PIN" : "Poner PIN"}
+              {hasPin ? t.changePin : t.setPin}
             </FocusableButton>
             {hasPin && (
               <FocusableButton
@@ -304,7 +362,7 @@ function EditorBody({
                 onClick={() => setPin(null)}
                 className={buttonVariants({ variant: "ghost", size: "sm" })}
               >
-                Quitar
+                {t.remove}
               </FocusableButton>
             )}
           </span>
@@ -326,7 +384,7 @@ function EditorBody({
             className={buttonVariants({ variant: confirmDelete ? "danger" : "ghost" })}
           >
             <Trash2 aria-hidden />
-            {confirmDelete ? "¿Seguro? Borrar perfil" : "Borrar perfil"}
+            {confirmDelete ? t.confirmDelete : t.delete}
           </FocusableButton>
         ) : (
           <span />
@@ -337,7 +395,7 @@ function EditorBody({
           disabled={busy}
           className={buttonVariants({ variant: "primary" })}
         >
-          {busy ? "Guardando…" : profile ? "Guardar" : "Crear perfil"}
+          {busy ? t.saving : profile ? t.save : t.create}
         </FocusableButton>
       </div>
     </form>

@@ -83,10 +83,10 @@ describe("niveles", () => {
   });
 
   it("los rangos van de Chispa a Supernova", () => {
-    expect(tierFor(1).name).toBe("Chispa");
-    expect(tierFor(5).name).toBe("Chispa");
-    expect(tierFor(6).name).toBe("Resplandor");
-    expect(tierFor(MAX_LEVEL).name).toBe("Supernova");
+    expect(tierFor(1).name.es).toBe("Chispa");
+    expect(tierFor(5).name.es).toBe("Chispa");
+    expect(tierFor(6).name).toEqual({ es: "Resplandor", en: "Glow" });
+    expect(tierFor(MAX_LEVEL).name.es).toBe("Supernova");
     expect(LEVEL_TIERS.map((tier) => tier.from)).toEqual([1, 6, 13, 23, 35, 50]);
   });
 });
@@ -263,7 +263,7 @@ describe("misiones, logros, pase y cartas", () => {
   it("subir de nivel se registra y los logros dan XP una sola vez", () => {
     const { state, outcome } = grantXp(fresh(), xpForLevel(5), NOW);
     expect(outcome.level).toBeGreaterThanOrEqual(5);
-    expect(state.log.some((entry) => entry.label === "Nivel 5")).toBe(true);
+    expect(state.log.some((entry) => entry.kind === "level" && entry.ref === "5")).toBe(true);
     // Nivel 5: primera carta por nivel.
     expect(state.cards.length).toBeGreaterThanOrEqual(1);
     const unlocked = Object.keys(state.achievements).length;

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
+import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { CARD_SIZES } from "@/components/media/card-sizes";
 import { Rail } from "@/components/media/rail";
 import { usePrefersReducedMotion } from "@/components/motion";
@@ -12,6 +13,7 @@ import { FocusableButton, FocusableLink, useTvFocusable } from "@/components/tv"
 import { ProgressBar } from "@/components/ui";
 import { auraPlaceholder, type AuraPalette } from "@/lib/aura";
 import type { Episode, Season } from "@/lib/content/types";
+import { defineCopy } from "@/lib/i18n/copy";
 import {
   episodeProgress,
   formatRemaining,
@@ -41,6 +43,27 @@ export interface EpisodeListProps {
  * episodio (imagen, duración, sinopsis y progreso); cada uno abre el player. Arranca en la
  * temporada que se está viendo.
  */
+const copy = defineCopy({
+  es: {
+    seasons: "Temporadas",
+    episodes: "Episodios",
+    watch: (number: number) => `Ver episodio ${number}`,
+    episode: (number: number) => `Episodio ${number}`,
+    watched: "visto",
+    season: "T",
+    progress: (name: string) => `Progreso de ${name}`,
+  },
+  en: {
+    seasons: "Seasons",
+    episodes: "Episodes",
+    watch: (number: number) => `Watch episode ${number}`,
+    episode: (number: number) => `Episode ${number}`,
+    watched: "watched",
+    season: "S",
+    progress: (name: string) => `${name} progress`,
+  },
+});
+
 export function EpisodeList({
   slug,
   seasons,
@@ -50,6 +73,8 @@ export function EpisodeList({
 }: EpisodeListProps) {
   const reduce = usePrefersReducedMotion();
   const local = useProgress(slug);
+  const t = useCopy(copy);
+  const locale = useLocale();
   const watching = local ? recordEntry(local) : demo;
   const [selected, setSelected] = useState(
     () => watching?.episode?.season ?? seasons[0]?.number ?? 1,
@@ -59,7 +84,7 @@ export function EpisodeList({
 
   const selector =
     seasons.length > 1 ? (
-      <div role="group" aria-label="Temporadas" className="flex flex-wrap gap-1">
+      <div role="group" aria-label={t.seasons} className="flex flex-wrap gap-1">
         {seasons.map((item) => {
           const active = item.number === season.number;
           return (
@@ -100,7 +125,7 @@ export function EpisodeList({
         >
           <Rail
             id="episodes"
-            title={seasons.length > 1 ? "Episodios" : `Episodios · ${season.name}`}
+            title={seasons.length > 1 ? t.episodes : `${t.episodes} · ${season.name}`}
             items={season.episodes}
             getKey={(episode) => episode.id}
             estimateWidth={332}
@@ -114,7 +139,7 @@ export function EpisodeList({
                 remaining={
                   watching?.episode?.season === season.number &&
                   watching.episode.number === episode.number
-                    ? formatRemaining(remainingMinutes(watching))
+                    ? formatRemaining(remainingMinutes(watching), locale)
                     : null
                 }
                 backdrop={backdrop}
@@ -146,13 +171,20 @@ function EpisodeCard({
   palette: AuraPalette;
 }) {
   const playable = episode.streamUrl !== null;
-  const label = [
-    `${playable ? "Ver episodio" : "Episodio"} ${episode.number}: ${episode.name}`,
-    `${episode.durationMinutes} min`,
-    progress >= 1 ? "visto" : remaining,
+  const t = useCopy(copy);
+  const code = season > 0 ? `${t.season}${season} · E${episode.number}` : `E${episode.number}`;
+  const duration = `${episode.durationMinutes} min`;
+  // Después del "Ver episodio N", el texto visible de la tarjeta en el mismo orden (WCAG 2.5.3).
+  const label = `${playable ? t.watch(episode.number) : t.episode(episode.number)}: ${[
+    code,
+    duration,
+    episode.name,
+    remaining,
+    episode.synopsis,
+    progress >= 1 ? t.watched : null,
   ]
     .filter(Boolean)
-    .join(". ");
+    .join(". ")}`;
   const focusKey = `episodes:${episode.id}`;
   const content = (
     <>
@@ -175,22 +207,22 @@ function EpisodeCard({
           </span>
         )}
         <span className="absolute bottom-3 left-3 font-display text-lead font-semibold text-text-primary">
-          {season > 0 ? `T${season} · E${episode.number}` : `E${episode.number}`}
+          {code}{" "}
         </span>
         <span className="absolute right-3 bottom-3 rounded-sm bg-bg/70 px-1.5 py-0.5 text-caption text-text-primary">
-          {episode.durationMinutes} min
+          {duration}{" "}
         </span>
         {progress > 0 && (
           <ProgressBar
             value={progress * 100}
             size="thin"
-            label={`Progreso de ${episode.name}`}
+            label={t.progress(episode.name)}
             className="absolute inset-x-0 bottom-0"
           />
         )}
       </div>
-      <h3 className="text-body font-semibold text-text-primary">{episode.name}</h3>
-      {remaining && <p className="text-caption text-aura-1">{remaining}</p>}
+      <h3 className="text-body font-semibold text-text-primary">{episode.name} </h3>
+      {remaining && <p className="text-caption text-aura-1">{remaining} </p>}
       {episode.synopsis && (
         <p className="line-clamp-2 text-caption text-text-secondary">{episode.synopsis}</p>
       )}

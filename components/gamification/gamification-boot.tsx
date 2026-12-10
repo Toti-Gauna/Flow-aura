@@ -1,5 +1,6 @@
 import { getContentProvider } from "@/lib/content";
 import type { DemoTitle } from "@/lib/gamification/demo";
+import { getLocale } from "@/lib/i18n/server";
 
 import { GamificationRoot } from "./gamification-root";
 
@@ -11,7 +12,7 @@ const DEMO_TITLES = 16;
  * vistos del catálogo) y registra la visita del día.
  */
 export async function GamificationBoot() {
-  const { items } = await getContentProvider().getTitles({
+  const { items } = await getContentProvider(await getLocale()).getTitles({
     sort: "popularity",
     pageSize: DEMO_TITLES,
   });
