@@ -61,6 +61,8 @@ const eslintConfig = defineConfig([
     "lib/db/generated/**",
     // Runtime de MediaPipe copiado en postinstall (scripts/copy-mediapipe.mjs).
     "public/mediapipe/**",
+    // Modelos de face-api copiados en postinstall (scripts/copy-face-models.mjs).
+    "public/face-models/**",
     "playwright-report/**",
     "test-results/**",
     "coverage/**",
