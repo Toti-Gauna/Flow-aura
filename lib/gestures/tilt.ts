@@ -74,7 +74,18 @@ const ADAPT_RATE = 0.03;
 /** Suavizado del cabeceo (0–1: cuánto pesa el cuadro nuevo). */
 const SMOOTH = 0.5;
 /** Desde esta inclinación (múltiplo del umbral) repite más rápido. */
-const FAST = 1.8;
+const FAST = 2.2;
+/**
+ * Mientras la mano se traslada (y un rato después), el medio sigue al cabeceo: subir o bajar
+ * la mano cambia cómo la ve la cámara, y eso no es inclinarla. Inclinar es girar la muñeca
+ * con la mano en su lugar.
+ */
+const TRAVEL_RATE = 0.35;
+const TRAVEL_SETTLE_MS = 220;
+/** Con la mano inclinada, la pose puede fallar unos cuadros (se ve acortada): se espera (ms). */
+const HOLD_GRACE_MS = 260;
+/** Un salto de más de estos grados en un cuadro es del modelo, no de la mano. */
+const MAX_JUMP = 28;
 
 const median = (values: readonly number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -97,12 +108,15 @@ export class TiltDetector {
   private smooth: number | null = null;
   private pending: { direction: TiltDirection; frames: number } | null = null;
   private holding: { direction: TiltDirection; last: number; repeats: number } | null = null;
+  private travelledAt: number | null = null;
+  private inactiveSince: number | null = null;
+  private recent: number[] = [];
 
   constructor(options: TiltOptions = {}) {
     this.threshold = options.threshold ?? DEFAULT_TILT;
     this.repeatDelayMs = options.repeatDelayMs ?? 520;
-    this.repeatMs = options.repeatMs ?? 300;
-    this.fastRepeatMs = options.fastRepeatMs ?? 150;
+    this.repeatMs = options.repeatMs ?? 320;
+    this.fastRepeatMs = options.fastRepeatMs ?? 200;
   }
 
   /** Umbral actual (grados). */
@@ -145,6 +159,8 @@ export class TiltDetector {
     this.warmup = [];
     this.neutral = null;
     this.smooth = null;
+    this.travelledAt = null;
+    this.recent = [];
     this.release();
   }
 
@@ -152,18 +168,27 @@ export class TiltDetector {
   release(): void {
     this.pending = null;
     this.holding = null;
+    this.inactiveSince = null;
   }
 
   /**
    * Procesa un cuadro. `active`: la pose permite inclinar (mano abierta o índice) y la mano no
-   * se está deslizando. Devuelve el paso que da en este cuadro, si da uno.
+   * se está deslizando. `travelling`: la mano se está trasladando por el cuadro (la posición
+   * del medio la acompaña). Devuelve el paso que da en este cuadro, si da uno.
    */
-  update(pitch: number | null, t: number, active = true): TiltDirection | null {
+  update(pitch: number | null, t: number, active = true, travelling = false): TiltDirection | null {
     if (pitch === null) {
       this.reset();
       return null;
     }
-    this.smooth = this.smooth === null ? pitch : this.smooth + (pitch - this.smooth) * SMOOTH;
+    // Mediana de los últimos tres cuadros: descarta el salto suelto del modelo.
+    this.recent.push(pitch);
+    if (this.recent.length > 3) this.recent.shift();
+    const steady =
+      this.smooth !== null && Math.abs(pitch - this.smooth) > MAX_JUMP
+        ? median(this.recent)
+        : pitch;
+    this.smooth = this.smooth === null ? steady : this.smooth + (steady - this.smooth) * SMOOTH;
     if (this.neutral === null) {
       this.warmup.push(this.smooth);
       if (this.warmup.length >= WARMUP_FRAMES) {
@@ -172,10 +197,21 @@ export class TiltDetector {
       }
       return null;
     }
-    if (!active) {
+    if (travelling) this.travelledAt = t;
+    if (this.travelledAt !== null && t - this.travelledAt < TRAVEL_SETTLE_MS) {
+      // La mano cambió de lugar: el medio es como quedó ahí.
+      this.neutral += (this.smooth - this.neutral) * TRAVEL_RATE;
       this.release();
       return null;
     }
+    if (!active) {
+      // Inclinada, la mano se ve acortada y la pose puede fallar unos cuadros: no se suelta
+      // enseguida (si no, bajar "se corta" justo cuando más inclinada está).
+      this.inactiveSince ??= t;
+      if (!this.holding || t - this.inactiveSince > HOLD_GRACE_MS) this.release();
+      return null;
+    }
+    this.inactiveSince = null;
     const delta = this.smooth - this.neutral;
     const magnitude = Math.abs(delta);
     const direction: TiltDirection = delta > 0 ? "down" : "up";

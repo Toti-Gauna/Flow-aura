@@ -117,11 +117,52 @@ function usable(node: HTMLElement): boolean {
   return !modal || modal.contains(node);
 }
 
-/** Lo que se puede usar debajo de un punto de la pantalla. */
-export function targetAt(x: number, y: number): HTMLElement | null {
+/** Lo que se puede usar exactamente debajo de un punto de la pantalla. */
+function hitAt(x: number, y: number): HTMLElement | null {
   const hit = document.elementFromPoint(x, y);
   const node = hit instanceof Element ? hit.closest<HTMLElement>(FOCUSABLE) : null;
   return node && usable(node) ? node : null;
+}
+
+/** Hasta dónde "atrae" un botón al puntero (px): la mano no es un mouse. */
+export const MAGNET_PX = 36;
+const PROBES = [
+  [1, 0],
+  [0.7, 0.7],
+  [0, 1],
+  [-0.7, 0.7],
+  [-1, 0],
+  [-0.7, -0.7],
+  [0, -1],
+  [0.7, -0.7],
+] as const;
+
+/**
+ * Lo que se puede usar debajo de un punto de la pantalla o, si ahí no hay nada, lo más
+ * cercano a pocos píxeles: con la mano cuesta acertarle a un botón chico, así que el puntero
+ * se "pega" al que tiene al lado.
+ */
+export function targetAt(x: number, y: number, magnet = MAGNET_PX): HTMLElement | null {
+  const direct = hitAt(x, y);
+  if (direct || magnet <= 0) return direct;
+  for (const radius of [magnet / 2, magnet]) {
+    let best: HTMLElement | null = null;
+    let bestDistance = Infinity;
+    for (const [dx, dy] of PROBES) {
+      const node = hitAt(x + dx * radius, y + dy * radius);
+      if (!node) continue;
+      const rect = node.getBoundingClientRect();
+      const nx = Math.min(Math.max(x, rect.left), rect.right);
+      const ny = Math.min(Math.max(y, rect.top), rect.bottom);
+      const distance = Math.hypot(nx - x, ny - y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = node;
+      }
+    }
+    if (best) return best;
+  }
+  return null;
 }
 
 /** Marca lo que está debajo del puntero (sin mover la página). Devuelve el elemento. */
@@ -143,23 +184,34 @@ export function clickAt(x: number, y: number): boolean {
   return true;
 }
 
-function scrollable(node: Element): boolean {
-  const { overflowY } = getComputedStyle(node);
-  return (overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight;
+function scrollable(node: Element, axis: "x" | "y"): boolean {
+  const style = getComputedStyle(node);
+  const overflow = axis === "y" ? style.overflowY : style.overflowX;
+  if (overflow !== "auto" && overflow !== "scroll") return false;
+  return axis === "y"
+    ? node.scrollHeight > node.clientHeight + 1
+    : node.scrollWidth > node.clientWidth + 1;
 }
 
 /**
- * Desplaza lo que está debajo del puntero (`dy` en px, positivo hacia abajo): el primer
- * contenedor con su propio desplazamiento o, si no hay, la página.
+ * Desplaza lo que está debajo del puntero (`dx`, `dy` en px; positivo hacia la derecha y
+ * hacia abajo): en cada eje, el primer contenedor con su propio desplazamiento (una fila de
+ * pósters, una lista) o, para arriba y abajo, la página.
  */
-export function scrollAt(x: number, y: number, dy: number): void {
-  let node: Element | null = document.elementFromPoint(x, y);
-  while (node && node !== document.body && node !== document.documentElement) {
-    if (scrollable(node)) {
-      node.scrollBy({ top: dy, behavior: "auto" });
-      return;
+export function scrollAt(x: number, y: number, dy: number, dx = 0): void {
+  const start = document.elementFromPoint(x, y);
+  const move = (axis: "x" | "y", amount: number) => {
+    if (Math.abs(amount) < 0.5) return;
+    let node: Element | null = start;
+    while (node && node !== document.body && node !== document.documentElement) {
+      if (scrollable(node, axis)) {
+        node.scrollBy({ [axis === "y" ? "top" : "left"]: amount, behavior: "auto" });
+        return;
+      }
+      node = node.parentElement;
     }
-    node = node.parentElement;
-  }
-  window.scrollBy({ top: dy, behavior: "auto" });
+    if (axis === "y") window.scrollBy({ top: amount, behavior: "auto" });
+  };
+  move("y", dy);
+  move("x", dx);
 }

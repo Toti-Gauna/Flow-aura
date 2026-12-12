@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Hand, Loader2, MousePointer2, ScanLine, X } from "lucide-react";
+import { Camera, Hand, Loader2, MousePointer2, Radar, ScanLine, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
@@ -13,45 +13,49 @@ import type { GestureMode, GestureView, Pose } from "@/lib/gestures";
 import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
-import { CameraView } from "./camera-view";
 import { gestureCopy, stageLabel } from "./copy";
 import { HandGlyph, poseShape } from "./hand-art";
 import type { HandCameraStage } from "./hand-camera";
+import { SensorView } from "./sensor-view";
 
 const copy = defineCopy({
   es: {
     kicker: "Control por gestos",
     close: "Cerrar",
-    title: "Así te ve la cámara",
-    text: "Tus manos se dibujan encima de la imagen. Todo corre en este dispositivo: la imagen no se guarda ni se envía.",
+    title: "Así te ve el sensor",
+    text: "La cámara te busca la cara y las manos, como el sensor de una consola, y te dice cómo ubicarte. Todo corre en este dispositivo: la imagen no se guarda ni se envía.",
     modeLabel: "Cómo usar las manos",
     focus: "Foco",
     focusText: "Saltás de un elemento al otro.",
     pointer: "Puntero",
-    pointerText: "La mano mueve un cursor; la pinza hace clic.",
+    pointerText: "La mano mueve un cursor; la pinza hace clic y arrastra.",
     viewLabel: "Qué mostrar en el panel",
-    camera: "Cámara + mano",
-    cameraText: "La imagen con tu mano dibujada.",
-    hand: "Solo la mano",
-    handText: "Solo el dibujo, sin la imagen.",
+    sensor: "Sensor",
+    sensorText: "La cámara en infrarrojo.",
+    camera: "Cámara",
+    cameraText: "La imagen tal cual.",
+    hand: "Mano",
+    handText: "Solo el dibujo.",
     tutorial: "Ver cómo se usa",
     skip: "Ya sé usarlo",
   },
   en: {
     kicker: "Gesture control",
     close: "Close",
-    title: "How the camera sees you",
-    text: "Your hands are drawn over the image. Everything runs on this device: the image is never stored or sent.",
+    title: "How the sensor sees you",
+    text: "The camera looks for your face and hands, like a console sensor, and tells you where to stand. Everything runs on this device: the image is never stored or sent.",
     modeLabel: "How to use your hands",
     focus: "Focus",
     focusText: "Jump from one item to the next.",
     pointer: "Pointer",
-    pointerText: "Your hand moves a cursor; a pinch clicks.",
+    pointerText: "Your hand moves a cursor; a pinch clicks and drags.",
     viewLabel: "What the panel shows",
-    camera: "Camera + hand",
-    cameraText: "The image with your hand drawn on it.",
-    hand: "Hand only",
-    handText: "Just the drawing, no image.",
+    sensor: "Sensor",
+    sensorText: "The camera in infrared.",
+    camera: "Camera",
+    cameraText: "The image as it is.",
+    hand: "Hand",
+    handText: "Just the drawing.",
     tutorial: "See how it works",
     skip: "I know how",
   },
@@ -182,10 +186,7 @@ export function GestureWelcome({
           </header>
 
           <div className="grid flex-1 items-center gap-6 tv:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] desktop:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <CameraView
-              className="aspect-[4/3] w-full rounded-3xl shadow-[0_0_60px_rgb(0_221_179/0.18)] ring-1 ring-brand-teal/30"
-              showVideo
-            >
+            <SensorView className="aspect-[4/3] w-full rounded-3xl shadow-[0_0_60px_rgb(0_221_179/0.18)] ring-1 ring-brand-teal/30">
               {loading && (
                 <div
                   role="status"
@@ -212,7 +213,7 @@ export function GestureWelcome({
                 <span
                   role="status"
                   className={cn(
-                    "absolute top-3 left-3 inline-flex h-10 items-center gap-2 rounded-full px-4 text-body font-medium backdrop-blur",
+                    "absolute top-3 right-3 inline-flex h-10 items-center gap-2 rounded-full px-4 text-body font-medium backdrop-blur",
                     hands === 0
                       ? "bg-black/60 text-amber-200 ring-1 ring-amber-300/25"
                       : "bg-black/60 text-brand-teal ring-1 ring-brand-teal/40",
@@ -228,7 +229,7 @@ export function GestureWelcome({
                   {seen}
                 </span>
               )}
-            </CameraView>
+            </SensorView>
 
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-2">
@@ -264,6 +265,12 @@ export function GestureWelcome({
                 value={view}
                 onChange={onView}
                 options={[
+                  {
+                    value: "sensor",
+                    icon: <Radar aria-hidden className="size-5" />,
+                    title: t.sensor,
+                    text: t.sensorText,
+                  },
                   {
                     value: "camera",
                     icon: <Camera aria-hidden className="size-5" />,
@@ -337,7 +344,7 @@ function Choice<T extends string>({
       <p id={labelId} className="text-caption font-semibold text-text-secondary">
         {label}
       </p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className={cn("grid gap-2", options.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
         {options.map((option) => {
           const selected = option.value === value;
           return (

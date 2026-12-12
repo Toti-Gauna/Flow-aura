@@ -11,15 +11,13 @@ import {
   loadCalibration,
   OneEuroFilter,
   pickInDirection,
-  pointerAnchor,
-  PointerTracker,
+  PointerSession,
   SwipeMeter,
   thresholdsFrom,
   THRESHOLD_LIMITS,
   TiltDetector,
   TiltMeter,
   toCameraSpace,
-  toScreen,
   type Box,
   type GestureEvent,
   type HandLandmarks,
@@ -525,24 +523,49 @@ describe("inclinar la mano", () => {
     expect(events).toEqual([{ type: "move", direction: "down" }]);
   });
 
-  it("en el modo puntero no mueve el foco: la inclinación desplaza la página", () => {
+  it("en el modo puntero la mano no desliza ni inclina: mueve el puntero", () => {
     const tracker = new GestureTracker({ mode: "pointer" });
     const tilt = run(tracker, tilting([...repeat(0, 8), ...repeat(36, 8)]));
     expect(tilt).toEqual([]);
-    expect(tracker.state.tilt).toBeGreaterThan(0.4);
+    expect(tracker.state.tilt).toBe(0);
     const swipe = new GestureTracker({ mode: "pointer" });
     expect(
       run(swipe, [...slide([0.7, 0.5], [0.7, 0.5], 3), ...slide([0.7, 0.5], [0.45, 0.5])]),
     ).toEqual([]);
-    // La pinza (clic) y dos manos (secciones) siguen.
+    // La pinza no "selecciona": el clic lo decide el puntero (toque corto o arrastre).
     const pinch = run(
       swipe,
       Array.from({ length: 5 }, () => [hand({ pinch: true })]),
       1000,
     );
-    expect(pinch).toEqual([{ type: "select" }]);
+    expect(pinch).toEqual([]);
+    expect(swipe.state.pose).toBe("pinch");
     swipe.setMode("focus");
     expect(swipe.gestureMode).toBe("focus");
+  });
+
+  it("subir o bajar la mano no cuenta como inclinarla", () => {
+    const tracker = new GestureTracker();
+    // La mano baja por el cuadro y, de paso, cambia cómo la ve la cámara (30 grados).
+    const frames: HandLandmarks[][] = [
+      ...Array.from({ length: 10 }, () => [hand({ y: 0.3, pitch: 0 })]),
+      ...Array.from({ length: 10 }, (_, i) => [
+        hand({ y: 0.3 + 0.035 * (i + 1), pitch: 3 * (i + 1) }),
+      ]),
+      ...Array.from({ length: 20 }, () => [hand({ y: 0.65, pitch: 30 })]),
+    ];
+    const moving = frames.slice(0, 26);
+    run(tracker, moving);
+    // Ya quieta en su nuevo lugar: nada de "bajar" solo porque quedó más abajo.
+    const settled = run(tracker, frames.slice(26), 26 * 33);
+    expect(settled).toEqual([]);
+    // Y desde ahí, inclinarla de verdad sí baja.
+    const tilted = run(
+      tracker,
+      Array.from({ length: 8 }, () => [hand({ y: 0.65, pitch: 60 })]),
+      40 * 33,
+    );
+    expect(tilted).toContainEqual({ type: "move", direction: "down" });
   });
 
   it("mide la inclinación de prueba de la calibración", () => {
@@ -575,20 +598,6 @@ describe("inclinar la mano", () => {
 });
 
 describe("modo puntero", () => {
-  it("el puntero sale de entre el pulgar y el índice, espejado", () => {
-    const anchor = pointerAnchor(hand({ pinch: true }));
-    const open = hand();
-    expect(anchor.x).toBeCloseTo((open[8] as Point).x, 1);
-    // La derecha de la imagen es la izquierda de la pantalla (espejo).
-    expect(toScreen({ x: 0.8, y: 0.16 })).toEqual({ x: 0, y: 0 });
-    expect(toScreen({ x: 0.2, y: 0.7 })).toEqual({ x: 1, y: 1 });
-    expect(toScreen({ x: 0.5, y: 0.43 })).toEqual({
-      x: expect.closeTo(0.5),
-      y: expect.closeTo(0.5),
-    });
-    expect(toScreen({ x: 0, y: 1 })).toEqual({ x: 1, y: 1 });
-  });
-
   it("el filtro no tiembla quieto y sigue rápido al moverse", () => {
     const filter = new OneEuroFilter();
     const jitter = Array.from({ length: 30 }, (_, i) =>
@@ -602,11 +611,102 @@ describe("modo puntero", () => {
     expect(last).toBeGreaterThan(0.6);
   });
 
-  it("sigue a la mano y se reinicia sin ella", () => {
-    const pointer = new PointerTracker();
-    expect(pointer.update(undefined, 0)).toBeNull();
-    const first = pointer.update(hand({ x: 0.5, y: 0.5 }), 0);
-    expect(first?.x).toBeGreaterThan(0.3);
-    expect(first?.x).toBeLessThan(0.7);
+  /** Corre cuadros cada 33 ms por el puntero. */
+  function drive(
+    pointer: PointerSession,
+    frames: { hand?: HandLandmarks; pose?: "open" | "pinch" }[],
+    start = 0,
+  ) {
+    return frames.map(({ hand: item, pose = "open" }, i) =>
+      pointer.update(item, pose, start + i * 33, 4 / 3),
+    );
+  }
+  const still = (x: number, y: number, n: number, pose: "open" | "pinch" = "open") =>
+    Array.from({ length: n }, () => ({ hand: hand({ x, y }), pose }));
+  const glide = (from: [number, number], to: [number, number], n: number, pose?: "pinch") =>
+    Array.from({ length: n }, (_, i) => ({
+      hand: hand({
+        x: from[0] + ((to[0] - from[0]) * (i + 1)) / n,
+        y: from[1] + ((to[1] - from[1]) * (i + 1)) / n,
+      }),
+      pose,
+    }));
+
+  it("arranca en el centro, donde aparezca la mano, y la sigue espejado", () => {
+    const pointer = new PointerSession();
+    expect(pointer.update(undefined, "none", 0).position).toBeNull();
+    const [first] = drive(pointer, still(0.62, 0.38, 1));
+    expect(first?.position).toEqual({ x: expect.closeTo(0.5), y: expect.closeTo(0.5) });
+    // La mano va a la izquierda de la imagen: el puntero, a la derecha de la pantalla.
+    const frames = drive(pointer, glide([0.62, 0.38], [0.5, 0.38], 12), 33);
+    expect(frames.at(-1)?.position?.x).toBeGreaterThan(0.65);
+    expect(frames.at(-1)?.position?.y).toBeCloseTo(0.5, 1);
+  });
+
+  it("cruza la pantalla con el mismo recorrido en manos, de cerca o de lejos", () => {
+    const reach = (size: number) => {
+      const pointer = new PointerSession();
+      drive(pointer, [{ hand: hand({ x: 0.5, y: 0.5, size }) }]);
+      // Dos tamaños de mano hacia un costado.
+      const frames = Array.from({ length: 20 }, (_, i) => ({
+        hand: hand({ x: 0.5 - (2 * size * (i + 1)) / 20 / (4 / 3), y: 0.5, size }),
+      }));
+      return drive(pointer, frames, 33).at(-1)?.position?.x ?? 0;
+    };
+    expect(reach(0.06)).toBeCloseTo(reach(0.12), 1);
+    expect(reach(0.12)).toBeGreaterThan(0.85);
+  });
+
+  it("empujar contra un borde corre la caja: volver un poco ya mueve el puntero", () => {
+    const pointer = new PointerSession();
+    drive(pointer, still(0.5, 0.5, 2));
+    const out = drive(pointer, glide([0.5, 0.5], [0.12, 0.5], 20), 100);
+    expect(out.at(-1)?.position?.x).toBeCloseTo(1, 1);
+    const back = drive(pointer, glide([0.12, 0.5], [0.2, 0.5], 12), 1000);
+    expect(back.at(-1)?.position?.x).toBeLessThan(0.85);
+  });
+
+  it("un toque de pinza hace clic donde estaba el puntero antes de cerrar los dedos", () => {
+    const pointer = new PointerSession();
+    drive(pointer, still(0.5, 0.5, 12));
+    // Al cerrar la pinza la mano se cae un poco: el clic no se corre.
+    const press = drive(pointer, still(0.5, 0.515, 5, "pinch"), 400);
+    expect(press.every((frame) => frame.click === null && frame.pressed)).toBe(true);
+    const [release] = drive(pointer, still(0.5, 0.515, 1), 600);
+    expect(release?.click).toEqual({ x: expect.closeTo(0.5, 1), y: expect.closeTo(0.5, 1) });
+    // Después de soltar sigue desde ahí, sin salto.
+    const [next] = drive(pointer, still(0.5, 0.515, 1), 640);
+    expect(next?.position?.y).toBeCloseTo(0.5, 1);
+    expect(next?.click).toBeNull();
+  });
+
+  it("pinza sostenida y movida arrastra la página y no hace clic", () => {
+    const pointer = new PointerSession();
+    drive(pointer, still(0.5, 0.5, 12));
+    const frames = drive(
+      pointer,
+      [...still(0.5, 0.5, 3, "pinch"), ...glide([0.5, 0.5], [0.5, 0.3], 12, "pinch")],
+      400,
+    );
+    const moved = frames.reduce((sum, frame) => sum + frame.drag.dy, 0);
+    expect(frames.some((frame) => frame.dragging)).toBe(true);
+    // La mano sube: el arrastre es hacia arriba (la página sigue a la mano).
+    expect(moved).toBeLessThan(-0.2);
+    // El puntero queda clavado donde agarró.
+    expect(frames.at(-1)?.position?.y).toBeCloseTo(0.5, 1);
+    const [release] = drive(pointer, still(0.5, 0.3, 1), 1000);
+    expect(release?.click).toBeNull();
+  });
+
+  it("si la mano se sale del cuadro o parpadea, el puntero espera quieto", () => {
+    const pointer = new PointerSession();
+    const [, last] = drive(pointer, still(0.5, 0.5, 2));
+    const [edge] = drive(pointer, [{ hand: hand({ x: 0.5, y: 0.96 }) }], 100);
+    expect(edge?.held).toBe(true);
+    expect(edge?.position).toEqual(last?.position);
+    const [blink] = drive(pointer, [{}], 140);
+    expect(blink?.position).toEqual(last?.position);
+    // Sin mano medio segundo, se va.
+    expect(pointer.update(undefined, "none", 800).position).toBeNull();
   });
 });

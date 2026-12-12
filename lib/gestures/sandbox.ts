@@ -1,13 +1,7 @@
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
-import {
-  classifyPose,
-  LANDMARK,
-  palmCenter,
-  type HandLandmarks,
-  type Point,
-  type Pose,
-} from "./pose";
+import { classifyPose } from "./classifier";
+import { LANDMARK, palmCenter, type HandLandmarks, type Point, type Pose } from "./pose";
 
 /**
  * Sandbox de gestos: juegos y juguetes para las manos. Acá vive la lógica pura (qué pasa con

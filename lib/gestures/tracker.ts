@@ -1,11 +1,5 @@
-import {
-  classifyPose,
-  handSize,
-  palmCenter,
-  type HandLandmarks,
-  type Point,
-  type Pose,
-} from "./pose";
+import { classifyPose, PoseEstimator, type ModelGesture, type PersonalModel } from "./classifier";
+import { handSize, palmCenter, type HandLandmarks, type Point, type Pose } from "./pose";
 import { DEFAULT_TILT, pitchOf, TiltDetector } from "./tilt";
 
 export type Direction = "up" | "down" | "left" | "right";
@@ -59,6 +53,8 @@ export interface TrackerOptions extends Partial<SwipeThresholds> {
   /** Tiempo con el puño cerrado para volver (ms). */
   fistHoldMs?: number;
   mode?: GestureMode;
+  /** Modelo personal de poses (lo aprendido en el tutorial). */
+  model?: PersonalModel | null;
 }
 
 export interface TrackerState {
@@ -66,10 +62,7 @@ export interface TrackerState {
   pose: Pose;
   /** Avance (0–1) del puño sostenido hacia "volver". */
   hold: number;
-  /**
-   * Inclinación de la mano pasada del umbral, de -1 (arriba) a 1 (abajo). En el modo
-   * puntero es la velocidad con la que se desplaza la página.
-   */
+  /** Inclinación de la mano pasada del umbral, de -1 (arriba) a 1 (abajo). */
   tilt: number;
 }
 
@@ -101,6 +94,8 @@ const DOMINANCE = 1.25;
  * inclinando: la inclinación no cuenta (así un deslizamiento no se cuenta dos veces).
  */
 const STILL_SPEED = 0.25;
+/** Más rápido que esto la mano cambió de lugar: la posición del medio de la inclinación la sigue. */
+const TRAVEL_SPEED = 0.45;
 /** Tramo con el que se mide la velocidad de la palma (ms). */
 const SPEED_WINDOW_MS = 120;
 
@@ -161,7 +156,7 @@ export class GestureTracker {
   private readonly cooldownMs: number;
   private readonly returnMs: number;
   private readonly fistHoldMs: number;
-  private readonly filter: PoseFilter;
+  private readonly estimator: PoseEstimator;
   private readonly tilt: TiltDetector;
   private mode: GestureMode;
 
@@ -187,11 +182,16 @@ export class GestureTracker {
     this.cooldownMs = options.cooldownMs ?? 380;
     this.returnMs = options.returnMs ?? 700;
     this.fistHoldMs = options.fistHoldMs ?? FIST_HOLD_MS;
-    this.filter = new PoseFilter(options.stableFrames ?? 3);
+    this.estimator = new PoseEstimator({ model: options.model });
   }
 
   get state(): TrackerState {
-    return { hands: this.hands, pose: this.filter.pose, hold: this.hold, tilt: this.tilt.level };
+    return {
+      hands: this.hands,
+      pose: this.estimator.pose,
+      hold: this.hold,
+      tilt: this.mode === "pointer" ? 0 : this.tilt.level,
+    };
   }
 
   get gestureMode(): GestureMode {
@@ -210,6 +210,11 @@ export class GestureTracker {
     return { ...this.thresholds };
   }
 
+  /** Cambia (o quita) el modelo personal de poses. */
+  setModel(model: PersonalModel | null): void {
+    this.estimator.setModel(model);
+  }
+
   configure(thresholds: Partial<SwipeThresholds>): void {
     this.thresholds = { ...this.thresholds, ...thresholds };
     this.tilt.configure(this.thresholds.tilt);
@@ -219,7 +224,7 @@ export class GestureTracker {
     this.samples = [];
     this.group = 0;
     this.tilt.reset();
-    this.filter.reset();
+    this.estimator.reset();
     this.pinchFired = false;
     this.fist = null;
     this.fistFired = false;
@@ -229,13 +234,15 @@ export class GestureTracker {
   /**
    * Procesa un cuadro (`t` en ms) y devuelve los gestos que completó. `aspect` es ancho/alto
    * de la imagen de la cámara; `world`, los puntos 3D de cada mano (en el mismo orden), que
-   * miden mejor la inclinación.
+   * miden mejor la inclinación y los dedos; `gestures`, lo que dice la red de gestos de cada
+   * mano (también en el mismo orden).
    */
   update(
     hands: readonly HandLandmarks[],
     t: number,
     aspect = 1,
     world?: readonly HandLandmarks[],
+    gestures?: readonly (ModelGesture | undefined)[],
   ): GestureEvent[] {
     this.hands = hands.length;
     if (hands.length === 0) {
@@ -248,11 +255,11 @@ export class GestureTracker {
     const sorted = order.map((i) => hands[i] as HandLandmarks);
     const primary = sorted[0] as HandLandmarks;
     const primaryWorld = world?.[order[0] ?? 0];
-    const poses = sorted.slice(0, 2).map(classifyPose);
+    const poses = sorted.slice(0, 2).map((hand, i) => classifyPose(hand, world?.[order[i] ?? 0]));
     const palm = toCameraSpace(palmCenter(primary), aspect);
     const events: GestureEvent[] = [];
 
-    const pose = this.filter.update(poses[0] ?? "none");
+    const pose = this.estimator.update(primary, primaryWorld, gestures?.[order[0] ?? 0]);
     events.push(...this.poseEvents(pose, palm, t));
 
     const twoOpen = poses.length === 2 && poses.every((item) => item === "open");
@@ -261,9 +268,10 @@ export class GestureTracker {
       this.samples = [];
       this.group = group;
     }
-    const pitch = pitchOf(primary, primaryWorld, aspect);
+    // En el modo puntero no se inclina: la página se arrastra con la pinza (PointerSession).
+    const pitch = this.mode === "pointer" ? null : pitchOf(primary, primaryWorld, aspect);
     if (group === 0) {
-      this.tilt.update(pitch, t, false);
+      if (pitch !== null) this.tilt.update(pitch, t, false);
       return events;
     }
 
@@ -277,12 +285,13 @@ export class GestureTracker {
     while ((this.samples[0]?.t ?? t) < t - this.swipeWindowMs) this.samples.shift();
 
     // Inclinar: con una mano quieta (no deslizándose) y lejos de un deslizamiento reciente.
+    const speed = this.speed(t);
     const still =
       group === 1 &&
-      this.speed(t) < STILL_SPEED &&
+      speed < STILL_SPEED &&
       !(this.lastSwipe && t - this.lastSwipe.t < this.cooldownMs);
-    const tilted = this.tilt.update(pitch, t, still);
-    if (tilted && this.mode === "focus") events.push({ type: "move", direction: tilted });
+    const tilted = pitch === null ? null : this.tilt.update(pitch, t, still, speed > TRAVEL_SPEED);
+    if (tilted) events.push({ type: "move", direction: tilted });
 
     // En el modo puntero la mano mueve el puntero: solo dos manos deslizan (secciones).
     if (group === 1 && this.mode === "pointer") return events;
@@ -312,7 +321,8 @@ export class GestureTracker {
   private poseEvents(pose: Pose, palm: Point, t: number): GestureEvent[] {
     const events: GestureEvent[] = [];
     if (pose === "pinch") {
-      if (!this.pinchFired) events.push({ type: "select" });
+      // En el modo puntero el clic lo decide PointerSession (toque corto, no arrastre).
+      if (!this.pinchFired && this.mode === "focus") events.push({ type: "select" });
       this.pinchFired = true;
     } else this.pinchFired = false;
 

@@ -1,17 +1,19 @@
 "use client";
 
 import {
+  BrainCircuit,
   Camera,
   Gamepad2,
   Hand,
   Loader2,
   MousePointer2,
+  Radar,
   ScanLine,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 import { Link } from "@/components/i18n/link";
@@ -20,6 +22,7 @@ import { usePathname, useRouter } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { activeSection, NAV_ITEMS } from "@/components/navigation/nav-items";
 import { SegmentedControl, useToast } from "@/components/ui";
+import { VoiceControl } from "@/components/voice/voice-control";
 import { useDeviceTier } from "@/lib/device";
 import {
   CalibrationSession,
@@ -28,16 +31,22 @@ import {
   handSize,
   loadCalibration,
   loadGesturePrefs,
-  PointerTracker,
+  loadPersonalModel,
+  PointerSession,
   saveCalibration,
   saveGesturePrefs,
+  savePersonalModel,
+  SENSITIVITY,
   setGestureMode,
   useGesturePrefs,
+  withSensitivity,
   type CalibrationView,
   type GestureEvent,
   type GestureMode,
+  type GestureSensitivity,
   type GestureView,
   type HandLandmarks,
+  type PointerFrame,
   type Pose,
   type SwipeThresholds,
 } from "@/lib/gestures";
@@ -55,8 +64,6 @@ import {
   scrollAt,
   selectFocused,
 } from "./gesture-actions";
-import { GestureTutorial, placeGhosts } from "./gesture-tutorial";
-import { GestureWelcome } from "./gesture-welcome";
 import { HandGlyph, HoldRing } from "./hand-art";
 import { emitHandFrame, registerCameraController, setCameraState, useCamera } from "./hand-bus";
 import {
@@ -65,14 +72,23 @@ import {
   type HandCamera,
   type HandCameraStage,
 } from "./hand-camera";
-import { drawHands } from "./hand-overlay";
+import { drawHands, placeGhosts } from "./hand-overlay";
+
+// La bienvenida y el tutorial (con el sensor, la llama y el minijuego) se bajan recién cuando
+// se prende la cámara: no pesan en el JavaScript inicial de cada pantalla.
+const GestureTutorial = lazy(() =>
+  import("./gesture-tutorial").then((module) => ({ default: module.GestureTutorial })),
+);
+const GestureWelcome = lazy(() =>
+  import("./gesture-welcome").then((module) => ({ default: module.GestureWelcome })),
+);
 
 type Status = "off" | "loading" | "on";
 
 const ARROW = { up: "↑", down: "↓", left: "←", right: "→" } as const;
 
-/** Velocidad máxima con la que la inclinación desplaza la página en el modo puntero (px/s). */
-const SCROLL_SPEED = 1400;
+/** Cuánto se desplaza la página por cada pantalla que recorre la mano con la pinza cerrada. */
+const DRAG_GAIN = 1.5;
 
 const copy = defineCopy({
   es: {
@@ -103,8 +119,18 @@ const copy = defineCopy({
     focus: "Foco",
     pointer: "Puntero",
     viewLabel: "Qué mostrar en el panel",
-    camera: "Cámara + mano",
-    hand: "Solo la mano",
+    sensor: "Sensor",
+    camera: "Cámara",
+    hand: "Mano",
+    sensitivityLabel: "Sensibilidad de los gestos",
+    calm: "Tranquila",
+    normal: "Normal",
+    quick: "Rápida",
+    drag: "Arrastrar",
+    brain: "IA de gestos",
+    brainNetwork: "red neuronal",
+    brainPersonal: "tu mano aprendida",
+    brainGeometry: "geometría 3D",
     tutorial: "Tutorial",
     play: "Jugar",
     off: "Apagar gestos",
@@ -138,8 +164,18 @@ const copy = defineCopy({
     focus: "Focus",
     pointer: "Pointer",
     viewLabel: "What the panel shows",
-    camera: "Camera + hand",
-    hand: "Hand only",
+    sensor: "Sensor",
+    camera: "Camera",
+    hand: "Hand",
+    sensitivityLabel: "Gesture sensitivity",
+    calm: "Calm",
+    normal: "Normal",
+    quick: "Quick",
+    drag: "Drag",
+    brain: "Gesture AI",
+    brainNetwork: "neural network",
+    brainPersonal: "your learned hand",
+    brainGeometry: "3D geometry",
     tutorial: "Tutorial",
     play: "Play",
     off: "Turn off gestures",
@@ -222,15 +258,48 @@ export function GestureControl() {
   // Encendido pedido y carga en curso: apagar durante la carga cancela el arranque.
   const wanted = useRef(false);
   const starting = useRef(false);
-  const tracker = useRef(new GestureTracker({ mode: loadGesturePrefs().mode }));
-  const pointer = useRef(new PointerTracker());
+  const tracker = useRef<GestureTracker>(null as unknown as GestureTracker);
+  tracker.current ??= new GestureTracker({
+    mode: loadGesturePrefs().mode,
+    model: typeof window === "undefined" ? null : loadPersonalModel(),
+  });
+  const pointer = useRef<PointerSession>(null as unknown as PointerSession);
+  pointer.current ??= new PointerSession({
+    gain: SENSITIVITY[loadGesturePrefs().sensitivity].pointer,
+  });
+  /** Con qué se reconocen las poses ahora (para mostrarlo en el panel). */
+  const [brain, setBrain] = useState({ network: false, personal: false });
   /** Dónde está el puntero (px), si la mano está a la vista en el modo puntero. */
   const cursor = useRef<{ x: number; y: number } | null>(null);
   // Lo que cambia con cada render, leído desde el bucle de la cámara sin reiniciarlo.
-  const live = useRef({ tv, reducedMotion, pathname, router, mode: prefs.mode, captured });
-  useEffect(() => {
-    live.current = { tv, reducedMotion, pathname, router, mode: prefs.mode, captured };
+  const live = useRef({
+    tv,
+    reducedMotion,
+    pathname,
+    router,
+    mode: prefs.mode,
+    captured,
+    sensitivity: prefs.sensitivity,
   });
+  useEffect(() => {
+    live.current = {
+      tv,
+      reducedMotion,
+      pathname,
+      router,
+      mode: prefs.mode,
+      captured,
+      sensitivity: prefs.sensitivity,
+    };
+  });
+
+  // La sensibilidad escala los umbrales (los calibrados o los de fábrica) y la velocidad del puntero.
+  useEffect(() => {
+    tracker.current.configure(
+      withSensitivity(loadCalibration() ?? DEFAULT_THRESHOLDS, prefs.sensitivity),
+    );
+    pointer.current.configure({ gain: SENSITIVITY[prefs.sensitivity].pointer });
+  }, [prefs.sensitivity]);
 
   useEffect(() => {
     tracker.current.setMode(prefs.mode);
@@ -250,10 +319,8 @@ export function GestureControl() {
     const { tv: onTv, reducedMotion: still, pathname: path, router: nav, mode } = live.current;
     if (event.type === "move") moveFocus(event.direction, onTv, !still);
     else if (event.type === "select") {
-      const at = cursor.current;
-      if (mode === "pointer") {
-        if (at) clickAt(at.x, at.y);
-      } else selectFocused();
+      // En el modo puntero el clic ya lo hizo el puntero (acá solo se muestra en el panel).
+      if (mode === "focus") selectFocused();
     } else if (event.type === "back") goBack(() => nav.back());
     else {
       const current = NAV_ITEMS.findIndex((item) => item.href === activeSection(path));
@@ -268,7 +335,14 @@ export function GestureControl() {
   const commitCalibration = useCallback((current: CalibrationSession) => {
     const thresholds = current.result;
     saveCalibration(thresholds);
-    tracker.current.configure(thresholds);
+    tracker.current.configure(withSensitivity(thresholds, live.current.sensitivity));
+    // Lo que el tutorial aprendió de la mano de la persona: desde ahora ayuda a reconocerla.
+    const model = current.learned;
+    if (model.trained) {
+      savePersonalModel(model);
+      tracker.current.setModel(model);
+      setBrain((prev) => ({ ...prev, personal: true }));
+    }
     setCalibrated(thresholds);
   }, []);
 
@@ -332,18 +406,19 @@ export function GestureControl() {
     // La primera vez, la cámara a pantalla completa: se ve mientras carga y al prender.
     if (!loadGesturePrefs().welcomed) setWelcome(true);
     const saved = loadCalibration();
-    tracker.current.configure(saved ?? DEFAULT_THRESHOLDS);
+    tracker.current.configure(
+      withSensitivity(saved ?? DEFAULT_THRESHOLDS, live.current.sensitivity),
+    );
+    const personal = loadPersonalModel();
+    tracker.current.setModel(personal);
     try {
       let shown = "";
       let shownStep = "";
-      let lastT = 0;
       const started = await startHandCamera(
         video,
         (frame) => {
-          const { hands, world, t, aspect } = frame;
+          const { hands, world, gestures, t, aspect } = frame;
           emitHandFrame(frame);
-          const dt = Math.min(0.1, Math.max(0, (t - lastT) / 1000));
-          lastT = t;
           const canvas = canvasRef.current;
           const ctx = canvas?.getContext("2d");
           if (canvas && ctx) {
@@ -361,7 +436,7 @@ export function GestureControl() {
           if (calibrating) {
             // Durante la calibración los gestos se miden, no navegan.
             if (!calibrating.done) {
-              calibrating.update(hands, t, aspect, world);
+              calibrating.update(hands, t, aspect, world, gestures);
               if (calibrating.done) commitCalibration(calibrating);
             }
             const view = calibrating.view(t);
@@ -372,17 +447,29 @@ export function GestureControl() {
             }
             state = { hands: view.hands, pose: view.pose, hold: 0 };
           } else {
-            const events = tracker.current.update(hands, t, aspect, world);
+            const events = tracker.current.update(hands, t, aspect, world, gestures);
             if (mode === "pointer") {
-              movePointer(
-                cursorRef.current,
-                cursor,
-                pointer.current.update(primaryHand(hands), t),
+              const moved = pointer.current.update(
+                primaryHand(hands),
                 tracker.current.state.pose,
+                t,
+                aspect,
               );
+              movePointer(cursorRef.current, cursor, moved, tracker.current.state.pose);
               const at = cursor.current;
-              const speed = tracker.current.state.tilt;
-              if (at && speed !== 0) scrollAt(at.x, at.y, speed * SCROLL_SPEED * dt);
+              if (at && moved.dragging) {
+                // La página sigue a la mano, como al arrastrarla con el dedo.
+                scrollAt(
+                  at.x,
+                  at.y,
+                  -moved.drag.dy * window.innerHeight * DRAG_GAIN,
+                  -moved.drag.dx * window.innerWidth * DRAG_GAIN,
+                );
+              }
+              if (at && moved.click) {
+                clickAt(at.x, at.y);
+                apply({ type: "select" });
+              }
             }
             events.forEach(apply);
             state = tracker.current.state;
@@ -401,6 +488,7 @@ export function GestureControl() {
         return;
       }
       camera.current = started;
+      setBrain({ network: started.engine === "gestures", personal: personal !== null });
       setGestureMode(true);
       setCameraState("on", started.stream);
       setStatus("on");
@@ -434,9 +522,11 @@ export function GestureControl() {
   const open = status !== "off";
   const overlay = tutorial !== null || welcome;
   const shown = open && !overlay && !captured;
-  const showVideo = prefs.view === "camera";
+  const showVideo = prefs.view !== "hand";
+  const infrared = prefs.view === "sensor";
   const setMode = (mode: GestureMode) => saveGesturePrefs({ mode });
   const setView = (view: GestureView) => saveGesturePrefs({ view });
+  const setSensitivity = (sensitivity: GestureSensitivity) => saveGesturePrefs({ sensitivity });
 
   return (
     <div
@@ -467,7 +557,12 @@ export function GestureControl() {
           shown && "pointer-events-auto",
         )}
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-[#040a0b]">
+        <div
+          className={cn(
+            "relative aspect-[4/3] overflow-hidden bg-[#040a0b]",
+            infrared && "sensor-ir",
+          )}
+        >
           {/* La imagen de la cámara: se ve en "Cámara + mano"; con "Solo la mano", solo el dibujo. */}
           <video
             ref={videoRef}
@@ -477,6 +572,7 @@ export function GestureControl() {
             className={cn(
               "pointer-events-none absolute inset-0 size-full [transform:scaleX(-1)] object-cover transition-opacity duration-(--duration-base)",
               showVideo ? "opacity-100" : "opacity-0",
+              infrared && "sensor-ir-feed",
             )}
           />
           {!showVideo && (
@@ -572,10 +668,37 @@ export function GestureControl() {
             onValueChange={setView}
             className="w-full [&>button]:flex-1"
             options={[
+              { value: "sensor", label: t.sensor, icon: <Radar aria-hidden /> },
               { value: "camera", label: t.camera, icon: <Camera aria-hidden /> },
               { value: "hand", label: t.hand, icon: <Hand aria-hidden /> },
             ]}
           />
+          <SegmentedControl<GestureSensitivity>
+            label={t.sensitivityLabel}
+            size="sm"
+            value={prefs.sensitivity}
+            defaultValue="normal"
+            onValueChange={setSensitivity}
+            className="w-full [&>button]:flex-1"
+            options={[
+              { value: "calm", label: t.calm },
+              { value: "normal", label: t.normal },
+              { value: "quick", label: t.quick },
+            ]}
+          />
+          <p className="flex items-center gap-1.5 text-[0.6875rem] leading-tight text-text-secondary">
+            <BrainCircuit aria-hidden className="size-3.5 shrink-0 text-brand-teal" />
+            <span>
+              {t.brain}:{" "}
+              {[
+                t.brainGeometry,
+                brain.network ? t.brainNetwork : null,
+                brain.personal ? t.brainPersonal : null,
+              ]
+                .filter(Boolean)
+                .join(" + ")}
+            </span>
+          </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -601,49 +724,52 @@ export function GestureControl() {
       {open &&
         createPortal(
           <>
-            <AnimatePresence>
-              {welcome && !tutorial && (
-                <GestureWelcome
-                  loading={status === "loading" ? stage : null}
-                  hands={pose.hands}
-                  pose={pose.pose}
-                  mode={prefs.mode}
-                  view={prefs.view}
-                  reduce={reducedMotion}
-                  onMode={setMode}
-                  onView={setView}
-                  onTutorial={openTutorial}
-                  onClose={closeWelcome}
-                />
-              )}
-              {tutorial && (
-                <GestureTutorial
-                  view={tutorial}
-                  stageRef={stageRef}
-                  result={calibrated}
-                  reduce={reducedMotion}
-                  onSkip={skipStep}
-                  onClose={closeTutorial}
-                />
-              )}
-            </AnimatePresence>
+            <Suspense fallback={null}>
+              <AnimatePresence>
+                {welcome && !tutorial && (
+                  <GestureWelcome
+                    loading={status === "loading" ? stage : null}
+                    hands={pose.hands}
+                    pose={pose.pose}
+                    mode={prefs.mode}
+                    view={prefs.view}
+                    reduce={reducedMotion}
+                    onMode={setMode}
+                    onView={setView}
+                    onTutorial={openTutorial}
+                    onClose={closeWelcome}
+                  />
+                )}
+                {tutorial && (
+                  <GestureTutorial
+                    view={tutorial}
+                    stageRef={stageRef}
+                    result={calibrated}
+                    reduce={reducedMotion}
+                    onSkip={skipStep}
+                    onClose={closeTutorial}
+                  />
+                )}
+              </AnimatePresence>
+            </Suspense>
             <PointerCursor cursorRef={cursorRef} />
           </>,
           document.body,
         )}
+      <VoiceControl />
       <button
         type="button"
         aria-pressed={open}
         onClick={() => (open ? stop() : void start())}
         className={cn(
-          "glass pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary shadow-glow-sm",
+          "glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary shadow-glow-sm max-sm:px-3.5",
           "transition-transform duration-(--duration-fast) hover:[transform:scale(1.05)] active:[transform:scale(0.95)]",
           open && "bg-black/80 text-brand-teal ring-1 ring-brand-teal/60",
           captured && "invisible",
         )}
       >
         {open ? <X aria-hidden className="size-5" /> : <Hand aria-hidden className="size-5" />}
-        {open ? t.off : t.on}
+        <span className="max-sm:sr-only">{open ? t.off : t.on}</span>
       </button>
     </div>
   );
@@ -668,6 +794,10 @@ function PointerCursor({ cursorRef }: { cursorRef: RefObject<HTMLDivElement | nu
           "transition-[transform,background-color] duration-100",
           "group-data-[pose=pinch]:[transform:scale(0.6)] group-data-[pose=pinch]:bg-brand-teal",
           "group-data-[pose=fist]:ring-amber-300",
+          // Arrastrando la página: el aro se ensancha, como una mano que agarra.
+          "group-data-[drag=true]:[transform:scale(1.25)] group-data-[drag=true]:bg-brand-teal/40",
+          // La mano se salió del cuadro: el puntero espera, apagado.
+          "group-data-[held=true]:opacity-40",
         )}
       />
       <span className="absolute -top-1 -left-1 block size-2 rounded-full bg-white" />
@@ -684,13 +814,14 @@ function hideCursor(
   clearGestureFocus();
 }
 
-/** Lleva el puntero a donde está la mano (0–1 de la pantalla) y marca lo que tiene debajo. */
+/** Lleva el puntero a donde dice la sesión (0–1 de la pantalla) y marca lo que tiene debajo. */
 function movePointer(
   element: HTMLDivElement | null,
   cursor: { current: { x: number; y: number } | null },
-  at: { x: number; y: number } | null,
+  frame: PointerFrame,
   pose: Pose,
 ): void {
+  const at = frame.position;
   if (!at) {
     hideCursor(element, cursor);
     return;
@@ -701,7 +832,10 @@ function movePointer(
   if (element) {
     element.style.opacity = "1";
     element.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    element.dataset.pose = pose;
+    element.dataset.pose = frame.pressed ? "pinch" : pose === "pinch" ? "open" : pose;
+    element.dataset.drag = String(frame.dragging);
+    element.dataset.held = String(frame.held);
   }
-  hoverAt(x, y);
+  // Mientras arrastra no se marca nada: la página se está moviendo debajo.
+  if (!frame.dragging) hoverAt(x, y);
 }

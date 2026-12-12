@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { THRESHOLD_LIMITS } from "./calibration";
+import { PersonalModel } from "./classifier";
 import { DEFAULT_TILT } from "./tilt";
 import type { GestureMode, SwipeThresholds } from "./tracker";
 
@@ -64,18 +65,83 @@ export function saveCalibration(thresholds: SwipeThresholds): void {
   }
 }
 
-/** Qué se ve en el panel: solo el dibujo de las manos o la imagen de la cámara con las manos encima. */
-export type GestureView = "hand" | "camera";
+/** El modelo personal de poses (las muestras de la mano de la persona), en este dispositivo. */
+export const MODEL_KEY = "flow-aura:gestures:model";
+
+export function loadPersonalModel(): PersonalModel | null {
+  try {
+    const raw = window.localStorage.getItem(MODEL_KEY);
+    if (!raw) return null;
+    const model = PersonalModel.fromJSON(JSON.parse(raw));
+    return model.trained ? model : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePersonalModel(model: PersonalModel): void {
+  try {
+    if (model.trained) window.localStorage.setItem(MODEL_KEY, JSON.stringify(model.toJSON()));
+  } catch {
+    // Sin almacenamiento: dura hasta recargar.
+  }
+}
+
+export function clearPersonalModel(): void {
+  try {
+    window.localStorage.removeItem(MODEL_KEY);
+  } catch {
+    // Nada que borrar.
+  }
+}
+
+/**
+ * Qué tan fácil responden los gestos. `calm`: hace falta moverse más y el puntero va más
+ * despacio; `quick`: lo contrario.
+ */
+export type GestureSensitivity = "calm" | "normal" | "quick";
+
+/** Multiplicadores de cada sensibilidad: umbrales de los gestos y velocidad del puntero. */
+export const SENSITIVITY: Record<GestureSensitivity, { thresholds: number; pointer: number }> = {
+  calm: { thresholds: 1.3, pointer: 0.78 },
+  normal: { thresholds: 1, pointer: 1 },
+  quick: { thresholds: 0.8, pointer: 1.28 },
+};
+
+/** Los umbrales con la sensibilidad aplicada. */
+export function withSensitivity(
+  thresholds: SwipeThresholds,
+  sensitivity: GestureSensitivity,
+): SwipeThresholds {
+  const k = SENSITIVITY[sensitivity].thresholds;
+  return {
+    swipeX: thresholds.swipeX * k,
+    swipeY: thresholds.swipeY * k,
+    tilt: thresholds.tilt * k,
+  };
+}
+
+/**
+ * Qué se ve en el panel: solo el dibujo de las manos, la imagen de la cámara con las manos
+ * encima o la vista de sensor (la cámara en infrarrojo, con la cara y las manos marcadas).
+ */
+export type GestureView = "hand" | "camera" | "sensor";
 
 export interface GesturePrefs {
   mode: GestureMode;
   view: GestureView;
   /** Ya vio la bienvenida (la cámara la primera vez que prende los gestos). */
   welcomed: boolean;
+  sensitivity: GestureSensitivity;
 }
 
 export const PREFS_KEY = "flow-aura:gestures:prefs";
-export const DEFAULT_PREFS: GesturePrefs = { mode: "focus", view: "camera", welcomed: false };
+export const DEFAULT_PREFS: GesturePrefs = {
+  mode: "focus",
+  view: "sensor",
+  welcomed: false,
+  sensitivity: "normal",
+};
 
 let prefs: GesturePrefs | null = null;
 const prefListeners = new Set<() => void>();
@@ -84,11 +150,12 @@ function readPrefs(): GesturePrefs {
   try {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null");
     if (!parsed || typeof parsed !== "object") return DEFAULT_PREFS;
-    const { mode, view, welcomed } = parsed as Partial<GesturePrefs>;
+    const { mode, view, welcomed, sensitivity } = parsed as Partial<GesturePrefs>;
     return {
       mode: mode === "pointer" ? "pointer" : "focus",
-      view: view === "hand" ? "hand" : "camera",
+      view: view === "hand" || view === "camera" ? view : "sensor",
       welcomed: welcomed === true,
+      sensitivity: sensitivity === "calm" || sensitivity === "quick" ? sensitivity : "normal",
     };
   } catch {
     return DEFAULT_PREFS;

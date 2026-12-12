@@ -1,17 +1,17 @@
 import {
   classifyPose,
-  handSize,
-  palmCenter,
-  type HandLandmarks,
-  type Point,
-  type Pose,
-} from "./pose";
+  geometricScores,
+  PersonalModel,
+  PoseEstimator,
+  type ModelGesture,
+} from "./classifier";
+import { handEmbedding, nearFrameEdge, pinchGap } from "./features";
+import { handSize, palmCenter, type HandLandmarks, type Point, type Pose } from "./pose";
 import { pitchOf, type TiltDirection } from "./tilt";
 import {
   DEFAULT_THRESHOLDS,
   FIST_HOLD_MS,
   MOVING_POSES,
-  PoseFilter,
   toCameraSpace,
   type Direction,
   type SwipeThresholds,
@@ -244,7 +244,12 @@ export class CalibrationSession {
   private readonly amplitudes: Partial<Record<Direction, number>> = {};
   private readonly tilts: Partial<Record<TiltDirection, number>> = {};
   private tiltMeter: TiltMeter | null = null;
-  private readonly filter = new PoseFilter(3);
+  private readonly estimator = new PoseEstimator();
+  /** Muestras de la mano de la persona haciendo cada pose: el modelo personal. */
+  private readonly model = new PersonalModel();
+  private frames = 0;
+  /** Separación pulgar–índice con la mano abierta de esta persona (en tamaños de mano). */
+  private openGap: number | null = null;
   private meters: SwipeMeter[] = [];
   private holdSince: number | null = null;
   private holdAnchor: Point | null = null;
@@ -274,6 +279,11 @@ export class CalibrationSession {
     return { ...this.tilts };
   }
 
+  /** Lo que aprendió de la mano de la persona (para clasificar sus poses después). */
+  get learned(): PersonalModel {
+    return this.model;
+  }
+
   get result(): SwipeThresholds {
     return thresholdsFrom(this.amplitudes, this.tilts);
   }
@@ -286,7 +296,7 @@ export class CalibrationSession {
       progress: this.progress,
       celebrating: this.celebrating && t < this.celebrating.until ? this.celebrating.step : null,
       hands: this.hands,
-      pose: this.filter.pose,
+      pose: this.estimator.pose,
       tilt: this.tiltMeter?.delta ?? 0,
     };
   }
@@ -308,6 +318,7 @@ export class CalibrationSession {
     t: number,
     aspect = 1,
     world?: readonly HandLandmarks[],
+    gestures?: readonly (ModelGesture | undefined)[],
   ): CalibrationStep | null {
     this.hands = hands.length;
     if (this.done) return null;
@@ -316,7 +327,7 @@ export class CalibrationSession {
       this.celebrating = null;
     }
     if (hands.length === 0) {
-      this.filter.reset();
+      this.estimator.reset();
       this.meters.forEach((meter) => meter.reset());
       this.holdSince = null;
       this.progress = 0;
@@ -327,9 +338,23 @@ export class CalibrationSession {
     const order = hands.map((_, i) => i).sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0));
     const sorted = order.map((i) => hands[i] as HandLandmarks);
     const primary = sorted[0] as HandLandmarks;
-    const pose = this.filter.update(classifyPose(primary));
+    const primaryWorld = world?.[order[0] ?? 0];
+    const pose = this.estimator.update(primary, primaryWorld, gestures?.[order[0] ?? 0]);
     const palm = toCameraSpace(palmCenter(primary), aspect);
     const step = this.step as CalibrationStep;
+    // En los pasos de pinza y puño la consigna dice qué pose es: alcanza con que la mano se
+    // le parezca, aunque esta persona la haga distinto de lo que espera la geometría. Eso es
+    // lo que aprende el modelo personal.
+    const gap = pinchGap(primary, primaryWorld);
+    if (step === "hand" && pose === "open") {
+      this.openGap = this.openGap === null ? gap : this.openGap + (gap - this.openGap) * 0.2;
+    }
+    const pinching =
+      pose === "pinch" || (pose !== "fist" && gap < Math.min(0.6, (this.openGap ?? 0.9) * 0.6));
+    const closed = pose === "fist" || geometricScores(primary, primaryWorld).fist > 0.4;
+    const shown: Pose =
+      step === "pinch" && pinching ? "pinch" : step === "fist" && closed ? "fist" : pose;
+    this.learn(step, shown, primary, primaryWorld);
 
     let complete = false;
     switch (step) {
@@ -337,14 +362,14 @@ export class CalibrationSession {
         complete = this.hold(pose === "open", palm, t, SHOW_HAND_MS, 0.08);
         break;
       case "pinch":
-        complete = this.hold(pose === "pinch", palm, t, PINCH_MS, 0.1);
+        complete = this.hold(pinching, palm, t, PINCH_MS, 0.1);
         break;
       case "fist":
-        complete = this.hold(pose === "fist", palm, t, this.fistHoldMs, 0.05);
+        complete = this.hold(closed, palm, t, this.fistHoldMs, 0.05);
         break;
       case "tilt-down":
       case "tilt-up": {
-        const pitch = pitchOf(primary, world?.[order[0] ?? 0], aspect);
+        const pitch = pitchOf(primary, primaryWorld, aspect);
         // Con el puño o la pinza no se mide (la pose cambia el ángulo de los nudillos).
         const amplitude = this.tiltMeter?.update(MOVING_POSES.has(pose) ? pitch : null, t);
         if (amplitude !== null && amplitude !== undefined) {
@@ -387,6 +412,33 @@ export class CalibrationSession {
     return step;
   }
 
+  /**
+   * Guarda una muestra de la mano cada pocos cuadros, etiquetada con la pose que pide el paso
+   * (cuando la mano ya la está haciendo): así el modelo personal aprende cómo hace cada pose
+   * esta persona, con su mano y su cámara.
+   */
+  private learn(
+    step: CalibrationStep,
+    pose: Pose,
+    hand: HandLandmarks,
+    world?: HandLandmarks,
+  ): void {
+    if (++this.frames % 3 !== 0 || nearFrameEdge(hand)) return;
+    const wanted: Pose | null =
+      step === "hand" || step === "right" || step === "left"
+        ? "open"
+        : step === "pinch"
+          ? "pinch"
+          : step === "fist"
+            ? "fist"
+            : null;
+    // En los deslizamientos también vale el índice: se aprende lo que la persona usa.
+    const label = wanted === "open" && pose === "point" ? "point" : wanted;
+    if (!label || pose !== label) return;
+    const vector = handEmbedding(hand, world);
+    if (vector) this.model.add(label, vector);
+  }
+
   /** Pose sostenida (y quieta) durante `ms`; actualiza el avance. */
   private hold(active: boolean, palm: Point, t: number, ms: number, drift: number): boolean {
     if (!active) {
@@ -411,7 +463,7 @@ export class CalibrationSession {
     this.holdSince = null;
     this.holdAnchor = null;
     this.progress = 0;
-    this.filter.reset();
+    this.estimator.reset();
     this.tiltMeter =
       step === "tilt-down"
         ? new TiltMeter("down")
