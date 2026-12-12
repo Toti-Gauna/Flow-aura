@@ -355,7 +355,7 @@ export function AuraIntro() {
               setSkipped(true);
               setPlaying(false);
             }}
-            className="absolute right-[max(var(--safe-x),1.5rem)] bottom-[max(var(--safe-y),1.5rem)] rounded-full border border-white/15 px-4 py-2 text-caption text-text-secondary backdrop-blur hover:text-text-primary"
+            className="glass-subtle absolute right-[max(var(--safe-x),1.5rem)] bottom-[max(var(--safe-y),1.5rem)] rounded-full px-4 py-2 text-caption font-medium text-text-secondary hover:text-text-primary"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}

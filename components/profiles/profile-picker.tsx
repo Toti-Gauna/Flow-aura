@@ -108,7 +108,7 @@ export function ProfilePicker() {
     <div className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-12 overflow-hidden px-(--page-inset) py-16 tv:gap-14">
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgb(0_221_179/0.12),transparent_70%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,color-mix(in_oklab,var(--aura-1)_14%,transparent),transparent_70%)]"
       />
       <h1 className="text-center font-display text-headline font-semibold text-balance tv:text-display">
         {managing ? t.manage : t.who}
@@ -117,7 +117,13 @@ export function ProfilePicker() {
       {loading ? (
         <ul aria-hidden className="flex flex-wrap justify-center gap-10 tv:gap-14">
           {[0, 1, 2].map((index) => (
-            <li key={index} className={cn("aspect-square rounded-full bg-white/5", orbSize)} />
+            <li
+              key={index}
+              className={cn(
+                "aspect-square rounded-full bg-white/6 inset-ring inset-ring-white/8",
+                orbSize,
+              )}
+            />
           ))}
         </ul>
       ) : (
@@ -156,7 +162,8 @@ export function ProfilePicker() {
                     .filter(Boolean)
                     .join(", ")}
                   className={cn(
-                    "group/profile flex flex-col items-center gap-4 rounded-3xl p-3 outline-none",
+                    "group/profile flex flex-col items-center gap-4 rounded-xl p-4 outline-none",
+                    "transition-colors duration-(--duration-fast) hover:bg-white/5 data-[focused=true]:bg-white/8",
                     "focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:ring-0",
                   )}
                 >
@@ -185,7 +192,7 @@ export function ProfilePicker() {
                     {profile.locked && !managing && (
                       <span
                         aria-hidden
-                        className="absolute right-[6%] bottom-[6%] flex size-8 items-center justify-center rounded-full bg-bg/80 ring-1 ring-white/15 tv:size-10"
+                        className="glass-subtle absolute right-[6%] bottom-[6%] flex size-8 items-center justify-center rounded-full tv:size-10"
                       >
                         <Lock className="size-4 text-text-primary tv:size-5" />
                       </span>
@@ -215,7 +222,7 @@ export function ProfilePicker() {
               <FocusableButton
                 focusKey="profiles:add"
                 onClick={() => setEditing({ profile: null })}
-                className="group/profile flex flex-col items-center gap-4 rounded-3xl p-3 outline-none focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:ring-0"
+                className="group/profile flex flex-col items-center gap-4 rounded-xl p-4 transition-colors duration-(--duration-fast) outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:bg-white/8 data-[focused=true]:ring-0"
               >
                 <span
                   className={cn(
@@ -255,7 +262,7 @@ export function ProfilePicker() {
         </div>
       ) : (
         !loading && (
-          <div className="flex max-w-md flex-col items-center gap-4 text-center">
+          <div className="glass-flat flex max-w-md flex-col items-center gap-4 rounded-xl p-6 text-center">
             <p className="text-caption text-text-secondary">{t.demoNote}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <FocusableLink

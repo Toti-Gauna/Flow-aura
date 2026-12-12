@@ -15,7 +15,9 @@ test("la tab bar inferior navega entre secciones y marca la activa", async ({ pa
 
   const box = await tabs.boundingBox();
   const viewport = page.viewportSize()!;
-  expect(box!.y + box!.height).toBeGreaterThanOrEqual(viewport.height - 1);
+  // Es un dock flotante: queda pegado abajo, con un margen chico.
+  expect(box!.y + box!.height).toBeGreaterThanOrEqual(viewport.height - 24);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
 
   await tabs.getByRole("link", { name: "Mi Lista" }).click();
   await expect(page).toHaveURL(/\/my-list$/);

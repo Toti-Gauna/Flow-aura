@@ -191,13 +191,13 @@ export function MegaSearch({ docs, genres, options }: MegaSearchProps) {
             {recents.length > 0 && (
               <section aria-labelledby="recent-searches" className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <h2 id="recent-searches" className="font-display text-title text-text-primary">
+                  <h2 id="recent-searches" className="section-title text-text-primary">
                     {t.recent}
                   </h2>
                   <FocusableButton
                     focusKey="recents:clear"
                     onClick={() => clearLibrary("recentSearches")}
-                    className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-caption text-text-secondary hover:text-text-primary data-[focused=true]:bg-white/10"
+                    className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-caption font-medium text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary data-[focused=true]:bg-white/12"
                   >
                     <X aria-hidden className="size-4" />
                     {t.clear}

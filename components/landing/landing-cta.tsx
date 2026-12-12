@@ -7,13 +7,13 @@ import { FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 
-/** Cierre de la landing: una sola acción, sobre un brillo del aura. */
+/** Cierre de la landing: una sola acción, en un panel de vidrio sobre un brillo del aura. */
 export function LandingCta() {
   const en = useLocale() === "en";
   return (
     <section
       aria-labelledby="cta"
-      className="relative isolate mx-(--page-inset) flex flex-col items-start gap-5 overflow-hidden rounded-3xl p-8 ring-1 ring-white/10 sm:p-12 tv:mx-(--safe-x)"
+      className="glass relative mx-(--page-inset) flex flex-col items-start gap-6 overflow-hidden rounded-xl p-8 sm:p-12 tv:mx-(--safe-x)"
     >
       <div
         aria-hidden

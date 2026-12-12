@@ -11,6 +11,7 @@ import { PartyOverlay } from "@/components/party/party-overlay";
 import { useWatchParty } from "@/components/party/use-watch-party";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
+import { VoiceControl } from "@/components/voice/voice-control";
 import { auraGlow } from "@/lib/aura";
 import type { TitleSummary } from "@/lib/content/types";
 import { episodeLabel } from "@/lib/library/types";
@@ -60,7 +61,13 @@ export function WatchScreen(props: WatchScreenProps) {
   }, [router, slug]);
 
   if (!hydrated) return <WatchSplash title={props.title} />;
-  return <WatchSession key={slug} {...props} search={search} onExit={exit} />;
+  return (
+    <>
+      <WatchSession key={slug} {...props} search={search} onExit={exit} />
+      {/* El player vive fuera del shell (y de su dock): la voz se monta acá. */}
+      <VoiceControl standalone />
+    </>
+  );
 }
 
 /** Fondo del título con un indicador de carga (antes de hidratar o mientras carga la ruta). */
@@ -205,7 +212,7 @@ function WatchSession({
   if (!src || comingSoon) {
     return (
       <div className="fixed inset-0 z-[70] grid place-items-center bg-black px-6">
-        <div className="flex max-w-md flex-col items-center gap-4 text-center">
+        <div className="glass flex max-w-md flex-col items-center gap-4 rounded-xl p-8 text-center">
           <p className="font-display text-title font-semibold">{title.name}</p>
           <p className="text-body text-text-secondary">
             {comingSoon

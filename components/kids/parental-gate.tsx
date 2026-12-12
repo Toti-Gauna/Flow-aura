@@ -100,7 +100,7 @@ function GateBody({ onPass }: { onPass: () => void }) {
       ) : (
         <p
           aria-live="polite"
-          className="mx-auto min-w-32 rounded-2xl bg-white/6 px-6 py-3 text-center font-display text-headline text-text-primary tabular-nums"
+          className="mx-auto min-w-32 rounded-lg bg-black/25 px-6 py-3 text-center font-display text-headline text-text-primary tabular-nums inset-ring inset-ring-white/14"
         >
           {value || " "}
         </p>
@@ -216,7 +216,7 @@ function SettingsBody() {
               focusKey={`parental:limit:${limit}`}
               aria-pressed={settings.limit === limit}
               onClick={() => setKidsLimit(limit)}
-              className="flex flex-col items-start gap-1 rounded-2xl border border-white/12 p-4 text-left transition-colors aria-pressed:border-aura-1 aria-pressed:bg-aura-1/15 data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1"
+              className="glass-flat flex flex-col items-start gap-1 rounded-lg p-4 text-left transition-[background-color,box-shadow] aria-pressed:bg-aura-1/16 aria-pressed:inset-ring aria-pressed:inset-ring-aura-1/70 data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1"
             >
               <span className="text-body font-semibold text-text-primary">
                 {t.limits[limit].label}

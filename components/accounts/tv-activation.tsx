@@ -166,7 +166,7 @@ export function TvActivation({ className }: { className?: string }) {
     <section
       aria-labelledby="activation-title"
       className={cn(
-        "glass flex flex-col items-center gap-6 rounded-[2rem] p-6 text-center sm:p-8 tv:flex-row tv:justify-between tv:gap-12 tv:p-10 tv:text-left",
+        "glass flex flex-col items-center gap-6 rounded-xl p-6 text-center sm:p-8 tv:flex-row tv:justify-between tv:gap-12 tv:p-10 tv:text-left",
         className,
       )}
     >
@@ -242,7 +242,10 @@ export function TvActivation({ className }: { className?: string }) {
         {ticket ? (
           <JoinQr url={url} label={t.qr(formatUserCode(ticket.userCode))} />
         ) : (
-          <div aria-hidden className="aspect-square rounded-xl bg-white/6" />
+          <div
+            aria-hidden
+            className="aspect-square rounded-lg bg-white/6 inset-ring inset-ring-white/10"
+          />
         )}
       </div>
     </section>

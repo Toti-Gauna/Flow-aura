@@ -208,14 +208,31 @@ export const Table = ({ head, rows }) => (
       "radial-gradient(circle at 20% 30%, #7b5cff 0, transparent 45%), radial-gradient(circle at 80% 70%, #e040fb 0, transparent 40%), radial-gradient(circle at 60% 20%, #22d3ee 0, transparent 35%)",
   }}
 >
-  <div className="glass" style={{ borderRadius: 20, padding: 24, maxWidth: 360 }}>
-    <strong>.glass</strong>
-    <p style={{ ...muted, margin: "8px 0 0" }}>
-      backdrop-blur 20px + borde degradado de 1px + highlight interior. En{" "}
-      <code>data-capability="lite"</code> se vuelve una superficie opaca.
-    </p>
+  <div
+    style={{
+      display: "grid",
+      gap: 16,
+      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    }}
+  >
+    {[
+      ["glass-subtle", "blur 12px. Controles chicos sobre arte."],
+      ["glass", "blur 24px. Paneles y tarjetas destacadas."],
+      ["glass-strong", "blur 40px. Navegación, diálogos, menús, toasts."],
+      ["glass-flat", "Sin blur. Ítems repetidos en listas y grillas."],
+    ].map(([name, text]) => (
+      <div key={name} className={name} style={{ borderRadius: 20, padding: 24 }}>
+        <strong>.{name}</strong>
+        <p style={{ ...muted, margin: "8px 0 0" }}>{text}</p>
+      </div>
+    ))}
   </div>
 </div>
+<p style={muted}>
+  Todos llevan borde especular de 1px, highlight interior y sombra de profundidad. En{" "}
+  <code>data-capability="lite"</code> y con <code>prefers-reduced-transparency</code> se vuelven
+  superficies opacas. <code>card-edge</code> agrega solo el borde sobre el arte de una tarjeta.
+</p>
 
 <h2 style={h2}>Foco y plataformas</h2>
 <Table

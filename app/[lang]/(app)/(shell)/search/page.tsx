@@ -72,7 +72,7 @@ function SearchSkeleton() {
       <div className="h-9 w-2/3 animate-pulse rounded-full bg-surface-2" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 desktop:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
-          <div key={index} className="aspect-[16/10] animate-pulse rounded-xl bg-surface-2" />
+          <div key={index} className="aspect-[16/10] animate-pulse rounded-lg bg-surface-2" />
         ))}
       </div>
     </div>

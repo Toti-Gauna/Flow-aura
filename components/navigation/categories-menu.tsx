@@ -105,9 +105,9 @@ export function CategoriesMenu() {
           setOpen((value) => !value);
         }}
         className={cn(
-          "flex items-center gap-2 rounded-full px-4 py-2 text-body text-text-secondary",
-          "transition-colors duration-(--duration-fast) hover:text-text-primary",
-          "aria-expanded:bg-white/8 aria-expanded:text-text-primary",
+          "flex min-h-10 items-center gap-2 rounded-full px-4 text-body font-medium text-text-secondary",
+          "transition-[color,background-color] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary",
+          "aria-expanded:bg-white/12 aria-expanded:text-text-primary aria-expanded:inset-ring aria-expanded:inset-ring-white/18",
         )}
       >
         {t.categories}
@@ -127,19 +127,17 @@ export function CategoriesMenu() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: 0.16 }}
-            className="glass absolute inset-x-(--page-inset) top-full mt-2 grid grid-cols-[minmax(0,1fr)_14rem] gap-8 rounded-2xl p-6 shadow-xl"
+            className="glass-strong absolute inset-x-0 top-full mt-3 grid grid-cols-[minmax(0,1fr)_14rem] gap-8 rounded-xl p-6"
           >
             <nav aria-label={t.genres}>
-              <p className="mb-3 text-caption font-medium tracking-wide text-text-secondary uppercase">
-                {t.genres}
-              </p>
+              <p className="mb-3 px-3 eyebrow">{t.genres}</p>
               <ul className="grid grid-cols-3 gap-1 xl:grid-cols-5">
                 {GENRES.map((genre) => (
                   <li key={genre.id}>
                     <Link
                       href={`/search?genre=${genre.id}`}
                       onClick={() => setOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-body text-text-primary transition-colors hover:bg-white/8 hover:text-aura-1"
+                      className="block rounded-md px-3 py-2 text-body text-text-primary transition-colors hover:bg-white/10 hover:text-aura-1"
                     >
                       {genreName(genre.id, locale)}
                     </Link>
@@ -148,16 +146,14 @@ export function CategoriesMenu() {
               </ul>
             </nav>
             <nav aria-label={t.shortcuts} className="border-l border-white/10 pl-6">
-              <p className="mb-3 text-caption font-medium tracking-wide text-text-secondary uppercase">
-                {t.explore}
-              </p>
+              <p className="mb-3 px-3 eyebrow">{t.explore}</p>
               <ul className="flex flex-col gap-1">
                 {SHORTCUTS.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="flex items-center gap-3 rounded-lg px-3 py-2 text-body text-text-primary transition-colors hover:bg-white/8 hover:text-aura-1"
+                      className="flex items-center gap-3 rounded-md px-3 py-2 text-body text-text-primary transition-colors hover:bg-white/10 hover:text-aura-1"
                     >
                       <item.icon aria-hidden className="size-4 text-aura-1" />
                       {t[item.key]}

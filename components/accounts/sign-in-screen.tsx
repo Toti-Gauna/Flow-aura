@@ -68,7 +68,7 @@ export function SignInScreen() {
       aside={
         tier === "desktop" ? (
           <div className="hidden w-full flex-col gap-3 lg:flex">
-            <p className="flex items-center gap-2 text-caption font-semibold tracking-wide text-text-secondary uppercase">
+            <p className="flex items-center gap-2 px-2 eyebrow">
               <Smartphone aria-hidden className="size-4" />
               {t.orCode}
             </p>

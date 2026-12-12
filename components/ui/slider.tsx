@@ -40,7 +40,7 @@ export function Slider({
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-white/14 tv:h-2">
+      <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-white/16 inset-ring inset-ring-white/8 tv:h-2">
         <SliderPrimitive.Range className="absolute h-full rounded-full bg-aura" />
       </SliderPrimitive.Track>
       {values.map((thumbValue, index) => (

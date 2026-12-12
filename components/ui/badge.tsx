@@ -4,21 +4,21 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export const badgeVariants = cva(
-  "inline-flex shrink-0 items-center gap-1.5 rounded-sm font-semibold whitespace-nowrap uppercase select-none",
+  "inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold whitespace-nowrap uppercase select-none",
   {
     variants: {
       variant: {
         /** Formato técnico: 4K, HDR, Dolby Vision, Dolby Atmos, 5.1. */
-        quality: "border border-white/35 tracking-wider text-text-primary/90",
+        quality: "bg-black/35 tracking-wider text-text-primary inset-ring inset-ring-white/35",
         /** Estreno o temporada nueva. */
-        new: "bg-aura tracking-wide text-bg",
+        new: "bg-aura tracking-wide text-bg inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]",
         /** Transmisión en curso: lleva un punto pulsante. Rojo oscurecido para contraste AA. */
         live: "bg-[color-mix(in_oklab,var(--color-live)_78%,black)] tracking-wide text-text-primary",
-        neutral: "bg-white/10 tracking-wide text-text-secondary",
+        neutral: "bg-white/12 tracking-wide text-text-primary inset-ring inset-ring-white/10",
       },
       size: {
-        sm: "h-5 px-1.5 text-[0.625rem]",
-        md: "h-6 px-2 text-[0.6875rem]",
+        sm: "h-5 px-2 text-[0.625rem]",
+        md: "h-6 px-2.5 text-[0.6875rem]",
       },
     },
     defaultVariants: { variant: "neutral", size: "md" },

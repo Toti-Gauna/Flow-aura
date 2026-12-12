@@ -212,7 +212,7 @@ export function HouseRanking({
   return (
     <section aria-labelledby="house-heading" className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+        <p className="flex items-center gap-2 eyebrow text-aura-1">
           <Crown aria-hidden className="size-4" />
           {t.houseEyebrow}
         </p>
@@ -228,8 +228,8 @@ export function HouseRanking({
               <FocusableTile
                 focusKey={`hub:house:${rival.key}`}
                 className={cn(
-                  "flex items-center gap-4 rounded-2xl border p-3",
-                  rival.you ? "border-aura-1/40 bg-aura-1/10" : "border-white/8 bg-white/5",
+                  "glass-flat flex items-center gap-4 rounded-lg p-3",
+                  rival.you && "bg-aura-1/12 inset-ring inset-ring-aura-1/45",
                 )}
               >
                 <span className="w-6 text-center font-display text-title font-semibold text-text-secondary tabular-nums">
@@ -290,7 +290,7 @@ export function ActivityFeed({ state, now }: { state: GamificationState; now: nu
   return (
     <section aria-labelledby="activity-heading" className="flex flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+        <p className="flex items-center gap-2 eyebrow text-aura-1">
           <History aria-hidden className="size-4" />
           {t.activityEyebrow}
         </p>
@@ -308,7 +308,7 @@ export function ActivityFeed({ state, now }: { state: GamificationState; now: nu
               <li key={`${entry.at}-${index}`}>
                 <FocusableTile
                   focusKey={`hub:log:${index}`}
-                  className="flex items-center gap-3 rounded-xl bg-white/4 px-3 py-2.5"
+                  className="glass-flat flex items-center gap-3 rounded-md px-3 py-2.5"
                 >
                   <Icon aria-hidden className="size-4 shrink-0 text-aura-1" />
                   <span className="min-w-0 flex-1 truncate text-body text-text-primary">
@@ -388,7 +388,7 @@ function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex flex-1 items-center gap-4 rounded-2xl border border-white/8 bg-white/5 p-4 text-left transition-colors hover:bg-white/8 disabled:opacity-50 data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
+      className="glass-flat flex flex-1 items-center gap-4 rounded-lg p-4 text-left transition-colors hover:bg-white/8 disabled:opacity-50 data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-semibold text-text-primary">{label}</span>
@@ -398,12 +398,12 @@ function Toggle({
         aria-hidden
         className={cn(
           "relative h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors",
-          checked ? "bg-aura-1" : "bg-white/14",
+          checked ? "bg-aura shadow-glow-sm" : "bg-white/14 inset-ring inset-ring-white/14",
         )}
       >
         <span
           className={cn(
-            "block size-6 rounded-full bg-text-primary shadow-sm transition-transform",
+            "block size-6 rounded-full bg-text-primary shadow-depth-sm transition-transform",
             checked && "[transform:translateX(1.25rem)]",
           )}
         />

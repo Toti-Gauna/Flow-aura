@@ -17,7 +17,7 @@ export function ActiveProfileAvatar({ className }: { className?: string }) {
       <span
         aria-hidden
         className={cn(
-          "inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10",
+          "inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/12 inset-ring inset-ring-white/16",
           className,
         )}
       >
@@ -66,9 +66,9 @@ export function MobileProfileLink() {
     <Link
       href="/cuenta"
       aria-label={title}
-      className="absolute top-[max(env(safe-area-inset-top),0.75rem)] right-(--page-inset) z-30 rounded-full p-1 tv:hidden desktop:hidden"
+      className="glass-subtle absolute top-[max(env(safe-area-inset-top),0.75rem)] right-(--page-inset) z-30 rounded-full p-1 tv:hidden desktop:hidden"
     >
-      <ActiveProfileAvatar className="size-10 ring-2 ring-white/20" />
+      <ActiveProfileAvatar className="size-9" />
     </Link>
   );
 }

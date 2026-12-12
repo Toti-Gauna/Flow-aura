@@ -117,7 +117,7 @@ export function KidsHome({
           <FocusableButton
             focusKey="kids:parents"
             onClick={() => setGate("settings")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/14 px-5 text-body font-semibold text-white inset-shadow-[0_1px_0_rgb(255_255_255/0.25)] inset-ring inset-ring-white/25 transition-colors hover:bg-white/22 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
           >
             <Lock aria-hidden className="size-4" />
             {t.parents}
@@ -125,7 +125,7 @@ export function KidsHome({
           <FocusableButton
             focusKey="kids:exit"
             onClick={() => setGate("exit")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/14 px-5 text-body font-semibold text-white inset-shadow-[0_1px_0_rgb(255_255_255/0.25)] inset-ring inset-ring-white/25 transition-colors hover:bg-white/22 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
           >
             <LogOut aria-hidden className="size-4" />
             {t.exit}

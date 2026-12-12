@@ -74,8 +74,8 @@ export function SettingsPanel({ label, sections, onSelect, tv, onClose }: Settin
         exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
         transition={{ duration: reduce ? 0.12 : 0.2, ease: [0.2, 0, 0, 1] }}
         className={cn(
-          "absolute right-[max(1rem,var(--safe-x))] bottom-28 z-40 flex max-h-[60dvh] max-w-[calc(100vw-2rem)] gap-1 overflow-hidden rounded-2xl p-2",
-          "bg-bg/80 shadow-[0_24px_80px_-20px_rgb(0_0_0/0.8)] ring-1 ring-white/10 backdrop-blur-xl",
+          "absolute right-[max(1rem,var(--safe-x))] bottom-28 z-40 flex max-h-[60dvh] max-w-[calc(100vw-2rem)] gap-1 overflow-hidden rounded-lg p-2",
+          "glass-strong",
           "tv:right-(--safe-x) tv:bottom-40 mobile:right-3 mobile:bottom-24 mobile:left-3 mobile:flex-col mobile:overflow-y-auto",
         )}
       >
@@ -99,7 +99,7 @@ export function SettingsPanel({ label, sections, onSelect, tv, onClose }: Settin
                   aria-pressed={option.active}
                   onClick={() => onSelect(section.id, option.id)}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-body transition-colors outline-none tv:min-h-14 tv:text-lead",
+                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-left text-body transition-colors outline-none tv:min-h-14 tv:text-lead",
                     "hover:bg-white/8 focus-visible:bg-white/12 focus-visible:ring-2 focus-visible:ring-aura-1",
                     "data-[focused=true]:bg-white/14 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
                     option.active ? "font-semibold text-text-primary" : "text-text-secondary",

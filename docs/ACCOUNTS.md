@@ -94,6 +94,10 @@ para los de una cuenta). Si se borra el perfil o se cierra la sesión, se suelta
 Elegir un perfil con PIN lo pide antes (`PinPrompt`); un perfil Kids abre `/kids`, y "Salir de
 Kids" vuelve a elegir perfil (con los perfiles demo, a la Home como antes).
 
+En un dispositivo donde se lo registró, el mismo diálogo ofrece desbloquear con la cara o con
+una contraseña de señas además del PIN; quitar o cambiar el PIN, o borrar el perfil, borra lo
+registrado. Ver [BIOMETRICS.md](BIOMETRICS.md).
+
 ## Sincronización (`lib/accounts/sync.ts`)
 
 Solo con el backend `server`. El navegador sigue guardando la copia en `localStorage` (la app

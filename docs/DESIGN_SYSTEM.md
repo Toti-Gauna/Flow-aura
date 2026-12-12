@@ -9,6 +9,7 @@ Fuente de verdad: bloque `@theme static` de `app/globals.css`. Espejo en TS: `li
 | `bg`             | `#07070b` |
 | `surface-1`      | `#0e0e16` |
 | `surface-2`      | `#151522` |
+| `surface-3`      | `#1e1e30` |
 | `text-primary`   | `#f5f5fa` |
 | `text-secondary` | `#a1a1b5` |
 | `brand-teal`     | `#00ddb3` |
@@ -24,9 +25,29 @@ Fuente de verdad: bloque `@theme static` de `app/globals.css`. Espejo en TS: `li
 
 `--aura-1`, `--aura-2`, `--aura-3` arrancan con los colores de marca y se reescriben en runtime con la paleta del título en foco (`components/aura`; detalle en [ARCHITECTURE.md](ARCHITECTURE.md#home-y-medios)). Están registradas con `@property` para que el cambio se interpole en 900 ms, y dentro del `AuraScope` `--gradient-aura` se arma con ellas. Los utilities `bg-aura-1`, `text-aura-2`, etc. y `shadow-glow-*` las consumen. `--gradient-aura` es el gradiente de marca (utilities `bg-aura` y `text-aura`).
 
+## Dirección visual
+
+Lienzo casi negro con una malla de luz ambiente (`aura-mesh`: tres halos del aura activa). El arte del contenido es el protagonista y todo el cromo (navegación, paneles, controles) es vidrio. La identidad es propia: teal de marca y la re-tinción de la página con la paleta del título en foco.
+
 ## Radios y sombras
 
-Radios `sm 6 · md 12 · lg 20 · xl 28` px. Sombras `glow-sm/md/lg` teñidas con el aura (sin sombras negras).
+Radios `sm 6 · md 12 · lg 20 · xl 28` px, con un uso fijo:
+
+| Radio          | Dónde                                                                             |
+| -------------- | --------------------------------------------------------------------------------- |
+| `rounded-sm`   | Teclas (`Kbd`), marcas mínimas.                                                   |
+| `rounded-md`   | Ítems dentro de un panel (opciones de menú, miniaturas, celdas, teclas).          |
+| `rounded-lg`   | Tarjetas de medios, filas de lista, toasts, tarjetas dentro de una grilla.        |
+| `rounded-xl`   | Paneles: diálogos, sheets, mega-menú, tarjetas de auth, secciones de vidrio.      |
+| `rounded-full` | Todo lo pulsable: botones, chips, badges, campos de texto, cápsula de navegación. |
+
+No se usan `rounded-2xl` ni `rounded-3xl` (son de la escala por defecto de Tailwind y no encajan en la propia).
+
+Sombras:
+
+- `shadow-depth-sm/md/lg`: profundidad (negro suave) que despega el vidrio y las tarjetas del lienzo.
+- `shadow-lift`: tarjeta levantada con hover o foco (profundidad + halo del aura).
+- `shadow-glow-sm/md/lg`: halo teñido con el aura (CTA, foco, ítem activo).
 
 ## Tipografía
 
@@ -44,7 +65,47 @@ Escala fluida con `clamp()`: `caption`, `body`, `lead`, `title`, `headline`, `di
 
 ## Vidrio
 
-Utility `glass`: fondo `surface-2` al 62 %, `backdrop-blur` 20 px + saturación, borde degradado de 1 px (capa `::before` enmascarada) e highlight interior. Bajo `data-capability="lite"` se convierte en una superficie opaca sin blur.
+Todo el cromo sale de cinco utilities de `app/globals.css`. Comparten anatomía: tinte translúcido, velo de luz arriba, borde especular degradado de 1 px (capa `::before` enmascarada que termina en el color del aura), highlight interior y sombra de profundidad.
+
+| Utility        | Blur  | Uso                                                                                            |
+| -------------- | ----- | ---------------------------------------------------------------------------------------------- |
+| `glass-subtle` | 12 px | Controles chicos sobre arte: botón secundario, metadatos del billboard, selector de temporada. |
+| `glass`        | 24 px | Paneles y tarjetas destacadas: auth, buscador, barra del player, bloques de la landing.        |
+| `glass-strong` | 40 px | Lo que flota sobre contenido: navegación, diálogos, sheets, menús, toasts, tooltips, previews. |
+| `glass-flat`   | no    | Ítems que se repiten (filas, grillas, chips): mismo borde y highlight, sin `backdrop-filter`.  |
+| `card-edge`    | no    | Solo el borde especular, por encima del arte de una tarjeta (el host necesita `relative`).     |
+
+Reglas:
+
+- El vidrio pone `position: relative`, `isolation` y usa `::before`; `fixed`/`absolute`/`sticky` lo pisan sin problema. No uses `before:` en un elemento de vidrio.
+- La sombra usa las variables componibles de Tailwind: `shadow-*`, `ring-*`, `inset-ring-*` e `inset-shadow-*` se suman al vidrio (el highlight interior no se pierde con `shadow-glow-md`).
+- Pocas capas con blur a la vez: una por zona (la cápsula, un panel, un overlay). Para listas y grillas, `glass-flat`. No anides vidrio con blur dentro de vidrio con blur: el hijo solo desenfoca al padre. Si un panel de vidrio lleva un menú de vidrio, el vidrio del padre va en una capa hermana (`<span aria-hidden className="glass-strong absolute inset-0 -z-10 rounded-full" />`), como en `TopNav`.
+- El velo de los overlays (`Scrim`) no desenfoca: el blur lo pone el panel.
+- Estado activo o seleccionado sobre vidrio: `bg-aura-1/24 text-text-primary shadow-glow-sm inset-ring inset-ring-aura-1/70` (chips, filtros) o `bg-white/12 inset-ring inset-ring-white/18 shadow-glow-sm` (navegación).
+- Capacidad: en `balanced` el blur baja (y `glass-subtle` lo pierde); en `lite` y con `prefers-reduced-transparency: reduce` todos los niveles son superficies opacas sin `backdrop-filter`.
+
+Otros utilities de composición:
+
+| Utility         | Uso                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `aura-mesh`     | Luz ambiente del lienzo (la usan `AuraScope`, la portada, auth y el 404).            |
+| `scrim-canvas`  | Fundido del arte hacia el lienzo: abajo, a la izquierda y arriba (billboard, ficha). |
+| `eyebrow`       | Sobretítulo en mayúsculas espaciadas; con `text-aura-1` sobre un título de sección.  |
+| `section-title` | Título de rail o de bloque (un escalón debajo de `text-title`).                      |
+
+### Jerarquía tipográfica
+
+- `text-display`: solo el título del billboard, de la ficha y de Kids.
+- `text-headline`: título de página (`h1`) y titulares de la landing.
+- `text-title`: título de diálogo, sheet, estado vacío y bloques con sobretítulo.
+- `section-title`: rails y secciones de una pantalla.
+- `text-lead` / `text-body` / `text-caption`: bajada, cuerpo y metadatos.
+
+### Navegación
+
+- Desktop (`TopNav`): cápsula flotante de vidrio. Arriba ocupa el ancho de la página con vidrio liviano; al scrollear se condensa (68 rem) y pasa a `glass-strong`. La sección activa es una píldora con halo. El contenido deja `pt-20` y los héroes sangran con `-mt-20`.
+- Mobile (`BottomTabBar`): dock flotante `glass-strong`; una píldora con halo se desliza a la pestaña activa.
+- TV (`TvSideNav`): riel de vidrio (opaco en `lite`) que se expande con el foco.
 
 ## Plataforma y capacidad
 
@@ -63,31 +124,32 @@ Foco visible de 3 px con glow de aura (`:focus-visible`), enlace "Saltar al cont
 
 Viven en `components/ui` (barrel `components/ui/index.ts`), con Radix como primitivas sin estilo y `cva` + `cn` para las variantes. Stories en `stories/ui` (`Design System/*`).
 
-| Componente         | Notas                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `Button`           | `primary` (aura), `secondary` (vidrio), `ghost`, `danger`; `sm/md/lg`, `loading`, `asChild`. |
-| `IconButton`       | Circular, `label` obligatorio como nombre accesible.                                         |
-| `Chip`             | Filtro con `aria-pressed` si recibe `selected`; acción simple si no.                         |
-| `Badge`            | `quality` (4K, HDR, Dolby Atmos), `new`, `live` (punto pulsante), `neutral`.                 |
-| `Tooltip`          | Vidrio; abre con hover y con foco.                                                           |
-| `Dialog`           | Título obligatorio; entra con escala + blur; Esc y la X cierran.                             |
-| `Sheet`            | `bottom` (arrastrable desde la manija) o `right`; misma API que `Dialog`.                    |
-| `Toast`            | `useToast()({ title, description, tone, action })`; swipe a la derecha descarta.             |
-| `Tabs`             | `underline` o `pill`; indicador con `layoutId`.                                              |
-| `SegmentedControl` | Selección exclusiva que nunca queda vacía; thumb con `layoutId`.                             |
-| `Switch`           | Con `label` y `description` asociados.                                                       |
-| `Slider`           | `label` y `formatValue` para lectores; dos valores = rango.                                  |
-| `Skeleton`         | `rect`, `text`, `circle`, `poster`, `backdrop`; shimmer teñido de aura.                      |
-| `Avatar`           | Imagen con fallback a iniciales; `active` agrega anillo aura.                                |
-| `ProgressBar`      | `thin/md/lg`, determinada o indeterminada.                                                   |
-| `Kbd`              | Teclas y botones del control remoto.                                                         |
-| `EmptyState`       | Ícono, título, descripción y acciones; entra con `Enter`.                                    |
+| Componente         | Notas                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `Button`           | Píldora. `primary` (aura), `secondary` (vidrio), `ghost`, `danger`; `sm/md/lg`, `loading`. |
+| `IconButton`       | Circular, `label` obligatorio como nombre accesible.                                       |
+| `Chip`             | Filtro con `aria-pressed` si recibe `selected`; acción simple si no.                       |
+| `Badge`            | `quality` (4K, HDR, Dolby Atmos), `new`, `live` (punto pulsante), `neutral`.               |
+| `Tooltip`          | Vidrio fuerte; abre con hover y con foco.                                                  |
+| `Dialog`           | Panel `glass-strong`; título obligatorio; entra con escala + blur; Esc y la X cierran.     |
+| `Sheet`            | `bottom` (arrastrable desde la manija) o `right`; misma API que `Dialog`.                  |
+| `Toast`            | `useToast()({ title, description, tone, action })`; swipe a la derecha descarta.           |
+| `Tabs`             | `underline` o `pill`; indicador con `layoutId`.                                            |
+| `SegmentedControl` | Selección exclusiva que nunca queda vacía; thumb con `layoutId`.                           |
+| `Switch`           | Con `label` y `description` asociados.                                                     |
+| `Slider`           | `label` y `formatValue` para lectores; dos valores = rango.                                |
+| `Skeleton`         | `rect`, `text`, `circle`, `poster`, `backdrop`; shimmer teñido de aura.                    |
+| `Avatar`           | Imagen con fallback a iniciales; `active` agrega anillo aura.                              |
+| `ProgressBar`      | `thin/md/lg`, determinada o indeterminada.                                                 |
+| `Kbd`              | Teclas y botones del control remoto.                                                       |
+| `EmptyState`       | Ícono, título, descripción y acciones; entra con `Enter`.                                  |
 
 ### Cards de medios
 
 En `components/media` (stories en **Medios / Home**). Todas comparten `CardShell`: escala
-1 → 1.08 con spring al enfocar o pasar el mouse, tilt 3D en desktop, glow del aura y contorno
-de foco visible.
+1 → 1.08 con spring al enfocar o pasar el mouse, tilt 3D en desktop, borde especular
+(`card-edge`), sombra de profundidad que pasa a `shadow-lift` (halo del aura) y contorno de foco
+visible.
 
 | Card                   | Uso                                                                 |
 | ---------------------- | ------------------------------------------------------------------- |

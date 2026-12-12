@@ -85,7 +85,7 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
       />
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-bg via-bg/70 to-transparent"
+        className="absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-linear-to-t from-bg via-bg/75 to-transparent"
       />
       <div
         aria-hidden
@@ -102,7 +102,7 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
         <p className="font-display text-headline font-semibold text-balance tv:text-display">
           {t.tagline}
         </p>
-        <p className="max-w-xl text-lead text-text-secondary">{t.pitch}</p>
+        <p className="max-w-xl text-lead text-text-primary/80">{t.pitch}</p>
         <div className="flex flex-wrap gap-3">
           <FocusableLink
             href="/perfiles"

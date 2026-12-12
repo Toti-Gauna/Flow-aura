@@ -10,7 +10,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: ["caption", "body", "lead", "title", "headline", "display"],
-      shadow: ["glow-sm", "glow-md", "glow-lg"],
+      shadow: ["glow-sm", "glow-md", "glow-lg", "depth-sm", "depth-md", "depth-lg", "lift"],
     },
   },
 });

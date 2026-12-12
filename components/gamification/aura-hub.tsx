@@ -151,17 +151,17 @@ function Hero({
   return (
     <section aria-labelledby="hub-heading" className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
-        <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+        <p className="flex items-center gap-2 eyebrow text-aura-1">
           <Sparkles aria-hidden className="size-4" />
           Aura Levels
         </p>
-        <h1 id="hub-heading" className="font-display text-display font-semibold">
+        <h1 id="hub-heading" className="font-display text-headline font-semibold">
           {t.title}
         </h1>
         {paused && <p className="max-w-2xl text-body text-text-secondary">{t.paused}</p>}
       </div>
       <div className="grid items-center gap-8 tv:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] desktop:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+        <div className="glass flex flex-col items-center gap-6 rounded-xl p-6 sm:flex-row sm:items-center sm:p-8">
           <LevelOrb
             level={info.level}
             progress={info.progress}
@@ -210,12 +210,12 @@ function Hero({
             focusKey="hub:streak"
             initialFocus
             data-focus-row
-            className="flex items-center gap-4 rounded-2xl border border-white/8 bg-white/5 p-5"
+            className="glass-flat flex items-center gap-4 rounded-lg p-5"
           >
             <span
               aria-hidden
               className={cn(
-                "grid size-14 shrink-0 place-items-center rounded-2xl",
+                "grid size-14 shrink-0 place-items-center rounded-md",
                 streak.days > 0 ? "bg-orange-500/15 text-orange-400" : "bg-white/8 text-white/55",
               )}
             >
@@ -242,11 +242,11 @@ function Hero({
           <FocusableTile
             focusKey="hub:season"
             data-focus-row
-            className="flex items-center gap-4 rounded-2xl border border-white/8 bg-white/5 p-5"
+            className="glass-flat flex items-center gap-4 rounded-lg p-5"
           >
             <span
               aria-hidden
-              className="grid size-14 shrink-0 place-items-center rounded-2xl bg-fuchsia-500/15 text-fuchsia-300"
+              className="grid size-14 shrink-0 place-items-center rounded-md bg-fuchsia-500/15 text-fuchsia-300 inset-ring inset-ring-fuchsia-300/25"
             >
               <CalendarDays className="size-7" />
             </span>

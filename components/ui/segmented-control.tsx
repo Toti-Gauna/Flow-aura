@@ -52,7 +52,7 @@ export function SegmentedControl<T extends string>({
         const match = options.find((option) => option.value === next);
         if (match) setCurrent(match.value);
       }}
-      className={cn("inline-flex items-center gap-1 rounded-full bg-white/6 p-1", className)}
+      className={cn("glass-subtle inline-flex items-center gap-1 rounded-full p-1", className)}
     >
       <LayoutGroup id={thumbId}>
         {options.map((option) => {
@@ -76,7 +76,7 @@ export function SegmentedControl<T extends string>({
                   aria-hidden
                   layoutId={thumbId}
                   transition={layoutTransition(reduce)}
-                  className="absolute inset-0 rounded-full bg-aura shadow-glow-sm"
+                  className="absolute inset-0 rounded-full bg-aura shadow-glow-sm inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]"
                 />
               )}
               <span

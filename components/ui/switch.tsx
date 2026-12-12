@@ -25,7 +25,7 @@ export function Switch({ label, description, id, className, ...props }: SwitchPr
       aria-describedby={descriptionId}
       className={cn(
         "peer relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5",
-        "bg-white/14 transition-[background-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
+        "bg-white/14 inset-ring inset-ring-white/14 transition-[background-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
         "data-[state=checked]:bg-aura data-[state=checked]:shadow-glow-sm",
         "disabled:cursor-not-allowed disabled:opacity-40 tv:h-9 tv:w-16",
         focusGlow,
@@ -35,7 +35,7 @@ export function Switch({ label, description, id, className, ...props }: SwitchPr
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block size-6 rounded-full bg-text-primary shadow-sm",
+          "pointer-events-none block size-6 rounded-full bg-text-primary shadow-depth-sm",
           "transition-transform duration-(--duration-fast) ease-(--ease-emphasized)",
           "data-[state=checked]:translate-x-5 tv:size-8 tv:data-[state=checked]:translate-x-7",
         )}

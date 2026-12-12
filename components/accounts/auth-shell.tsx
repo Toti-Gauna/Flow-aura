@@ -9,8 +9,9 @@ import { Brand } from "@/components/navigation/brand";
 import { cn } from "@/lib/utils/cn";
 
 /**
- * Pantallas de cuenta (ingresar, crear cuenta, activar): marca arriba, un panel de vidrio con
- * el contenido y, al costado en pantallas anchas, una segunda columna opcional.
+ * Pantallas de cuenta (ingresar, crear cuenta, activar): marca arriba, una tarjeta de vidrio
+ * con el contenido sobre la luz del aura y, al costado en pantallas anchas, una segunda
+ * columna opcional.
  */
 export function AuthShell({
   title,
@@ -29,28 +30,25 @@ export function AuthShell({
   const locale = useLocale();
   return (
     <div className="relative isolate flex min-h-dvh flex-col items-center gap-10 overflow-hidden px-(--page-inset) py-10 tv:justify-center tv:gap-0 tv:py-(--safe-y)">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(70%_55%_at_50%_0%,rgb(0_221_179/0.16),transparent_70%),radial-gradient(50%_45%_at_85%_100%,rgb(123_92_255/0.14),transparent_70%)]"
-      />
       <Link
         href="/"
-        className="rounded-md text-title tv:hidden"
+        className="rounded-full text-title tv:hidden"
         aria-label={locale === "en" ? "Aura, home page" : "Aura, portada"}
       >
         <Brand />
       </Link>
       <div
         className={cn(
-          "flex w-full max-w-md flex-col gap-8",
-          aside && "lg:max-w-5xl lg:flex-row lg:items-start lg:gap-14",
+          "flex w-full max-w-md flex-col gap-6",
+          aside && "lg:max-w-5xl lg:flex-row lg:items-start lg:gap-6",
           wide && "tv:max-w-[1400px]",
         )}
       >
         <section
           className={cn(
             "flex w-full flex-col gap-6 lg:max-w-md",
-            wide ? "tv:max-w-none" : "tv:max-w-[38rem]",
+            // El contenido ancho (activación en TV) ya trae su propio panel de vidrio.
+            wide ? "tv:max-w-none" : "glass rounded-xl p-6 sm:p-8 tv:max-w-[38rem] tv:p-10",
           )}
         >
           <header className="flex flex-col gap-2">

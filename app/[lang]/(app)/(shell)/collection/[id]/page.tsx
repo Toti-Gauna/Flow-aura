@@ -59,12 +59,10 @@ async function Collection({ params }: { params: PageProps<"/[lang]/collection/[i
         <div className="flex flex-col gap-8 pb-12">
           <header
             style={palette ? { backgroundImage: auraGlow(palette, 0.35) } : undefined}
-            className="flex flex-col gap-3 px-(--page-inset) pt-6 pb-2 tv:px-0"
+            className="flex flex-col gap-3 px-(--page-inset) pt-6 pb-2 tv:px-0 tv:pt-0 desktop:pt-10"
           >
-            <p className="text-caption tracking-widest text-aura-1 uppercase">
-              {locale === "en" ? "Collection" : "Colección"}
-            </p>
-            <h1 className="font-display text-headline text-balance text-text-primary">
+            <p className="eyebrow text-aura-1">{locale === "en" ? "Collection" : "Colección"}</p>
+            <h1 className="font-display text-headline font-semibold text-balance text-text-primary">
               {rail.title}
             </h1>
             <p className="text-body text-text-secondary">

@@ -203,7 +203,7 @@ export function ActivateDevice() {
     const Icon = PLATFORM_ICONS[step.request.platform];
     return (
       <div className="flex flex-col gap-5">
-        <div className="glass flex items-center gap-4 rounded-2xl p-5">
+        <div className="glass-flat flex items-center gap-4 rounded-lg p-5">
           <Icon aria-hidden className="size-10 shrink-0 text-aura-1" />
           <div className="flex flex-col">
             <p className="text-lead font-semibold">

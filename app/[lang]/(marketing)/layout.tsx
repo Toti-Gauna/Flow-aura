@@ -10,7 +10,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/[lang]">) {
       {/* Mismos márgenes que la app: 1rem en mobile, 3rem (o el área segura) en desktop y TV. */}
       <main
         id="main"
-        className="min-h-dvh [--page-inset:1.25rem] sm:[--page-inset:2.5rem] tv:[--page-inset:var(--safe-x)] desktop:[--page-inset:max(var(--safe-x),4rem)]"
+        className="min-h-dvh aura-mesh bg-fixed [--page-inset:1.25rem] sm:[--page-inset:2.5rem] tv:[--page-inset:var(--safe-x)] desktop:[--page-inset:max(var(--safe-x),4rem)]"
       >
         {children}
       </main>

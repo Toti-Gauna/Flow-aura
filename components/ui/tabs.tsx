@@ -70,7 +70,7 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
       className={cn(
         "relative inline-flex items-center",
         variant === "underline" && "gap-6 border-b border-white/10",
-        variant === "pill" && "gap-1 rounded-full bg-white/6 p-1",
+        variant === "pill" && "glass-subtle gap-1 rounded-full p-1",
         className,
       )}
       {...props}
@@ -111,7 +111,8 @@ export function TabsTrigger({ value, className, children, ...props }: TabsTrigge
             "absolute",
             variant === "underline" &&
               "inset-x-0 -bottom-px h-0.5 rounded-full bg-aura shadow-glow-sm",
-            variant === "pill" && "glass inset-0 -z-0 rounded-full",
+            variant === "pill" &&
+              "inset-0 -z-0 rounded-full bg-white/14 shadow-glow-sm inset-ring inset-ring-white/20",
           )}
         />
       )}

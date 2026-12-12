@@ -43,7 +43,7 @@ export function Tooltip({
           sideOffset={8}
           collisionPadding={12}
           className={cn(
-            "glass z-50 max-w-xs rounded-md px-3 py-1.5 text-caption font-medium text-text-primary",
+            "glass-strong z-50 max-w-xs rounded-md px-3 py-1.5 text-caption font-medium text-text-primary",
             "origin-(--radix-tooltip-content-transform-origin)",
             "data-[state=closed]:animate-ui-pop-out data-[state=delayed-open]:animate-ui-pop-in data-[state=instant-open]:animate-ui-pop-in",
             "tv:px-4 tv:py-2",

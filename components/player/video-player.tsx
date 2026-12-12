@@ -927,7 +927,7 @@ export function VideoPlayer({
           )}
         >
           <div className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-black/80 via-black/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-80 bg-linear-to-t from-black/90 via-black/50 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-80 bg-linear-to-t from-black/80 via-black/40 to-transparent" />
           <div
             className="absolute inset-x-0 bottom-0 h-80 mix-blend-screen"
             style={{
@@ -970,7 +970,7 @@ export function VideoPlayer({
                 (flash.kind === "play" || flash.kind === "pause") && "left-1/2",
               )}
             >
-              <span className="flex size-20 flex-col items-center justify-center rounded-full bg-black/45 ring-1 ring-white/15 backdrop-blur-md tv:size-28">
+              <span className="glass-subtle flex size-20 flex-col items-center justify-center rounded-full tv:size-28">
                 {flash.kind === "play" && <Play className="size-9 fill-current" />}
                 {flash.kind === "pause" && <Pause className="size-9 fill-current" />}
                 {flash.kind === "back" && <RotateCcw className="size-7" />}
@@ -1017,7 +1017,7 @@ export function VideoPlayer({
             {digits && (
               <p
                 role="status"
-                className="rounded-2xl bg-bg/80 px-6 py-3 font-display text-headline font-semibold tabular-nums ring-1 ring-white/10 backdrop-blur-xl"
+                className="glass-strong rounded-lg px-6 py-3 font-display text-headline font-semibold tabular-nums"
               >
                 {t.channel} {digits}
                 <span className="animate-pulse text-aura-1">_</span>
@@ -1035,7 +1035,7 @@ export function VideoPlayer({
               </FocusableButton>
             )}
             {resumeVisible && (
-              <p className="flex items-center gap-3 rounded-full bg-bg/75 py-1.5 pr-1.5 pl-4 text-body ring-1 ring-white/10 backdrop-blur-xl">
+              <p className="glass-strong flex items-center gap-3 rounded-full py-1.5 pr-1.5 pl-4 text-body">
                 <span>{t.resumeFrom(formatClock(resumeFrom))}</span>
                 <FocusableButton
                   focusKey="player:restart"
@@ -1060,6 +1060,11 @@ export function VideoPlayer({
             hidden && "pointer-events-none [transform:translateY(0.5rem)] opacity-0",
           )}
         >
+          {/* Barra de control de vidrio: una capa detrás de la línea de tiempo y los botones. */}
+          <span
+            aria-hidden
+            className="glass absolute inset-x-[max(0.25rem,calc(var(--safe-x)-0.75rem))] -top-3 bottom-[max(0.25rem,calc(env(safe-area-inset-bottom)-0.75rem))] -z-10 rounded-xl tv:-top-5 tv:bottom-[calc(var(--safe-y)-1rem)] desktop:inset-x-[max(1.25rem,calc(var(--safe-x)-0.75rem))] desktop:bottom-3"
+          />
           {live ? (
             live.info
           ) : (
@@ -1358,7 +1363,7 @@ function ControlButton({
       {children}
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-full left-1/2 mb-2 [transform:translateX(-50%)] rounded-md bg-bg/90 px-2 py-1 text-caption font-medium whitespace-nowrap text-text-primary opacity-0 ring-1 ring-white/10 transition-opacity duration-(--duration-fast) group-hover/ctl:opacity-100 group-focus-visible/ctl:opacity-100 tv:hidden mobile:hidden"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-2 [transform:translateX(-50%)] rounded-md bg-surface-1/95 px-2 py-1 text-caption font-medium whitespace-nowrap text-text-primary opacity-0 inset-ring inset-ring-white/14 transition-opacity duration-(--duration-fast) group-hover/ctl:opacity-100 group-focus-visible/ctl:opacity-100 tv:hidden mobile:hidden"
       >
         {label}
       </span>
@@ -1368,11 +1373,10 @@ function ControlButton({
 
 function Overlay({ children, role }: { children: ReactNode; role?: "alert" }) {
   return (
-    <div
-      role={role}
-      className="absolute inset-0 z-40 grid place-items-center bg-black/60 px-6 backdrop-blur-sm"
-    >
-      <div className="flex max-w-xl flex-col items-center gap-3 text-center">{children}</div>
+    <div role={role} className="absolute inset-0 z-40 grid place-items-center bg-black/60 px-6">
+      <div className="glass-strong flex max-w-xl flex-col items-center gap-3 rounded-xl p-8 text-center">
+        {children}
+      </div>
     </div>
   );
 }
@@ -1400,7 +1404,7 @@ function NextCard({
       animate={{ opacity: 1, x: 0 }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
       transition={{ duration: reduce ? 0.12 : 0.32, ease: [0.05, 0.7, 0.1, 1] }}
-      className="absolute right-[max(1rem,var(--safe-x))] bottom-32 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-bg/80 shadow-[0_24px_80px_-20px_rgb(0_0_0/0.85)] ring-1 ring-white/10 backdrop-blur-xl tv:bottom-44 tv:w-[30rem] desktop:right-[max(2rem,var(--safe-x))]"
+      className="glass-strong absolute right-[max(1rem,var(--safe-x))] bottom-32 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl tv:bottom-44 tv:w-[30rem] desktop:right-[max(2rem,var(--safe-x))]"
     >
       <div className="relative aspect-video bg-surface-2">
         {next.still && (

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils/cn";
 import { DecorativeText } from "./decorative-text";
 
 export const avatarVariants = cva(
-  "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 font-semibold text-text-primary select-none",
+  "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2 font-semibold text-text-primary inset-ring inset-ring-white/12 select-none",
   {
     variants: {
       size: {

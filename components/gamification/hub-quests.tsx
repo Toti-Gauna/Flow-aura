@@ -92,7 +92,7 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
   return (
     <section aria-labelledby="quests-heading" className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+        <p className="flex items-center gap-2 eyebrow text-aura-1">
           <Target aria-hidden className="size-4" />
           {t.eyebrow}
         </p>
@@ -118,8 +118,8 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
                     <FocusableTile
                       focusKey={`hub:quest:${quest.key}`}
                       className={cn(
-                        "flex flex-col gap-2.5 rounded-2xl border p-4",
-                        done ? "border-aura-1/40 bg-aura-1/10" : "border-white/8 bg-white/5",
+                        "glass-flat flex flex-col gap-2.5 rounded-lg p-4",
+                        done && "bg-aura-1/12 inset-ring inset-ring-aura-1/45",
                       )}
                     >
                       <div className="flex items-start gap-3">
@@ -130,7 +130,9 @@ export function QuestsSection({ state, now }: { state: GamificationState; now: n
                         <span
                           className={cn(
                             "flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-caption font-semibold tabular-nums",
-                            done ? "bg-aura-1 text-black" : "bg-white/10 text-text-primary",
+                            done
+                              ? "bg-aura-1 text-black"
+                              : "bg-white/10 text-text-primary inset-ring inset-ring-white/10",
                           )}
                         >
                           {done && <Check aria-hidden className="size-3.5" />}+{quest.xp} XP

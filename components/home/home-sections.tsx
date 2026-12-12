@@ -44,7 +44,7 @@ export function HomeSectionRail({ section, preloadNext, eager = false }: HomeSec
               <FocusableLink
                 href={section.more.href}
                 focusKey={`${section.id}:more`}
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-body text-aura-1 transition-colors hover:bg-white/8 data-[focused=true]:bg-aura-1 data-[focused=true]:text-bg"
+                className="glass-subtle inline-flex min-h-9 items-center gap-1 rounded-full pr-2.5 pl-4 text-caption font-semibold text-text-primary transition-colors hover:bg-white/14 data-[focused=true]:bg-aura-1 data-[focused=true]:text-bg"
               >
                 {section.more.label}
                 <ChevronRight aria-hidden className="size-4" />

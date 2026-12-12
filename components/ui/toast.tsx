@@ -103,7 +103,7 @@ function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => void 
         if (!open) onDismiss();
       }}
       className={cn(
-        "glass flex items-start gap-3 rounded-lg p-4 shadow-glow-sm",
+        "glass-strong flex items-start gap-3 rounded-lg p-4",
         "data-[state=closed]:animate-ui-toast-out data-[state=open]:animate-ui-toast-in",
         "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)",
         "data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform",

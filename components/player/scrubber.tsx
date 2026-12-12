@@ -124,7 +124,7 @@ export function Scrubber({
         "group/scrub relative flex h-6 w-full cursor-pointer touch-none items-center outline-none select-none tv:h-10",
       )}
     >
-      <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/18 transition-[height] duration-(--duration-fast) group-hover/scrub:h-1.5 group-focus-visible/scrub:h-1.5 group-data-scrubbing/scrub:h-1.5 group-data-[focused=true]/scrub:h-2 tv:h-1.5">
+      <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/22 transition-[height] duration-(--duration-fast) group-hover/scrub:h-1.5 group-focus-visible/scrub:h-1.5 group-data-scrubbing/scrub:h-1.5 group-data-[focused=true]/scrub:h-2 tv:h-1.5">
         <div
           className="absolute inset-y-0 left-0 bg-white/30"
           style={{ width: `${percent(buffered)}%` }}
@@ -146,7 +146,7 @@ export function Scrubber({
       {bubble !== null && (
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-full mb-2 [transform:translateX(-50%)] rounded-md bg-bg/85 px-2 py-1 font-display text-caption font-semibold text-text-primary tabular-nums ring-1 ring-white/10 backdrop-blur"
+          className="pointer-events-none absolute bottom-full mb-2 [transform:translateX(-50%)] rounded-md bg-surface-1/95 px-2 py-1 font-display text-caption font-semibold text-text-primary tabular-nums inset-ring inset-ring-white/14"
           style={{ left: `${percent(bubble)}%` }}
         >
           {formatClock(bubble)}

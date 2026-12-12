@@ -30,8 +30,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main"
           className={cn(
-            "min-h-dvh overflow-x-clip pt-[max(env(safe-area-inset-top),1rem)] pb-[calc(5rem+env(safe-area-inset-bottom))]",
-            "desktop:pt-16 desktop:pb-16",
+            "min-h-dvh overflow-x-clip pt-[max(env(safe-area-inset-top),1rem)] pb-[calc(6.5rem+env(safe-area-inset-bottom))]",
+            "desktop:pt-20 desktop:pb-16",
             "tv:py-(--safe-y) tv:pr-(--safe-x) tv:pl-[calc(var(--tv-nav-collapsed)+1.5rem)]",
           )}
         >

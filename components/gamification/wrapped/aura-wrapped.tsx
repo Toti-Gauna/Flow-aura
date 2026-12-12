@@ -87,7 +87,7 @@ export function AuraWrapped({ posters, genreNames, sampleTitles }: AuraWrappedPr
   if (now === null) {
     return (
       <div className="fixed inset-0 z-[70] grid place-items-center bg-bg">
-        <Skeleton className="h-64 w-80 rounded-3xl" />
+        <Skeleton className="h-64 w-80 rounded-xl" />
       </div>
     );
   }
@@ -209,7 +209,7 @@ function WrappedStory({
             href="/aura"
             focusKey="wrapped:close"
             aria-label={t.close}
-            className="grid size-10 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
+            className="grid size-10 place-items-center rounded-full bg-white/12 inset-ring inset-ring-white/16 transition-colors hover:bg-white/20 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
           >
             <X aria-hidden className="size-5" />
           </FocusableLink>
@@ -274,7 +274,7 @@ function WrappedStory({
           aria-label={t.previous}
           disabled={index === 0}
           onClick={() => go(-1)}
-          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 disabled:opacity-30"
+          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/12 inset-ring inset-ring-white/16 transition-colors hover:bg-white/20 disabled:opacity-30"
         >
           <ChevronLeft aria-hidden className="size-5" />
         </button>
@@ -286,7 +286,7 @@ function WrappedStory({
           aria-label={t.next}
           disabled={last}
           onClick={() => go(1)}
-          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 disabled:opacity-30"
+          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white/12 inset-ring inset-ring-white/16 transition-colors hover:bg-white/20 disabled:opacity-30"
         >
           <ChevronRight aria-hidden className="size-5" />
         </button>
@@ -432,7 +432,7 @@ function SlideBody({
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-white/6 px-3 py-4">
+    <div className="glass-flat flex flex-col items-center gap-1 rounded-lg px-3 py-4">
       <span className="font-display text-title font-bold tabular-nums tv:text-headline">
         {value}
       </span>
@@ -459,7 +459,7 @@ function TitlesSlide({
       <Kicker>{t.titlesKicker}</Kicker>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:gap-6">
         <div
-          className="relative aspect-[2/3] w-28 overflow-hidden rounded-2xl bg-white/10 shadow-[0_24px_60px_rgb(0_0_0/0.5)] sm:w-40"
+          className="card-edge relative aspect-[2/3] w-28 overflow-hidden rounded-lg bg-white/10 shadow-depth-lg sm:w-40"
           style={{ boxShadow: topPoster ? `0 0 60px ${topPoster.color}66` : undefined }}
         >
           {topPoster && (
@@ -485,12 +485,12 @@ function TitlesSlide({
             return (
               <li
                 key={title.slug}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/6 p-1.5 pr-4 sm:p-2"
+                className="glass-flat flex items-center gap-3 rounded-lg p-1.5 pr-4 sm:p-2"
               >
                 <span className="w-6 text-center font-display font-bold text-white/70">
                   {position + 2}
                 </span>
-                <span className="relative aspect-[2/3] w-8 shrink-0 overflow-hidden rounded-lg bg-white/10 sm:w-10">
+                <span className="relative aspect-[2/3] w-8 shrink-0 overflow-hidden rounded-md bg-white/10 sm:w-10">
                   {poster && (
                     <Image
                       src={poster.poster}
@@ -608,7 +608,7 @@ function SummaryCard({ data, profileName }: { data: WrappedData; profileName: st
   return (
     <figure
       aria-label={t.summary}
-      className="relative flex w-full max-w-[22rem] flex-col gap-2 overflow-hidden rounded-3xl border border-white/15 bg-[#06070b] p-5 shadow-[0_30px_80px_rgb(0_0_0/0.55)] sm:aspect-[4/5] sm:w-[min(22rem,46dvh)] sm:gap-3 sm:p-6"
+      className="relative flex w-full max-w-[22rem] flex-col gap-2 overflow-hidden rounded-xl border border-white/15 bg-[#06070b] p-5 shadow-depth-lg sm:aspect-[4/5] sm:w-[min(22rem,46dvh)] sm:gap-3 sm:p-6"
       style={{
         backgroundImage: `radial-gradient(70% 50% at 15% 10%, ${a}88, transparent 70%), radial-gradient(60% 45% at 95% 40%, ${b}77, transparent 70%), radial-gradient(70% 50% at 35% 100%, ${c}77, transparent 70%)`,
       }}

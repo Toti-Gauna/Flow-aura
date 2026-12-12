@@ -21,10 +21,10 @@ export default function GlobalNotFound() {
       <body>
         <main
           id="main"
-          className="grid min-h-dvh place-items-center bg-bg px-6 text-center text-text-primary"
+          className="grid min-h-dvh place-items-center bg-bg aura-mesh px-6 py-16 text-center text-text-primary"
         >
-          <div className="flex max-w-md flex-col items-center gap-6">
-            <p className="font-display text-[5rem] leading-none font-bold text-aura-1">404</p>
+          <div className="glass flex max-w-md flex-col items-center gap-6 rounded-xl p-8 sm:p-12">
+            <p className="text-aura font-display text-[6rem] leading-none font-bold">404</p>
             <div className="flex flex-col gap-2">
               <h1 className="font-display text-headline font-semibold">Esta página no existe</h1>
               <p lang="en-US" className="text-body text-text-secondary">
@@ -34,14 +34,14 @@ export default function GlobalNotFound() {
             <div className="flex flex-wrap justify-center gap-3">
               <a
                 href={`${base}/home/`}
-                className="rounded-full bg-aura px-6 py-3 font-semibold text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aura-1"
+                className="inline-flex min-h-12 items-center rounded-full bg-aura px-6 font-semibold text-bg shadow-glow-sm inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]"
               >
                 Ir al inicio
               </a>
               <a
                 href={`${base}/en/home/`}
                 lang="en-US"
-                className="rounded-full bg-white/10 px-6 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aura-1"
+                className="glass-subtle inline-flex min-h-12 items-center rounded-full px-6 font-semibold"
               >
                 Go home
               </a>

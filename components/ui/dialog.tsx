@@ -36,7 +36,7 @@ export function Dialog({ open, defaultOpen = false, onOpenChange, children }: Di
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-/** Velo oscuro con blur detrás de dialogs y sheets (sin blur en lite). */
+/** Velo oscuro detrás de dialogs y sheets (el blur lo pone el panel de vidrio, una sola capa). */
 export function Scrim() {
   const reduce = usePrefersReducedMotion();
   return (
@@ -46,7 +46,7 @@ export function Scrim() {
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="fixed inset-0 z-50 bg-bg/70 backdrop-blur-sm lite:bg-bg/85 lite:backdrop-blur-none"
+        className="fixed inset-0 z-50 bg-bg/72 lite:bg-bg/88"
       />
     </DialogPrimitive.Overlay>
   );
@@ -87,8 +87,8 @@ export function DialogContent({
                 animate="visible"
                 exit="exit"
                 className={cn(
-                  "pointer-events-auto relative m-4 flex max-h-[85dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto",
-                  "glass rounded-xl p-6 shadow-glow-sm sm:p-8 tv:max-w-2xl",
+                  "pointer-events-auto relative m-4 flex max-h-[85dvh] w-full max-w-lg flex-col gap-5 overflow-y-auto",
+                  "glass-strong rounded-xl p-6 sm:p-8 tv:max-w-2xl",
                   className,
                 )}
               >

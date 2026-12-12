@@ -18,6 +18,9 @@ Datos: PostgreSQL + Prisma 7, `ContentProvider` con catálogo mock o TMDB, palet
 Player con Shaka (HLS/DASH), 3D con three.js y @react-three/fiber cargados a demanda (con
 versión 2D en cada escena: [docs/THREE.md](docs/THREE.md)). Cuentas propias con PBKDF2,
 perfiles con PIN y activación de TV por código y QR: [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
+Un perfil con PIN se puede desbloquear en el dispositivo con la cara (reconocimiento facial con
+prueba de vida, todo en el navegador) o con una contraseña de señas:
+[docs/BIOMETRICS.md](docs/BIOMETRICS.md).
 
 ## Requisitos
 
@@ -37,7 +40,7 @@ versionado, `TMDB_SNAPSHOT=content/tmdb`, sin clave) se usa TMDB, y con `DATABAS
 puede migrar y sembrar Postgres: ver [docs/CONTENT.md](docs/CONTENT.md). Con `DATABASE_URL`,
 las cuentas usan la API y se sincronizan entre dispositivos; sin base (y en GitHub Pages),
 viven en el navegador. El control por gestos
-está en [docs/GESTURES.md](docs/GESTURES.md).
+está en [docs/GESTURES.md](docs/GESTURES.md) y los comandos de voz, en [docs/VOICE.md](docs/VOICE.md).
 
 ## Scripts
 

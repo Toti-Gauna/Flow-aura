@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils/cn";
 
 export const skeletonVariants = cva(
   [
-    "relative isolate overflow-hidden bg-white/6",
+    "relative isolate overflow-hidden bg-white/6 inset-ring inset-ring-white/6",
     // Barrido de luz teñido con el aura; en lite y con movimiento reducido queda estático.
     "after:absolute after:inset-0 after:animate-ui-shimmer after:content-['']",
     "after:bg-[linear-gradient(100deg,transparent_20%,color-mix(in_oklab,var(--aura-1)_16%,transparent)_45%,color-mix(in_oklab,var(--aura-2)_12%,transparent)_55%,transparent_80%)]",

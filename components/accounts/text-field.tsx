@@ -49,9 +49,9 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         className={cn(
-          "h-12 rounded-xl border border-white/12 bg-white/6 px-4 text-body text-text-primary tv:h-14 tv:text-lead",
+          "h-12 rounded-full border border-white/14 bg-black/25 px-5 text-body text-text-primary inset-shadow-[0_1px_2px_rgb(0_0_0/0.4)] tv:h-14 tv:text-lead",
           "transition-[border-color,background-color,box-shadow] duration-(--duration-fast) placeholder:text-text-secondary/60",
-          "hover:border-white/20 focus:border-aura-1 focus:bg-white/8 focus:outline-none focus-visible:shadow-glow-sm",
+          "hover:border-white/24 focus:border-aura-1 focus:bg-black/35 focus:outline-none focus-visible:shadow-glow-sm",
           "data-[focused=true]:border-aura-1 data-[focused=true]:shadow-glow-md",
           "aria-invalid:border-danger",
         )}

@@ -98,7 +98,7 @@ function CardBadges({ title }: { title: TitleSummary }) {
         </Badge>
       )}{" "}
       {quality && (
-        <Badge size="sm" variant="quality" className="bg-black/40">
+        <Badge size="sm" variant="quality" className="bg-black/50">
           {quality}
         </Badge>
       )}
@@ -278,7 +278,7 @@ export function ContinueWatchingCard({
           preload={preload}
         />
         <div className="absolute inset-0 bg-linear-to-t from-bg/85 via-transparent to-transparent" />
-        <span className="absolute top-1/2 left-1/2 grid size-12 [transform:translate(-50%,-50%)] place-items-center rounded-full bg-bg/55 text-text-primary opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition-opacity duration-(--duration-fast) group-hover/card:opacity-100 group-focus-visible/card:opacity-100 group-data-[focused=true]/card:opacity-100 lite:backdrop-blur-none">
+        <span className="absolute top-1/2 left-1/2 grid size-12 [transform:translate(-50%,-50%)] place-items-center rounded-full bg-bg/60 text-text-primary opacity-0 inset-ring inset-ring-white/30 transition-opacity duration-(--duration-fast) group-hover/card:opacity-100 group-focus-visible/card:opacity-100 group-data-[focused=true]/card:opacity-100">
           <Play aria-hidden className="size-5 fill-current" />
         </span>
         <p className="absolute right-3 bottom-4 left-3 truncate font-display text-body font-bold text-text-primary">

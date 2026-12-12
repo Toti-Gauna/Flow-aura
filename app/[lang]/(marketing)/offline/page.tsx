@@ -32,13 +32,17 @@ export default async function OfflinePage() {
   const t = copy[await getLocale()];
   return (
     <div className="flex min-h-dvh items-center justify-center px-(--page-inset) py-16">
-      <section className="flex max-w-lg flex-col items-center gap-6 text-center">
-        <span className="grid size-20 place-items-center rounded-full bg-white/6 ring-1 ring-white/10">
+      <section className="glass flex max-w-lg flex-col items-center gap-6 rounded-xl p-8 text-center sm:p-12">
+        <span className="glass-subtle relative grid size-24 place-items-center rounded-full">
+          <span
+            aria-hidden
+            className="absolute inset-1 -z-10 rounded-full bg-aura opacity-30 blur-xl lite:hidden"
+          />
           <WifiOff aria-hidden className="size-9 text-aura-1" />
         </span>
         <div className="flex flex-col gap-3">
           <h1 className="font-display text-headline font-semibold">{t.title}</h1>
-          <p className="text-lead text-pretty text-text-secondary">{t.text}</p>
+          <p className="text-body text-pretty text-text-secondary">{t.text}</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <RetryButton />
