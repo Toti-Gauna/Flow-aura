@@ -191,7 +191,7 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
       this.popups.step(dt);
       this.hurt = Math.max(0, this.hurt - dt * 1.2);
       this.duckView += ((state.ducking ? 1 : 0) - this.duckView) * Math.min(1, dt * 12);
-      const lean = Math.max(-0.45, Math.min(0.45, ((state.px - this.lastX) / dt) * 0.3));
+      const lean = Math.max(-0.22, Math.min(0.22, ((state.px - this.lastX) / dt) * 0.2));
       this.tilt += (lean - this.tilt) * Math.min(1, dt * 10);
       this.lastX = state.px;
     }

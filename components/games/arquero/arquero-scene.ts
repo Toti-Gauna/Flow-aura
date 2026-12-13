@@ -18,6 +18,7 @@ import {
   dust,
   glowSprite,
   HudSync,
+  Impact,
   makeCanvas,
   namedImage,
   paintRandom,
@@ -228,7 +229,7 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
   private baked = -1;
   private surface: Surface | null = null;
   private aspect = 16 / 9;
-  private flash = 0;
+  private readonly impact = new Impact();
   private netFlash = 0;
   private kickFlash = 0;
   private gloveKick: [number, number] = [0, 0];
@@ -401,7 +402,8 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
     resetArquero(this.state, (Date.now() ^ (game.run * 6151)) >>> 0, this.aspect);
     this.particles.clear();
     this.popups.clear();
-    this.flash = this.netFlash = this.kickFlash = 0;
+    this.impact.reset();
+    this.netFlash = this.kickFlash = 0;
     this.finished = false;
     this.hud.reset();
     this.hands[0].visible = this.hands[1].visible = false;
@@ -425,9 +427,11 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
         game.sound("tick");
         break;
       case ARQUERO_EVENT.save: {
-        this.particles.burst(x, y, game.reducedMotion ? 10 : 28, H * 0.8, 0.6, H * 0.03, 1, 2);
-        this.particles.burst(x, y, game.reducedMotion ? 4 : 10, H * 1.2, 0.35, H * 0.014, 0);
-        this.flash = 0.1;
+        const few = game.reducedMotion || game.lite;
+        this.particles.burst(x, y, few ? 10 : 28, H * 0.8, 0.6, H * 0.03, 1, 2);
+        this.particles.burst(x, y, few ? 4 : 10, H * 1.2, 0.35, H * 0.014, 0);
+        this.impact.hit(0.5, "255,255,255");
+        this.impact.ring(x, y, H * 0.22, "#fde68a");
         this.gloveKick[event.hand as 0 | 1] = 1;
         const multiplier = streakMultiplier(this.state.streak - 1);
         this.popups.spawn(
@@ -442,6 +446,7 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
       }
       case ARQUERO_EVENT.goal:
         this.netFlash = 1;
+        this.impact.hit(0.8, "255,90,90");
         this.popups.spawn(options.labels.goal, s.w / 2, H * 0.4, Math.max(40, H * 0.11), "#fecaca");
         game.sound("crash");
         break;
@@ -450,7 +455,14 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
     }
   }
 
-  frame(s: Surface, dt: number, _now: number, game: MotionGame, options: ArqueroOptions): void {
+  frame(
+    s: Surface,
+    elapsed: number,
+    _now: number,
+    game: MotionGame,
+    options: ArqueroOptions,
+  ): void {
+    const dt = this.impact.step(elapsed, game.reducedMotion);
     const { ctx } = s;
     const H = s.h;
     const state = this.state;
@@ -494,7 +506,6 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
       this.angle += dt;
       this.particles.step(dt, H * 0.6, 2);
       this.popups.step(dt);
-      this.flash = Math.max(0, this.flash - dt * 1.5);
       this.netFlash = Math.max(0, this.netFlash - dt * 1.1);
       this.kickFlash = Math.max(0, this.kickFlash - dt * 3);
       this.gloveKick[0] = Math.max(0, this.gloveKick[0] - dt * 4);
@@ -502,6 +513,7 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
     }
 
     // ── Dibujo ──
+    this.impact.begin(s, game.reducedMotion);
     this.backdrop.draw(s);
     const k = s.dpr;
 
@@ -596,15 +608,9 @@ export class ArqueroScene implements Scene<ArqueroOptions> {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
     }
-    if (this.flash > 0.004) {
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = game.reducedMotion ? Math.min(0.05, this.flash) : this.flash;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, s.w, s.h);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
+    this.impact.rings(ctx);
     this.popups.draw(ctx, s.font, game.reducedMotion);
+    this.impact.end(s, game.reducedMotion);
   }
 }
 

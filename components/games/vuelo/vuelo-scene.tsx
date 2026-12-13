@@ -94,9 +94,17 @@ function Flight({ game, labels, speedRef, altitudeRef }: VueloSceneProps) {
       const gold = (events & FLIGHT_EVENT.gold) !== 0;
       world.burst(flight, gold);
       now.sound(gold ? "coin" : "ring");
+      now.cue({
+        text: `+${FLIGHT.ringPoints * comboMultiplier(flight.combo) * (gold ? 3 : 1)}`,
+        light: gold ? 0.26 : 0.12,
+        rgb: gold ? "253,224,71" : "186,230,253",
+      });
     }
     if (events & FLIGHT_EVENT.miss) now.sound("miss");
-    if (events & FLIGHT_EVENT.crash) now.sound("crash");
+    if (events & FLIGHT_EVENT.crash) {
+      now.sound("crash");
+      now.cue({ light: 0.45, rgb: "255,90,90" });
+    }
 
     world.update(flight, dt, frame.clock.elapsedTime, camera, now.reducedMotion);
     engine.set(

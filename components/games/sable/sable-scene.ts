@@ -18,6 +18,7 @@ import {
   dust,
   glowSprite,
   HudSync,
+  Impact,
   makeCanvas,
   Particles,
   Popups,
@@ -162,8 +163,7 @@ export class SableScene implements Scene<SableOptions> {
   }));
   private nextHalf = 0;
   private nextSlash = 0;
-  private flash = 0;
-  private flashRgb = "255,255,255";
+  private readonly impact = new Impact();
   private danger = 0;
   private clock = 0;
   private finished = false;
@@ -228,7 +228,7 @@ export class SableScene implements Scene<SableOptions> {
     this.ribbons[1].clear();
     for (const half of this.halves) half.life = 0;
     for (const slash of this.slashes) slash.life = 0;
-    this.flash = 0;
+    this.impact.reset();
     this.danger = 0;
     this.finished = false;
     this.note = undefined;
@@ -242,7 +242,7 @@ export class SableScene implements Scene<SableOptions> {
     const x = event.x * H;
     const y = event.y * H;
     const r = event.r * H;
-    const calm = game.reducedMotion;
+    const calm = game.reducedMotion || game.lite;
     switch (event.type) {
       case SABLE_EVENT.slice: {
         const sprite = event.kind === ORB.gold ? HUES.length : event.hue;
@@ -274,9 +274,16 @@ export class SableScene implements Scene<SableOptions> {
         slash.hand = event.hand;
         this.particles.burst(x, y, calm ? 8 : 22, H * 0.7, 0.7, r * 0.55, sprite);
         this.particles.burst(x, y, calm ? 3 : 8, H * 1.1, 0.4, r * 0.22, this.glows.length - 1);
-        this.flash = Math.max(this.flash, event.kind === ORB.gold ? 0.16 : 0.05);
-        this.flashRgb = "255,255,255";
-        this.popups.spawn(`+${event.value}`, x, y - r * 1.3, Math.max(22, H * 0.042), "#ffffff");
+        if (event.kind === ORB.gold) this.impact.hit(0.6, "250,204,21");
+        else this.impact.hit(0.12 + Math.min(0.2, event.chain * 0.05));
+        this.impact.ring(x, y, r * 2.2, event.kind === ORB.gold ? "#fde68a" : "#ffffff");
+        this.popups.spawn(
+          `+${event.value}`,
+          x,
+          y - r * 1.3,
+          Math.max(24, H * (event.kind === ORB.gold ? 0.065 : 0.048)),
+          event.kind === ORB.gold ? "#fde68a" : "#ffffff",
+        );
         if (event.chain >= 2) {
           this.note = options.labels.comboNote(event.chain);
           this.noteLeft = 1.2;
@@ -287,8 +294,8 @@ export class SableScene implements Scene<SableOptions> {
       case SABLE_EVENT.bomb:
         this.particles.burst(x, y, calm ? 14 : 44, H * 1.2, 0.9, r * 0.7, HUES.length + 1);
         this.particles.burst(x, y, calm ? 6 : 16, H * 1.6, 0.5, r * 0.3, this.glows.length - 1);
-        this.flash = 0.38;
-        this.flashRgb = "255,80,80";
+        this.impact.hit(1, "255,80,80");
+        this.impact.ring(x, y, r * 4, "#fca5a5");
         this.danger = 1;
         game.sound("crash");
         break;
@@ -305,8 +312,7 @@ export class SableScene implements Scene<SableOptions> {
           Math.max(30, H * 0.07),
           "#fde68a",
         );
-        this.flash = Math.max(this.flash, 0.12);
-        this.flashRgb = "250,204,21";
+        this.impact.hit(0.5, "250,204,21");
         game.sound("ring");
         break;
       }
@@ -327,8 +333,9 @@ export class SableScene implements Scene<SableOptions> {
     if (gold) playTone(a, "sine", hz * 2, t + 0.05, 0.4, 0.16);
   }
 
-  frame(s: Surface, dt: number, _now: number, game: MotionGame, options: SableOptions): void {
+  frame(s: Surface, elapsed: number, _now: number, game: MotionGame, options: SableOptions): void {
     const { ctx } = s;
+    const dt = this.impact.step(elapsed, game.reducedMotion);
     const H = s.h;
     const state = this.state;
     if (game.muted !== this.muted) {
@@ -381,7 +388,6 @@ export class SableScene implements Scene<SableOptions> {
     if (dt > 0) {
       this.particles.step(dt, H * 0.9, 1.8);
       this.popups.step(dt);
-      this.flash = Math.max(0, this.flash - dt * 1.6);
       this.danger = Math.max(0, this.danger - dt * 1.4);
       for (const half of this.halves) {
         if (half.life <= 0) continue;
@@ -395,6 +401,7 @@ export class SableScene implements Scene<SableOptions> {
     }
 
     // ── Dibujo ──
+    this.impact.begin(s, game.reducedMotion);
     this.backdrop.draw(s);
 
     // Halos (luz aditiva) detrás de las auras.
@@ -514,23 +521,15 @@ export class SableScene implements Scene<SableOptions> {
       ctx.stroke();
     }
 
+    this.impact.rings(ctx);
     this.popups.draw(ctx, s.font, game.reducedMotion);
 
-    // Luz de pantalla (corta y suave; más suave todavía con movimiento reducido).
-    const flash = game.reducedMotion ? Math.min(this.flash, 0.08) : this.flash;
-    if (flash > 0.004) {
-      ctx.globalCompositeOperation = "lighter";
-      ctx.fillStyle = `rgba(${this.flashRgb},1)`;
-      ctx.globalAlpha = flash;
-      ctx.fillRect(0, 0, s.w, s.h);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
     if (this.danger > 0.01) {
       ctx.globalCompositeOperation = "lighter";
       stamp(ctx, this.glows[HUES.length + 1]!, s.w / 2, s.h * 1.05, s.w * 0.75, this.danger * 0.7);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
     }
+    this.impact.end(s, game.reducedMotion);
   }
 }

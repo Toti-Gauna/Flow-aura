@@ -15,6 +15,7 @@ import {
   dust,
   glowSprite,
   HudSync,
+  Impact,
   makeCanvas,
   Particles,
   Ribbon,
@@ -227,11 +228,14 @@ export class GlobosScene implements Scene<GlobosOptions> {
     }
   }
 
+  private readonly impact = new Impact();
+
   frame(s: Surface, dt: number, _now: number, game: MotionGame, options: GlobosOptions): void {
     const { ctx } = s;
     const H = s.h;
     const state = this.state;
     const calm = game.reducedMotion;
+    const few = calm || game.lite;
     if (game.muted !== this.muted) {
       this.muted = game.muted;
       setGameAudioMuted(game.muted);
@@ -254,15 +258,18 @@ export class GlobosScene implements Scene<GlobosOptions> {
         this.confetti.burst(
           x,
           y,
-          calm ? 8 : big ? 40 : 18,
+          few ? 8 : big ? 40 : 18,
           H * (big ? 1 : 0.7),
           1.3,
           H * 0.014,
           0,
           COLORS.length,
         );
-        this.sparks.burst(x, y, calm ? 4 : 10, H * 0.5, 0.45, event.r * H * 0.5, event.color);
+        this.sparks.burst(x, y, few ? 4 : 10, H * 0.5, 0.45, event.r * H * 0.5, event.color);
         this.sparks.spawn(x, y, 0, 0, 0.25, event.r * H * 2.2, COLORS.length);
+        // Una onda por globo; la estrella, además, sacude apenas la pantalla (sin pausa).
+        this.impact.ring(x, y, event.r * H * (big ? 3 : 1.9), big ? "#fde68a" : "#ffffff");
+        if (big) this.impact.hit(0.4, "253,230,138");
         // Con varios a la vez (estrella), no todas las notas: solo las primeras.
         if (i < 3) this.note(event.note, big, game);
       }
@@ -288,12 +295,14 @@ export class GlobosScene implements Scene<GlobosOptions> {
         });
       }
     }
+    this.impact.step(dt, calm);
     if (dt > 0) {
       this.sparks.step(dt, 0, 2.5);
       this.confetti.step(dt, H * 0.55, 2.2);
     }
 
     // ── Dibujo ──
+    this.impact.begin(s, calm);
     this.backdrop.draw(s);
 
     // Hilos.
@@ -363,5 +372,7 @@ export class GlobosScene implements Scene<GlobosOptions> {
       ctx.arc(x, y, H * GLOBOS.hand, 0, TAU);
       ctx.stroke();
     }
+    this.impact.rings(ctx);
+    this.impact.end(s, calm);
   }
 }

@@ -89,10 +89,21 @@ function Race({ game, labels, speedRef, arcRef }: AutosSceneProps) {
     if (events & RACE_EVENT.crash) {
       world.crash(race);
       now.sound("crash");
+      now.cue({ light: 0.4, rgb: "255,90,90" });
     }
-    if (events & RACE_EVENT.near) now.sound("coin");
+    if (events & RACE_EVENT.near) {
+      now.sound("coin");
+      now.cue({
+        text: `+${RACE.nearMissPoints * Math.min(RACE.maxCombo, race.combo)}`,
+        light: 0.1,
+        rgb: "253,224,71",
+      });
+    }
     if (events & RACE_EVENT.rail) now.sound("hit");
-    if (events & RACE_EVENT.nitro) now.sound("boost");
+    if (events & RACE_EVENT.nitro) {
+      now.sound("boost");
+      now.cue({ light: 0.14, rgb: "125,211,252" });
+    }
 
     world.update(race, dt, frame.clock.elapsedTime, camera, now.reducedMotion);
     const revs = race.speed / ((RACE.baseSpeed + RACE.extraSpeed) * RACE.nitroFactor);
