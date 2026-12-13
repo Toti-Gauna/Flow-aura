@@ -59,7 +59,7 @@ export function CardFace({ card, size = "md" }: { card: Card; size?: "md" | "lg"
   const large = size === "lg";
   return (
     <span
-      className="absolute inset-0 overflow-hidden rounded-[7%/5%] p-[5%] shadow-[0_18px_50px_-18px_rgb(0_0_0/0.9)]"
+      className="absolute inset-0 overflow-hidden rounded-[7%/5%] p-[5%]"
       style={{ backgroundImage: `linear-gradient(145deg, ${a}, ${b} 55%, ${c})` }}
     >
       <span className="relative flex size-full flex-col overflow-hidden rounded-[5%/3.5%] bg-bg">

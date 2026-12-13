@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { clearBiometrics, loadBiometrics, resetBiometricAttempts } from "@/lib/biometrics/store";
 import { activeProfileRef, setActiveProfileRef } from "@/lib/profiles/scope";
 
 import type { AccountsBackend } from "./backend";
@@ -125,6 +126,18 @@ function releaseStaleProfile(snapshot: AccountSnapshot | null): void {
   if (!valid) setActiveProfileRef(null);
 }
 
+/**
+ * El desbloqueo rápido (cara, señas: docs/BIOMETRICS.md) solo existe encima de un PIN. Si un
+ * perfil quedó sin PIN (también desde otro dispositivo), lo registrado acá se borra.
+ */
+function dropBiometricsWithoutPin(snapshot: AccountSnapshot | null): void {
+  for (const profile of snapshot?.profiles ?? []) {
+    if (profile.locked) continue;
+    const { face, signs } = loadBiometrics(profile.id);
+    if (face || signs) clearBiometrics(profile.id);
+  }
+}
+
 function setSnapshot(snapshot: AccountSnapshot | null): AccountSnapshot | null {
   try {
     if (snapshot) browserStorage()?.setItem(ACCOUNT_CACHE_KEY, JSON.stringify(snapshot));
@@ -134,6 +147,7 @@ function setSnapshot(snapshot: AccountSnapshot | null): AccountSnapshot | null {
   }
   state = { status: "ready", snapshot };
   releaseStaleProfile(snapshot);
+  dropBiometricsWithoutPin(snapshot);
   notify();
   return snapshot;
 }
@@ -233,12 +247,18 @@ export function createProfile(input: ProfileInput): Promise<AccountSnapshot> {
   return withSnapshot(accountsBackend().createProfile(input));
 }
 
-export function updateProfile(id: string, input: ProfileInput): Promise<AccountSnapshot> {
-  return withSnapshot(accountsBackend().updateProfile(id, input));
+export async function updateProfile(id: string, input: ProfileInput): Promise<AccountSnapshot> {
+  const snapshot = await withSnapshot(accountsBackend().updateProfile(id, input));
+  // Quitar o cambiar el PIN borra la cara y las señas de este dispositivo: quien las registró
+  // con el PIN anterior tiene que volver a hacerlo con el nuevo.
+  if (input.pin !== undefined) clearBiometrics(id);
+  return snapshot;
 }
 
-export function deleteProfile(id: string): Promise<AccountSnapshot> {
-  return withSnapshot(accountsBackend().deleteProfile(id));
+export async function deleteProfile(id: string): Promise<AccountSnapshot> {
+  const snapshot = await withSnapshot(accountsBackend().deleteProfile(id));
+  clearBiometrics(id);
+  return snapshot;
 }
 
 export async function unlockProfile(id: string, pin: string): Promise<void> {
@@ -247,6 +267,8 @@ export async function unlockProfile(id: string, pin: string): Promise<void> {
   } catch (error) {
     onSessionError(error);
   }
+  // El PIN correcto reinicia la cuenta de intentos de la cara y las señas.
+  resetBiometricAttempts(id);
 }
 
 /** La TV quedó activada: ya tiene sesión. */

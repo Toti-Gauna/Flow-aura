@@ -12,3 +12,5 @@ lib/db/generated
 prisma/migrations
 # Respuestas de TMDB grabadas por pnpm tmdb:snapshot (datos generados)
 content/tmdb
+# Modelos de face-api copiados en postinstall (scripts/copy-face-models.mjs)
+public/face-models

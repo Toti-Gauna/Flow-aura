@@ -117,7 +117,7 @@ export function KidsHome({
           <FocusableButton
             focusKey="kids:parents"
             onClick={() => setGate("settings")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/14 px-5 text-body font-semibold text-white inset-shadow-[0_1px_0_rgb(255_255_255/0.25)] inset-ring inset-ring-white/25 transition-colors hover:bg-white/22 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
           >
             <Lock aria-hidden className="size-4" />
             {t.parents}
@@ -125,7 +125,7 @@ export function KidsHome({
           <FocusableButton
             focusKey="kids:exit"
             onClick={() => setGate("exit")}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-body font-semibold text-white hover:bg-white/16 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/14 px-5 text-body font-semibold text-white inset-shadow-[0_1px_0_rgb(255_255_255/0.25)] inset-ring inset-ring-white/25 transition-colors hover:bg-white/22 data-[focused=true]:bg-white data-[focused=true]:text-[#1d1b38]"
           >
             <LogOut aria-hidden className="size-4" />
             {t.exit}
@@ -237,7 +237,7 @@ function KidsCard({
       className={cn(
         "group/kid relative block aspect-video w-72 overflow-hidden rounded-[1.75rem] border-4 border-(--shelf) bg-surface-2 text-left outline-none tv:w-80",
         "transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.04] hover:-rotate-1 motion-reduce:transition-none motion-reduce:hover:transform-none",
-        "focus-visible:scale-[1.06] focus-visible:shadow-[0_0_0_6px_white] data-[focused=true]:scale-[1.08] data-[focused=true]:shadow-[0_0_0_6px_white]",
+        "focus-visible:scale-[1.06] data-[focused=true]:scale-[1.08]",
       )}
     >
       <Image
@@ -254,7 +254,7 @@ function KidsCard({
       />
       <span
         aria-hidden
-        className="absolute inset-x-4 bottom-3 line-clamp-2 font-display text-lead leading-tight font-bold text-white drop-shadow tv:text-title"
+        className="absolute inset-x-4 bottom-3 line-clamp-2 font-display text-lead leading-tight font-bold text-white tv:text-title"
       >
         {title.name}
       </span>

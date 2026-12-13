@@ -48,7 +48,7 @@ export function CollectionCard({
               transform: `translateX(${(index - 1) * 34}%) rotate(${(index - 1) * 7}deg)`,
               zIndex: index === 1 ? 2 : 1,
             }}
-            className="absolute inset-y-0 left-1/4 aspect-[2/3] overflow-hidden rounded-md shadow-lg ring-1 ring-white/10 transition-transform duration-(--duration-base) ease-(--ease-emphasized) group-hover/card:scale-105"
+            className="absolute inset-y-0 left-1/4 aspect-[2/3] overflow-hidden rounded-md ring-1 ring-white/10 transition-transform duration-(--duration-base) ease-(--ease-emphasized) group-hover/card:scale-105"
           >
             <Image
               src={src}

@@ -19,8 +19,11 @@ const BASE_PATH = process.env.BASE_PATH ?? process.env.NEXT_PUBLIC_BASE_PATH ?? 
  * Tope por ruta, en KB de JavaScript inicial comprimido con gzip. Un `*` toma la primera
  * carpeta exportada (los slugs dependen del catálogo del build).
  */
+// La intro de marca corre en cada carga y en cualquier pantalla (está en el layout raíz), así
+// que su animación pesa también en las rutas que antes no la tenían: la entrada, el player y
+// la pizarra de Aura Flow subieron su tope por eso. La entrada (`/`) ahora es el ingreso.
 const BUDGETS_KB = {
-  "/": 360,
+  "/": 385,
   "/perfiles/": 385,
   "/home/": 465,
   "/en/home/": 465,
@@ -29,8 +32,11 @@ const BUDGETS_KB = {
   "/live/": 455,
   "/my-list/": 430,
   "/aura/": 450,
-  "/watch/*/": 415,
-  "/games/aura-flow/board/": 380,
+  "/watch/*/": 430,
+  "/games/aura-flow/board/": 410,
+  "/games/vuelo/": 390,
+  "/games/ludo/": 345,
+  "/c/": 350,
   "/offline/": 350,
 };
 

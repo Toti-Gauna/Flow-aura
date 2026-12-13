@@ -29,6 +29,8 @@ export const easing = {
   standard: [0.2, 0, 0, 1],
   emphasized: [0.05, 0.7, 0.1, 1],
   exit: [0.3, 0, 1, 1],
+  /** Resorte suave en CSS (leve rebote): hover, foco y press de los controles. */
+  spring: [0.34, 1.36, 0.64, 1],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 
 /** Springs (stiffness/damping). `bouncy` solo para gamificación. */
@@ -49,6 +51,12 @@ export const enter = {
   offset: 8,
   blur: 6,
 } as const;
+
+/**
+ * Tipo de transición con el que `Link` y `useRouter` marcan una navegación entre pantallas
+ * (`addTransitionType`): `RouteTransition` solo anima las actualizaciones que lo traen.
+ */
+export const ROUTE_TRANSITION_TYPE = "route";
 
 export type DurationToken = keyof typeof duration;
 export type EasingToken = keyof typeof easing;

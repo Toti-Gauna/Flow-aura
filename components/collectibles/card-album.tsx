@@ -77,11 +77,11 @@ export function CardAlbum({
     <section aria-labelledby="album-heading" className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 desktop:flex-row desktop:items-end desktop:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+          <p className="flex items-center gap-2 eyebrow text-aura-1">
             <Sparkles aria-hidden className="size-4" />
             {t.season}
           </p>
-          <h2 id="album-heading" className="font-display text-title text-text-primary">
+          <h2 id="album-heading" className="section-title text-text-primary">
             {t.album}
           </h2>
         </div>
@@ -160,9 +160,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
               >
                 {rarity.label[locale]}
               </p>
-              <p className="font-display text-title text-text-primary">
-                {t.cardOf(card.number, card.total)}
-              </p>
+              <p className="section-title text-text-primary">{t.cardOf(card.number, card.total)}</p>
             </div>
             <div className="flex flex-col gap-2">
               <p className="font-display text-lead text-text-primary">
@@ -188,10 +186,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
           focusKey="album:flip"
           aria-pressed={flipped}
           onClick={() => setFlipped((value) => !value)}
-          className={cn(
-            buttonVariants({ variant: "secondary" }),
-            "data-[focused=true]:shadow-glow-md",
-          )}
+          className={cn(buttonVariants({ variant: "secondary" }))}
         >
           <RotateCcw aria-hidden />
           {t.flip}
@@ -200,10 +195,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
           <FocusableLink
             href={`/title/${card.title.slug}`}
             focusKey="album:detail"
-            className={cn(
-              buttonVariants({ variant: "primary" }),
-              "data-[focused=true]:shadow-glow-md",
-            )}
+            className={cn(buttonVariants({ variant: "primary" }))}
           >
             {t.details}
           </FocusableLink>

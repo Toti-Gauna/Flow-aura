@@ -118,7 +118,7 @@ export function MyList({ catalog }: { catalog: readonly TitleSummary[] }) {
     return (
       <div aria-hidden className="grid gap-3 tv:grid-cols-3 desktop:grid-cols-2">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="h-36 animate-pulse rounded-2xl bg-surface-2" />
+          <div key={index} className="h-36 animate-pulse rounded-lg bg-surface-2" />
         ))}
       </div>
     );
@@ -271,7 +271,7 @@ function ListItem({
       aria-label={t.itemLabel(title.name, position, total)}
       style={auraStyle(title.palette)}
       data-dragging={dragging || undefined}
-      className="group/item relative flex items-center gap-4 rounded-2xl border border-white/10 bg-surface-1/80 p-3 ring-aura-1 transition-shadow outline-none focus-visible:ring-2 data-dragging:z-10 data-dragging:shadow-glow-md data-dragging:ring-2"
+      className="group/item glass-flat relative flex items-center gap-4 rounded-lg p-3 ring-aura-1 transition-shadow outline-none focus-visible:ring-2 data-dragging:z-10 data-dragging:ring-2"
     >
       <span
         aria-hidden
@@ -279,7 +279,7 @@ function ListItem({
           event.preventDefault();
           controls.start(event);
         }}
-        className="grid h-20 w-8 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-text-secondary hover:bg-white/8 hover:text-text-primary active:cursor-grabbing tv:hidden"
+        className="grid h-20 w-8 shrink-0 cursor-grab touch-none place-items-center rounded-md text-text-secondary hover:bg-white/8 hover:text-text-primary active:cursor-grabbing tv:hidden"
       >
         <GripVertical className="size-5" />
       </span>
@@ -287,7 +287,7 @@ function ListItem({
         href={href}
         tabIndex={-1}
         aria-hidden
-        className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-lg bg-surface-2 tv:w-24"
+        className="card-edge relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-md bg-surface-2 tv:w-24"
       >
         <Image
           src={title.images.poster}

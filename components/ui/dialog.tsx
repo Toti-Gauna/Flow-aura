@@ -3,11 +3,12 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 
 import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { scrimVariants, surfaceVariants } from "@/lib/motion/presets";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils/cn";
 
 import { IconButton } from "./icon-button";
@@ -21,9 +22,18 @@ export interface DialogProps {
   children: ReactNode;
 }
 
-/** Raíz del diálogo. El estado abierto se comparte para animar la salida con motion. */
+/**
+ * Raíz del diálogo. El estado abierto se comparte para animar la salida con motion. Abrir y
+ * cerrar suenan acá (`open` / `close`), así que valen también para los sheets.
+ */
 export function Dialog({ open, defaultOpen = false, onOpenChange, children }: DialogProps) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
+  const wasOpen = useRef(isOpen);
+  useEffect(() => {
+    if (wasOpen.current === isOpen) return;
+    wasOpen.current = isOpen;
+    playSound(isOpen ? "open" : "close");
+  }, [isOpen]);
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
       <OverlayContext.Provider value={{ open: isOpen, setOpen }}>
@@ -36,7 +46,7 @@ export function Dialog({ open, defaultOpen = false, onOpenChange, children }: Di
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-/** Velo oscuro con blur detrás de dialogs y sheets (sin blur en lite). */
+/** Velo oscuro detrás de dialogs y sheets (el blur lo pone el panel de vidrio, una sola capa). */
 export function Scrim() {
   const reduce = usePrefersReducedMotion();
   return (
@@ -46,7 +56,7 @@ export function Scrim() {
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="fixed inset-0 z-50 bg-bg/70 backdrop-blur-sm lite:bg-bg/85 lite:backdrop-blur-none"
+        className="fixed inset-0 z-50 bg-bg/72 lite:bg-bg/88"
       />
     </DialogPrimitive.Overlay>
   );
@@ -87,8 +97,8 @@ export function DialogContent({
                 animate="visible"
                 exit="exit"
                 className={cn(
-                  "pointer-events-auto relative m-4 flex max-h-[85dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto",
-                  "glass rounded-xl p-6 shadow-glow-sm sm:p-8 tv:max-w-2xl",
+                  "pointer-events-auto relative m-4 flex max-h-[85dvh] w-full max-w-lg flex-col gap-5 overflow-y-auto",
+                  "glass-strong rounded-xl p-6 sm:p-8 tv:max-w-2xl",
                   className,
                 )}
               >

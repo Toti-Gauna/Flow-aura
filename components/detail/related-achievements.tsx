@@ -28,7 +28,7 @@ export function RelatedAchievements({
   if (achievements.length === 0) return null;
   return (
     <section aria-labelledby="related-achievements" className="flex flex-col gap-4">
-      <h2 id="related-achievements" className="font-display text-title text-text-primary">
+      <h2 id="related-achievements" className="section-title text-text-primary">
         {locale === "en" ? "Achievements it counts toward" : "Logros que suma"}
       </h2>
       <ul className="grid gap-3 desktop:grid-cols-2">
@@ -36,11 +36,8 @@ export function RelatedAchievements({
           const Icon = ICONS[achievement.metric] ?? Trophy;
           const rarity = RARITY[achievement.rarity];
           return (
-            <li
-              key={achievement.key}
-              className="flex items-center gap-4 rounded-xl border border-white/10 bg-surface-1/70 p-4"
-            >
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,color-mix(in_oklab,var(--aura-1)_60%,#000),color-mix(in_oklab,var(--aura-2)_50%,#000))]">
+            <li key={achievement.key} className="glass-flat flex items-center gap-4 rounded-lg p-4">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,color-mix(in_oklab,var(--aura-1)_60%,#000),color-mix(in_oklab,var(--aura-2)_50%,#000))] inset-ring inset-ring-white/16">
                 <Icon aria-hidden className="size-6 text-text-primary" />
               </span>
               <div className="flex min-w-0 flex-col gap-0.5">

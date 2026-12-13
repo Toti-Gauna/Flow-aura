@@ -128,7 +128,6 @@ export function ReminderButton({
       }}
       className={cn(
         buttonVariants({ variant: reminded ? "primary" : "secondary", size: "sm" }),
-        "data-[focused=true]:shadow-glow-md",
         className,
       )}
     >

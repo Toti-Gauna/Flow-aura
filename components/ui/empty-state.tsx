@@ -18,16 +18,16 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <Enter
       className={cn(
-        "mx-auto flex max-w-md flex-col items-center gap-4 px-6 py-12 text-center",
+        "mx-auto flex max-w-md flex-col items-center gap-4 px-6 py-14 text-center",
         className,
       )}
     >
-      <div className="glass relative grid size-20 place-items-center rounded-full">
+      <div className="glass relative grid size-24 place-items-center rounded-full">
         <div
           aria-hidden
-          className="absolute inset-2 rounded-full bg-aura opacity-25 blur-xl lite:hidden"
+          className="absolute inset-1 rounded-full bg-aura opacity-30 blur-xl lite:hidden"
         />
-        <Icon aria-hidden className="relative size-8 text-text-primary" />
+        <Icon aria-hidden className="relative size-9 text-text-primary" />
       </div>
       <h2 className="font-display text-title text-text-primary">{title}</h2>
       {description && <p className="text-body text-text-secondary">{description}</p>}

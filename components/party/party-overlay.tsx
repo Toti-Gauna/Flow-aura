@@ -169,7 +169,7 @@ export function PartyOverlay({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2.5 rounded-full border border-white/12 bg-black/55 py-1.5 pr-2 pl-3.5 whitespace-nowrap backdrop-blur-md sm:gap-3 lite:backdrop-blur-none"
+          className="glass-subtle flex items-center gap-2.5 rounded-full py-1.5 pr-2 pl-3.5 whitespace-nowrap sm:gap-3"
         >
           <Popcorn aria-hidden className="size-4 text-aura-1" />
           <span className="text-caption font-semibold text-text-primary">
@@ -220,7 +220,7 @@ export function PartyOverlay({
                 }
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduce ? 0.2 : 2.4, ease: "easeOut" }}
-                className="absolute bottom-40 grid size-12 place-items-center rounded-full shadow-[0_8px_24px_rgb(0_0_0/0.4)] tv:size-16"
+                className="absolute bottom-40 grid size-12 place-items-center rounded-full tv:size-16"
                 style={{
                   right: `${72 + reaction.lane * 96}px`,
                   backgroundColor: `${style.color}33`,
@@ -254,7 +254,7 @@ export function PartyOverlay({
                 remember={false}
                 aria-label={t.react(t.reactions[kind])}
                 onClick={() => onReact(kind)}
-                className="grid size-11 place-items-center rounded-full bg-black/50 backdrop-blur-md transition-transform hover:[transform:scale(1.1)] active:[transform:scale(0.92)] data-[focused=true]:[transform:scale(1.15)] data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1 tv:size-14 lite:backdrop-blur-none"
+                className="grid size-11 place-items-center rounded-full bg-black/55 inset-ring inset-ring-white/16 transition-transform hover:[transform:scale(1.1)] active:[transform:scale(0.92)] data-[focused=true]:[transform:scale(1.15)] data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1 tv:size-14"
                 style={{ color: style.color }}
               >
                 <style.icon aria-hidden className="size-5 tv:size-7" />
@@ -268,7 +268,7 @@ export function PartyOverlay({
               aria-label={t.invite}
               aria-expanded={inviting}
               onClick={() => setInviting((value) => !value)}
-              className="mt-2 grid size-11 place-items-center rounded-full bg-aura text-bg transition-transform hover:[transform:scale(1.1)] data-[focused=true]:[transform:scale(1.15)] data-[focused=true]:shadow-glow-md tv:size-14"
+              className="mt-2 grid size-11 place-items-center rounded-full bg-aura text-bg transition-transform hover:[transform:scale(1.1)] data-[focused=true]:[transform:scale(1.15)] tv:size-14"
             >
               <QrCode aria-hidden className="size-5 tv:size-7" />
             </FocusableButton>
@@ -279,11 +279,11 @@ export function PartyOverlay({
       {host && inviting && live && <InvitePanel code={code} onClose={() => setInviting(false)} />}
 
       {notice && (
-        <div className="absolute inset-0 z-50 grid place-items-center bg-black/70 p-6 backdrop-blur-sm">
+        <div className="absolute inset-0 z-50 grid place-items-center bg-black/70 p-6">
           <div
             role="alertdialog"
             aria-labelledby="party-notice-title"
-            className="flex max-w-sm flex-col items-center gap-3 rounded-3xl border border-white/10 bg-surface-2 p-6 text-center"
+            className="glass-strong flex max-w-sm flex-col items-center gap-3 rounded-xl p-6 text-center"
           >
             <Popcorn aria-hidden className="size-8 text-aura-1" />
             <p id="party-notice-title" className="font-display text-title font-semibold">
@@ -311,7 +311,7 @@ function InvitePanel({ code, onClose }: { code: string; onClose: () => void }) {
   const t = copy[locale];
   const [url] = useState(() => partyJoinUrl(window.location.origin, code, locale));
   return (
-    <div className="absolute bottom-36 left-[max(env(safe-area-inset-left),1rem)] z-40 flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-4 rounded-3xl border border-white/10 bg-black/75 p-5 backdrop-blur-md tv:left-(--safe-x) tv:w-[24rem] lite:backdrop-blur-none">
+    <div className="glass-strong absolute bottom-36 left-[max(env(safe-area-inset-left),1rem)] z-40 flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-4 rounded-xl p-5 tv:left-(--safe-x) tv:w-[24rem]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="font-display text-body font-semibold">{t.inviteTitle}</p>
@@ -325,7 +325,7 @@ function InvitePanel({ code, onClose }: { code: string; onClose: () => void }) {
           remember={false}
           aria-label={t.closeInvite}
           onClick={onClose}
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-white/12 inset-ring inset-ring-white/14 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
         >
           <X aria-hidden className="size-4" />
         </FocusableButton>

@@ -149,9 +149,9 @@ export function PartyJoin() {
   return (
     <section
       aria-labelledby="party-join-title"
-      className="mx-auto flex min-h-[80dvh] w-full max-w-md flex-col items-center justify-center gap-6 px-6 py-24 text-center"
+      className="glass mx-auto my-8 flex w-[calc(100%-2*var(--page-inset))] max-w-md flex-col items-center gap-6 rounded-xl px-6 py-10 text-center sm:px-10 tv:my-0 desktop:my-14"
     >
-      <span className="grid size-20 place-items-center rounded-full bg-aura-1/15 text-aura-1 shadow-glow-md">
+      <span className="grid size-20 place-items-center rounded-full bg-aura-1/15 text-aura-1 inset-ring inset-ring-aura-1/40">
         <Popcorn aria-hidden className="size-10" />
       </span>
       <div className="flex flex-col gap-2">
@@ -167,9 +167,9 @@ export function PartyJoin() {
             key={index}
             aria-hidden
             className={cn(
-              "grid h-16 w-12 place-items-center rounded-2xl border-2 font-display text-title font-semibold tabular-nums transition-colors",
-              index < code.length ? "border-aura-1 bg-aura-1/10" : "border-white/15 bg-white/5",
-              index === code.length && !looking && "border-white/45",
+              "grid h-16 w-12 place-items-center rounded-md border-2 bg-black/25 font-display text-title font-semibold tabular-nums transition-colors",
+              index < code.length ? "border-aura-1 bg-aura-1/12" : "border-white/15",
+              index === code.length && !looking && "border-white/50",
             )}
           >
             {code[index] ?? ""}

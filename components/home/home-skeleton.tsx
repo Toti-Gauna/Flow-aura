@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui";
 export function HomeSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-8 tv:gap-10">
-      <div className="-mt-[max(env(safe-area-inset-top),1rem)] flex h-[72svh] min-h-[28rem] flex-col justify-end gap-4 px-(--page-inset) pb-16 tv:-mt-(--safe-y) tv:h-[66vh] tv:min-h-0 tv:pb-14 desktop:-mt-16 desktop:h-[min(82vh,56rem)] desktop:pb-24">
+      <div className="-mt-[max(env(safe-area-inset-top),1rem)] flex h-[72svh] min-h-[28rem] flex-col justify-end gap-4 px-(--page-inset) pb-16 tv:-mt-(--safe-y) tv:h-[66vh] tv:min-h-0 tv:pb-14 desktop:-mt-20 desktop:h-[min(88vh,60rem)] desktop:pb-24">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-16 w-2/3 max-w-2xl" />
         <Skeleton className="h-4 w-1/2 max-w-xl" />

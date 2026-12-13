@@ -152,7 +152,7 @@ export function BoardStage({
                   aria-hidden
                   className="pointer-events-none absolute top-6 left-1/2 -translate-x-1/2"
                 >
-                  <span className="block animate-pop-in rounded-full bg-warning px-6 py-2 font-display text-title font-bold text-bg shadow-[0_0_40px_var(--color-warning)]">
+                  <span className="block animate-pop-in rounded-full bg-warning px-6 py-2 font-display text-title font-bold text-bg">
                     {t.close}
                   </span>
                 </p>

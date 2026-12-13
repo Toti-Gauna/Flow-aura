@@ -121,7 +121,7 @@ export function BoardCanvas({ model, variant, className, children, ...rest }: Bo
       className={cn(
         "relative aspect-video overflow-hidden rounded-xl border border-white/8 bg-[#0a0a12]",
         "bg-[radial-gradient(circle,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[2.5%_4.444%]",
-        "shadow-[inset_0_0_80px_rgb(123_92_255/0.08)]",
+        "",
         className,
       )}
       {...rest}

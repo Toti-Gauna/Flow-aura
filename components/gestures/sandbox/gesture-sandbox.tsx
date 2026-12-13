@@ -548,7 +548,7 @@ function CameraPrompt({ loading, reduce }: { loading: boolean; reduce: boolean }
           disabled={loading}
           onClick={() => requestCamera()}
           className={cn(
-            "inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-teal px-7 text-body font-semibold text-black shadow-[0_0_28px_rgb(0_221_179/0.45)] disabled:opacity-60",
+            "inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-teal px-7 text-body font-semibold text-black disabled:opacity-60",
             focusGlow,
           )}
         >

@@ -75,7 +75,7 @@ export function AchievementsSection({ state }: { state: GamificationState }) {
     <section aria-labelledby="achievements-heading" className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 desktop:flex-row desktop:items-end desktop:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+          <p className="flex items-center gap-2 eyebrow text-aura-1">
             <Award aria-hidden className="size-4" />
             {t.eyebrow}
           </p>
@@ -91,10 +91,10 @@ export function AchievementsSection({ state }: { state: GamificationState }) {
               aria-pressed={filter === item}
               onClick={() => setFilter(item)}
               className={cn(
-                "rounded-full border px-4 py-1.5 text-caption font-semibold transition-colors",
+                "glass-flat min-h-9 rounded-full px-4 text-caption font-semibold transition-[color,background-color,box-shadow]",
                 filter === item
-                  ? "border-transparent bg-text-primary text-black"
-                  : "border-white/12 bg-white/5 text-text-secondary hover:text-text-primary",
+                  ? "bg-aura-1/24 text-text-primary shadow-glow-sm inset-ring inset-ring-aura-1/70"
+                  : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
                 "data-[focused=true]:shadow-glow-md",
               )}
             >
@@ -130,12 +130,12 @@ function FamilyCard({ family, state }: { family: AchievementDef[]; state: Gamifi
   return (
     <FocusableTile
       focusKey={`hub:achievement:${first.key}`}
-      className="flex h-full flex-col gap-3 rounded-2xl border border-white/8 bg-white/5 p-4"
+      className="glass-flat flex h-full flex-col gap-3 rounded-lg p-4"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden
-          className="grid size-12 shrink-0 place-items-center rounded-xl"
+          className="grid size-12 shrink-0 place-items-center rounded-md"
           style={{ backgroundColor: `${color}22`, color }}
         >
           <Icon className="size-6" />

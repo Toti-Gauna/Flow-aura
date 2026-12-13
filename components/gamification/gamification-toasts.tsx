@@ -192,8 +192,8 @@ export function GamificationToasts() {
             transition={
               reduce ? { duration: 0.12 } : { type: "spring", stiffness: 400, damping: 30 }
             }
-            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-surface-2/95 p-3 shadow-[0_18px_40px_rgb(0_0_0/0.45)] backdrop-blur-md lite:backdrop-blur-none"
-            style={{ boxShadow: `0 0 0 1px ${item.color}33, 0 18px 40px rgb(0 0 0 / 0.45)` }}
+            className="glass-strong relative flex items-center gap-3 overflow-hidden rounded-lg p-3"
+            style={{ boxShadow: `0 0 0 1px ${item.color}55` }}
           >
             <span
               aria-hidden
@@ -202,7 +202,7 @@ export function GamificationToasts() {
             />
             <span
               aria-hidden
-              className={`grid shrink-0 place-items-center rounded-xl ${item.big ? "size-12" : "size-10"}`}
+              className={`grid shrink-0 place-items-center rounded-md ${item.big ? "size-12" : "size-10"}`}
               style={{ backgroundColor: `${item.color}26`, color: item.color }}
             >
               <item.icon className={item.big ? "size-6" : "size-5"} />

@@ -8,7 +8,6 @@ import { TrailerVideo } from "@/components/media/trailer-video";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent, type ButtonVariant } from "@/components/ui";
 import { track } from "@/lib/gamification/store";
-import { cn } from "@/lib/utils/cn";
 
 /** Id de un video de YouTube (watch?v=, youtu.be/ o embed/), o null si la URL es de otro lado. */
 export function youtubeId(url: string): string | null {
@@ -60,7 +59,7 @@ export function TrailerButton({
           setOpen(true);
           if (slug) track({ type: "trailer", slug });
         }}
-        className={cn(buttonVariants({ variant }), "data-[focused=true]:shadow-glow-md")}
+        className={buttonVariants({ variant })}
       >
         {variant === "primary" ? (
           <Play aria-hidden className="fill-current" />

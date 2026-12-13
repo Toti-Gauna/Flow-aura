@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("home temporal", () => {
-  test("muestra el título de la marca", async ({ page }) => {
+test.describe("entrada", () => {
+  test("lo primero que se ve es el ingreso, con la marca en el título", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/Aura/);
-    await expect(page.getByRole("heading", { level: 1, name: "Aura" })).toBeVisible();
+    await expect(page).toHaveTitle(/Flow Aura/);
+    await expect(page.getByRole("heading", { level: 1, name: /^Ingresá/ })).toBeVisible();
   });
 
   test("declara idioma es-AR y color de tema", async ({ page }) => {

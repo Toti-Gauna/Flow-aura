@@ -1,4 +1,5 @@
 import { AccountScreen } from "@/components/accounts/account-screen";
+import { AuraSummaryCard } from "@/components/gamification/aura-summary-card";
 import { getLocale, localizedMetadata } from "@/lib/i18n/server";
 
 export const generateMetadata = localizedMetadata({
@@ -13,6 +14,8 @@ export default async function AccountPage() {
       <h1 className="font-display text-display font-semibold">
         {locale === "en" ? "My account" : "Mi cuenta"}
       </h1>
+      {/* Tu Aura es del usuario: se entra desde acá (con o sin cuenta). */}
+      <AuraSummaryCard />
       <AccountScreen />
     </div>
   );

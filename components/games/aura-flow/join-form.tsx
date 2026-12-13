@@ -117,7 +117,7 @@ export function JoinForm({ code, initialProfile, busy = false, error, onSubmit }
                 )}
                 style={{
                   background: `radial-gradient(circle at 32% 28%, #fff 0%, ${option.hex} 40%, color-mix(in oklab, ${option.hex} 55%, #07070b) 100%)`,
-                  boxShadow: `0 0 18px -4px ${option.hex}`,
+                  boxShadow: `0 0 0 1px ${option.hex}`,
                 }}
               />
               <span className="text-caption text-text-secondary">{option.name[locale]}</span>

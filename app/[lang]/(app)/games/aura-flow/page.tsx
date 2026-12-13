@@ -57,14 +57,14 @@ export default async function AuraFlowPage() {
         <nav aria-label={t.how} className="grid w-full gap-4 sm:grid-cols-2">
           <Link
             href="/games/aura-flow/board"
-            className="flex flex-col gap-2 rounded-xl border border-white/8 bg-surface-1/80 p-6 text-left backdrop-blur transition-[border-color,transform] duration-(--duration-fast) hover:border-white/20 focus-visible:scale-[1.02]"
+            className="glass flex flex-col gap-2 rounded-xl p-6 text-left transition-[background-color,transform] duration-(--duration-fast) hover:bg-white/10 focus-visible:scale-[1.02]"
           >
             <span className="font-display text-title font-semibold">{t.host}</span>
             <span className="text-body text-text-secondary">{t.hostText}</span>
           </Link>
           <Link
             href="/j"
-            className="flex flex-col gap-2 rounded-xl border border-white/8 bg-surface-1/80 p-6 text-left backdrop-blur transition-[border-color,transform] duration-(--duration-fast) hover:border-white/20 focus-visible:scale-[1.02]"
+            className="glass flex flex-col gap-2 rounded-xl p-6 text-left transition-[background-color,transform] duration-(--duration-fast) hover:bg-white/10 focus-visible:scale-[1.02]"
           >
             <span className="font-display text-title font-semibold">{t.join}</span>
             <span className="text-body text-text-secondary">{t.joinText}</span>

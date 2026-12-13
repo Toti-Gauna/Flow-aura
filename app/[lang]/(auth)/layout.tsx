@@ -1,3 +1,4 @@
+import { RouteTransition } from "@/components/motion";
 import { FocusRoot } from "@/components/tv";
 
 /**
@@ -9,9 +10,9 @@ export default function AuthLayout({ children }: LayoutProps<"/[lang]">) {
     <FocusRoot sections={[]} home="/perfiles" menu={false}>
       <main
         id="main"
-        className="min-h-dvh [--page-inset:1.25rem] sm:[--page-inset:2.5rem] tv:[--page-inset:var(--safe-x)] desktop:[--page-inset:max(var(--safe-x),4rem)]"
+        className="min-h-dvh aura-mesh bg-fixed [--page-inset:1.25rem] sm:[--page-inset:2.5rem] tv:[--page-inset:var(--safe-x)] desktop:[--page-inset:max(var(--safe-x),4rem)]"
       >
-        {children}
+        <RouteTransition>{children}</RouteTransition>
       </main>
     </FocusRoot>
   );

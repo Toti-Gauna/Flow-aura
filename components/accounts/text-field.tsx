@@ -49,10 +49,12 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
         className={cn(
-          "h-12 rounded-xl border border-white/12 bg-white/6 px-4 text-body text-text-primary tv:h-14 tv:text-lead",
-          "transition-[border-color,background-color,box-shadow] duration-(--duration-fast) placeholder:text-text-secondary/60",
-          "hover:border-white/20 focus:border-aura-1 focus:bg-white/8 focus:outline-none focus-visible:shadow-glow-sm",
-          "data-[focused=true]:border-aura-1 data-[focused=true]:shadow-glow-md",
+          // Sin sombras: el campo es un escalón más oscuro con borde fino; el foco, borde y
+          // anillo del color del aura.
+          "h-12 rounded-full border border-white/14 bg-black/30 px-5 text-body text-text-primary ring-aura-1/35 tv:h-14 tv:text-lead",
+          "transition-[border-color,background-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard) placeholder:text-text-secondary/60",
+          "hover:border-white/24 focus:border-aura-1 focus:bg-black/40 focus:ring-4 focus:outline-none",
+          "data-[focused=true]:border-aura-1 data-[focused=true]:ring-4 data-[focused=true]:outline-none",
           "aria-invalid:border-danger",
         )}
         {...props}

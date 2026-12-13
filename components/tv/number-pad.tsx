@@ -80,9 +80,11 @@ export function NumberPad({
           }
           onClick={() => press(key)}
           className={cn(
-            "flex h-14 items-center justify-center rounded-2xl text-title font-semibold transition-[background-color,transform] active:[transform:scale(0.95)]",
-            key === "ok" ? "bg-aura-1 text-bg" : "bg-white/8 text-text-primary hover:bg-white/14",
-            "data-[focused=true]:[transform:scale(1.05)] data-[focused=true]:shadow-glow-md data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
+            "flex h-14 items-center justify-center rounded-lg text-title font-semibold transition-[background-color,transform,box-shadow] active:[transform:scale(0.95)]",
+            key === "ok"
+              ? "bg-aura text-bg inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]"
+              : "glass-flat text-text-primary hover:bg-white/14",
+            "data-[focused=true]:[transform:scale(1.05)] data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
           )}
         >
           {key === "delete" ? (

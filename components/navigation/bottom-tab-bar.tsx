@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils/cn";
 import { activeSection, NAV_ITEMS, NAV_LABEL } from "./nav-items";
 
 /**
- * Mobile: tab bar inferior de vidrio con indicador animado (se desliza a la pestaña activa)
- * y un toque háptico breve al cambiar de sección. Respeta la barra de gestos del sistema.
+ * Mobile: dock flotante de vidrio. La pestaña activa lleva una píldora con halo del aura que
+ * se desliza entre secciones, y un toque háptico breve al cambiar. Flota sobre la barra de
+ * gestos del sistema.
  */
 export function BottomTabBar() {
   const active = activeSection(usePathname());
@@ -21,9 +22,9 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label={NAV_LABEL[locale]}
-      className="glass fixed inset-x-0 bottom-0 z-40 hidden border-t border-white/8 pb-[env(safe-area-inset-bottom)] mobile:block lite:bg-surface-1"
+      className="glass-strong fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 hidden rounded-xl mobile:block"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-5 gap-0.5 p-1.5">
         {NAV_ITEMS.map((item) => {
           const current = active === item.href;
           return (
@@ -35,7 +36,7 @@ export function BottomTabBar() {
                   if (!current) haptic();
                 }}
                 className={cn(
-                  "relative flex h-16 flex-col items-center justify-center gap-1 text-caption text-text-secondary",
+                  "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-[0.6875rem] font-medium text-text-secondary",
                   "transition-colors duration-(--duration-fast) aria-[current=page]:text-text-primary",
                 )}
               >
@@ -43,12 +44,12 @@ export function BottomTabBar() {
                   <motion.span
                     layoutId="tab-indicator"
                     aria-hidden
-                    className="absolute top-0 h-0.5 w-10 rounded-full bg-aura shadow-glow-sm"
+                    className="absolute inset-0 rounded-lg bg-white/12 inset-ring inset-ring-white/16"
                     transition={{ type: "spring", stiffness: 520, damping: 40 }}
                   />
                 )}
-                <item.icon aria-hidden className="size-6" />
-                {item.label[locale]}
+                <item.icon aria-hidden className="relative size-[1.375rem]" />
+                <span className="relative">{item.label[locale]}</span>
               </Link>
             </li>
           );

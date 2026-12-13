@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Radio } from "lucide-react";
+import { ArrowRight, LogIn, Radio } from "lucide-react";
 import { lazy, Suspense, useRef, useState } from "react";
 
 import { AuraLogo } from "@/components/brand/aura-logo";
@@ -31,6 +31,7 @@ const copy = defineCopy({
       "Películas, series y TV en vivo en la tele, la compu y el celular. Cada título tiñe la pantalla con sus colores, y lo manejás con el control, el teclado o las manos.",
     start: "Empezar a ver",
     live: "TV en vivo",
+    signIn: "Ingresar",
   },
   en: {
     tagline: "Your streaming, with an aura of its own.",
@@ -38,6 +39,7 @@ const copy = defineCopy({
       "Movies, series and live TV on your TV, computer and phone. Every title tints the screen with its colors, and you drive it with the remote, the keyboard or your hands.",
     start: "Start watching",
     live: "Live TV",
+    signIn: "Sign in",
   },
 });
 
@@ -85,7 +87,7 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
       />
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-bg via-bg/70 to-transparent"
+        className="absolute inset-x-0 bottom-0 -z-10 h-3/5 bg-linear-to-t from-bg via-bg/75 to-transparent"
       />
       <div
         aria-hidden
@@ -94,24 +96,18 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
 
       <div className="flex max-w-3xl flex-col gap-6 motion-safe:animate-fade-up">
         <h1>
-          <AuraLogo
-            title="Aura"
-            className="h-20 w-auto drop-shadow-[0_0_40px_rgb(0_221_179/0.35)] sm:h-28 tv:h-32"
-          />
+          <AuraLogo animated className="h-14 w-auto sm:h-24 tv:h-28" />
         </h1>
         <p className="font-display text-headline font-semibold text-balance tv:text-display">
           {t.tagline}
         </p>
-        <p className="max-w-xl text-lead text-text-secondary">{t.pitch}</p>
+        <p className="max-w-xl text-lead text-text-primary/80">{t.pitch}</p>
         <div className="flex flex-wrap gap-3">
           <FocusableLink
             href="/perfiles"
             focusKey="landing:start"
             initialFocus
-            className={cn(
-              buttonVariants({ variant: "primary", size: "lg" }),
-              "data-[focused=true]:shadow-glow-lg",
-            )}
+            className={buttonVariants({ variant: "primary", size: "lg" })}
           >
             {t.start}
             <ArrowRight aria-hidden />
@@ -119,13 +115,18 @@ export function LandingHero({ posters, tints }: LandingHeroProps) {
           <FocusableLink
             href="/live"
             focusKey="landing:live"
-            className={cn(
-              buttonVariants({ variant: "secondary", size: "lg" }),
-              "data-[focused=true]:shadow-glow-md",
-            )}
+            className={buttonVariants({ variant: "secondary", size: "lg" })}
           >
             <Radio aria-hidden />
             {t.live}
+          </FocusableLink>
+          <FocusableLink
+            href="/ingresar"
+            focusKey="landing:sign-in"
+            className={buttonVariants({ variant: "ghost", size: "lg" })}
+          >
+            <LogIn aria-hidden />
+            {t.signIn}
           </FocusableLink>
         </div>
       </div>

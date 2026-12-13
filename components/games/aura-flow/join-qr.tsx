@@ -32,13 +32,7 @@ export function JoinQr({ url, label, className }: JoinQrProps) {
   const box = size + QUIET_ZONE * 2;
 
   return (
-    <div
-      className={cn(
-        "relative rounded-xl bg-aura p-1.5 shadow-glow-lg",
-        "before:absolute before:-inset-4 before:-z-10 before:rounded-[2rem] before:bg-aura before:opacity-30 before:blur-2xl",
-        className,
-      )}
-    >
+    <div className={cn("relative rounded-xl bg-aura p-1.5", className)}>
       <svg
         role="img"
         aria-label={label}

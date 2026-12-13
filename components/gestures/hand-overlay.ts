@@ -1,4 +1,4 @@
-import { HAND_CONNECTIONS, LANDMARK, type HandLandmarks } from "@/lib/gestures";
+import { HAND_CONNECTIONS, LANDMARK, palmCenter, type HandLandmarks } from "@/lib/gestures";
 
 const TEAL = "#00ddb3";
 
@@ -88,4 +88,32 @@ function drawSkeleton(ctx: CanvasRenderingContext2D, hands: readonly HandLandmar
       ctx.fill();
     }
   }
+}
+
+/** Cuánto se amplía el movimiento de la mano al mostrarla: la cámara rara vez ve los bordes. */
+const GHOST_GAIN = { x: 1.3, y: 1.2 };
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/**
+ * Ubica la mano dibujada de quien usa la app ("Vos") donde la cámara ve cada palma, espejado
+ * como en un espejo. Se llama en cada cuadro, sin pasar por React. Con dos manos, la de la
+ * izquierda de la pantalla se dibuja como mano izquierda.
+ */
+export function placeGhosts(stage: HTMLElement, hands: readonly HandLandmarks[]): void {
+  const palms = hands
+    .slice(0, 2)
+    .map(palmCenter)
+    .map((palm) => ({
+      x: clamp(0.5 + (0.5 - palm.x) * GHOST_GAIN.x, 0.12, 0.88),
+      y: clamp(0.5 + (palm.y - 0.5) * GHOST_GAIN.y, 0.16, 0.84),
+    }))
+    .sort((a, b) => a.x - b.x);
+  stage.querySelectorAll<HTMLElement>("[data-ghost]").forEach((ghost, i) => {
+    const palm = palms[i];
+    ghost.style.opacity = palm ? "1" : "0";
+    if (!palm) return;
+    ghost.style.left = `${palm.x * 100}%`;
+    ghost.style.top = `${palm.y * 100}%`;
+    ghost.dataset.mirrored = String(palms.length === 2 && i === 0);
+  });
 }

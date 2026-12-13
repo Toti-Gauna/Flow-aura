@@ -5,45 +5,16 @@ import { lazy, Suspense, useEffect, useId, useState, useSyncExternalStore } from
 
 import { useLocale } from "@/components/i18n/locale-provider";
 import { SceneBoundary, useSceneMode } from "@/components/three";
-import { INTRO_STORAGE_KEY, introParticles } from "@/lib/brand/intro";
+import { INTRO_STORAGE_KEY, INTRO_TIMING, type IntroPlan } from "@/lib/brand/intro";
 import { easing } from "@/lib/motion/tokens";
+import { playSound, unlockSound } from "@/lib/sound";
 import { cn } from "@/lib/utils/cn";
 
-import { AURA_LOGO, AURA_TEAL } from "./aura-logo";
+import { AURA_GRADIENT, AURA_LOGO, FLOW_INK } from "./aura-logo";
 
-/** Segundos hasta que arranca la salida (si nadie la saltea antes). */
-const HOLD = 3.1;
-const PARTICLES = introParticles(36);
-const LETTERS = Object.values(AURA_LOGO.strokes);
-/** Vértices del wireframe: los nodos que aparecen mientras se dibuja la construcción. */
-const NODES: readonly (readonly [number, number])[] = [
-  [52, 54],
-  [83, 85],
-  [52, 116],
-  [21, 85],
-  [83, 54],
-  [83, 116],
-  [118, 54],
-  [146, 116],
-  [174, 54],
-  [174, 116],
-  [210, 116],
-  [210, 54],
-  [244, 54],
-  [306, 54],
-  [337, 85],
-  [306, 116],
-  [275, 85],
-  [337, 116],
-];
-/** Líneas guía de la construcción (línea base, altura de x, ascendentes y diagonales). */
-const GUIDES = [
-  "M-2000 127 H2400",
-  "M-2000 44 H2400",
-  "M-2000 85 H2400",
-  "M120 -1400 L520 1600",
-  "M-400 900 L760 -700",
-] as const;
+const FLOW = Object.values(AURA_LOGO.flow.strokes);
+const AURA = Object.values(AURA_LOGO.strokes);
+const { ring, stroke, flow } = AURA_LOGO;
 
 const ease = easing.emphasized;
 
@@ -57,18 +28,42 @@ const subscribeNothing = () => () => {};
 /** La decisión del script de arranque; el servidor (y la hidratación) asumen que corre. */
 const readIntro = () => document.documentElement.dataset.intro ?? "skip";
 const serverIntro = () => "play";
-const { ring, stroke } = AURA_LOGO;
+const readKind = (): IntroPlan => {
+  const kind = document.documentElement.dataset.introKind;
+  return kind === "short" || kind === "still" || kind === "skip" ? kind : "full";
+};
+const serverKind = (): IntroPlan => "full";
 
 /**
- * Intro de marca al entrar (una vez por sesión): las líneas guía y el wireframe del logo se
- * dibujan con sus nodos, el trazo se engorda hasta el logo lleno, el play salta, un barrido
- * de luz lo recorre entre partículas y todo se abre hacia la app. Cualquier tecla, toque o
- * "Saltar" la corta. El script de arranque (`introBootScript`) decide antes del primer
- * pintado si corre: con movimiento reducido, ya vista o en tests, ni aparece.
+ * Libera el scroll de la página. Mientras corre la intro, el CSS (`html[data-intro="play"]`)
+ * lo bloquea reservando el espacio de la barra (`scrollbar-gutter: stable`), así que al
+ * soltarlo nada se mueve. Si la página es corta y no va a tener barra, esa reserva se quita
+ * cuando la capa todavía tapa todo: tampoco se ve un salto.
+ */
+function settleScrollbarGutter() {
+  const root = document.documentElement;
+  if (root.scrollHeight <= root.clientHeight) root.style.scrollbarGutter = "auto";
+}
+
+function releaseScroll() {
+  const root = document.documentElement;
+  root.dataset.intro = "done";
+  root.style.scrollbarGutter = "";
+}
+
+/**
+ * Pantalla de carga de marca. Aparece en CADA carga completa de la página (también al
+ * recargar): entera la primera vez de la sesión (~2,4 s) y corta después (~1,1 s). El
+ * wordmark "flow aura" se escribe trazo por trazo, el play salta y un barrido de luz lo
+ * recorre antes de abrirse hacia la app. Mientras está visible, la página de atrás no se
+ * puede scrollear. Cualquier tecla, toque o "Saltar" la corta. El script de arranque
+ * (`introBootScript`) decide antes del primer pintado cuál corre: con movimiento reducido,
+ * el logo quieto con un fundido; en tests (o con `flow-aura:intro = "off"`), ninguna.
  */
 export function AuraIntro() {
   const id = useId().replace(/:/g, "");
   const intro = useSyncExternalStore(subscribeNothing, readIntro, serverIntro);
+  const kind = useSyncExternalStore(subscribeNothing, readKind, serverKind);
   const [finished, setFinished] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [skipped, setSkipped] = useState(false);
@@ -76,21 +71,38 @@ export function AuraIntro() {
   const locale = useLocale();
   const [sceneReady, setSceneReady] = useState(false);
 
+  const plan = kind === "skip" ? "full" : kind;
+  const timing = INTRO_TIMING[plan];
+  /** Escala del tiempo de la coreografía: la corta es la misma, comprimida; quieta, sin dibujo. */
+  const k = plan === "full" ? 1 : plan === "short" ? 0.42 : 0;
+  const still = plan === "still";
+
   useEffect(() => {
-    if (intro !== "play") return;
+    // Durante la hidratación `intro` todavía es la suposición del servidor ("play"): manda
+    // lo que decidió el script de arranque, que ya está en <html>.
+    if (intro !== "play" || readIntro() !== "play") return;
     introClock.start = performance.now();
     try {
       window.sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
     } catch {
-      // Sin sessionStorage, la intro vuelve a correr en la próxima carga: no es grave.
+      // Sin sessionStorage, la próxima carga vuelve a mostrar la intro completa: no es grave.
     }
-    const timer = window.setTimeout(() => setPlaying(false), HOLD * 1000);
+    if (plan === "full" && readKind() === "full") {
+      // La firma sonora solo suena si el navegador ya deja reproducir audio (autoplay).
+      unlockSound();
+      playSound("intro");
+    }
+    const end = () => {
+      settleScrollbarGutter();
+      setPlaying(false);
+    };
+    const timer = window.setTimeout(end, timing.hold * 1000);
     const skip = (event: Event) => {
-      // La tecla que saltea no llega a la app (no mueve el foco de la TV).
+      // La tecla que saltea no llega a la app (no mueve el foco de la TV ni scrollea).
       event.preventDefault();
       event.stopPropagation();
       setSkipped(true);
-      setPlaying(false);
+      end();
     };
     window.addEventListener("keydown", skip, { capture: true });
     window.addEventListener("pointerdown", skip, { capture: true });
@@ -99,93 +111,58 @@ export function AuraIntro() {
       window.removeEventListener("keydown", skip, { capture: true });
       window.removeEventListener("pointerdown", skip, { capture: true });
     };
-  }, [intro]);
+  }, [intro, plan, timing.hold]);
 
   if (intro !== "play" || finished) return null;
+
+  const exit = skipped ? Math.min(0.25, timing.exit) : timing.exit;
 
   return (
     <AnimatePresence
       onExitComplete={() => {
-        // Vista: si el shell se vuelve a montar (por ejemplo, al volver de Kids), no se repite.
-        document.documentElement.dataset.intro = "done";
+        // Lista: suelta el scroll y, si el layout se vuelve a montar, no se repite.
+        releaseScroll();
         setFinished(true);
       }}
     >
       {playing && (
         <motion.div
           key="intro"
-          className="aura-intro fixed inset-0 z-[200] grid place-items-center overflow-hidden bg-[#030305]"
-          exit={{
-            opacity: 0,
-            transition: { duration: skipped ? 0.25 : 0.7, ease: easing.exit },
-          }}
+          data-intro-kind={plan}
+          className="aura-intro fixed inset-0 z-[200] grid touch-none place-items-center overflow-hidden overscroll-none bg-[#030305]"
+          exit={{ opacity: 0, transition: { duration: exit, ease: easing.exit } }}
         >
+          {/* Luz ambiente detrás del logo: degradés radiales (sin blur ni sombras). */}
+          <motion.div
+            aria-hidden
+            className="absolute inset-0 bg-[radial-gradient(42%_38%_at_50%_50%,rgb(0_221_179/0.22),transparent_70%),radial-gradient(60%_50%_at_72%_58%,rgb(123_92_255/0.16),transparent_72%),radial-gradient(50%_44%_at_26%_44%,rgb(34_211_238/0.1),transparent_70%)]"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.25 * k, duration: 1.2 * k, ease }}
+          />
           <div aria-hidden className="relative grid w-[min(74vw,680px)] place-items-center">
-            {/* Resplandor teal detrás del logo. */}
-            <motion.div
-              className="absolute inset-[-40%] rounded-full bg-[radial-gradient(closest-side,rgb(0_221_179/0.45),transparent)] blur-2xl lite:blur-none"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: [0, 0.9, 0.45], scale: [0.6, 1.15, 1] }}
-              transition={{ delay: 1.15, duration: 1.6, ease, times: [0, 0.45, 1] }}
-            />
-            {/* Partículas que salen del play (con la escena 3D, las partículas son las de ella). */}
-            <div
-              className={cn("absolute top-1/2 left-[14.4%] lite:hidden", sceneReady && "hidden")}
-            >
-              {PARTICLES.map((particle, i) => (
-                <motion.span
-                  key={i}
-                  className="absolute rounded-full bg-[#7affe6] shadow-[0_0_8px_#00ddb3]"
-                  style={{ width: particle.size, height: particle.size }}
-                  initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
-                  animate={{
-                    x: Math.cos(particle.angle) * particle.distance,
-                    y: Math.sin(particle.angle) * particle.distance * 0.7,
-                    opacity: [0, 1, 0],
-                    scale: [0.4, 1, 0.6],
-                  }}
-                  transition={{
-                    delay: 1.45 + particle.delay,
-                    duration: 1.3,
-                    ease: easing.standard,
-                  }}
-                />
-              ))}
-            </div>
             <motion.svg
               viewBox={AURA_LOGO.viewBox}
               className="relative w-full overflow-visible"
-              exit={{ scale: 1.35, filter: "blur(8px)" }}
-              transition={{ duration: 0.7, ease: easing.exit }}
+              exit={still ? undefined : { scale: 1.12 }}
+              transition={{ duration: exit, ease: easing.exit }}
             >
               <defs>
                 <linearGradient
-                  id={`${id}-fill`}
+                  id={`${id}-aura`}
                   gradientUnits="userSpaceOnUse"
-                  x1="0"
-                  y1="10"
-                  x2="0"
-                  y2="130"
+                  x1="355"
+                  y1="60"
+                  x2="692"
+                  y2="110"
                 >
-                  <stop offset="0%" stopColor="#3ff5cf" />
-                  <stop offset="55%" stopColor={AURA_TEAL} />
-                  <stop offset="100%" stopColor="#00b894" />
-                </linearGradient>
-                <linearGradient
-                  id={`${id}-ring`}
-                  gradientUnits="userSpaceOnUse"
-                  x1="20"
-                  y1="50"
-                  x2="87"
-                  y2="122"
-                >
-                  <stop offset="0%" stopColor="#6dffe6" />
-                  <stop offset="45%" stopColor={AURA_TEAL} />
-                  <stop offset="100%" stopColor="#00594b" />
+                  <stop offset="0%" stopColor={AURA_GRADIENT[0]} />
+                  <stop offset="52%" stopColor={AURA_GRADIENT[1]} />
+                  <stop offset="100%" stopColor={AURA_GRADIENT[2]} />
                 </linearGradient>
                 <linearGradient id={`${id}-sweep`} x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="white" stopOpacity="0" />
-                  <stop offset="50%" stopColor="white" stopOpacity="0.85" />
+                  <stop offset="50%" stopColor="white" stopOpacity="0.9" />
                   <stop offset="100%" stopColor="white" stopOpacity="0" />
                 </linearGradient>
                 <mask
@@ -193,11 +170,14 @@ export function AuraIntro() {
                   maskUnits="userSpaceOnUse"
                   x="-20"
                   y="-20"
-                  width="400"
+                  width="742"
                   height="180"
                 >
                   <g fill="none" stroke="white" strokeLinecap="round" strokeLinejoin="round">
-                    {LETTERS.map((d) => (
+                    {FLOW.map((d) => (
+                      <path key={d} d={d} strokeWidth={flow.stroke} />
+                    ))}
+                    {AURA.map((d) => (
                       <path key={d} d={d} strokeWidth={stroke} />
                     ))}
                     <circle cx={ring.cx} cy={ring.cy} r={ring.r} strokeWidth={ring.stroke} />
@@ -205,136 +185,98 @@ export function AuraIntro() {
                 </mask>
               </defs>
 
-              {/* Construcción: guías y wireframe con nodos. */}
-              <motion.g
+              {/* "flow": se escribe trazo por trazo. */}
+              <g
                 fill="none"
-                stroke={AURA_TEAL}
+                stroke={FLOW_INK}
+                strokeWidth={flow.stroke}
                 strokeLinecap="round"
-                initial={{ opacity: 1 }}
-                animate={{ opacity: 0 }}
-                transition={{ delay: 1.35, duration: 0.5 }}
+                strokeLinejoin="round"
               >
-                {GUIDES.map((d, i) => (
+                {FLOW.map((d, i) => (
                   <motion.path
                     key={d}
                     d={d}
-                    strokeWidth={0.6}
-                    strokeOpacity={0.35}
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ delay: i * 0.06, duration: 0.8, ease }}
-                  />
-                ))}
-                {LETTERS.map((d, i) => (
-                  <motion.path
-                    key={d}
-                    d={d}
-                    strokeWidth={1.4}
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ delay: 0.15 + i * 0.1, duration: 0.7, ease }}
-                  />
-                ))}
-                <motion.circle
-                  cx={ring.cx}
-                  cy={ring.cy}
-                  r={ring.r}
-                  strokeWidth={1.4}
-                  initial={{ pathLength: 0, rotate: -90 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ delay: 0.35, duration: 0.8, ease }}
-                />
-                {NODES.map(([cx, cy], i) => (
-                  <motion.circle
-                    key={`${cx}-${cy}`}
-                    cx={cx}
-                    cy={cy}
-                    r={2.6}
-                    fill="#030305"
-                    strokeWidth={1.2}
-                    style={{ transformBox: "fill-box", transformOrigin: "center" }}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
                     transition={{
-                      delay: 0.3 + i * 0.035,
-                      type: "spring",
-                      stiffness: 500,
-                      damping: 22,
+                      pathLength: { delay: (0.05 + i * 0.07) * k, duration: 0.55 * k, ease },
+                      opacity: { delay: (0.05 + i * 0.07) * k, duration: 0.12 * k },
                     }}
                   />
                 ))}
-              </motion.g>
+              </g>
 
-              {/* Relleno: el trazo se engorda hasta el logo. */}
-              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-                {LETTERS.map((d, i) => (
-                  <motion.path
-                    key={d}
-                    d={d}
-                    stroke={`url(#${id}-fill)`}
-                    initial={{ strokeWidth: 1.4, opacity: 0 }}
-                    animate={{ strokeWidth: stroke, opacity: 1 }}
-                    transition={{ delay: 1.0 + i * 0.05, duration: 0.6, ease }}
-                  />
-                ))}
+              {/* "aura": el anillo se cierra y las letras se escriben con el degradé. */}
+              <g
+                fill="none"
+                stroke={`url(#${id}-aura)`}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <motion.circle
                   cx={ring.cx}
                   cy={ring.cy}
                   r={ring.r}
-                  stroke={`url(#${id}-ring)`}
-                  initial={{ strokeWidth: 1.4, opacity: 0 }}
-                  animate={{ strokeWidth: ring.stroke, opacity: 1 }}
-                  transition={{ delay: 1.05, duration: 0.6, ease }}
+                  strokeWidth={ring.stroke}
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{
+                    pathLength: { delay: 0.3 * k, duration: 0.6 * k, ease },
+                    opacity: { delay: 0.3 * k, duration: 0.12 * k },
+                  }}
                 />
+                {AURA.map((d, i) => (
+                  <motion.path
+                    key={d}
+                    d={d}
+                    strokeWidth={stroke}
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{
+                      pathLength: { delay: (0.4 + i * 0.06) * k, duration: 0.5 * k, ease },
+                      opacity: { delay: (0.4 + i * 0.06) * k, duration: 0.12 * k },
+                    }}
+                  />
+                ))}
               </g>
               <motion.path
                 d={AURA_LOGO.play}
-                fill={`url(#${id}-fill)`}
-                stroke={`url(#${id}-fill)`}
+                fill={`url(#${id}-aura)`}
+                stroke={`url(#${id}-aura)`}
                 strokeWidth={5}
                 strokeLinejoin="round"
                 style={{ transformBox: "fill-box", transformOrigin: "center" }}
-                initial={{ scale: 0, rotate: -30 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ delay: 1.35, type: "spring", stiffness: 420, damping: 14 }}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={
+                  still
+                    ? { duration: 0 }
+                    : {
+                        scale: { delay: 0.8 * k, type: "spring", stiffness: 420, damping: 15 },
+                        opacity: { delay: 0.8 * k, duration: 0.1 },
+                      }
+                }
               />
 
               {/* Barrido de luz, recortado a la forma del logo. */}
-              <g mask={`url(#${id}-mask)`}>
-                <motion.rect
-                  y={-20}
-                  width={70}
-                  height={180}
-                  fill={`url(#${id}-sweep)`}
-                  initial={{ x: -120 }}
-                  animate={{ x: 420 }}
-                  transition={{ delay: 1.75, duration: 0.85, ease: easing.standard }}
-                />
-              </g>
+              {!still && (
+                <g mask={`url(#${id}-mask)`}>
+                  <motion.rect
+                    y={-20}
+                    width={130}
+                    height={180}
+                    fill={`url(#${id}-sweep)`}
+                    initial={{ x: -160 }}
+                    animate={{ x: 760 }}
+                    transition={{ delay: 1.05 * k, duration: 0.75 * k, ease: easing.standard }}
+                  />
+                </g>
+              )}
             </motion.svg>
-
-            <motion.p
-              className="absolute top-full mt-6 flex gap-[0.55em] text-sm font-semibold tracking-[0.5em] text-text-secondary uppercase"
-              initial="hidden"
-              animate="shown"
-              transition={{ delayChildren: 1.95, staggerChildren: 0.06 }}
-            >
-              {"streaming".split("").map((letter, i) => (
-                <motion.span
-                  key={i}
-                  variants={{
-                    hidden: { opacity: 0, y: 10, filter: "blur(4px)" },
-                    shown: { opacity: 1, y: 0, filter: "blur(0px)" },
-                  }}
-                  transition={{ duration: 0.5, ease }}
-                >
-                  {letter}
-                </motion.span>
-              ))}
-            </motion.p>
           </div>
 
-          {scene === "3d" && (
+          {scene === "3d" && plan === "full" && (
             <div
               aria-hidden
               className={cn(
@@ -351,14 +293,16 @@ export function AuraIntro() {
           )}
           <motion.button
             type="button"
+            data-sound="off"
             onClick={() => {
               setSkipped(true);
+              settleScrollbarGutter();
               setPlaying(false);
             }}
-            className="absolute right-[max(var(--safe-x),1.5rem)] bottom-[max(var(--safe-y),1.5rem)] rounded-full border border-white/15 px-4 py-2 text-caption text-text-secondary backdrop-blur hover:text-text-primary"
+            className="glass-subtle absolute right-[max(var(--safe-x),1.5rem)] bottom-[max(var(--safe-y),1.5rem)] rounded-full px-4 py-2 text-caption font-medium text-text-secondary hover:text-text-primary"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.4 * k }}
           >
             {locale === "en" ? "Skip intro" : "Saltar intro"}
           </motion.button>

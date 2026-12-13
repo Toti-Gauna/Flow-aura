@@ -117,8 +117,8 @@ export function SearchBox({
     <div className={cn("relative", className)}>
       <div
         className={cn(
-          "glass flex h-14 items-center gap-3 rounded-full px-5 ring-aura-1 transition-shadow focus-within:shadow-glow-md focus-within:ring-2 tv:h-16",
-          listening && "shadow-glow-md ring-2",
+          "glass flex h-14 items-center gap-3 rounded-full pr-2 pl-5 ring-aura-1 transition-shadow focus-within:ring-2 tv:h-16",
+          listening && "ring-2",
         )}
       >
         <Search aria-hidden className="size-5 shrink-0 text-text-secondary" />
@@ -189,7 +189,7 @@ export function SearchBox({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="glass absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl p-2 shadow-xl"
+            className="glass-strong absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-lg p-2"
           >
             {suggestions.map((suggestion, index) => {
               const Icon = KIND_ICON[suggestion.kind];
@@ -203,7 +203,7 @@ export function SearchBox({
                   onClick={() => choose(suggestion)}
                   onKeyDown={(event) => event.key === "Enter" && choose(suggestion)}
                   onPointerMove={() => setActive(index)}
-                  className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-body text-text-primary aria-selected:bg-white/10"
+                  className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2.5 text-body text-text-primary aria-selected:bg-white/12"
                 >
                   <Icon aria-hidden className="size-4 shrink-0 text-aura-1" />
                   <span className="min-w-0 flex-1 truncate">{suggestion.label}</span>

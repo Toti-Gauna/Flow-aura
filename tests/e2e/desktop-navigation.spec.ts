@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("la barra superior se vuelve sólida al hacer scroll", async ({ page }) => {
+test("la cápsula de navegación se vuelve sólida al hacer scroll", async ({ page }) => {
   await page.goto("/home");
   await expect(page.locator("html")).toHaveAttribute("data-device", "desktop");
-  const header = page.locator("header[data-scrolled]");
+  const header = page.locator("header [data-scrolled]");
   await expect(header).toHaveAttribute("data-scrolled", "false");
   await page.mouse.wheel(0, 600);
   await expect(header).toHaveAttribute("data-scrolled", "true");

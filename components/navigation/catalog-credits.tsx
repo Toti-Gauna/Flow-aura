@@ -1,3 +1,4 @@
+import { AuraLogo } from "@/components/brand/aura-logo";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { getContentProvider } from "@/lib/content";
 import { getLocale } from "@/lib/i18n/server";
@@ -12,7 +13,12 @@ export async function CatalogCredits() {
   const { attribution } = getContentProvider(locale);
   const en = locale === "en";
   return (
-    <footer className="px-(--page-inset) pt-12 pb-4 text-caption text-text-secondary tv:px-0">
+    <footer className="mx-(--page-inset) mt-16 flex flex-col gap-2 border-t border-white/8 pt-8 pb-4 text-caption text-text-secondary tv:mx-0">
+      <AuraLogo
+        title=""
+        tone="solid"
+        className="mb-2 h-5 w-auto self-start text-text-secondary/70"
+      />
       {attribution ? (
         <p>
           {en ? "Data and images from" : "Datos e imágenes de"}{" "}
@@ -33,17 +39,17 @@ export async function CatalogCredits() {
             : "Catálogo de demostración: títulos, elencos y arte son ficticios."}
         </p>
       )}
-      <p className="mt-2 text-text-secondary" lang="es">
+      <p className="text-text-secondary" lang="es">
         Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños. Las marcas
         pertenecen a sus titulares.
       </p>
       {en ? (
-        <p className="mt-1 text-text-secondary">
+        <p className="text-text-secondary">
           Unofficial design prototype, not affiliated with Flow or its owners. Trademarks belong to
           their respective holders.
         </p>
       ) : null}
-      <LanguageSwitch className="mt-4" focusKey="footer:language" />
+      <LanguageSwitch className="mt-3" focusKey="footer:language" />
     </footer>
   );
 }

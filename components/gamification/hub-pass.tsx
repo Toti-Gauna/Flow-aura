@@ -104,7 +104,7 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
     <section aria-labelledby="pass-heading" className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 desktop:flex-row desktop:items-end desktop:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="flex items-center gap-2 text-caption tracking-[0.18em] text-aura-1 uppercase">
+          <p className="flex items-center gap-2 eyebrow text-aura-1">
             <Gift aria-hidden className="size-4" />
             {t.eyebrow}
           </p>
@@ -147,7 +147,7 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
         role="region"
         aria-label={t.track}
         tabIndex={0}
-        className="-mx-(--page-inset) [scrollbar-width:none] overflow-x-auto rounded-2xl px-(--page-inset) pb-2 outline-none focus-visible:ring-2 focus-visible:ring-aura-1 tv:mx-0 tv:overflow-x-hidden tv:px-0"
+        className="-mx-(--page-inset) [scrollbar-width:none] overflow-x-auto rounded-lg px-(--page-inset) pb-2 outline-none focus-visible:ring-2 focus-visible:ring-aura-1 tv:mx-0 tv:overflow-x-hidden tv:px-0"
       >
         <ol className="flex w-max gap-2">
           {TIERS.map((number) => {
@@ -162,12 +162,12 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
                   role="group"
                   aria-label={t.tier(number, reached)}
                   className={cn(
-                    "flex w-28 flex-col gap-2 rounded-2xl border p-2 tv:w-36",
+                    "glass-flat flex w-28 flex-col gap-2 rounded-lg p-2 tv:w-36",
                     number === tier + 1
-                      ? "border-aura-1/60 bg-aura-1/10"
+                      ? "bg-aura-1/12 shadow-glow-sm inset-ring inset-ring-aura-1/60"
                       : reached
-                        ? "border-white/12 bg-white/8"
-                        : "border-white/6 bg-white/3",
+                        ? "bg-white/8"
+                        : "opacity-70",
                   )}
                 >
                   <span
@@ -209,13 +209,13 @@ function RewardCell({
   const locale = useLocale();
   const t = copy[locale];
   if (!reward) {
-    return <span aria-hidden className="h-20 rounded-xl border border-dashed border-white/6" />;
+    return <span aria-hidden className="h-20 rounded-md border border-dashed border-white/8" />;
   }
   const Icon = KIND_ICON[reward.kind];
   return (
     <span
       className={cn(
-        "relative flex h-20 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center",
+        "relative flex h-20 flex-col items-center justify-center gap-1 rounded-md px-1 text-center",
         plus ? "bg-fuchsia-500/10 text-fuchsia-200" : "bg-aura-1/10 text-aura-1",
         !claimed && "opacity-60",
       )}

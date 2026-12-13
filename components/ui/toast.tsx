@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 
 import { useLocale } from "@/components/i18n/locale-provider";
 import { duration } from "@/lib/motion/tokens";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils/cn";
 
 export type ToastTone = "neutral" | "success" | "danger";
@@ -58,6 +59,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     nextId.current += 1;
     const id = nextId.current;
     setToasts((list) => [...list, { ...options, id, open: true }]);
+    // El tono del aviso también se oye: acorde si salió bien, dos golpes graves si falló.
+    if (options.tone === "success") playSound("success");
+    else if (options.tone === "danger") playSound("error");
     return id;
   }, []);
 
@@ -103,7 +107,7 @@ function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => void 
         if (!open) onDismiss();
       }}
       className={cn(
-        "glass flex items-start gap-3 rounded-lg p-4 shadow-glow-sm",
+        "glass-strong flex items-start gap-3 rounded-lg p-4",
         "data-[state=closed]:animate-ui-toast-out data-[state=open]:animate-ui-toast-in",
         "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x)",
         "data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform",

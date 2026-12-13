@@ -126,9 +126,12 @@ async function TitleDetail({ params }: { params: PageProps<"/[lang]/title/[slug]
       <PageAura palette={title.palette} />
       <header
         data-focus-row
-        className="relative isolate flex min-h-[72dvh] flex-col justify-end gap-5 overflow-hidden px-(--rail-inset) pt-24 pb-8 tv:min-h-[70dvh] tv:pt-8"
+        className="relative isolate -mt-[max(env(safe-area-inset-top),1rem)] flex min-h-[78dvh] flex-col justify-end gap-5 overflow-hidden px-(--rail-inset) pt-28 pb-8 tv:mt-0 tv:min-h-[70dvh] tv:pt-8 desktop:-mt-20 desktop:pt-36"
       >
-        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 overflow-hidden tv:[mask-image:linear-gradient(to_right,transparent,black_26%,black_80%,transparent),linear-gradient(to_bottom,transparent,black_30%)] tv:[mask-composite:intersect]"
+        >
           <Image
             src={title.images.backdrop}
             alt=""
@@ -142,8 +145,7 @@ async function TitleDetail({ params }: { params: PageProps<"/[lang]/title/[slug]
             className="absolute inset-0 mix-blend-screen"
             style={{ backgroundImage: auraGlow(title.palette, 0.35) }}
           />
-          <div className="absolute inset-0 bg-linear-to-r from-bg via-bg/75 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-bg to-transparent" />
+          <div className="absolute inset-0 scrim-canvas" />
         </div>
         <div className="flex flex-wrap gap-2 motion-safe:animate-fade-up">
           {title.comingSoon && <Badge variant="new">{t.comingSoon}</Badge>}
@@ -170,16 +172,25 @@ async function TitleDetail({ params }: { params: PageProps<"/[lang]/title/[slug]
             title.name
           )}
         </h1>
-        {title.tagline && <p className="text-lead text-aura-1">{title.tagline}</p>}
-        <p className="text-body text-text-secondary">
+        {title.tagline && (
+          <p className="font-display text-lead font-medium text-aura-1">{title.tagline}</p>
+        )}
+        <ul className="flex flex-wrap items-center gap-2">
           {[
             String(title.year),
             ...title.genres.map((genre) => genreName(genre, locale)),
             runtime,
-          ].join(" · ")}
-        </p>
+          ].map((item) => (
+            <li
+              key={item}
+              className="glass-subtle inline-flex min-h-7 items-center rounded-full px-3 text-caption font-medium text-text-primary"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
         {watching && (
-          <div className="flex max-w-md flex-col gap-2">
+          <div className="glass-subtle flex max-w-md flex-col gap-3 rounded-lg px-4 py-3">
             <p className="text-body text-text-primary">
               <span className="text-text-secondary">{t.resumeAt}</span>
               {watching.episode
@@ -197,7 +208,7 @@ async function TitleDetail({ params }: { params: PageProps<"/[lang]/title/[slug]
             />
           </div>
         )}
-        <p className="max-w-2xl text-body text-text-primary">{title.synopsis}</p>
+        <p className="max-w-2xl text-body text-text-primary/90">{title.synopsis}</p>
         <div className="flex flex-wrap gap-3">
           {playable && (
             <PlayButton title={title} demo={watching} focusKey="detail:play" initialFocus />

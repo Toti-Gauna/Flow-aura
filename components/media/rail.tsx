@@ -133,12 +133,12 @@ export function Rail<T>({
           aria-labelledby={titleId}
           data-focus-row
           data-has-focus={hasFocusedChild || undefined}
-          className={cn("group/rail relative flex flex-col gap-2 tv:gap-3", className)}
+          className={cn("group/rail relative flex flex-col gap-1 tv:gap-3", className)}
         >
           <div className="flex min-h-9 items-end gap-x-6 gap-y-1 px-(--rail-inset) tv:min-h-12">
             <h2
               id={titleId}
-              className="min-w-0 font-display text-title text-balance text-text-primary transition-colors duration-(--duration-fast) tv:shrink-0 tv:text-text-secondary tv:group-data-has-focus/rail:text-text-primary"
+              className="min-w-0 section-title text-balance text-text-primary transition-colors duration-(--duration-fast) tv:shrink-0 tv:text-text-secondary tv:group-data-has-focus/rail:text-text-primary"
             >
               {title}
             </h2>
@@ -149,7 +149,7 @@ export function Rail<T>({
             <ul
               ref={scrollerRef}
               data-rail-scroller
-              className="flex snap-x snap-mandatory scroll-px-(--rail-inset) [scrollbar-width:none] overflow-x-auto px-(--rail-inset) py-3 tv:-mx-8 tv:-my-4 tv:snap-none tv:overflow-x-hidden tv:px-8 tv:py-10 [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory scroll-px-(--rail-inset) [scrollbar-width:none] overflow-x-auto px-(--rail-inset) py-4 tv:-mx-8 tv:-my-4 tv:snap-none tv:overflow-x-hidden tv:px-8 tv:py-10 [&::-webkit-scrollbar]:hidden"
             >
               <li aria-hidden className="shrink-0" style={{ width: before }} />
               {virtualItems.map((virtual) => {
@@ -160,7 +160,7 @@ export function Rail<T>({
                     ref={virtualizer.measureElement}
                     data-index={virtual.index}
                     data-rail-item
-                    className="shrink-0 snap-start pr-3 tv:pr-5"
+                    className="shrink-0 snap-start pr-3 tv:pr-5 desktop:pr-4"
                   >
                     {renderItem(item, virtual.index)}
                   </li>

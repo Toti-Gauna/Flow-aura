@@ -36,12 +36,12 @@ export function GenreExplorer({
   const locale = useLocale();
   return (
     <section aria-labelledby="genre-explorer" className="flex flex-col gap-4">
-      <h2 id="genre-explorer" className="font-display text-title text-text-primary">
+      <h2 id="genre-explorer" className="section-title text-text-primary">
         {locale === "en" ? "Browse by genre" : "Explorar por género"}
       </h2>
       <ul
         data-focus-row
-        className="grid grid-cols-2 gap-3 [perspective:1000px] sm:grid-cols-3 tv:grid-cols-5 tv:gap-6 desktop:grid-cols-4 desktop:gap-5"
+        className="grid grid-cols-2 gap-3 [perspective:1000px] sm:grid-cols-3 tv:grid-cols-3 tv:gap-6 desktop:grid-cols-4 desktop:gap-5"
       >
         {genres.map((genre, index) => (
           <li key={genre.id}>
@@ -111,7 +111,7 @@ function GenreCard({
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={spring.snappy}
       aria-label={`${genre.name}, ${count}`}
-      className="group/genre relative block aspect-[16/10] w-full overflow-hidden rounded-xl text-left ring-aura-1 outline-none focus-visible:shadow-glow-md focus-visible:ring-2 data-[focused=true]:scale-[1.06] data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 motion-safe:transition-[box-shadow,scale]"
+      className="group/genre card-edge relative block aspect-[16/10] w-full overflow-hidden rounded-lg text-left ring-aura-1 outline-none focus-visible:ring-2 data-[focused=true]:scale-[1.06] data-[focused=true]:ring-2 motion-safe:transition-[box-shadow,scale]"
     >
       <Image
         src={genre.image}
@@ -135,7 +135,7 @@ function GenreCard({
         className="absolute inset-x-4 bottom-3 flex [transform:translateZ(40px)] flex-col"
         aria-hidden
       >
-        <span className="font-display text-title font-semibold text-text-primary">
+        <span className="font-display text-lead font-semibold text-text-primary desktop:text-[1.5rem]">
           {genre.name}
         </span>{" "}
         <span className="text-caption text-text-secondary">{count}</span>

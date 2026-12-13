@@ -58,3 +58,6 @@ next-env.d.ts
 
 # runtime de MediaPipe (lo copia scripts/copy-mediapipe.mjs en postinstall)
 /public/mediapipe/
+
+# modelos de reconocimiento facial (los copia scripts/copy-face-models.mjs en postinstall)
+/public/face-models/

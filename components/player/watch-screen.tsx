@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, LoaderCircle } from "lucide-react";
+import { ArrowLeft, CalendarClock, CircleSlash } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 
@@ -11,7 +11,8 @@ import { PartyOverlay } from "@/components/party/party-overlay";
 import { useWatchParty } from "@/components/party/use-watch-party";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
-import { auraGlow } from "@/lib/aura";
+import { VoiceControl } from "@/components/voice/voice-control";
+import { auraGlow, auraStyle } from "@/lib/aura";
 import type { TitleSummary } from "@/lib/content/types";
 import { episodeLabel } from "@/lib/library/types";
 import { partyFromSearch, withParty } from "@/lib/party/links";
@@ -29,8 +30,10 @@ import {
   saveProgress,
   type WatchRecord,
 } from "@/lib/player/progress";
+import { cn } from "@/lib/utils/cn";
 import { useHydrated } from "@/lib/utils/use-hydrated";
 
+import { PlayerSpinner } from "./player-spinner";
 import { VideoPlayer, type NextUp } from "./video-player";
 
 export interface WatchScreenProps {
@@ -60,7 +63,13 @@ export function WatchScreen(props: WatchScreenProps) {
   }, [router, slug]);
 
   if (!hydrated) return <WatchSplash title={props.title} />;
-  return <WatchSession key={slug} {...props} search={search} onExit={exit} />;
+  return (
+    <>
+      <WatchSession key={slug} {...props} search={search} onExit={exit} />
+      {/* El player vive fuera del shell (y de su dock): la voz se monta acá. */}
+      <VoiceControl standalone />
+    </>
+  );
 }
 
 /** Fondo del título con un indicador de carga (antes de hidratar o mientras carga la ruta). */
@@ -74,6 +83,7 @@ export function WatchSplash({
     <div
       role="status"
       aria-label={`${loading} ${title.name}`}
+      style={auraStyle(title.palette)}
       className="fixed inset-0 z-[70] grid place-items-center overflow-hidden bg-black"
     >
       <Image
@@ -88,7 +98,16 @@ export function WatchSplash({
         className="absolute inset-0 mix-blend-screen"
         style={{ backgroundImage: auraGlow(title.palette, 0.3) }}
       />
-      <LoaderCircle aria-hidden className="relative size-14 animate-spin text-text-primary" />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-black/60"
+      />
+      <div className="relative flex flex-col items-center gap-6">
+        <PlayerSpinner className="tv:size-28" />
+        <p className="max-w-[80vw] truncate font-display text-title font-semibold text-white/90">
+          {title.name}
+        </p>
+      </div>
     </div>
   );
 }
@@ -204,8 +223,22 @@ function WatchSession({
 
   if (!src || comingSoon) {
     return (
-      <div className="fixed inset-0 z-[70] grid place-items-center bg-black px-6">
-        <div className="flex max-w-md flex-col items-center gap-4 text-center">
+      <div
+        style={auraStyle(title.palette)}
+        className="fixed inset-0 z-[70] grid place-items-center overflow-hidden bg-black px-6"
+      >
+        <Image
+          src={title.images.backdrop}
+          alt=""
+          fill
+          sizes="100vw"
+          className="[transform:scale(1.05)] object-cover opacity-30 blur-sm"
+        />
+        <div aria-hidden className="absolute inset-0 bg-black/55" />
+        <div className="glass-strong relative flex max-w-md flex-col items-center gap-4 rounded-xl p-8 text-center tv:max-w-2xl tv:p-12">
+          <span className="grid size-16 place-items-center rounded-full bg-white/10 text-aura-1 inset-ring inset-ring-white/20 [&_svg]:size-7">
+            {comingSoon ? <CalendarClock aria-hidden /> : <CircleSlash aria-hidden />}
+          </span>
           <p className="font-display text-title font-semibold">{title.name}</p>
           <p className="text-body text-text-secondary">
             {comingSoon
@@ -220,7 +253,10 @@ function WatchSession({
             focusKey="watch:unavailable-back"
             initialFocus
             onClick={onExit}
-            className={buttonVariants({ variant: "secondary" })}
+            className={cn(
+              buttonVariants({ variant: "secondary" }),
+              "data-[focused=true]:[transform:scale(1.06)] data-[focused=true]:ring-3 data-[focused=true]:ring-white",
+            )}
           >
             <ArrowLeft aria-hidden />
             {en ? "Back" : "Volver"}

@@ -139,7 +139,7 @@ function PreviewPopover({ state, onClose }: { state: PreviewState | null; onClos
           transition={reduce ? { duration: 0.12 } : spring.snappy}
           onPointerLeave={onClose}
           style={{ left: position.left, top: position.top, width: POPOVER_WIDTH }}
-          className="glass fixed z-40 origin-center overflow-hidden rounded-lg shadow-glow-lg"
+          className="glass-strong fixed z-40 origin-center overflow-hidden rounded-lg"
         >
           <PreviewBody item={state.item} onNavigate={onClose} />
         </motion.div>

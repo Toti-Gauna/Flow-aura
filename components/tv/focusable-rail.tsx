@@ -41,7 +41,7 @@ export function FocusableRail({ id, title, children, className }: FocusableRailP
       >
         <h2
           id={titleId}
-          className="px-(--rail-inset) font-display text-title text-text-primary transition-colors duration-(--duration-fast) tv:text-text-secondary tv:group-data-has-focus:text-text-primary"
+          className="px-(--rail-inset) section-title text-text-primary transition-colors duration-(--duration-fast) tv:text-text-secondary tv:group-data-has-focus:text-text-primary"
         >
           {title}
         </h2>

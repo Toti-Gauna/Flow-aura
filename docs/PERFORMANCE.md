@@ -9,17 +9,24 @@ topes son lo medido al cerrar la fase 11 con un margen de ~7 %: frenan regresion
 
 | Ruta                      | Medido (gzip) | Tope   |
 | ------------------------- | ------------- | ------ |
-| `/` (landing)             | 336 KB        | 360 KB |
-| `/perfiles/`              | 357 KB        | 385 KB |
-| `/home/` y `/en/home/`    | 433 KB        | 465 KB |
-| `/title/…/`               | 424 KB        | 455 KB |
-| `/search/`                | 412 KB        | 440 KB |
-| `/live/`                  | 423 KB        | 455 KB |
-| `/my-list/`               | 402 KB        | 430 KB |
-| `/aura/`                  | 419 KB        | 450 KB |
-| `/watch/…/`               | 387 KB        | 415 KB |
-| `/games/aura-flow/board/` | 353 KB        | 380 KB |
-| `/offline/`               | 327 KB        | 350 KB |
+| `/` (ingreso)             | 374 KB        | 385 KB |
+| `/perfiles/`              | 371 KB        | 385 KB |
+| `/home/` y `/en/home/`    | 454 KB        | 465 KB |
+| `/title/…/`               | 444 KB        | 455 KB |
+| `/search/`                | 432 KB        | 440 KB |
+| `/live/`                  | 445 KB        | 455 KB |
+| `/my-list/`               | 422 KB        | 430 KB |
+| `/aura/` (hub de juegos)  | 412 KB        | 450 KB |
+| `/watch/…/`               | 423 KB        | 430 KB |
+| `/games/aura-flow/board/` | 401 KB        | 410 KB |
+| `/games/vuelo/`           | 364 KB        | 390 KB |
+| `/games/ludo/`            | 318 KB        | 345 KB |
+| `/c/` (control)           | 325 KB        | 350 KB |
+| `/offline/`               | 338 KB        | 350 KB |
+
+La intro de marca corre en cada carga y en cualquier pantalla (vive en el layout raíz), así
+que su animación (`motion`) pesa también en el player, la pizarra de Aura Flow y la entrada,
+que antes no la cargaban: sus topes subieron por eso. Pendiente: cargarla aparte.
 
 Lo que pesa en todas: React DOM (~70 KB), Next y su router, `motion` (~35–50 KB según la
 pantalla), `zod` (~30 KB: valida lo que se guarda en el dispositivo y lo que llega de la API),

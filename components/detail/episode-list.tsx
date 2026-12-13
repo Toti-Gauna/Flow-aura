@@ -84,7 +84,11 @@ export function EpisodeList({
 
   const selector =
     seasons.length > 1 ? (
-      <div role="group" aria-label={t.seasons} className="flex flex-wrap gap-1">
+      <div
+        role="group"
+        aria-label={t.seasons}
+        className="glass-subtle flex flex-wrap gap-1 rounded-full p-1"
+      >
         {seasons.map((item) => {
           const active = item.number === season.number;
           return (
@@ -94,7 +98,7 @@ export function EpisodeList({
               aria-pressed={active}
               onClick={() => setSelected(item.number)}
               className={cn(
-                "relative rounded-full px-4 py-1.5 text-body font-medium outline-offset-2 transition-colors",
+                "relative min-h-9 rounded-full px-4 text-body font-medium outline-offset-2 transition-colors",
                 active ? "text-bg" : "text-text-secondary hover:text-text-primary",
                 "data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
               )}
@@ -103,7 +107,7 @@ export function EpisodeList({
                 <motion.span
                   layoutId="season-indicator"
                   transition={reduce ? { duration: 0 } : spring.snappy}
-                  className="absolute inset-0 -z-10 rounded-full bg-text-primary"
+                  className="absolute inset-0 -z-10 rounded-full bg-aura inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]"
                 />
               )}
               <span className="relative">{item.name}</span>
@@ -188,7 +192,7 @@ function EpisodeCard({
   const focusKey = `episodes:${episode.id}`;
   const content = (
     <>
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-2 ring-aura-1 transition-shadow group-hover/episode:shadow-glow-sm group-focus-visible/episode:shadow-glow-md group-focus-visible/episode:ring-2 group-data-[focused=true]/episode:shadow-glow-md group-data-[focused=true]/episode:ring-2">
+      <div className="card-edge relative aspect-video overflow-hidden rounded-lg bg-surface-2 ring-aura-1 transition-shadow group-focus-visible/episode:ring-2 group-data-[focused=true]/episode:ring-2">
         <Image
           src={episode.still ?? backdrop}
           alt=""
@@ -201,7 +205,7 @@ function EpisodeCard({
         {playable && (
           <span
             aria-hidden
-            className="absolute top-1/2 left-1/2 grid size-12 [transform:translate(-50%,-50%)] place-items-center rounded-full bg-bg/55 text-text-primary opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition-opacity duration-(--duration-fast) group-hover/episode:opacity-100 group-focus-visible/episode:opacity-100 group-data-[focused=true]/episode:opacity-100 lite:backdrop-blur-none"
+            className="absolute top-1/2 left-1/2 grid size-12 [transform:translate(-50%,-50%)] place-items-center rounded-full bg-bg/60 text-text-primary opacity-0 inset-ring inset-ring-white/30 transition-opacity duration-(--duration-fast) group-hover/episode:opacity-100 group-focus-visible/episode:opacity-100 group-data-[focused=true]/episode:opacity-100"
           >
             <Play className="size-5 fill-current" />
           </span>
@@ -209,7 +213,7 @@ function EpisodeCard({
         <span className="absolute bottom-3 left-3 font-display text-lead font-semibold text-text-primary">
           {code}{" "}
         </span>
-        <span className="absolute right-3 bottom-3 rounded-sm bg-bg/70 px-1.5 py-0.5 text-caption text-text-primary">
+        <span className="absolute right-3 bottom-3 rounded-full bg-bg/70 px-2 py-0.5 text-caption text-text-primary inset-ring inset-ring-white/14">
           {duration}{" "}
         </span>
         {progress > 0 && (

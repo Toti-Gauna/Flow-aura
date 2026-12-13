@@ -47,11 +47,11 @@ export function Reactions({ slug, name }: { slug: string; name: string }) {
             aria-label={`${label}, ${count(counts[reaction])}`}
             onClick={() => choose(reaction)}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-body outline-offset-2 transition-colors",
+              "glass-subtle inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-body outline-offset-2 transition-[color,background-color,box-shadow]",
               active
-                ? "border-aura-1 bg-aura-1/15 text-text-primary"
-                : "border-white/12 text-text-secondary hover:text-text-primary",
-              "data-[focused=true]:shadow-glow-sm data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
+                ? "bg-aura-1/20 text-text-primary inset-ring inset-ring-aura-1/70"
+                : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
+              "data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
             )}
           >
             <motion.span

@@ -68,7 +68,7 @@ export function LevelOrb({
           className="transition-[stroke-dasharray] duration-700 ease-(--ease-emphasized)"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center [text-shadow:0_2px_18px_rgb(0_0_0/0.55)]">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-caption font-semibold tracking-[0.3em] text-white/85 uppercase">
           {pick(locale, { es: "Nivel", en: "Level" })}
         </span>

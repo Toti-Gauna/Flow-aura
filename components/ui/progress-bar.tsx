@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export const progressTrackVariants = cva(
-  "relative w-full overflow-hidden rounded-full bg-white/12",
+  "relative w-full overflow-hidden rounded-full bg-white/16",
   {
     variants: {
       size: {

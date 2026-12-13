@@ -1,5 +1,7 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
+
 import { Link } from "@/components/i18n/link";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { usePathname } from "@/components/i18n/navigation";
@@ -7,13 +9,29 @@ import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
 import { CategoriesMenu } from "./categories-menu";
-import { activeSection, HOME_HREF, NAV_ITEMS, NAV_LABEL } from "./nav-items";
+import {
+  ACCOUNT_HREF,
+  activeSection,
+  HOME_HREF,
+  MY_AURA_HREF,
+  MY_AURA_LABEL,
+  NAV_ITEMS,
+  NAV_LABEL,
+} from "./nav-items";
 import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 import { useScrolled } from "./use-scrolled";
 
+const navItem = cn(
+  "flex min-h-10 items-center gap-2 rounded-full px-4 text-body font-medium text-text-secondary",
+  "transition-[color,background-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
+  "hover:bg-white/8 hover:text-text-primary",
+);
+
 /**
- * Desktop: barra superior translúcida sobre el contenido que se vuelve sólida (vidrio) al
- * scrollear. En lite, el vidrio se reemplaza por una superficie opaca.
+ * Desktop: cápsula flotante de vidrio sobre el contenido. Arriba de todo ocupa el ancho de la
+ * página con un vidrio liviano; al scrollear se condensa (más angosta) y pasa al vidrio
+ * fuerte. El vidrio va en capas hermanas del contenido: así el mega-menú, que también es de
+ * vidrio, desenfoca la página y no a la cápsula. En lite, superficies opacas.
  */
 export function TopNav() {
   const pathname = usePathname();
@@ -21,55 +39,78 @@ export function TopNav() {
   const scrolled = useScrolled();
   const profile = useProfileLabel();
   const locale = useLocale();
+  const path = pathname.replace(/\/+$/, "");
+  const inMyAura = path === MY_AURA_HREF || path.startsWith(`${MY_AURA_HREF}/`);
 
   return (
-    <header
-      data-scrolled={scrolled}
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 hidden h-16 items-center gap-10 px-(--page-inset) desktop:flex",
-        "border-b border-transparent bg-linear-to-b from-bg/85 to-transparent",
-        "transition-[background-color,border-color,backdrop-filter] duration-(--duration-base) ease-(--ease-standard)",
-        "data-[scrolled=true]:border-white/8 data-[scrolled=true]:bg-surface-1/80 data-[scrolled=true]:backdrop-blur-xl",
-        "lite:data-[scrolled=true]:bg-surface-1 lite:data-[scrolled=true]:backdrop-blur-none",
-      )}
-    >
-      <Link
-        href={HOME_HREF}
-        className="rounded-md text-title"
-        aria-label={locale === "en" ? "Aura, home" : "Aura, inicio"}
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden px-(--page-inset) pt-3 desktop:block">
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-bg/75 to-transparent"
+      />
+      <div
+        data-scrolled={scrolled}
+        className={cn(
+          "group/nav pointer-events-auto relative mx-auto flex h-14 w-full max-w-full items-center gap-6 rounded-full pr-2 pl-6",
+          "transition-[max-width] duration-(--duration-slow) ease-(--ease-emphasized)",
+          "data-[scrolled=true]:max-w-[68rem]",
+        )}
       >
-        <Brand />
-      </Link>
-      <nav aria-label={NAV_LABEL[locale]}>
-        <ul className="flex items-center gap-1">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active === item.href ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2 rounded-full px-4 py-2 text-body text-text-secondary",
-                  "transition-colors duration-(--duration-fast) hover:text-text-primary",
-                  "aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary",
-                )}
-              >
-                <item.icon aria-hidden className="size-4" />
-                {item.label[locale]}
-              </Link>
-            </li>
-          ))}
-          <CategoriesMenu />
-        </ul>
-      </nav>
-      <Link
-        href="/cuenta"
-        aria-label={profile.title}
-        aria-current={pathname.replace(/\/+$/, "") === "/cuenta" ? "page" : undefined}
-        className="ml-auto flex items-center gap-3 rounded-full py-1 pr-1 pl-4 text-body text-text-secondary transition-colors hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary"
-      >
-        <span className="max-w-40 truncate">{profile.label}</span>
-        <ActiveProfileAvatar />
-      </Link>
+        <span
+          aria-hidden
+          className="glass-subtle absolute inset-0 -z-10 rounded-full transition-opacity duration-(--duration-base) group-data-[scrolled=true]/nav:opacity-0"
+        />
+        <span
+          aria-hidden
+          className="glass-strong absolute inset-0 -z-10 rounded-full opacity-0 transition-opacity duration-(--duration-base) group-data-[scrolled=true]/nav:opacity-100"
+        />
+        <Link
+          href={HOME_HREF}
+          className="rounded-full text-title"
+          aria-label={locale === "en" ? "Aura, home" : "Aura, inicio"}
+        >
+          <Brand />
+        </Link>
+        <nav aria-label={NAV_LABEL[locale]}>
+          <ul className="flex items-center gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active === item.href ? "page" : undefined}
+                  className={cn(
+                    navItem,
+                    // Sección activa: píldora de vidrio con halo del aura.
+                    "aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18",
+                  )}
+                >
+                  <item.icon aria-hidden className="size-4" />
+                  {item.label[locale]}
+                </Link>
+              </li>
+            ))}
+            <CategoriesMenu />
+          </ul>
+        </nav>
+        {/* Tu Aura (nivel, racha, logros) es del usuario: va junto a su avatar. */}
+        <Link
+          href={MY_AURA_HREF}
+          aria-current={inMyAura ? "page" : undefined}
+          className="ml-auto flex min-h-10 items-center gap-2 rounded-full px-3 text-body font-medium text-text-secondary transition-[color,background-color] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
+        >
+          <Sparkles aria-hidden className="size-4 text-aura-1" />
+          <span className="max-xl:sr-only">{MY_AURA_LABEL[locale]}</span>
+        </Link>
+        <Link
+          href={ACCOUNT_HREF}
+          aria-label={profile.title}
+          aria-current={path === ACCOUNT_HREF ? "page" : undefined}
+          className="flex items-center gap-3 rounded-full py-1 pr-1 pl-4 text-body font-medium text-text-secondary transition-[color,background-color,box-shadow] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
+        >
+          <span className="max-w-40 truncate">{profile.label}</span>
+          <ActiveProfileAvatar />
+        </Link>
+      </div>
     </header>
   );
 }

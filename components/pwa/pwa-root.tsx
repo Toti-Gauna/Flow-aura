@@ -165,7 +165,7 @@ export function PwaRoot() {
       data-pwa-notices
       className={cn(
         "pointer-events-none fixed left-[max(var(--page-inset,1rem),1rem)] z-50 flex w-[min(26rem,calc(100vw-2rem))] flex-col gap-2",
-        "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] tv:bottom-(--safe-y) tv:left-(--safe-x) desktop:bottom-6",
+        "bottom-[calc(6.25rem+env(safe-area-inset-bottom))] tv:bottom-(--safe-y) tv:left-(--safe-x) desktop:bottom-6",
       )}
     >
       {!online && (
@@ -223,7 +223,7 @@ function Notice({
   closeLabel?: string;
 }) {
   return (
-    <div className="glass pointer-events-auto flex animate-fade-up items-start gap-3 rounded-xl p-4 shadow-glow-sm">
+    <div className="glass-strong pointer-events-auto flex animate-fade-up items-start gap-3 rounded-lg p-4">
       <span className="mt-0.5 shrink-0">{icon}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">{children}</div>
       {onClose && (

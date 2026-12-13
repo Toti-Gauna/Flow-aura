@@ -105,7 +105,7 @@ export function Mascot({ greeting }: { greeting?: string }) {
           key={hops}
           viewBox="0 0 120 120"
           aria-hidden
-          className="size-28 drop-shadow-[0_12px_24px_rgba(255,120,80,0.35)] tv:size-40 desktop:size-36"
+          className="size-28 tv:size-40 desktop:size-36"
           initial={reduce || hops === 0 ? false : { y: 0, scaleY: 1 }}
           animate={
             reduce || hops === 0
@@ -176,7 +176,7 @@ export function Mascot({ greeting }: { greeting?: string }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={reduce ? { duration: 0.1 } : spring.snappy}
-          className="relative mb-10 max-w-64 origin-bottom-left rounded-3xl rounded-bl-md bg-white px-5 py-3 text-lead font-semibold text-[#1d1b38] shadow-lg"
+          className="relative mb-10 max-w-64 origin-bottom-left rounded-3xl rounded-bl-md bg-white px-5 py-3 text-lead font-semibold text-[#1d1b38]"
         >
           {phrase}
         </motion.p>

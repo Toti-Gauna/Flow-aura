@@ -51,13 +51,7 @@ export function AvatarGlyph({
 }) {
   const Icon = avatar ? AVATAR_ICONS[avatar] : null;
   if (!Icon) return null;
-  return (
-    <Icon
-      aria-hidden
-      strokeWidth={1.75}
-      className={cn("text-white drop-shadow-[0_2px_6px_rgb(0_0_0/0.45)]", className)}
-    />
-  );
+  return <Icon aria-hidden strokeWidth={1.75} className={cn("text-white", className)} />;
 }
 
 /**
@@ -81,7 +75,7 @@ export function ProfileAvatar({
     <span
       aria-hidden
       className={cn(
-        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-semibold text-white shadow-[inset_-4px_-6px_12px_rgb(0_0_0/0.35)]",
+        "relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-semibold text-white",
         className,
       )}
       style={{
@@ -89,11 +83,9 @@ export function ProfileAvatar({
       }}
     >
       {Icon ? (
-        <Icon strokeWidth={2} className="size-[55%] drop-shadow-[0_1px_3px_rgb(0_0_0/0.5)]" />
+        <Icon strokeWidth={2} className="size-[55%]" />
       ) : (
-        <span className="text-[0.95em] drop-shadow-[0_1px_3px_rgb(0_0_0/0.5)]">
-          {name.trim().charAt(0).toUpperCase()}
-        </span>
+        <span className="text-[0.95em]">{name.trim().charAt(0).toUpperCase()}</span>
       )}
     </span>
   );

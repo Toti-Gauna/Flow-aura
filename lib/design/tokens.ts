@@ -8,6 +8,7 @@ export const color = {
   bg: "#07070b",
   surface1: "#0e0e16",
   surface2: "#151522",
+  surface3: "#1e1e30",
   textPrimary: "#f5f5fa",
   textSecondary: "#a1a1b5",
   brandTeal: "#00ddb3",

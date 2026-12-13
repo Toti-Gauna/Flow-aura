@@ -33,15 +33,9 @@ export function AuraScope({ children, className }: { children: ReactNode; classN
 }
 
 /**
- * Luz ambiente: dos halos del aura activa arriba y uno tenue abajo. Fijo detrás del
- * contenido; el fundido de la re-tinción lo anima sin repintar el resto.
+ * Luz ambiente: malla de halos del aura activa (dos arriba, uno tenue abajo). Una sola capa
+ * fija detrás del contenido; el fundido de la re-tinción la anima sin repintar el resto.
  */
 function AuraAmbient() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -top-1/3 -left-1/4 h-[90vh] w-[80vw] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--aura-1)_22%,transparent),transparent)]" />
-      <div className="absolute -top-1/4 -right-1/4 h-[80vh] w-[70vw] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--aura-2)_16%,transparent),transparent)]" />
-      <div className="absolute -bottom-1/3 left-1/4 h-[70vh] w-[70vw] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--aura-3)_10%,transparent),transparent)]" />
-    </div>
-  );
+  return <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 aura-mesh" />;
 }

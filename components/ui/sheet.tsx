@@ -109,7 +109,7 @@ export function SheetContent({
                 }
               }}
               className={cn(
-                "glass fixed z-50 flex flex-col outline-none",
+                "glass-strong fixed z-50 flex flex-col outline-none",
                 side === "bottom" &&
                   "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-xl pb-[max(1.5rem,env(safe-area-inset-bottom))]",
                 side === "right" &&
@@ -123,7 +123,7 @@ export function SheetContent({
                   onPointerDown={(event) => dragControls.start(event)}
                   className="flex h-8 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
                 >
-                  <span className="h-1.5 w-12 rounded-full bg-white/25" />
+                  <span className="h-1.5 w-12 rounded-full bg-white/30" />
                 </div>
               )}
               <header className={cn("flex items-start gap-4 px-6", draggable ? "pt-1" : "pt-6")}>

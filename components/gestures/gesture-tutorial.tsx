@@ -1,29 +1,45 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, Gamepad2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useRef, type CSSProperties, type RefObject } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { useLocale } from "@/components/i18n/locale-provider";
+import { SceneBoundary, useSceneMode } from "@/components/three";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { SpatialNavigation } from "@/components/tv/spatial";
 import { focusGlow } from "@/components/ui/focus";
 import { remoteAction, useDeviceTier } from "@/lib/device";
 import {
   MIN_TILT,
-  palmCenter,
   type CalibrationStep,
   type CalibrationView,
-  type HandLandmarks,
   type Pose,
   type SwipeThresholds,
 } from "@/lib/gestures";
 import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
 
+import { CatchGameView } from "./catch-game-view";
 import { gestureCopy } from "./copy";
+import type { FaceFrame } from "./face-tracker";
 import { GestureDemo, HandGlyph, poseShape, type DemoKind } from "./hand-art";
 import { TiltDemo } from "./hand-side";
+import type { StageStep } from "./llama-stage";
+import { SensorView } from "./sensor-view";
+
+const LlamaStage = lazy(() => import("./llama-stage"));
 
 type StepText = Record<CalibrationStep | "done", { title: string; text: string }>;
 interface GuideItem {
@@ -97,6 +113,11 @@ const copy = defineCopy({
     stepsLabel: "Pasos",
     you: "Vos",
     nice: "¡Bien!",
+    doThis: "Hacé esto",
+    sensor: "Así te ve el sensor",
+    avatar: "Sos la llama: mové la cabeza y las manos",
+    play: "Jugar: atrapá el aura",
+    gameKicker: "Minijuego",
   },
   en: {
     steps: {
@@ -161,39 +182,16 @@ const copy = defineCopy({
     stepsLabel: "Steps",
     you: "You",
     nice: "Nice!",
+    doThis: "Do this",
+    sensor: "How the sensor sees you",
+    avatar: "You're the llama: move your head and hands",
+    play: "Play: catch the aura",
+    gameKicker: "Minigame",
   },
 });
 
 const ACTION_KEY = "gesture-tutorial:action";
 const CLOSE_KEY = "gesture-tutorial:close";
-
-/** Cuánto se amplía el movimiento de la mano al mostrarla: la cámara rara vez ve los bordes. */
-const GHOST_GAIN = { x: 1.3, y: 1.2 };
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-/**
- * Ubica la mano dibujada de quien usa la app ("Vos") donde la cámara ve cada palma, espejado
- * como en un espejo. Se llama en cada cuadro, sin pasar por React. Con dos manos, la de la
- * izquierda de la pantalla se dibuja como mano izquierda.
- */
-export function placeGhosts(stage: HTMLElement, hands: readonly HandLandmarks[]): void {
-  const palms = hands
-    .slice(0, 2)
-    .map(palmCenter)
-    .map((palm) => ({
-      x: clamp(0.5 + (0.5 - palm.x) * GHOST_GAIN.x, 0.12, 0.88),
-      y: clamp(0.5 + (palm.y - 0.5) * GHOST_GAIN.y, 0.16, 0.84),
-    }))
-    .sort((a, b) => a.x - b.x);
-  stage.querySelectorAll<HTMLElement>("[data-ghost]").forEach((ghost, i) => {
-    const palm = palms[i];
-    ghost.style.opacity = palm ? "1" : "0";
-    if (!palm) return;
-    ghost.style.left = `${palm.x * 100}%`;
-    ghost.style.top = `${palm.y * 100}%`;
-    ghost.dataset.mirrored = String(palms.length === 2 && i === 0);
-  });
-}
 
 const FOOTER = "mx-auto flex w-full max-w-4xl flex-col gap-3 px-[max(1.25rem,var(--safe-x))]";
 const FOOTER_BOTTOM = "pb-[max(1.25rem,env(safe-area-inset-bottom),var(--safe-y))]";
@@ -211,10 +209,15 @@ export interface GestureTutorialProps {
 
 /**
  * Tutorial y calibración de los gestos, a pantalla completa. Cada paso muestra la mano
- * dibujada haciendo el gesto de punta a punta de la pantalla, y la mano de quien usa la app
- * (también dibujada: nunca la imagen de la cámara) donde la cámara la ve. Cada paso se
- * completa haciendo el gesto de verdad (o se saltea); los deslizamientos miden cuánto mueve
- * la mano cada persona. Al final queda la guía con todos los gestos.
+ * dibujada haciendo el gesto y se completa haciéndolo de verdad (o se saltea); los
+ * deslizamientos miden cuánto mueve la mano cada persona y el tutorial aprende cómo hace
+ * cada pose. Arriba a la izquierda queda la cámara como la ve el sensor (infrarrojo, con la
+ * cara y las manos marcadas).
+ *
+ * Donde hay 3D, quien usa la app aparece como una llama que copia su cabeza, con sus manos
+ * en 3D, y la demostración pasa a un recuadro ("Hacé esto"). Sin 3D (o con movimiento
+ * reducido) queda la demostración grande con la mano dibujada donde la cámara la ve. Al
+ * final queda la guía con todos los gestos y un minijuego para practicar el puntero.
  *
  * En TV se maneja con el control: el foco queda encerrado en el tutorial y Back lo cierra.
  */
@@ -242,6 +245,51 @@ export function GestureTutorial({
   const { step } = view;
   const stepText = t.steps[step];
   const done = step === "done";
+  const [playing, setPlaying] = useState(false);
+  // 3D: la versión 2D es la base y la escena aparece encima cuando cargó.
+  const sceneMode = useSceneMode("key");
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const show3d = sceneMode === "3d" && !sceneFailed;
+  const scene3d = show3d && sceneReady;
+  const face = useRef<FaceFrame | null>(null);
+  const onFace = useCallback((frame: FaceFrame) => {
+    face.current = frame;
+  }, []);
+  // En el juego, la llama festeja cada aura atrapada.
+  const [caught, setCaught] = useState(false);
+  const caughtTimer = useRef(0);
+  const onCatch = useCallback(() => {
+    setCaught(true);
+    window.clearTimeout(caughtTimer.current);
+    caughtTimer.current = window.setTimeout(() => setCaught(false), 450);
+  }, []);
+  useEffect(() => () => window.clearTimeout(caughtTimer.current), []);
+
+  const scene = (stageStep: StageStep, celebrating: boolean): ReactNode =>
+    show3d && (
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 [mask-image:linear-gradient(black_82%,transparent)] transition-opacity duration-700",
+          sceneReady ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <SceneBoundary onError={() => setSceneFailed(true)}>
+          <Suspense fallback={null}>
+            <LlamaStage
+              step={stageStep}
+              progress={view.progress}
+              celebrating={celebrating}
+              tilt={view.tilt}
+              face={face}
+              pose={view.pose}
+              onReady={() => setSceneReady(true)}
+            />
+          </Suspense>
+        </SceneBoundary>
+      </div>
+    );
   const seen = view.hands === 0 ? t.noHand : view.hands === 2 ? g.seeTwo : g.see(g.pose[view.pose]);
 
   // Modal: la página de atrás no se mueve, el foco entra al tutorial y vuelve al cerrar.
@@ -273,8 +321,8 @@ export function GestureTutorial({
 
   // En la TV el botón principal cambia de lugar al llegar a la guía: el foco lo sigue.
   useEffect(() => {
-    if (tv && done) void setFocus(ACTION_KEY);
-  }, [tv, done]);
+    if (tv && done && !playing) void setFocus(ACTION_KEY);
+  }, [tv, done, playing]);
 
   const heading = (
     <motion.div
@@ -289,7 +337,7 @@ export function GestureTutorial({
         className="flex items-center gap-3 font-display text-headline font-semibold text-balance"
       >
         {done && (
-          <span className="grid size-[1.1em] shrink-0 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_32px_rgb(0_221_179/0.55)]">
+          <span className="grid size-[1.1em] shrink-0 place-items-center rounded-full bg-brand-teal text-black">
             <Check aria-hidden className="size-[0.7em]" strokeWidth={3} />
           </span>
         )}
@@ -330,14 +378,29 @@ export function GestureTutorial({
           {seen}
         </span>
       )}
+      {done && (
+        <FocusableButton
+          focusKey="gesture-tutorial:play"
+          remember={false}
+          onClick={() => setPlaying(true)}
+          className={cn(
+            "ml-auto inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-body font-semibold text-text-primary ring-1 ring-white/20 transition-colors hover:bg-white/10",
+            focusGlow,
+          )}
+        >
+          <Gamepad2 aria-hidden className="size-5 text-brand-teal" />
+          {t.play}
+        </FocusableButton>
+      )}
       <FocusableButton
         focusKey={ACTION_KEY}
         remember={false}
         onClick={done ? onClose : onSkip}
         className={cn(
-          "ml-auto inline-flex min-h-12 items-center rounded-full px-7 text-body font-semibold transition-[transform,background-color,color] duration-(--duration-fast)",
+          !done && "ml-auto",
+          "inline-flex min-h-12 items-center rounded-full px-7 text-body font-semibold transition-[transform,background-color,color] duration-(--duration-fast)",
           done
-            ? "bg-brand-teal text-black shadow-[0_0_28px_rgb(0_221_179/0.45)] hover:[transform:scale(1.03)] active:[transform:scale(0.95)]"
+            ? "bg-brand-teal text-black hover:[transform:scale(1.03)] active:[transform:scale(0.95)]"
             : "text-text-secondary ring-1 ring-white/15 hover:bg-white/8 hover:text-text-primary focus-visible:text-text-primary",
           focusGlow,
           "tv:focus-visible:[transform:scale(1.06)]",
@@ -376,11 +439,13 @@ export function GestureTutorial({
         <div ref={boundaryRef} className="relative flex min-h-0 flex-1 flex-col">
           <header className="flex items-center gap-4 px-[max(1.25rem,var(--safe-x))] pt-[max(1rem,env(safe-area-inset-top),var(--safe-y))]">
             <p className="text-caption font-semibold tracking-[0.18em] text-brand-teal uppercase">
-              {t.kicker}
+              {playing ? t.gameKicker : t.kicker}
             </p>
-            <p className="text-caption text-text-secondary tabular-nums">
-              {done ? t.complete : t.step(view.index + 1, view.total)}
-            </p>
+            {!playing && (
+              <p className="text-caption text-text-secondary tabular-nums">
+                {done ? t.complete : t.step(view.index + 1, view.total)}
+              </p>
+            )}
             <FocusableButton
               focusKey={CLOSE_KEY}
               remember={false}
@@ -415,7 +480,14 @@ export function GestureTutorial({
             ))}
           </ol>
 
-          {done ? (
+          {playing ? (
+            <CatchGameView
+              reduce={reduce}
+              onCatch={onCatch}
+              onExit={onClose}
+              backdrop={scene("game", caught)}
+            />
+          ) : done ? (
             // La guía y el texto se desplazan en un celular chico; "Empezar" queda pegado abajo,
             // siempre a la vista (y dentro de la zona: se llega a él y se recorre con teclado).
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -436,6 +508,9 @@ export function GestureTutorial({
                 hands={view.hands}
                 tilt={view.tilt}
                 reduce={reduce}
+                scene={scene(step, view.celebrating !== null)}
+                scene3d={scene3d}
+                onFace={onFace}
               />
               <footer className={cn(FOOTER, FOOTER_BOTTOM, "pt-2")}>
                 {heading}
@@ -464,20 +539,67 @@ interface StageProps {
   hands: number;
   tilt: number;
   reduce: boolean;
+  /** La escena 3D de fondo (la llama), si el dispositivo la soporta. */
+  scene: ReactNode;
+  /** La escena ya se ve: la demostración pasa a un recuadro. */
+  scene3d: boolean;
+  onFace: (frame: FaceFrame) => void;
 }
 
-/** El escenario de un paso: la demostración, la mano de quien usa la app y el festejo. */
-function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduce }: StageProps) {
+/** La demostración en un recuadro, cuando el escenario es la escena 3D. */
+const PIP_VARS = { "--hand": "56%", "--arrow": "1.5rem" } as CSSProperties;
+
+/**
+ * El escenario de un paso: la llama en 3D (o la demostración grande), la cámara como la ve
+ * el sensor, la mano de quien usa la app y el festejo.
+ */
+function Stage({
+  stageRef,
+  step,
+  progress,
+  celebrating,
+  pose,
+  hands,
+  tilt,
+  reduce,
+  scene,
+  scene3d,
+  onFace,
+}: StageProps) {
   const t = copy[useLocale()];
   const held = step === "hand" || step === "fist";
   const tilting = step === "tilt-down" || step === "tilt-up";
   return (
-    <div ref={stageRef} className="relative min-h-0 flex-1 overflow-hidden" style={STAGE_VARS}>
+    <div
+      ref={stageRef}
+      data-scene={scene3d ? "3d" : "2d"}
+      className="relative min-h-0 flex-1 overflow-hidden"
+      style={STAGE_VARS}
+    >
+      {scene}
+
+      {/* La cámara como la ve el sensor: infrarrojo, con la cara y las manos marcadas. */}
+      <figure className="absolute top-3 left-[max(1.25rem,var(--safe-x))] z-10 m-0 flex w-[clamp(7.5rem,24vmin,17rem)] flex-col gap-1.5">
+        <SensorView
+          hud={false}
+          onFace={onFace}
+          className="aspect-[4/3] w-full rounded-2xl ring-1 ring-brand-teal/35"
+        />
+        <figcaption className="text-[0.6875rem] font-semibold tracking-[0.14em] text-brand-teal/90 uppercase">
+          {scene3d ? t.avatar : t.sensor}
+        </figcaption>
+      </figure>
+
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
           aria-hidden
-          className="absolute inset-0"
+          className={
+            scene3d
+              ? "glass absolute right-[max(1.25rem,var(--safe-x))] bottom-2 z-10 aspect-[4/3] w-[clamp(8.5rem,30vmin,20rem)] overflow-hidden rounded-2xl"
+              : "absolute inset-0"
+          }
+          style={scene3d ? PIP_VARS : undefined}
           initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
@@ -493,12 +615,17 @@ function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduc
           ) : (
             <GestureDemo kind={step} reduce={reduce} progress={held ? progress : undefined} />
           )}
+          {scene3d && (
+            <span className="absolute top-2 left-3 text-[0.6875rem] font-semibold tracking-[0.14em] text-white/70 uppercase">
+              {t.doThis}
+            </span>
+          )}
         </motion.div>
       </AnimatePresence>
 
       {/* La mano de quien usa la app: la mueve placeGhosts en cada cuadro (de costado, en
           los pasos de inclinar, la dibuja la demostración). */}
-      {(tilting ? [] : [0, 1]).map((i) => (
+      {(tilting || scene3d ? [] : [0, 1]).map((i) => (
         <div
           key={i}
           data-ghost
@@ -526,7 +653,11 @@ function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduc
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="absolute inset-0 grid place-items-center bg-[#030809]/70 backdrop-blur-sm"
+            className={cn(
+              "absolute inset-0 z-20 grid place-items-center",
+              // Con la llama festejando no se tapa la escena.
+              scene3d ? "bg-[#030809]/25" : "bg-[#030809]/70 backdrop-blur-sm",
+            )}
           >
             <motion.span
               initial={reduce ? false : { scale: 0.5 }}
@@ -534,7 +665,7 @@ function Stage({ stageRef, step, progress, celebrating, pose, hands, tilt, reduc
               transition={{ type: "spring", stiffness: 420, damping: 16 }}
               className="flex flex-col items-center gap-3"
             >
-              <span className="grid size-28 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_64px_rgb(0_221_179/0.6)]">
+              <span className="grid size-28 place-items-center rounded-full bg-brand-teal text-black">
                 <Check aria-hidden className="size-16" strokeWidth={3} />
               </span>
               <span className="font-display text-title font-semibold">{t.nice}</span>

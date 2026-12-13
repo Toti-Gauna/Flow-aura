@@ -154,8 +154,8 @@ function Guide({ channels, titles }: LiveGuideProps) {
   return (
     <>
       <div inert={current !== undefined} className="flex flex-col gap-6 px-(--rail-inset) pb-10">
-        <header className="flex flex-col gap-4 pt-24 tv:pt-10">
-          <h1 className="flex items-center gap-3 font-display text-display font-semibold">
+        <header className="flex flex-col gap-5 pt-6 tv:pt-0 desktop:pt-10">
+          <h1 className="flex items-center gap-3 font-display text-headline font-semibold">
             <Radio aria-hidden className="size-[0.8em] text-aura-1" />
             {live.live}
           </h1>
@@ -173,10 +173,10 @@ function Guide({ channels, titles }: LiveGuideProps) {
                 aria-pressed={category === item}
                 onClick={() => setCategory(item)}
                 className={cn(
-                  "min-h-10 rounded-full px-4 text-body font-medium ring-1 ring-white/12 transition-colors outline-none tv:min-h-12 tv:px-5",
+                  "glass-flat min-h-10 rounded-full px-4 text-body font-medium transition-[color,background-color,box-shadow] outline-none tv:min-h-12 tv:px-5",
                   category === item
-                    ? "bg-text-primary text-bg"
-                    : "text-text-secondary hover:bg-white/8 hover:text-text-primary",
+                    ? "bg-aura-1/24 text-text-primary inset-ring inset-ring-aura-1/70"
+                    : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
                   "focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
                 )}
               >
@@ -247,9 +247,9 @@ function ChannelRow({
         onClick={onWatch}
         aria-label={label}
         className={cn(
-          "group/row relative grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-xl bg-surface-1/70 p-3 text-left ring-1 ring-white/8 transition-[background-color,box-shadow] outline-none",
+          "group/row glass-flat relative grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-lg p-3 text-left transition-[background-color,box-shadow] outline-none",
           "tv:grid-cols-[15rem_minmax(0,1.3fr)_minmax(0,2fr)] tv:p-4 desktop:grid-cols-[13rem_minmax(0,1.3fr)_minmax(0,2fr)]",
-          "hover:bg-surface-2/80 focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:bg-surface-2 data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
+          "hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:bg-surface-3 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
         )}
       >
         <span
@@ -258,7 +258,7 @@ function ChannelRow({
           className="pointer-events-none absolute inset-y-0 left-0 w-48 opacity-15 transition-opacity group-hover/row:opacity-25 group-data-[focused=true]/row:opacity-30"
         />
         <span className="relative flex items-center gap-3">
-          <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-bg/60 ring-1 ring-white/10">
+          <span className="grid size-14 shrink-0 place-items-center rounded-md bg-bg/60 inset-ring inset-ring-white/12">
             <Image src={channel.logo} alt="" width={40} height={40} className="size-10" />
           </span>
           <span className="hidden min-w-0 flex-col tv:flex desktop:flex">
@@ -306,7 +306,7 @@ function ChannelRow({
         </span>
         <span
           aria-hidden
-          className="absolute top-1/2 right-4 grid size-11 [transform:translateY(-50%)] place-items-center rounded-full bg-aura text-bg opacity-0 shadow-glow-sm transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-[focused=true]/row:opacity-100"
+          className="absolute top-1/2 right-4 grid size-11 [transform:translateY(-50%)] place-items-center rounded-full bg-aura text-bg opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-[focused=true]/row:opacity-100"
         >
           <Play className="size-5 fill-current" />
         </span>
@@ -360,7 +360,7 @@ function LivePlayer({
         onChannelNumber: onNumber,
         info: (
           <div className="flex items-end gap-4 tv:gap-6">
-            <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-bg/60 ring-1 ring-white/12 backdrop-blur tv:size-20">
+            <span className="glass-subtle grid size-14 shrink-0 place-items-center rounded-lg tv:size-20">
               <Image
                 src={channel.logo}
                 alt=""
@@ -401,7 +401,7 @@ function GuideSkeleton() {
     <div
       role="status"
       aria-label={t.loading}
-      className="flex flex-col gap-6 px-(--rail-inset) pt-24 pb-10 tv:pt-10"
+      className="flex flex-col gap-6 px-(--rail-inset) pt-6 pb-10 tv:pt-0 desktop:pt-10"
     >
       <div className="h-12 w-56 animate-pulse rounded-lg bg-surface-2" />
       <div className="flex gap-2">
@@ -410,7 +410,7 @@ function GuideSkeleton() {
         ))}
       </div>
       {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="h-20 animate-pulse rounded-xl bg-surface-2" />
+        <div key={index} className="h-20 animate-pulse rounded-lg bg-surface-2" />
       ))}
     </div>
   );

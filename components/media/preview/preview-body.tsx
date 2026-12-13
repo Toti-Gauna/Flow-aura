@@ -60,7 +60,7 @@ export function PreviewBody({ item, onNavigate }: { item: PreviewItem; onNavigat
           />
         )}
         <div className="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-surface-1 to-transparent" />
-        <p className="absolute right-4 bottom-3 left-4 font-display text-title text-text-primary text-shadow-lg">
+        <p className="absolute right-4 bottom-3 left-4 font-display text-title text-text-primary">
           {title.name}
         </p>
       </div>

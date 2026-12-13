@@ -61,7 +61,7 @@ export const Auras = meta.story({
           <Art
             src={title.images.poster}
             label={title.name}
-            className="aspect-[2/3] w-full rounded-lg shadow-glow-md"
+            className="shadow-glow-md aspect-[2/3] w-full rounded-lg"
           />
           <Swatches palette={title.palette} />
           <figcaption className="truncate text-xs text-text-secondary">{title.name}</figcaption>
@@ -138,7 +138,6 @@ export const Canales = meta.story({
             className="size-24 rounded-xl bg-cover"
             style={{
               backgroundImage: `url(${base(channel.logo)})`,
-              boxShadow: `0 0 28px -6px ${channel.palette[0]}`,
             }}
           />
           <figcaption className="text-center text-xs text-text-secondary">

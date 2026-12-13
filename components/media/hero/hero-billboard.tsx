@@ -150,7 +150,7 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEngaged(false);
       }}
-      className="relative isolate -mt-[max(env(safe-area-inset-top),1rem)] h-[72svh] min-h-[28rem] overflow-hidden tv:-mt-(--safe-y) tv:-mr-(--safe-x) tv:-ml-[calc(var(--tv-nav-collapsed)+1.5rem)] tv:h-[66vh] tv:min-h-0 desktop:-mt-16 desktop:h-[min(82vh,56rem)]"
+      className="relative isolate -mt-[max(env(safe-area-inset-top),1rem)] h-[72svh] min-h-[28rem] overflow-hidden tv:-mt-(--safe-y) tv:-mr-(--safe-x) tv:-ml-[calc(var(--tv-nav-collapsed)+1.5rem)] tv:h-[66vh] tv:min-h-0 desktop:-mt-20 desktop:h-[min(88vh,60rem)]"
     >
       <HeroBackdrop
         title={title}
@@ -171,10 +171,11 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
         )}
       </HeroBackdrop>
 
-      <div className="absolute inset-0 bg-linear-to-r from-bg/90 via-bg/45 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-bg to-transparent" />
+      {/* El arte se funde con el lienzo: abajo (hacia los rails), a la izquierda (texto) y
+          arriba (navegación). */}
+      <div aria-hidden className="absolute inset-0 scrim-canvas" />
 
-      <div className="relative flex h-full flex-col justify-end gap-4 px-(--page-inset) pb-16 tv:pr-(--safe-x) tv:pb-14 tv:pl-[calc(var(--tv-nav-collapsed)+1.5rem)] desktop:pb-24">
+      <div className="relative flex h-full flex-col justify-end gap-5 px-(--page-inset) pb-20 tv:pr-(--safe-x) tv:pb-14 tv:pl-[calc(var(--tv-nav-collapsed)+1.5rem)] desktop:pb-28">
         <AnimatePresence mode="wait">
           <HeroCopy key={title.slug} title={title} reduce={reduce} />
         </AnimatePresence>
@@ -184,10 +185,7 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
             href={`/title/${title.slug}`}
             focusKey="hero:primary"
             initialFocus={!playable}
-            className={cn(
-              buttonVariants({ variant: playable ? "secondary" : "primary" }),
-              "data-[focused=true]:shadow-glow-lg",
-            )}
+            className={buttonVariants({ variant: playable ? "secondary" : "primary" })}
           >
             <Info aria-hidden />
             {t.details}
@@ -199,7 +197,7 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
               aria-label={muted ? t.unmute : t.mute}
               aria-pressed={!muted}
               onClick={() => setMuted((value) => !value)}
-              className={cn(iconButtonVariants({ variant: "ghost" }), "ml-auto")}
+              className={cn(iconButtonVariants({ variant: "secondary" }), "ml-auto")}
             >
               {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
             </FocusableButton>
@@ -246,7 +244,7 @@ function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
         duration: reduce ? durationSec.reduced : durationSec.base,
         ease: easing.standard,
       }}
-      className="flex max-w-2xl flex-col gap-3 tv:max-w-[60%]"
+      className="flex max-w-2xl flex-col gap-4 tv:max-w-[60%]"
     >
       <div className="flex flex-wrap items-center gap-2">
         {title.isNew && <Badge variant="new">{t.new}</Badge>}
@@ -260,9 +258,20 @@ function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
           <MaskReveal text={title.name} />
         )}
       </h2>
-      <p className="text-caption text-text-secondary">{meta.join(" · ")}</p>
-      {title.tagline && <p className="text-lead text-aura-1">{title.tagline}</p>}
-      <p className="line-clamp-2 max-w-xl text-body text-text-secondary mobile:line-clamp-3">
+      <ul className="flex flex-wrap items-center gap-2">
+        {meta.map((item) => (
+          <li
+            key={item}
+            className="glass-subtle inline-flex min-h-7 items-center rounded-full px-3 text-caption font-medium text-text-primary"
+          >
+            {item}
+          </li>
+        ))}
+      </ul>
+      {title.tagline && (
+        <p className="font-display text-lead font-medium text-aura-1">{title.tagline}</p>
+      )}
+      <p className="line-clamp-2 max-w-xl text-body text-text-primary/85 mobile:line-clamp-3">
         {title.synopsis}
       </p>
     </motion.div>
@@ -297,7 +306,7 @@ function HeroLogo({ src, name, reduce }: { src: string; name: string; reduce: bo
         alt={name}
         width={500}
         height={200}
-        className="h-auto max-h-28 w-auto max-w-[min(30rem,80vw)] object-contain object-left drop-shadow-[0_4px_24px_rgb(0_0_0/0.65)] tv:max-h-36 desktop:max-h-40"
+        className="h-auto max-h-28 w-auto max-w-[min(30rem,80vw)] object-contain object-left tv:max-h-36 desktop:max-h-40"
       />
     </motion.span>
   );
@@ -413,7 +422,7 @@ function HeroProgress({
 }) {
   const t = useCopy(copy);
   return (
-    <div role="group" aria-label={t.choose} className="flex items-center gap-2 pt-2">
+    <div role="group" aria-label={t.choose} className="flex items-center gap-1.5 pt-1">
       {Array.from({ length: count }, (_, i) => (
         <FocusableButton
           key={i}
@@ -426,8 +435,8 @@ function HeroProgress({
         >
           <span
             className={cn(
-              "relative block h-1 overflow-hidden rounded-full bg-white/25 transition-[width] duration-(--duration-base) group-data-[focused=true]/dot:bg-white/50",
-              i === index ? "w-12 tv:w-16" : "w-4 tv:w-6",
+              "relative block h-1 overflow-hidden rounded-full bg-white/28 transition-[width,background-color] duration-(--duration-base) group-hover/dot:bg-white/50 group-data-[focused=true]/dot:bg-white/50",
+              i === index ? "w-14 tv:w-16" : "w-5 tv:w-6",
             )}
           >
             {i === index && (

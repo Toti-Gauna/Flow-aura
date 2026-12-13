@@ -1,12 +1,13 @@
 "use client";
 
-import { Lock, LockOpen, Trash2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { Hand, Lock, LockOpen, ScanFace, Trash2 } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { FocusableButton, NumberPad, PinDots, setFocus } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent } from "@/components/ui";
 import {
+  AccountError,
   accountErrorMessage,
   AURA_PALETTES,
   AVATARS,
@@ -17,11 +18,13 @@ import {
   PROFILE_NAME_MAX,
   profileSchema,
   suggestedLook,
+  unlockProfile,
   updateProfile,
   type AccountProfile,
   type AvatarId,
   type PaletteId,
 } from "@/lib/accounts";
+import { clearFace, clearSigns, useBiometrics } from "@/lib/biometrics/store";
 import { useDeviceTier } from "@/lib/device";
 import { defineCopy } from "@/lib/i18n/copy";
 import { cn } from "@/lib/utils/cn";
@@ -29,10 +32,18 @@ import { cn } from "@/lib/utils/cn";
 import { AVATAR_ICONS, ProfileAvatar } from "./profile-avatar";
 import { TextField } from "./text-field";
 
+// El registro de la cara y de las señas (y la cámara) se bajan recién al abrirlos.
+const FaceEnroll = lazy(() =>
+  import("@/components/biometrics/face-enroll").then((module) => ({ default: module.FaceEnroll })),
+);
+const SignEnroll = lazy(() =>
+  import("@/components/biometrics/sign-unlock").then((module) => ({ default: module.SignEnroll })),
+);
+
 const choice = cn(
   "relative flex items-center justify-center rounded-2xl border-2 border-transparent transition-[border-color,transform,background-color] duration-(--duration-fast)",
   "hover:bg-white/10 aria-pressed:border-aura-1 aria-pressed:bg-white/10",
-  "data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:border-text-primary data-[focused=true]:shadow-glow-md",
+  "data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:border-text-primary",
 );
 
 /** Editor de un perfil de la cuenta (o uno nuevo, con `profile` en `null`). */
@@ -64,6 +75,27 @@ const copy = defineCopy({
     saving: "Guardando…",
     save: "Guardar",
     create: "Crear perfil",
+    quick: "Desbloqueo rápido en este dispositivo",
+    quickText:
+      "Entrá con tu cara o con una contraseña de señas en vez de escribir el PIN. Se guarda solo en este dispositivo, nunca se sube a la cuenta, y el PIN siempre funciona.",
+    quickNeedsPin:
+      "Hace falta un PIN: es la forma de entrar cuando la cámara no está o no te reconoce. Poné un PIN y guardá el perfil.",
+    quickSaveFirst: "Guardá el perfil con su PIN nuevo para registrar tu cara o tus señas.",
+    quickPinChange: "Al cambiar o quitar el PIN se borran la cara y las señas de este dispositivo.",
+    face: "Rostro",
+    signs: "Contraseña con señas",
+    notEnrolled: "Sin registrar",
+    enrolledOn: (date: string) => `Registrado el ${date}`,
+    signsOf: (count: number, date: string) => `${count} señas · ${date}`,
+    enroll: "Registrar",
+    reenroll: "Volver a registrar",
+    removeFace: "Quitar el rostro",
+    removeSigns: "Quitar las señas",
+    confirmPin: (name: string) => `Escribí el PIN de ${name} para continuar`,
+    confirmPinText: "Solo quien sabe el PIN puede registrar otra forma de entrar.",
+    wrongPin: "PIN incorrecto. Probá de nuevo.",
+    faceRemoved: "Se quitó el rostro de este dispositivo.",
+    signsRemoved: "Se quitaron las señas de este dispositivo.",
   },
   en: {
     edit: (name: string) => `Edit ${name}`,
@@ -92,6 +124,27 @@ const copy = defineCopy({
     saving: "Saving…",
     save: "Save",
     create: "Create profile",
+    quick: "Quick unlock on this device",
+    quickText:
+      "Get in with your face or a hand-sign password instead of typing the PIN. It is stored only on this device, never uploaded to the account, and the PIN always works.",
+    quickNeedsPin:
+      "A PIN is required: it is the way in when the camera is missing or doesn't recognise you. Set a PIN and save the profile.",
+    quickSaveFirst: "Save the profile with its new PIN to enroll your face or your signs.",
+    quickPinChange: "Changing or removing the PIN deletes the face and signs from this device.",
+    face: "Face",
+    signs: "Sign password",
+    notEnrolled: "Not enrolled",
+    enrolledOn: (date: string) => `Enrolled on ${date}`,
+    signsOf: (count: number, date: string) => `${count} signs · ${date}`,
+    enroll: "Enroll",
+    reenroll: "Enroll again",
+    removeFace: "Remove face",
+    removeSigns: "Remove signs",
+    confirmPin: (name: string) => `Enter ${name}'s PIN to continue`,
+    confirmPinText: "Only someone who knows the PIN can enroll another way in.",
+    wrongPin: "Wrong PIN. Try again.",
+    faceRemoved: "The face was removed from this device.",
+    signsRemoved: "The signs were removed from this device.",
   },
 });
 
@@ -154,6 +207,9 @@ function EditorBody({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const hasPin = pin === undefined ? (profile?.locked ?? false) : pin !== null;
+  /** Registro de la cara o de las señas en curso (antes pide el PIN). */
+  const [enrolling, setEnrolling] = useState<"face" | "signs" | null>(null);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (tv && !editingPin) void setFocus("editor:name");
@@ -193,6 +249,19 @@ function EditorBody({
       setBusy(false);
     }
   };
+
+  if (enrolling && profile) {
+    return (
+      <QuickEnroll
+        kind={enrolling}
+        profile={profile}
+        onClose={() => {
+          setEnrolling(null);
+          if (tv) void setFocus(`editor:quick:${enrolling}`);
+        }}
+      />
+    );
+  }
 
   if (editingPin) {
     return (
@@ -310,7 +379,7 @@ function EditorBody({
           aria-checked={kids}
           focusKey="editor:kids"
           onClick={() => setKids((value) => !value)}
-          className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4 text-left transition-colors hover:bg-white/8 data-[focused=true]:bg-white/10 data-[focused=true]:shadow-glow-md"
+          className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4 text-left transition-colors hover:bg-white/8 data-[focused=true]:bg-white/10"
         >
           <span className="flex flex-col">
             <span className="text-body font-semibold text-text-primary">{t.kids}</span>
@@ -369,6 +438,22 @@ function EditorBody({
         </div>
       </div>
 
+      {profile && (
+        <QuickUnlockSection
+          profileId={profile.id}
+          // Solo con el PIN ya guardado: el registro lo pide para confirmar.
+          state={
+            !hasPin ? "no-pin" : pin !== undefined || !profile.locked ? "unsaved-pin" : "ready"
+          }
+          notice={notice}
+          onNotice={setNotice}
+          onEnroll={(kind) => {
+            setNotice("");
+            setEnrolling(kind);
+          }}
+        />
+      )}
+
       {errors.form && (
         <p role="alert" className="text-caption text-danger">
           {errors.form}
@@ -399,5 +484,222 @@ function EditorBody({
         </FocusableButton>
       </div>
     </form>
+  );
+}
+
+/**
+ * Desbloqueo rápido del perfil en este dispositivo (docs/BIOMETRICS.md): la cara y la
+ * contraseña con señas. Solo encima de un PIN ya guardado; lo registrado vive en este
+ * navegador y se aplica al instante (no espera a "Guardar").
+ */
+function QuickUnlockSection({
+  profileId,
+  state,
+  notice,
+  onNotice,
+  onEnroll,
+}: {
+  profileId: string;
+  state: "ready" | "no-pin" | "unsaved-pin";
+  notice: string;
+  onNotice: (message: string) => void;
+  onEnroll: (kind: "face" | "signs") => void;
+}) {
+  const t = useCopy(copy);
+  const locale = useLocale();
+  const { face, signs } = useBiometrics(profileId);
+  const ready = state === "ready";
+  const date = (ms: number) =>
+    new Intl.DateTimeFormat(locale === "en" ? "en" : "es-AR", { dateStyle: "medium" }).format(ms);
+
+  const rows = [
+    {
+      kind: "face" as const,
+      icon: ScanFace,
+      title: t.face,
+      enrolled: face !== undefined,
+      detail: face ? t.enrolledOn(date(face.createdAt)) : t.notEnrolled,
+      removeLabel: t.removeFace,
+      remove: () => {
+        clearFace(profileId);
+        onNotice(t.faceRemoved);
+      },
+    },
+    {
+      kind: "signs" as const,
+      icon: Hand,
+      title: t.signs,
+      enrolled: signs !== undefined,
+      detail: signs ? t.signsOf(signs.length, date(signs.createdAt)) : t.notEnrolled,
+      removeLabel: t.removeSigns,
+      remove: () => {
+        clearSigns(profileId);
+        onNotice(t.signsRemoved);
+      },
+    },
+  ];
+
+  return (
+    <section
+      aria-labelledby="editor-quick-title"
+      className="flex flex-col gap-3 rounded-2xl bg-white/5 p-4"
+    >
+      <div className="flex flex-col gap-1">
+        <h3 id="editor-quick-title" className="text-body font-semibold text-text-primary">
+          {t.quick}
+        </h3>
+        <p className="text-caption text-text-secondary">{t.quickText}</p>
+      </div>
+
+      {!ready && (
+        <p className="rounded-xl bg-white/5 px-3 py-2 text-caption text-text-primary">
+          {state === "no-pin" ? t.quickNeedsPin : t.quickSaveFirst}
+          {(face || signs) && ` ${t.quickPinChange}`}
+        </p>
+      )}
+
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {rows.map(({ kind, icon: Icon, title, enrolled, detail, removeLabel, remove }) => (
+          <li
+            key={kind}
+            data-quick-unlock={kind}
+            data-enrolled={enrolled}
+            className="flex flex-col justify-between gap-3 rounded-xl bg-white/5 p-3"
+          >
+            <span className="flex items-center gap-3">
+              <Icon
+                aria-hidden
+                className={cn(
+                  "size-5 shrink-0",
+                  enrolled ? "text-brand-teal" : "text-text-secondary",
+                )}
+              />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-body font-semibold text-text-primary">{title}</span>
+                <span className="text-caption text-text-secondary">{detail}</span>
+              </span>
+            </span>
+            <span className="flex flex-wrap gap-2">
+              <FocusableButton
+                focusKey={`editor:quick:${kind}`}
+                disabled={!ready}
+                onClick={() => onEnroll(kind)}
+                aria-label={`${enrolled ? t.reenroll : t.enroll}: ${title}`}
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                {enrolled ? t.reenroll : t.enroll}
+              </FocusableButton>
+              {enrolled && (
+                <FocusableButton
+                  focusKey={`editor:quick:${kind}:remove`}
+                  onClick={remove}
+                  aria-label={removeLabel}
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  {t.remove}
+                </FocusableButton>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <p role="status" className="min-h-4 text-caption text-text-secondary empty:hidden">
+        {notice}
+      </p>
+    </section>
+  );
+}
+
+/** Registrar la cara o las señas: primero el PIN del perfil, después la captura. */
+function QuickEnroll({
+  kind,
+  profile,
+  onClose,
+}: {
+  kind: "face" | "signs";
+  profile: AccountProfile;
+  onClose: () => void;
+}) {
+  const t = useCopy(copy);
+  const locale = useLocale();
+  const [verified, setVerified] = useState(false);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // El teclado del PIN desaparece: el foco sigue en el panel del registro.
+  useEffect(() => {
+    if (verified) panelRef.current?.focus();
+  }, [verified]);
+
+  const submit = async (pin: string) => {
+    if (pin.length !== 4 || busy) return;
+    setBusy(true);
+    try {
+      await unlockProfile(profile.id, pin);
+      setVerified(true);
+    } catch (cause) {
+      setError(
+        cause instanceof AccountError && cause.code === "wrong-pin"
+          ? t.wrongPin
+          : accountErrorMessage(cause, locale),
+      );
+      setValue("");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!verified) {
+    return (
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1 text-center">
+          <p className="text-lead text-text-primary">{t.confirmPin(profile.name)}</p>
+          <p className="text-caption text-text-secondary">{t.confirmPinText}</p>
+        </div>
+        <PinDots length={4} filled={value.length} />
+        <p role="alert" className="min-h-5 text-center text-caption text-danger">
+          {error}
+        </p>
+        <NumberPad
+          value={value}
+          onChange={(next) => {
+            setValue(next);
+            setError("");
+            if (next.length === 4) void submit(next);
+          }}
+          onSubmit={() => void submit(value)}
+          maxLength={4}
+          focusPrefix="quick-pin"
+        />
+        <FocusableButton
+          focusKey="quick-pin:cancel"
+          onClick={onClose}
+          className={buttonVariants({ variant: "ghost" })}
+        >
+          {t.cancel}
+        </FocusableButton>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={panelRef}
+      tabIndex={-1}
+      className="mx-auto w-full max-w-md outline-none focus-visible:shadow-none"
+    >
+      <Suspense
+        fallback={<div aria-hidden className="sensor-ir aspect-[4/3] w-full rounded-2xl" />}
+      >
+        {kind === "face" ? (
+          <FaceEnroll profileId={profile.id} onDone={onClose} onCancel={onClose} />
+        ) : (
+          <SignEnroll profileId={profile.id} onDone={onClose} onCancel={onClose} />
+        )}
+      </Suspense>
+    </div>
   );
 }
