@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./fixtures";
 
 /**
  * Generala con celulares de control: una pestaña hace de tele y otras dos de celulares (cada

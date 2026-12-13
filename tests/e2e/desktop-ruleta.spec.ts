@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./fixtures";
 
 /**
  * Ruleta del Saber, corto: la tele abre la sala, dos celulares entran, quien tiene el turno

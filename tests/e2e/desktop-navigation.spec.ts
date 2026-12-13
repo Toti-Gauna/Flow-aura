@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("la cápsula de navegación se vuelve sólida al hacer scroll", async ({ page }) => {
   await page.goto("/home");

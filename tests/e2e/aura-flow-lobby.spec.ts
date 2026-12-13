@@ -1,6 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
 import { join, openPhone, openTv } from "./aura-flow-helpers";
+import { expect, test, type Page } from "./fixtures";
 
 /**
  * Lobby de Aura Flow con dispositivos reales: una TV (1920×1080, solo teclado) y varios

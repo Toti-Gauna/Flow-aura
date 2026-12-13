@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** Mobile: búsqueda con filtros que se desplazan y ficha sin desbordes. */
 

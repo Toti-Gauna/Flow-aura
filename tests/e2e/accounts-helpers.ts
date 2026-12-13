@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page } from "./fixtures";
 
 /**
  * Fase 9 en el sitio de los tests: `next dev` sin base de datos usa las cuentas del navegador

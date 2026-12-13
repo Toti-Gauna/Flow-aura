@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
 import { expectAccountProfiles, newAccount, signUp } from "./accounts-helpers";
+import { expect, test } from "./fixtures";
 
 /** Fase 9 en desktop: cuenta, perfiles propios con Kids y PIN, y "Mi cuenta". */
 

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * PWA (docs/PWA.md): el manifest y los íconos. El service worker y el modo sin conexión se

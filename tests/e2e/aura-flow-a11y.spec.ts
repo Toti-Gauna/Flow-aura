@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
 import { audit, join, openPhone, openTv } from "./aura-flow-helpers";
+import { expect, test } from "./fixtures";
 
 /**
  * Accesibilidad automática (axe, WCAG 2.1 A y AA) de las pantallas de Aura Flow, en la TV

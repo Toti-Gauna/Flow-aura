@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Player (fase 7) en los tres dispositivos. Los streams de demo se cortan a propósito: el

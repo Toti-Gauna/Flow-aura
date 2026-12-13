@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * Regulador de cuadros con un navegador real: si cada cuadro tarda ~30 ms (menos de 45 fps)

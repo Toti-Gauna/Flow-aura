@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Accesibilidad automática (axe, WCAG 2.1 A y AA) de las pantallas principales, en español y

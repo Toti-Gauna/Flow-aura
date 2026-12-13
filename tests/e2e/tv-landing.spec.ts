@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /** En la TV: la entrada, la presentación, los perfiles y el álbum de cartas, con el control. */
 

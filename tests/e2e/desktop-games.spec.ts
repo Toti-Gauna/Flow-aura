@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /** Aura es el hub de juegos; Tu Aura (la gamificación) vive en la cuenta. Memoria y Trivia. */
 

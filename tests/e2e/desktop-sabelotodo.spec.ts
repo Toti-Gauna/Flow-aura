@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./fixtures";
 
 /**
  * Sabelotodo de punta a punta: la tele abre la sala, tres celulares contestan unas preguntas,

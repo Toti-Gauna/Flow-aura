@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /** TV: buscar con el teclado en pantalla y Kids sin salida con Back. */
 

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * TV a 1920×1080 manejada solo con teclado (flechas, Enter y Back), como un control remoto.

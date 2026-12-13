@@ -1,6 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-
 import { drawStroke, join, openPhone, openTv } from "./aura-flow-helpers";
+import { expect, test, type Locator, type Page } from "./fixtures";
 
 /**
  * Motor de dibujo con dispositivos reales: quien dibuja traza en su celular y la TV (y quien

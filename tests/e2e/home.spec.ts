@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("entrada", () => {
   test("lo primero que se ve es el ingreso, con la marca en el título", async ({ page }) => {

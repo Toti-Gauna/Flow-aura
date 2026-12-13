@@ -1,6 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
-
 import { expectAccountProfiles, newAccount, signUp } from "./accounts-helpers";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * La entrada (`/`), la presentación (`/conoce`), el selector de perfiles y el álbum de cartas. Chromium sin GPU arranca
