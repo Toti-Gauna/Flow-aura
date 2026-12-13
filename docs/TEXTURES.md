@@ -153,3 +153,29 @@ const map = getTexture("asphalt", { repeat: [4, 1] });
 
 > Ruido orgánico seamless en escala de grises, 512×512, tipo nubes finas (fractal), contraste
 > medio, sin dirección ni patrones reconocibles, tileable en los cuatro bordes.
+
+## Texturas de los juegos 2D
+
+Los juegos en canvas 2D usan el mismo mecanismo con `namedImage()`
+(`components/games/sable/kit/canvas.ts`): sale una textura generada y, si el nombre está en
+`public/textures/manifest.json`, se cambia por `public/textures/<nombre>.webp`. Estos nombres
+no están en `TEXTURES` (esa lista es de los juegos 3D).
+
+| Nombre        | Juego   | Dónde se usa                                            | Tamaño  | Repite | Tipo                    |
+| ------------- | ------- | ------------------------------------------------------- | ------- | ------ | ----------------------- |
+| `pitch-grass` | Arquero | El césped de la cancha, proyectado en perspectiva       | 512×512 | sí     | color                   |
+| `goal-net`    | Arquero | La red del arco (costados, techo y el destello del gol) | 256×256 | sí     | color con transparencia |
+
+**`pitch-grass`**
+
+> Textura seamless de césped de cancha de fútbol recién cortado, vista cenital y plana,
+> 512×512: verde intenso y parejo, briznas finas apenas visibles, sin líneas de cal, sin
+> franjas de corte (las agrega el juego), sin tierra ni manchas, luz pareja sin sombras,
+> tileable en los cuatro bordes.
+
+**`goal-net`**
+
+> Malla de red de arco de fútbol seamless, 256×256, WebP con **fondo transparente**: hilo
+> blanco de grosor parejo formando rombos regulares (4 rombos por lado), nudos apenas
+> marcados en los cruces, vista frontal plana, sin sombras, sin fondo, tileable en los cuatro
+> bordes.
