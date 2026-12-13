@@ -17,38 +17,49 @@ const RARITY: Record<Rarity, { label: Record<Locale, string>; className: string 
   LEGENDARY: { label: { es: "Legendaria", en: "Legendary" }, className: "text-warning" },
 };
 
-/** Logros que suma mirar este título (el progreso real llega con la gamificación). */
+/**
+ * Logros que suma mirar este título (el progreso real llega con la gamificación): una lista
+ * compacta, sin tarjetas. `heading` baja el encabezado a `h3` dentro de otro bloque.
+ */
 export function RelatedAchievements({
   achievements,
   locale,
+  heading: Heading = "h2",
 }: {
   achievements: readonly AchievementDef[];
   locale: Locale;
+  heading?: "h2" | "h3";
 }) {
   if (achievements.length === 0) return null;
   return (
-    <section aria-labelledby="related-achievements" className="flex flex-col gap-4">
-      <h2 id="related-achievements" className="section-title text-text-primary">
+    <section aria-labelledby="related-achievements" className="flex flex-col gap-3">
+      <Heading
+        id="related-achievements"
+        className={
+          Heading === "h2" ? "section-title text-text-primary" : "eyebrow text-text-secondary"
+        }
+      >
         {locale === "en" ? "Achievements it counts toward" : "Logros que suma"}
-      </h2>
-      <ul className="grid gap-3 desktop:grid-cols-2">
+      </Heading>
+      <ul className="flex flex-col gap-3">
         {achievements.map((achievement) => {
           const Icon = ICONS[achievement.metric] ?? Trophy;
           const rarity = RARITY[achievement.rarity];
           return (
-            <li key={achievement.key} className="glass-flat flex items-center gap-4 rounded-lg p-4">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,color-mix(in_oklab,var(--aura-1)_60%,#000),color-mix(in_oklab,var(--aura-2)_50%,#000))] inset-ring inset-ring-white/16">
-                <Icon aria-hidden className="size-6 text-text-primary" />
-              </span>
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <p className="text-body font-semibold text-text-primary">{achievement.name}</p>
-                <p className="text-caption text-text-secondary">{achievement.description}</p>
-                <p className="text-caption">
-                  <span className={cn("font-medium", rarity.className)}>
-                    {rarity.label[locale]}
+            <li key={achievement.key} className="flex items-start gap-3">
+              <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-aura-1" />
+              <div className="flex min-w-0 flex-col">
+                <p className="text-body text-text-primary">
+                  {achievement.name}
+                  <span className="text-caption text-text-secondary">
+                    {" · "}
+                    <span className={cn("font-medium", rarity.className)}>
+                      {rarity.label[locale]}
+                    </span>
+                    {" · "}+{achievement.xp} XP
                   </span>
-                  <span className="text-text-secondary"> · +{achievement.xp} XP</span>
                 </p>
+                <p className="text-caption text-text-secondary">{achievement.description}</p>
               </div>
             </li>
           );

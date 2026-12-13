@@ -18,6 +18,7 @@ import {
   dust,
   glowSprite,
   HudSync,
+  Impact,
   Particles,
   Popups,
   softBlob,
@@ -44,6 +45,7 @@ const DEPTH = 7;
 const HALF_W = 1.25;
 const HALF_H = 0.62;
 const RINGS = 12;
+const STREAKS = 18;
 const scaleAt = (z: number) => 1 / (1 + Math.max(0, z) * DEPTH);
 
 export class EsquiveScene implements Scene<EsquiveOptions> {
@@ -61,9 +63,12 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
   ];
   private readonly danger = glowSprite("244,63,94");
   private readonly order: Wall[] = [];
-  private flash = 0;
+  private readonly impact = new Impact();
   private hurt = 0;
   private duckView = 0;
+  /** Inclinación de la nave (rad), según hacia dónde se está moviendo. */
+  private tilt = 0;
+  private lastX = 0;
   private finished = false;
   private target = "";
   private cue = 0;
@@ -88,7 +93,8 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
     this.head.calibrate();
     this.particles.clear();
     this.popups.clear();
-    this.flash = this.hurt = this.duckView = 0;
+    this.impact.reset();
+    this.hurt = this.duckView = 0;
     this.finished = false;
     this.hud.reset();
   }
@@ -97,8 +103,9 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
     this.head.release();
   }
 
-  frame(s: Surface, dt: number, now: number, game: MotionGame, options: EsquiveOptions): void {
+  frame(s: Surface, elapsed: number, now: number, game: MotionGame, options: EsquiveOptions): void {
     const { ctx } = s;
+    const dt = this.impact.step(elapsed, game.reducedMotion);
     const state = this.state;
     const W = s.w;
     const H = s.h;
@@ -113,13 +120,13 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
         const type = state.events[i]!;
         if (type === ESQUIVE_EVENT.hit) {
           this.hurt = 1;
-          this.flash = 0.3;
+          this.impact.hit(1, "255,90,110");
           game.sound("crash");
         } else if (type === ESQUIVE_EVENT.shard) {
           this.particles.burst(
             W / 2,
             H * 0.62,
-            game.reducedMotion ? 8 : 22,
+            game.reducedMotion || game.lite ? 8 : 22,
             H * 0.9,
             0.6,
             H * 0.03,
@@ -133,9 +140,11 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
             Math.max(26, H * 0.06),
             "#99f6e4",
           );
+          this.impact.hit(0.3, "153,246,228");
+          this.impact.ring(W / 2, H * 0.62, H * 0.24, "#99f6e4");
           game.sound("coin");
         } else if (type === ESQUIVE_EVENT.pass) {
-          this.flash = Math.max(this.flash, 0.05);
+          this.impact.light(0.06, "190,220,255");
           if (state.streak % ESQUIVE.streakStep === 0) game.sound("ring");
           else game.sound("tick");
         }
@@ -180,12 +189,15 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
     if (dt > 0) {
       this.particles.step(dt, 0, 2);
       this.popups.step(dt);
-      this.flash = Math.max(0, this.flash - dt * 1.6);
       this.hurt = Math.max(0, this.hurt - dt * 1.2);
       this.duckView += ((state.ducking ? 1 : 0) - this.duckView) * Math.min(1, dt * 12);
+      const lean = Math.max(-0.45, Math.min(0.45, ((state.px - this.lastX) / dt) * 0.3));
+      this.tilt += (lean - this.tilt) * Math.min(1, dt * 10);
+      this.lastX = state.px;
     }
 
     // ── Dibujo: primera persona. El mundo se corre al revés que el cuerpo. ──
+    this.impact.begin(s, game.reducedMotion);
     this.backdrop.draw(s);
     const unit = H * 0.8;
     const cx = W / 2;
@@ -247,15 +259,21 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
       const x1 = cx + (HALF_W - camX) * k;
       const y0 = cy + (-HALF_H - camY) * k;
       const y1 = cy + (HALF_H - camY) * k;
-      const alpha = 0.16 + near * near * 0.5;
+      const alpha = 0.3 + near * near * 0.7;
+      const line = Math.max(1, k * 0.012);
       if (wall.kind === WALL.beam) {
-        // Viga: tapa de arriba hasta la altura del pecho; se pasa por abajo.
+        // Viga: una reja de láser rosa de arriba hasta la altura del pecho; se pasa por abajo.
         const bottom = cy + (0.16 - camY) * k;
         ctx.fillStyle = "rgb(236,72,153)";
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = alpha * 0.22;
         ctx.fillRect(x0, y0, x1 - x0, bottom - y0);
+        ctx.globalAlpha = alpha * 0.8;
+        for (let i = 1; i <= 4; i++) {
+          const y = y0 + ((bottom - y0) * i) / 5;
+          ctx.fillRect(x0, y - line / 2, x1 - x0, line);
+        }
         ctx.fillStyle = "rgb(253,224,71)";
-        ctx.globalAlpha = Math.min(1, alpha * 2.4);
+        ctx.globalAlpha = Math.min(1, alpha * 1.4);
         ctx.fillRect(x0, bottom - Math.max(2, k * 0.035), x1 - x0, Math.max(2, k * 0.035));
         // Flechas hacia abajo.
         ctx.beginPath();
@@ -270,18 +288,29 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
         ctx.lineWidth = Math.max(1.5, k * 0.02);
         ctx.stroke();
       } else {
+        // Pared: dos rejas de láser con una puerta de luz en el medio (el hueco).
         const g0 = cx + (wall.gapX - wall.gapHalf - camX) * k;
         const g1 = cx + (wall.gapX + wall.gapHalf - camX) * k;
-        ctx.fillStyle = n % 2 === 0 ? "rgb(99,102,241)" : "rgb(79,70,229)";
-        ctx.globalAlpha = alpha;
+        ctx.fillStyle = n % 2 === 0 ? "rgb(99,102,241)" : "rgb(124,58,237)";
+        ctx.globalAlpha = alpha * 0.2;
         ctx.fillRect(x0, y0, g0 - x0, y1 - y0);
         ctx.fillRect(g1, y0, x1 - g1, y1 - y0);
-        // Bordes del hueco, bien encendidos.
+        ctx.globalAlpha = alpha * 0.75;
+        const step = k * 0.14;
+        for (let x = g0 - step; x > x0; x -= step) ctx.fillRect(x - line / 2, y0, line, y1 - y0);
+        for (let x = g1 + step; x < x1; x += step) ctx.fillRect(x - line / 2, y0, line, y1 - y0);
+        ctx.fillRect(x0, y0, g0 - x0, line * 1.5);
+        ctx.fillRect(g1, y0, x1 - g1, line * 1.5);
+        ctx.fillRect(x0, y1 - line * 1.5, g0 - x0, line * 1.5);
+        ctx.fillRect(g1, y1 - line * 1.5, x1 - g1, line * 1.5);
+        // El marco de la puerta, bien encendido, y su luz.
         const edge = Math.max(2, k * 0.03);
-        ctx.fillStyle = "rgb(125,211,252)";
-        ctx.globalAlpha = Math.min(1, alpha * 2.6);
+        ctx.fillStyle = "rgb(153,246,228)";
+        ctx.globalAlpha = Math.min(1, alpha * 1.5);
         ctx.fillRect(g0 - edge, y0, edge, y1 - y0);
         ctx.fillRect(g1, y0, edge, y1 - y0);
+        ctx.fillRect(g0, y0, g1 - g0, edge * 0.6);
+        stamp(ctx, this.glows[0]!, (g0 + g1) / 2, y1, (g1 - g0) * 0.7, 0.2 + near * 0.3);
         if (wall.shard) {
           const sx = cx + (wall.shardX - camX) * k;
           const sy = cy + (0.12 - camY) * k;
@@ -301,21 +330,65 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
     }
     ctx.globalAlpha = 1;
 
-    // Tu aura: una base de luz en el piso, del ancho de tu cuerpo, y el escudo tras un choque.
+    // Líneas de velocidad desde el punto de fuga (no con movimiento reducido ni en `lite`).
+    if (!calm && !game.lite) {
+      const reach = Math.hypot(W, H) * 0.55;
+      ctx.strokeStyle = "rgb(186,230,253)";
+      ctx.lineWidth = Math.max(1, H * 0.002);
+      for (let i = 0; i < STREAKS; i++) {
+        const p = (state.distance * 1.7 + i * 0.381) % 1;
+        const angle = i * 2.399;
+        const r0 = reach * (0.18 + p * 0.82);
+        const r1 = r0 + reach * 0.07 * p;
+        ctx.globalAlpha = p * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * r0, cy + Math.sin(angle) * r0);
+        ctx.lineTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Tu nave: del ancho de tu cuerpo, se ladea al moverte, se aplasta al agacharte y titila
+    // con el escudo después de un choque.
     const bodyW = ESQUIVE.body * unit;
-    const baseY = H * (0.9 + this.duckView * 0.03);
-    stamp(ctx, this.glows[2]!, cx, baseY, bodyW * 2.4, 0.8);
-    ctx.globalAlpha = state.shield > 0 && !calm ? 0.45 + 0.4 * Math.sin(now / 60) : 0.95;
-    ctx.fillStyle = state.shield > 0 ? "rgb(253,164,175)" : "rgb(224,242,254)";
+    const baseY = H * (0.89 + this.duckView * 0.03);
+    const blink = state.shield > 0 && !calm ? 0.55 + 0.4 * Math.sin(now / 60) : 1;
+    stamp(ctx, this.glows[2]!, cx, baseY + bodyW * 0.3, bodyW * 2.6, 0.75);
+    stamp(ctx, this.glows[0]!, cx - bodyW * 0.5, baseY + bodyW * 0.42, bodyW * 0.7, blink);
+    stamp(ctx, this.glows[0]!, cx + bodyW * 0.5, baseY + bodyW * 0.42, bodyW * 0.7, blink);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.rotate(calm ? 0 : this.tilt);
+    ctx.scale(1, 1 - this.duckView * 0.4);
+    ctx.globalAlpha = blink;
+    ctx.fillStyle = state.shield > 0 ? "rgb(251,113,133)" : "rgb(56,189,248)";
     ctx.beginPath();
-    ctx.moveTo(cx - bodyW, baseY + H * 0.012);
-    ctx.lineTo(cx, baseY - H * (0.05 - this.duckView * 0.03));
-    ctx.lineTo(cx + bodyW, baseY + H * 0.012);
-    ctx.lineTo(cx, baseY - H * 0.004);
+    ctx.moveTo(-bodyW, bodyW * 0.34);
+    ctx.lineTo(0, -bodyW * 0.2);
+    ctx.lineTo(bodyW, bodyW * 0.34);
+    ctx.lineTo(0, bodyW * 0.12);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = state.shield > 0 ? "rgb(255,228,230)" : "rgb(240,249,255)";
+    ctx.beginPath();
+    ctx.moveTo(0, -bodyW * 0.85);
+    ctx.lineTo(bodyW * 0.26, bodyW * 0.16);
+    ctx.lineTo(0, bodyW * 0.36);
+    ctx.lineTo(-bodyW * 0.26, bodyW * 0.16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgb(12,74,110)";
+    ctx.beginPath();
+    ctx.moveTo(0, -bodyW * 0.42);
+    ctx.lineTo(bodyW * 0.1, -bodyW * 0.02);
+    ctx.lineTo(0, bodyW * 0.1);
+    ctx.lineTo(-bodyW * 0.1, -bodyW * 0.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
 
     this.particles.draw(ctx, this.glows);
 
@@ -330,6 +403,7 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
       ctx.fillText(options.labels.duck, cx, H * 0.74);
       ctx.globalAlpha = 1;
     }
+    this.impact.rings(ctx);
     this.popups.draw(ctx, s.font, calm);
 
     if (this.hurt > 0.01) {
@@ -338,14 +412,6 @@ export class EsquiveScene implements Scene<EsquiveOptions> {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
     }
-    const flash = calm ? Math.min(0.05, this.flash) : this.flash;
-    if (flash > 0.004) {
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = flash;
-      ctx.fillStyle = this.hurt > 0.3 ? "rgb(255,90,110)" : "rgb(190,220,255)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
+    this.impact.end(s, calm);
   }
 }

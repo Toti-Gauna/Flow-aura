@@ -179,16 +179,22 @@ Stories en **Catálogo / Ficha, búsqueda y Kids**.
 
 | Componente      | Uso                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------ |
-| `EpisodeList`   | Selector de temporada con indicador animado (`layoutId`) y episodios con progreso.   |
-| `CastRail`      | Elenco con avatar de iniciales; cada persona abre la búsqueda por su nombre.         |
+| `EpisodeList`   | Pestañas de temporada (subrayado con `layoutId`) y lista de episodios con progreso.  |
+| `About`         | "Acerca de": bajada, elenco (`CastList`), logros y ficha técnica, solo texto.        |
+| `CastList`      | Elenco en texto; cada persona abre la búsqueda por su nombre.                        |
+| `Synopsis`      | Sinopsis de hasta tres líneas; "Más" la despliega si no entra.                       |
 | `TechSheet`     | Datos del título, idiomas, subtítulos y audiodescripción.                            |
-| `Reactions`     | "No es para mí", "Me gusta", "Me encanta", con conteo.                               |
+| `Reactions`     | "No es para mí", "Me gusta", "Me encanta", con conteo; `compact` deja los íconos.    |
 | `TrailerButton` | Abre el tráiler con sonido y controles en un diálogo.                                |
 | `SearchBox`     | Combobox con sugerencias (flechas, Enter, Escape) y micrófono si hay Web Speech API. |
 | `TvKeyboard`    | Teclado en pantalla para buscar con el control remoto.                               |
 | `GenreExplorer` | Tarjetas de género que se inclinan en 3D con el puntero y tiñen el aura.             |
 | `Mascot`        | Auri, la mascota de Kids: mira al puntero, parpadea y salta al tocarla.              |
 | `ParentalGate`  | PIN o cuenta para adultos con teclado numérico (también responde al teclado físico). |
+
+La ficha es simple: arte arriba fundido al lienzo, título, una línea de metadatos, sinopsis,
+"Reproducir" y las acciones secundarias como íconos (`detailAction`: en TV llevan el texto a la
+vista); después episodios, "Más como esto" y "Acerca de". Sin paneles ni tarjetas de vidrio.
 
 Kids usa su propio lenguaje: fondo violeta y azul, bordes de color por estante, esquinas de
 1.75 rem y tipografía más grande. Con movimiento reducido, la mascota se queda quieta.

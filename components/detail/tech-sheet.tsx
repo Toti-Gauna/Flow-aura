@@ -69,7 +69,8 @@ function duration(title: Title, locale: Locale): string {
 
 /**
  * Ficha técnica: datos del título, idiomas de audio, subtítulos y audiodescripción (la
- * accesibilidad se ve antes de dar play).
+ * accesibilidad se ve antes de dar play). Solo texto, en dos columnas: va dentro del bloque
+ * "Acerca de" de la ficha.
  */
 export function TechSheet({ title, locale }: { title: Title; locale: Locale }) {
   const { languages } = title;
@@ -107,13 +108,13 @@ export function TechSheet({ title, locale }: { title: Title; locale: Locale }) {
   }
 
   return (
-    <section aria-labelledby="tech-sheet" className="flex flex-col gap-4">
-      <h2 id="tech-sheet" className="section-title text-text-primary">
+    <section aria-labelledby="tech-sheet" className="flex flex-col gap-3">
+      <h3 id="tech-sheet" className="eyebrow text-text-secondary">
         {t.heading}
-      </h2>
-      <dl className="glass-flat grid gap-x-8 rounded-xl px-6 py-2 desktop:grid-cols-2">
+      </h3>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 tv:grid-cols-3 desktop:grid-cols-3">
         {rows.map(([term, value]) => (
-          <div key={term} className="flex flex-col gap-0.5 border-b border-white/8 py-3.5">
+          <div key={term} className="flex min-w-0 flex-col gap-0.5">
             <dt className="text-caption text-text-secondary">{term}</dt>
             <dd className="text-body text-text-primary">{value}</dd>
           </div>

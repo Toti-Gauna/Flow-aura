@@ -82,8 +82,14 @@ test("Enter abre la ficha y Back vuelve con el foco restaurado", async ({ page }
   // La acción principal recibe el foco: "Reproducir"; sin stream, el tráiler o "Volver".
   await expect(focused(page)).toHaveAccessibleName(/^(Reproducir |Reanudar |Ver tráiler$|Volver$)/);
 
-  await page.keyboard.press("ArrowDown");
-  await expect(focused(page)).toHaveAccessibleName(/No es para mí|Me gusta|Me encanta/);
+  // Las reacciones cierran la fila de acciones: se llega con → (cuántas acciones hay antes
+  // depende del título: Mi Lista, Ver juntos, el tráiler).
+  await expect(async () => {
+    await page.keyboard.press("ArrowRight");
+    await expect(focused(page)).toHaveAccessibleName(/No es para mí|Me gusta|Me encanta/, {
+      timeout: 500,
+    });
+  }).toPass();
 
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/home$/);

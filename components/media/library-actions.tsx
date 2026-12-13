@@ -66,6 +66,7 @@ export function MyListButton({
       focusKey={focusKey}
       aria-label={inList ? t.remove(name) : t.add(name)}
       aria-pressed={inList}
+      title={inList ? t.inList : t.myList}
       className={cn(
         variant === "icon"
           ? iconButtonVariants({ variant: "secondary" })
