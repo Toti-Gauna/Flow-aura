@@ -1,8 +1,8 @@
 "use client";
 
-import { Lock, LogOut, Sparkles } from "lucide-react";
+import { Hand, Lock, LogOut, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 import { AuraLogo } from "@/components/brand/aura-logo";
 import { useCopy } from "@/components/i18n/locale-provider";
@@ -40,6 +40,13 @@ const SHELF_COLORS = ["#ff7a59", "#4cc9f0", "#f72585", "#80ed99", "#ffd166", "#9
 
 type Gate = "exit" | "settings" | null;
 
+/** Señas se abre adentro de Kids (sin salir del modo infantil) y baja recién al abrirla. */
+const SignPlayground = lazy(() =>
+  import("@/components/signs/sign-playground").then((module) => ({
+    default: module.SignPlayground,
+  })),
+);
+
 /**
  * Kids: estantes coloridos, la mascota y tarjetas grandes que abren una ficha simple (sin
  * tráiler automático). Salir o cambiar el control parental pide el PIN o una cuenta.
@@ -47,6 +54,8 @@ type Gate = "exit" | "settings" | null;
 const copy = defineCopy({
   es: {
     myList: "Mi lista",
+    signs: "Señas",
+    signsText: "Escribí algo y miralo en señas",
     parents: "Padres",
     exit: "Salir",
     welcome: "Bienvenida",
@@ -57,6 +66,8 @@ const copy = defineCopy({
   },
   en: {
     myList: "My list",
+    signs: "Signs",
+    signsText: "Type something and watch it signed",
     parents: "Parents",
     exit: "Exit",
     welcome: "Welcome",
@@ -82,6 +93,7 @@ export function KidsHome({
   const [gate, setGate] = useState<Gate>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selected, setSelected] = useState<KidsTitle | null>(null);
+  const [signsOpen, setSignsOpen] = useState(false);
 
   const allowed = useMemo(
     () => titles.filter((title) => allowedInKids(title, limit)),
@@ -114,6 +126,14 @@ export function KidsHome({
           <span className="rounded-full bg-[#f72585] px-3 py-0.5 text-body text-white">Kids</span>
         </p>
         <div className="ml-auto flex gap-2">
+          <FocusableButton
+            focusKey="kids:signs"
+            onClick={() => setSignsOpen(true)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ffd166] px-5 text-body font-semibold text-[#1d1b38] inset-shadow-[0_1px_0_rgb(255_255_255/0.5)] transition-[filter] hover:brightness-110 data-[focused=true]:bg-white"
+          >
+            <Hand aria-hidden className="size-4" />
+            {t.signs}
+          </FocusableButton>
           <FocusableButton
             focusKey="kids:parents"
             onClick={() => setGate("settings")}
@@ -194,6 +214,22 @@ export function KidsHome({
             <div className="flex flex-wrap gap-3">
               <MyListButton title={selected} focusKey="kids:detail:my-list" variant="label" />
             </div>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      <Dialog open={signsOpen} onOpenChange={setSignsOpen}>
+        {signsOpen && (
+          <DialogContent
+            title={t.signs}
+            description={t.signsText}
+            className="max-h-[88dvh] max-w-5xl overflow-y-auto"
+          >
+            <Suspense
+              fallback={<div aria-hidden className="h-96 animate-pulse rounded-xl bg-white/5" />}
+            >
+              <SignPlayground embedded />
+            </Suspense>
           </DialogContent>
         )}
       </Dialog>

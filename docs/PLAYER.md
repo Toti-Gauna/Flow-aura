@@ -151,6 +151,16 @@ nada, la actividad del perfil demo (con `?avance=`); si lo guardado ya terminó,
 elige el episodio siguiente o la película desde el principio. Lo usan el hero, la ficha, los
 episodios y "Seguir viendo" (que muestra primero lo visto en el dispositivo).
 
+## Señas
+
+El botón «Señas» de la barra de controles (`useSignsToggle`) prende un recuadro con un
+personaje que pasa a señas el subtítulo activo, sincronizado con la reproducción
+(`components/signs/player-signs.tsx`, cargado aparte recién al prenderlo). Para leer los
+subtítulos, `stream.ts` envuelve el dibujante de texto de Shaka con `tapTextDisplayer`: se
+ven igual. Sin subtítulos lo avisa y ofrece señar desde el audio. No se prende sola. Las
+señas son un **borrador sin revisar por la comunidad sorda** y no siguen la gramática de la
+LSA: ver [SIGNS.md](SIGNS.md).
+
 ## TV en vivo
 
 La guía (`components/live/live-guide.tsx`) usa la grilla determinista de

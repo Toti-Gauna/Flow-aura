@@ -60,7 +60,7 @@ components/navigation  AppShell: barra superior (desktop), tab bar (mobile), men
 app/[lang]                     idioma de la ruta (es sin prefijo, en bajo /en): ver I18N.md
 app/[lang]/(marketing)        presentación (/conoce), selector de perfiles (/perfiles) y "Sin conexión" (/offline)
 app/[lang]/(auth)             / (entrada: ingreso o perfiles), /ingresar, /crear-cuenta y /activar (código de la TV), sin navegación
-app/[lang]/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /cuenta, /title/[slug], /party, /gestos
+app/[lang]/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /cuenta, /title/[slug], /party, /gestos, /senas
 app/[lang]/(app)/aura/wrapped Tu año en Aura: historias a pantalla completa, sin navegación principal
 app/[lang]/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
 app/manifest.webmanifest      manifest de la PWA (route handler por build: ver PWA.md)

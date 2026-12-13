@@ -25,7 +25,7 @@ import {
 
 import { describeCommand, voiceCopy } from "./copy";
 import {
-  createSpeechSession,
+  createSharedSpeechSession,
   speechSupported,
   type SpeechErrorReason,
   type SpeechSession,
@@ -208,7 +208,7 @@ function VoiceSession({ standalone }: { standalone: boolean }) {
 
   useEffect(() => {
     if (!owner) return;
-    const created = createSpeechSession(LOCALE_TAGS[live.current.locale], {
+    const created = createSharedSpeechSession(LOCALE_TAGS[live.current.locale], {
       onResult: (text, final) => live.current.onHeard(text, final),
       onStatus: setStatus,
       onError: (reason, fatal) => live.current.onError(reason, fatal),

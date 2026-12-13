@@ -131,6 +131,8 @@ components/voice        micrófono, acciones y UI
   ├─ speech.ts            envoltorio de SpeechRecognition / webkitSpeechRecognition: soporte,
   │                       idioma, escucha continua con parciales, reinicio cuando el navegador
   │                       corta y errores con nombre
+  │                       createSharedSpeechSession(): un solo reconocimiento repartido
+  │                       entre los comandos de voz y Señas (SIGNS.md)
   ├─ voice-actions.ts     runVoiceCommand(): lo que cada orden hace en la app (router, foco,
   │                       desplazamiento, el <video> del player, los gestos)
   ├─ voice-owner.ts       un solo micrófono aunque haya dos controles montados

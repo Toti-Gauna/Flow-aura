@@ -223,3 +223,69 @@ export function createSpeechSession(lang: string, callbacks: SpeechCallbacks): S
     },
   };
 }
+
+const sharedClients = new Set<SpeechCallbacks>();
+let sharedSession: SpeechSession | null = null;
+let sharedStatus: SpeechStatus = "off";
+let sharedLang = "";
+
+const sharedHub: SpeechCallbacks = {
+  onResult: (transcript, final) => {
+    for (const client of [...sharedClients]) client.onResult(transcript, final);
+  },
+  onStatus: (status) => {
+    sharedStatus = status;
+    // "off" le llega a cada uno cuando deja de escuchar (o cuando el micrófono se rinde).
+    if (status !== "off") for (const client of [...sharedClients]) client.onStatus(status);
+  },
+  onError: (reason, fatal) => {
+    const listening = [...sharedClients];
+    if (fatal) sharedClients.clear();
+    for (const client of listening) {
+      client.onError(reason, fatal);
+      if (fatal) client.onStatus("off");
+    }
+  },
+};
+
+/**
+ * Una sesión de escucha que comparte el micrófono: el navegador solo deja un reconocimiento
+ * a la vez, así que los comandos de voz y el intérprete de señas (que seña lo que se oye)
+ * escuchan los dos del mismo. Tiene la forma de `createSpeechSession`; el micrófono se abre
+ * con el primero que arranca y se cierra cuando el último para. Todos reciben cada
+ * resultado: quien no quiera actuar sobre lo que oye otro lo decide por su cuenta (los
+ * comandos piden la palabra «Aura» con un video sonando).
+ */
+export function createSharedSpeechSession(lang: string, callbacks: SpeechCallbacks): SpeechSession {
+  let language = lang;
+  const applyLang = () => {
+    if (language === sharedLang) return;
+    sharedLang = language;
+    sharedSession?.setLang(language);
+  };
+  return {
+    start() {
+      if (sharedClients.has(callbacks)) return;
+      sharedClients.add(callbacks);
+      if (!sharedSession) {
+        sharedLang = language;
+        sharedSession = createSpeechSession(language, sharedHub);
+      }
+      // El último en arrancar decide el idioma (los dos usan el de la app).
+      applyLang();
+      // Si ya estaba escuchando para otro, este se entera del estado actual; si no, el
+      // arranque le avisa a todos (y si falla, los deja en "off").
+      if (sharedStatus === "off") sharedSession.start();
+      else callbacks.onStatus(sharedStatus);
+    },
+    stop() {
+      if (!sharedClients.delete(callbacks)) return;
+      if (sharedClients.size === 0) sharedSession?.stop();
+      callbacks.onStatus("off");
+    },
+    setLang(next) {
+      language = next;
+      if (sharedClients.has(callbacks)) applyLang();
+    },
+  };
+}

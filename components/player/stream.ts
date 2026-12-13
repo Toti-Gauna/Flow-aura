@@ -7,6 +7,7 @@ import {
   type RawAudioTrack,
   type RawTextTrack,
 } from "@/lib/player/tracks";
+import { cueStoreFor, tapTextDisplayer } from "@/lib/signs/cues";
 
 /** Pista elegible en los paneles del player (audio, subtítulos o calidad). */
 export interface StreamTrack {
@@ -136,6 +137,11 @@ export async function attachStream(
     preferredAudio: [{ language: preferredAudio ?? locale }],
   });
   if (textContainer) player.setVideoContainer(textContainer);
+  // Señas: los subtítulos se siguen dibujando igual, pero el intérprete también los lee.
+  const drawText = player.getConfiguration().textDisplayFactory;
+  player.configure("textDisplayFactory", (owner: Parameters<typeof drawText>[0]) =>
+    tapTextDisplayer(drawText(owner), cueStoreFor(video)),
+  );
   for (const type of ["trackschanged", "variantchanged", "textchanged", "adaptation"]) {
     player.addEventListener(type, () => onTracksChange?.());
   }

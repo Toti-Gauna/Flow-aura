@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Hand,
   Lock,
   LogOut,
   Monitor,
@@ -31,7 +32,7 @@ import {
   type LinkedDevice,
 } from "@/lib/accounts";
 import { useDeviceTier } from "@/lib/device";
-import { defineCopy } from "@/lib/i18n/copy";
+import { defineCopy, pick } from "@/lib/i18n/copy";
 import { dateFormat } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { useActiveProfile } from "@/lib/profiles";
@@ -222,6 +223,21 @@ function DeviceList() {
   );
 }
 
+/** Acceso a Señas (accesibilidad): el personaje que seña lo que se escribe o se dice. */
+function SignsLink() {
+  const locale = useLocale();
+  return (
+    <FocusableLink
+      href="/senas"
+      focusKey="account:signs"
+      className={buttonVariants({ variant: "secondary" })}
+    >
+      <Hand aria-hidden />
+      {pick(locale, { es: "Señas", en: "Signs" })}
+    </FocusableLink>
+  );
+}
+
 /** "Mi cuenta": perfiles, nivel, TVs vinculadas y cerrar sesión. */
 export function AccountScreen() {
   const { status, snapshot } = useAccount();
@@ -262,6 +278,7 @@ export function AccountScreen() {
             </FocusableLink>
             <LanguageSwitch variant="pill" focusKey="account:language" />
             <SoundToggle focusKey="account:sound" />
+            <SignsLink />
           </>
         }
       />
@@ -301,6 +318,7 @@ export function AccountScreen() {
         </FocusableButton>
         <LanguageSwitch variant="pill" focusKey="account:language" />
         <SoundToggle focusKey="account:sound" />
+        <SignsLink />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2 tv:grid-cols-2 tv:gap-8">

@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Gauge,
+  Hand,
   Maximize,
   Minimize,
   Pause,
@@ -35,6 +36,7 @@ import {
 
 import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
+import { PlayerSigns, useSignsToggle } from "@/components/signs/player-signs";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -572,6 +574,7 @@ export function VideoPlayer({
     // Se recuerda el idioma (o que van apagados) para el próximo título.
     if (id === null || chosen?.language) setPlaybackPrefs({ text: chosen?.language ?? null });
   };
+  const signs = useSignsToggle();
   const toggleCaptions = () => {
     const text = currentTracks.text.map((track) => ({ ...track, language: track.language ?? "" }));
     if (text.some((track) => track.active)) {
@@ -1416,6 +1419,14 @@ export function VideoPlayer({
                 </>
               )}
               <div className="flex items-center gap-1 tv:gap-3">
+                <ControlButton
+                  label={signs.label}
+                  focusKey="player:signs"
+                  active={signs.enabled}
+                  onClick={signs.toggle}
+                >
+                  <Hand aria-hidden />
+                </ControlButton>
                 {!live && (
                   <PillButton
                     label={t.speedAt(speedLabel)}
@@ -1566,6 +1577,16 @@ export function VideoPlayer({
             </FocusableButton>
           </div>
         )}
+        <PlayerSigns
+          video={video}
+          ready={media.ready}
+          hasSubtitles={currentTracks.text.length > 0}
+          subtitlesOn={currentTracks.text.some((track) => track.active)}
+          onShowSubtitles={() => {
+            if (!currentTracks.text.some((track) => track.active)) toggleCaptions();
+          }}
+          controlsVisible={!hidden}
+        />
         {overlay?.({ controlsVisible: !hidden })}
       </div>
     </FocusContext.Provider>
