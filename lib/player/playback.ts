@@ -1,5 +1,5 @@
 import type { Season } from "@/lib/content/types";
-import { plural } from "@/lib/i18n/format";
+import { formatNumber, plural } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import type { WatchEpisode } from "@/lib/library/types";
 
@@ -137,6 +137,8 @@ export type PlayerAction =
   | "mute"
   | "fullscreen"
   | "captions"
+  | "speed-up"
+  | "speed-down"
   | "back"
   | "channel-up"
   | "channel-down";
@@ -156,9 +158,35 @@ const KEYS: Record<string, PlayerAction> = {
   F: "fullscreen",
   c: "captions",
   C: "captions",
+  ">": "speed-up",
+  "<": "speed-down",
 };
 
 /** Acción de un atajo de teclado, o null. Las teclas del control remoto llegan aparte. */
 export function shortcutAction(key: string): PlayerAction | null {
   return KEYS[key] ?? null;
+}
+
+/** Velocidades de reproducción que ofrece el player (1 es la normal). */
+export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
+
+export const DEFAULT_SPEED = 1;
+
+/** La velocidad ofrecida más cercana a un valor cualquiera (lo guardado puede estar roto). */
+export function normalizeSpeed(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return DEFAULT_SPEED;
+  return SPEEDS.reduce((best, speed) =>
+    Math.abs(speed - value) < Math.abs(best - value) ? speed : best,
+  );
+}
+
+/** Un paso más rápido (`1`) o más lento (`-1`), sin salirse de las velocidades ofrecidas. */
+export function stepSpeed(current: number, delta: 1 | -1): number {
+  const index = SPEEDS.indexOf(normalizeSpeed(current) as (typeof SPEEDS)[number]);
+  return SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, index + delta))] ?? DEFAULT_SPEED;
+}
+
+/** "1x", "1,5x" (es) / "1.5x" (en), "0,75x". */
+export function formatSpeed(speed: number, locale: Locale = DEFAULT_LOCALE): string {
+  return `${formatNumber(locale, speed)}x`;
 }

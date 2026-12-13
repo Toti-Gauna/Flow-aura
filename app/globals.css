@@ -903,12 +903,29 @@ html[data-gestures="on"] [data-gesture-focus] {
 
 /* ── Player ──────────────────────────────────────────────────────────────── */
 
-/* Subtítulos (los dibuja Shaka en su contenedor): tipografía de la app, caja translúcida y
-   legibles desde el sillón. Suben cuando aparecen los controles para no taparse. */
+/* Subtítulos (los dibuja Shaka en su contenedor): tipografía de la app y legibles desde el
+   sillón. Suben cuando aparecen los controles para no taparse. El tamaño y el fondo los
+   elige cada perfil (`data-subtitle-size`, `data-subtitle-background` en el player). */
+[data-player] {
+  --subtitle-scale: 1;
+  --subtitle-box: rgb(0 0 0 / 0.62);
+}
+[data-player][data-subtitle-size="s"] {
+  --subtitle-scale: 0.78;
+}
+[data-player][data-subtitle-size="l"] {
+  --subtitle-scale: 1.32;
+}
+[data-player][data-subtitle-background="none"] {
+  --subtitle-box: transparent;
+}
+[data-player][data-subtitle-background="solid"] {
+  --subtitle-box: #000;
+}
 [data-player] .shaka-text-container {
   padding: 0 6% max(1.5rem, 6%);
   font-family: var(--font-sans);
-  font-size: clamp(1.05rem, 0.4rem + 2.6vmin, 2.75rem);
+  font-size: calc(clamp(1.05rem, 0.4rem + 2.6vmin, 2.75rem) * var(--subtitle-scale));
   font-weight: 500;
   line-height: 1.4;
   transition: padding-bottom var(--duration-base) var(--ease-standard);
@@ -919,7 +936,7 @@ html[data-gestures="on"] [data-gesture-focus] {
 [data-player] .shaka-text-container span {
   padding: 0.08em 0.4em;
   border-radius: 0.25em;
-  background-color: rgb(0 0 0 / 0.62);
+  background-color: var(--subtitle-box) !important;
   color: #fff;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -927,7 +944,35 @@ html[data-gestures="on"] [data-gesture-focus] {
 /* Tramos con estilo dentro de una línea: sin una segunda caja. */
 [data-player] .shaka-text-container span span {
   padding: 0;
+  background-color: transparent !important;
+}
+/* Sin fondo: la letra se separa de la imagen con un contorno (el trazo va detrás del relleno). */
+[data-player][data-subtitle-background="none"] .shaka-text-container span {
+  font-weight: 700;
+  -webkit-text-stroke: 0.14em #000;
+  paint-order: stroke fill;
+}
+
+/* Sin Shaka (MP4, HLS nativo) los cues los dibuja el navegador: mismas preferencias. `::cue`
+   no admite contorno, así que "sin fondo" queda con la letra más pesada. */
+[data-player] video::cue {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: #fff;
+  background-color: rgb(0 0 0 / 0.62);
+}
+[data-player][data-subtitle-size="s"] video::cue {
+  font-size: 78%;
+}
+[data-player][data-subtitle-size="l"] video::cue {
+  font-size: 132%;
+}
+[data-player][data-subtitle-background="none"] video::cue {
+  font-weight: 700;
   background-color: transparent;
+}
+[data-player][data-subtitle-background="solid"] video::cue {
+  background-color: #000;
 }
 
 /* ── Fase 8: escenas 3D y sus versiones 2D ───────────────────────────────── */

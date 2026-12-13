@@ -81,7 +81,7 @@ por perfil en `localStorage` y valen para todos los títulos:
 
 | Clave                 | Contenido                                                          |
 | --------------------- | ------------------------------------------------------------------ |
-| `flow-aura:subtitles` | `{ size: "s"｜"m"｜"l", background: "none"｜"semi"｜"solid" }`     |
+| `flow-aura:subtitles` | `{ size: "s" / "m" / "l", background: "none" / "semi" / "solid" }` |
 | `flow-aura:playback`  | `{ audio, text, speed }`: idiomas BCP 47 (`text: null` = apagados) |
 
 Al cargar un stream se pide el audio guardado (sin preferencia, el idioma de la app) y se

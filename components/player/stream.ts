@@ -1,11 +1,27 @@
-import { languageName } from "@/lib/content/languages";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import {
+  audioOptions,
+  audioTrackId,
+  matchLanguage,
+  textOptions,
+  type RawAudioTrack,
+  type RawTextTrack,
+} from "@/lib/player/tracks";
 
 /** Pista elegible en los paneles del player (audio, subtítulos o calidad). */
 export interface StreamTrack {
   id: string;
   label: string;
   active: boolean;
+  /** Idioma de la pista de audio o de subtítulos (BCP 47); vacío si no se conoce. */
+  language?: string;
+}
+
+/** Subtítulos que no vienen en el stream: un WebVTT que el player carga aparte. */
+export interface SideloadedText {
+  src: string;
+  /** BCP 47. */
+  language: string;
 }
 
 export interface StreamTracks {
@@ -40,12 +56,15 @@ export interface AttachOptions {
   bufferingGoal?: number;
   /** Idioma de los nombres de las pistas. */
   locale?: Locale;
+  /** Idioma de audio preferido (BCP 47); sin preferencia, el de la app. */
+  preferredAudio?: string | null;
+  /** Idioma de subtítulos con el que arranca; `null`: desactivados. */
+  preferredText?: string | null;
+  /** Idioma original del título, para marcarlo entre los audios. */
+  originalLanguage?: string | null;
+  /** Subtítulos que se cargan aparte si el stream no trae ninguno. */
+  fallbackText?: readonly SideloadedText[];
 }
-
-const FALLBACK = {
-  es: { audio: "Original", text: "Subtítulos" },
-  en: { audio: "Original", text: "Subtitles" },
-} as const;
 
 const EMPTY_TRACKS: StreamTracks = { audio: [], text: [], quality: [], autoQuality: true };
 
@@ -58,16 +77,7 @@ const nativeHls = (video: HTMLVideoElement) =>
 const hasMediaSource = () =>
   typeof window !== "undefined" && ("MediaSource" in window || "ManagedMediaSource" in window);
 
-function trackLabel(
-  language: string,
-  label: string | null,
-  fallback: string,
-  locale: Locale,
-): string {
-  if (label && !/^(und|unknown)$/i.test(label)) return label;
-  if (!language || language === "und") return fallback;
-  return languageName(language, locale);
-}
+const absoluteUrl = (src: string) => new URL(src, window.location.href).href;
 
 /** Sin repetidos: varias pistas del mismo idioma (bitrates) se muestran una vez. */
 function uniqueBy<T extends { active: boolean }>(items: readonly T[], key: (item: T) => string) {
@@ -104,11 +114,14 @@ export async function attachStream(
     onError,
     bufferingGoal = 30,
     locale = DEFAULT_LOCALE,
+    preferredAudio = null,
+    preferredText = null,
+    originalLanguage = null,
+    fallbackText = [],
   } = options;
-  const fallback = FALLBACK[locale];
 
   if (!isAdaptive(src) || (src.includes(".m3u8") && nativeHls(video) && !hasMediaSource())) {
-    return attachNative(video, src, startTime, locale, onTracksChange);
+    return attachNative(video, src, startTime, options);
   }
 
   const { default: shaka } = await import("shaka-player");
@@ -120,8 +133,7 @@ export async function attachStream(
   player.configure({
     streaming: { bufferingGoal, rebufferingGoal: 2 },
     abr: { defaultBandwidthEstimate: 2_000_000 },
-    preferredText: [{ language: "es" }],
-    preferredAudio: [{ language: "es" }],
+    preferredAudio: [{ language: preferredAudio ?? locale }],
   });
   if (textContainer) player.setVideoContainer(textContainer);
   for (const type of ["trackschanged", "variantchanged", "textchanged", "adaptation"]) {
@@ -132,29 +144,66 @@ export async function attachStream(
   });
   await player.attach(video);
   await player.load(src, startTime > 0 ? startTime : null);
-  // Los subtítulos arrancan apagados; el panel los prende.
-  player.selectTextTrack(null);
+
+  const audioList = () =>
+    audioOptions(
+      player.getAudioTracks().map((t): RawAudioTrack => ({
+        language: t.language,
+        label: t.label,
+        roles: t.roles,
+        primary: t.primary,
+        active: t.active,
+      })),
+      { locale, originalLanguage },
+    );
+  const sideloaded = new Set<number>();
+  const textList = () =>
+    textOptions(
+      player.getTextTracks().map((t): RawTextTrack => ({
+        id: String(t.id),
+        language: t.language,
+        label: t.label,
+        kind: t.kind,
+        roles: t.roles,
+        forced: t.forced,
+        sideloaded: sideloaded.has(t.id),
+        active: t.active,
+      })),
+      locale,
+    );
+  const showText = (id: string | null) => {
+    const track = id === null ? null : player.getTextTracks().find((t) => String(t.id) === id);
+    player.selectTextTrack(track ?? null);
+  };
+
+  if (textList().length === 0) {
+    for (const item of fallbackText) {
+      try {
+        const track = await player.addTextTrackAsync(
+          absoluteUrl(item.src),
+          item.language,
+          "subtitle",
+          "text/vtt",
+        );
+        sideloaded.add(track.id);
+      } catch {
+        // Sin ese archivo el título queda sin subtítulos en ese idioma.
+      }
+    }
+  }
+  // Arrancan en el idioma elegido la última vez; si no, apagados (el panel los prende).
+  showText(matchLanguage(textList(), preferredText)?.id ?? null);
   onTracksChange?.();
 
   return {
     tracks: () => {
-      const audio = uniqueBy(player.getAudioTracks(), (t) => `${t.language}:${t.label ?? ""}`);
-      const text = player.getTextTracks().filter((t) => !t.forced);
       const video = uniqueBy(
         player.getVideoTracks().filter((t) => t.height),
         (t) => String(t.height),
       ).sort((a, b) => (b.height ?? 0) - (a.height ?? 0));
       return {
-        audio: audio.map((t) => ({
-          id: `${t.language}:${t.label ?? ""}`,
-          label: trackLabel(t.language, t.label, fallback.audio, locale),
-          active: t.active,
-        })),
-        text: text.map((t) => ({
-          id: String(t.id),
-          label: trackLabel(t.language, t.label, fallback.text, locale),
-          active: t.active,
-        })),
+        audio: audioList(),
+        text: textList(),
         quality: video.map((t) => ({
           id: String(t.height),
           label: heightLabel(t.height ?? 0),
@@ -164,12 +213,12 @@ export async function attachStream(
       };
     },
     selectAudio: (id) => {
-      const track = player.getAudioTracks().find((t) => `${t.language}:${t.label ?? ""}` === id);
+      const track = player.getAudioTracks().find((t) => audioTrackId(t) === id);
       if (track) player.selectAudioTrack(track);
+      onTracksChange?.();
     },
     selectText: (id) => {
-      const track = id === null ? null : player.getTextTracks().find((t) => String(t.id) === id);
-      player.selectTextTrack(track ?? null);
+      showText(id);
       onTracksChange?.();
     },
     selectQuality: (id) => {
@@ -189,50 +238,128 @@ export async function attachStream(
   };
 }
 
-/** `<video>` sin Shaka: las pistas de subtítulos y audio son las que informe el navegador. */
+/** Pista de audio del navegador (Safari las expone en el HLS nativo). */
+interface NativeAudioTrack {
+  id: string;
+  kind: string;
+  label: string;
+  language: string;
+  enabled: boolean;
+}
+
+type NativeAudioVideo = HTMLVideoElement & {
+  audioTracks?: ArrayLike<NativeAudioTrack> & EventTarget;
+};
+
+/** `kind` de una pista de audio nativa → roles como los de DASH/HLS. */
+const NATIVE_AUDIO_ROLES: Record<string, readonly string[]> = {
+  main: ["main"],
+  translation: ["dub"],
+  descriptions: ["description"],
+  "main-desc": ["main", "description"],
+  commentary: ["commentary"],
+};
+
+/**
+ * `<video>` sin Shaka: las pistas de subtítulos y audio son las que informe el navegador.
+ * Si el video no trae subtítulos, los de respaldo se agregan como `<track>`.
+ */
 function attachNative(
   video: HTMLVideoElement,
   src: string,
   startTime: number,
-  locale: Locale,
-  onTracksChange?: () => void,
+  options: AttachOptions,
 ): StreamHandle {
-  const seek = () => {
-    if (startTime > 0) video.currentTime = startTime;
-  };
-  video.addEventListener("loadedmetadata", seek, { once: true });
+  const {
+    onTracksChange,
+    locale = DEFAULT_LOCALE,
+    preferredAudio = null,
+    preferredText = null,
+    originalLanguage = null,
+    fallbackText = [],
+  } = options;
   const notify = () => onTracksChange?.();
-  video.textTracks.addEventListener("addtrack", notify);
-  video.src = src;
+  const nativeAudio = (video as NativeAudioVideo).audioTracks;
+  const sideloaded: HTMLTrackElement[] = [];
 
-  const textTracks = () =>
+  const rawText = () =>
     Array.from(video.textTracks).filter((t) => t.kind === "subtitles" || t.kind === "captions");
+  const textList = () =>
+    textOptions(
+      rawText().map((t, index): RawTextTrack => ({
+        id: String(index),
+        language: t.language,
+        label: t.label || null,
+        kind: t.kind,
+        roles: [],
+        sideloaded: sideloaded.some((element) => element.track === t),
+        active: t.mode === "showing",
+      })),
+      locale,
+    );
+  const rawAudio = () => Array.from(nativeAudio ?? []);
+  const toRawAudio = (t: NativeAudioTrack): RawAudioTrack => ({
+    language: t.language,
+    label: t.label || null,
+    roles: NATIVE_AUDIO_ROLES[t.kind] ?? [],
+    active: t.enabled,
+  });
+  const audioList = () => audioOptions(rawAudio().map(toRawAudio), { locale, originalLanguage });
+  const showText = (id: string | null) => {
+    rawText().forEach((t, index) => {
+      t.mode = String(index) === id ? "showing" : "disabled";
+    });
+  };
+  const enableAudio = (id: string) => {
+    const tracks = rawAudio();
+    if (!tracks.some((t) => audioTrackId(toRawAudio(t)) === id)) return;
+    for (const t of tracks) t.enabled = audioTrackId(toRawAudio(t)) === id;
+  };
+
+  const onMetadata = () => {
+    if (startTime > 0) video.currentTime = startTime;
+    if (rawText().length === 0) {
+      for (const item of fallbackText) {
+        const element = document.createElement("track");
+        element.kind = "subtitles";
+        element.srclang = item.language;
+        element.src = item.src;
+        video.append(element);
+        sideloaded.push(element);
+      }
+    }
+    showText(matchLanguage(textList(), preferredText)?.id ?? null);
+    const audio = matchLanguage(
+      audioList().filter((option) => option.variant === "main"),
+      preferredAudio,
+    );
+    if (audio && !audio.active) enableAudio(audio.id);
+    notify();
+  };
+  video.addEventListener("loadedmetadata", onMetadata, { once: true });
+  video.textTracks.addEventListener("addtrack", notify);
+  nativeAudio?.addEventListener("change", notify);
+  video.src = src;
 
   return {
     tracks: () => {
       if (!video.src) return EMPTY_TRACKS;
-      return {
-        audio: [],
-        text: textTracks().map((t, index) => ({
-          id: String(index),
-          label: trackLabel(t.language, t.label, FALLBACK[locale].text, locale),
-          active: t.mode === "showing",
-        })),
-        quality: [],
-        autoQuality: true,
-      };
+      return { audio: audioList(), text: textList(), quality: [], autoQuality: true };
     },
-    selectAudio: () => {},
+    selectAudio: (id) => {
+      enableAudio(id);
+      notify();
+    },
     selectText: (id) => {
-      textTracks().forEach((t, index) => {
-        t.mode = String(index) === id ? "showing" : "disabled";
-      });
+      showText(id);
       notify();
     },
     selectQuality: () => {},
     destroy: async () => {
-      video.removeEventListener("loadedmetadata", seek);
+      video.removeEventListener("loadedmetadata", onMetadata);
       video.textTracks.removeEventListener("addtrack", notify);
+      nativeAudio?.removeEventListener("change", notify);
+      for (const element of sideloaded) element.remove();
       video.removeAttribute("src");
       video.load();
     },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 /** Lo que muestran los controles, leído de los eventos del `<video>`. */
 export interface MediaState {
@@ -98,4 +98,74 @@ export function useMediaState(video: HTMLVideoElement | null): MediaState {
   }, [video]);
 
   return state;
+}
+
+/** Texto de los cues de un `<video>` nativo que se están mostrando. */
+function nativeCueText(video: HTMLVideoElement): string {
+  const lines: string[] = [];
+  for (const track of Array.from(video.textTracks ?? [])) {
+    if (track.mode !== "showing") continue;
+    for (const cue of Array.from(track.activeCues ?? [])) {
+      if ("text" in cue && typeof cue.text === "string") lines.push(cue.text);
+    }
+  }
+  return lines.join("\n");
+}
+
+const tidy = (text: string) =>
+  text
+    .replace(/<[^>]+>/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+
+/**
+ * Texto del subtítulo que está en pantalla ahora (vacío si no hay ninguno o están
+ * apagados). Lee los dos caminos del player: el contenedor donde Shaka dibuja los cues
+ * (`container`, el mismo que recibe `attachStream`) y las pistas nativas del `<video>`.
+ * Sirve para lo que acompaña al subtítulo (p. ej. un intérprete de señas).
+ */
+export function useActiveCueText(
+  video: HTMLVideoElement | null,
+  container: RefObject<HTMLElement | null>,
+): string {
+  const [text, setText] = useState("");
+
+  useEffect(() => {
+    if (!video) return;
+    const host = container.current;
+    const update = () => {
+      const drawn = host?.querySelector(".shaka-text-container")?.textContent ?? "";
+      setText(tidy(drawn) || tidy(nativeCueText(video)));
+    };
+    const observer = host ? new MutationObserver(update) : null;
+    observer?.observe(host as HTMLElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    // No todos los navegadores de TV (ni jsdom) tienen la lista de pistas completa.
+    const tracks: Partial<TextTrackList> = video.textTracks ?? {};
+    const watched = new Set<TextTrack>();
+    const watch = () => {
+      for (const track of Array.from(video.textTracks ?? [])) {
+        if (watched.has(track)) continue;
+        watched.add(track);
+        track.addEventListener("cuechange", update);
+      }
+      update();
+    };
+    tracks.addEventListener?.("addtrack", watch);
+    tracks.addEventListener?.("change", update);
+    video.addEventListener("emptied", update);
+    watch();
+    return () => {
+      observer?.disconnect();
+      tracks.removeEventListener?.("addtrack", watch);
+      tracks.removeEventListener?.("change", update);
+      video.removeEventListener("emptied", update);
+      for (const track of watched) track.removeEventListener("cuechange", update);
+    };
+  }, [video, container]);
+
+  return text;
 }
