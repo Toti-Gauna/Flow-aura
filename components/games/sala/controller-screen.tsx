@@ -2,7 +2,15 @@
 
 import { LogOut, Tv } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { AuraBackdrop } from "@/components/games/aura-flow/aura-backdrop";
 import { useLocale } from "@/components/i18n/locale-provider";
@@ -16,6 +24,7 @@ import { CONTROLLERS } from "./controllers";
 import { useSalaSeat, type SalaSeat } from "./use-sala";
 
 const NAME_KEY = "flow-aura:sala:name";
+const LAST_KEY = "flow-aura:sala:last";
 
 const copy = defineCopy({
   es: {
@@ -99,7 +108,12 @@ export function ControllerScreen() {
           text={t.lookText}
         />
       ) : Controller ? (
-        <Controller sala={sala} />
+        // El control se baja a pedido: sin este límite, la espera subía hasta el Suspense de la
+        // página, que escondía toda la pantalla y cortaba la conexión con la sala (el celular
+        // volvía al formulario de entrada).
+        <Suspense fallback={null}>
+          <Controller sala={sala} />
+        </Suspense>
       ) : (
         <Notice title={t.unknown} />
       )}
@@ -193,6 +207,25 @@ function JoinForm({ sala, initialCode }: { sala: SalaSeat; initialCode: string }
     }
   }, []);
 
+  // Tras recargar la página: si este celular ya tenía su lugar en la sala del link (queda el
+  // token guardado), vuelve a entrar solo, con el mismo nombre.
+  const rejoined = useRef(false);
+  const { status, join } = sala;
+  useEffect(() => {
+    if (rejoined.current || status !== "open") return;
+    rejoined.current = true;
+    try {
+      // El código sale del link o, si se escribió a mano, de lo último que usó esta pestaña.
+      const last = initialCode || (window.sessionStorage.getItem(LAST_KEY) ?? "");
+      if (!/^[A-Z]{4}$/.test(last)) return;
+      const stored = window.localStorage.getItem(NAME_KEY);
+      const seat = window.localStorage.getItem(`flow-aura:sala:player:${last}`);
+      if (stored && seat) join(last, stored);
+    } catch {
+      // Sin almacenamiento: entra a mano.
+    }
+  }, [status, join, initialCode]);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = name.trim();
@@ -201,6 +234,7 @@ function JoinForm({ sala, initialCode }: { sala: SalaSeat; initialCode: string }
     setProblem(null);
     try {
       window.localStorage.setItem(NAME_KEY, trimmed);
+      window.sessionStorage.setItem(LAST_KEY, code);
     } catch {
       // Ver arriba.
     }
@@ -230,6 +264,8 @@ function JoinForm({ sala, initialCode }: { sala: SalaSeat; initialCode: string }
                 .slice(0, 4),
             )
           }
+          // Con `name`, un "Entrar" antes de hidratar (envío nativo) conserva el código.
+          name="sala"
           placeholder="ABCD"
           inputMode="text"
           autoCapitalize="characters"
