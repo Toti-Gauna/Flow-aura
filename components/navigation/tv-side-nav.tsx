@@ -1,5 +1,7 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
+
 import { useLocale } from "@/components/i18n/locale-provider";
 import { usePathname } from "@/components/i18n/navigation";
 import { FocusableLink, navFocusKey, normalizePath } from "@/components/tv";
@@ -9,7 +11,14 @@ import { useDeviceTier } from "@/lib/device";
 import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
-import { activeSection, NAV_ITEMS, NAV_LABEL } from "./nav-items";
+import {
+  ACCOUNT_HREF,
+  activeSection,
+  MY_AURA_HREF,
+  MY_AURA_LABEL,
+  NAV_ITEMS,
+  NAV_LABEL,
+} from "./nav-items";
 import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 
 /**
@@ -56,7 +65,7 @@ export function TvSideNav() {
         {/* Velo que separa el riel del contenido y, detrás de los ítems, el panel de vidrio. */}
         <span
           aria-hidden
-          className="absolute inset-y-0 left-0 -z-20 w-[150%] bg-linear-to-r from-bg via-bg/80 to-transparent transition-opacity duration-(--duration-fast) group-data-[expanded=true]/tvnav:via-bg/95"
+          className="pointer-events-none absolute inset-y-0 left-0 -z-20 w-[150%] bg-linear-to-r from-bg via-bg/80 to-transparent transition-opacity duration-(--duration-fast) group-data-[expanded=true]/tvnav:via-bg/95"
         />
         <span
           aria-hidden
@@ -78,7 +87,7 @@ export function TvSideNav() {
                   "group/item relative flex h-14 items-center gap-5 rounded-lg px-3 text-body font-medium text-text-secondary outline-none",
                   "transition-[background-color,color,transform,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
                   "aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary",
-                  "data-[focused=true]:scale-[1.04] data-[focused=true]:bg-white/14 data-[focused=true]:text-text-primary data-[focused=true]:shadow-glow-md data-[focused=true]:inset-ring data-[focused=true]:inset-ring-white/20",
+                  "data-[focused=true]:scale-[1.04] data-[focused=true]:bg-white/14 data-[focused=true]:text-text-primary data-[focused=true]:inset-ring data-[focused=true]:inset-ring-white/20",
                 )}
               >
                 <span
@@ -98,30 +107,55 @@ export function TvSideNav() {
             </li>
           ))}
         </ul>
-        <FocusableLink
-          href="/cuenta"
-          focusKey={navFocusKey("/cuenta")}
-          remember={false}
-          onArrowPress={toContent}
-          aria-label={profile.title}
-          aria-current={pathname === "/cuenta" ? "page" : undefined}
-          className={cn(
-            "flex h-16 items-center gap-4 rounded-lg px-2 text-body font-medium text-text-secondary outline-none",
-            "transition-[background-color,color,transform,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
-            "aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary",
-            "data-[focused=true]:scale-[1.04] data-[focused=true]:bg-white/14 data-[focused=true]:text-text-primary data-[focused=true]:shadow-glow-md data-[focused=true]:inset-ring data-[focused=true]:inset-ring-white/20",
-          )}
-        >
-          <ActiveProfileAvatar className="size-11" />
-          <span
+        <div className="flex flex-col gap-2">
+          <FocusableLink
+            href={MY_AURA_HREF}
+            focusKey={navFocusKey(MY_AURA_HREF)}
+            remember={false}
+            onArrowPress={toContent}
+            aria-current={pathname === MY_AURA_HREF ? "page" : undefined}
             className={cn(
-              "truncate whitespace-nowrap transition-opacity duration-(--duration-fast)",
-              hasFocusedChild ? "opacity-100" : "opacity-0",
+              "flex h-14 items-center gap-5 rounded-lg px-3 text-body font-medium text-text-secondary outline-none",
+              "transition-[background-color,color,transform] duration-(--duration-fast) ease-(--ease-standard)",
+              "aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary",
+              "data-[focused=true]:scale-[1.04] data-[focused=true]:bg-white/14 data-[focused=true]:text-text-primary data-[focused=true]:inset-ring data-[focused=true]:inset-ring-white/20",
             )}
           >
-            {profile.label}
-          </span>
-        </FocusableLink>
+            <Sparkles aria-hidden className="size-7 shrink-0 text-aura-1" />
+            <span
+              className={cn(
+                "whitespace-nowrap transition-opacity duration-(--duration-fast)",
+                hasFocusedChild ? "opacity-100" : "opacity-0",
+              )}
+            >
+              {MY_AURA_LABEL[locale]}
+            </span>
+          </FocusableLink>
+          <FocusableLink
+            href={ACCOUNT_HREF}
+            focusKey={navFocusKey(ACCOUNT_HREF)}
+            remember={false}
+            onArrowPress={toContent}
+            aria-label={profile.title}
+            aria-current={pathname === ACCOUNT_HREF ? "page" : undefined}
+            className={cn(
+              "flex h-16 items-center gap-4 rounded-lg px-2 text-body font-medium text-text-secondary outline-none",
+              "transition-[background-color,color,transform,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
+              "aria-[current=page]:bg-white/8 aria-[current=page]:text-text-primary",
+              "data-[focused=true]:scale-[1.04] data-[focused=true]:bg-white/14 data-[focused=true]:text-text-primary data-[focused=true]:inset-ring data-[focused=true]:inset-ring-white/20",
+            )}
+          >
+            <ActiveProfileAvatar className="size-11" />
+            <span
+              className={cn(
+                "truncate whitespace-nowrap transition-opacity duration-(--duration-fast)",
+                hasFocusedChild ? "opacity-100" : "opacity-0",
+              )}
+            >
+              {profile.label}
+            </span>
+          </FocusableLink>
+        </div>
       </nav>
     </FocusContext.Provider>
   );

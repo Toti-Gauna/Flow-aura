@@ -3,9 +3,9 @@
 import {
   ArrowLeft,
   Captions,
+  Check,
   ChevronDown,
   ChevronUp,
-  LoaderCircle,
   Maximize,
   Minimize,
   Pause,
@@ -19,6 +19,7 @@ import {
   Volume1,
   Volume2,
   VolumeX,
+  WifiOff,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
@@ -45,7 +46,8 @@ import { formatNumber } from "@/lib/i18n/format";
 import { formatClock, shortcutAction, type PlayerAction } from "@/lib/player/playback";
 import { cn } from "@/lib/utils/cn";
 
-import { Scrubber } from "./scrubber";
+import { PlayerSpinner } from "./player-spinner";
+import { Scrubber, type ScrubberChapter } from "./scrubber";
 import { SettingsPanel, type PanelSection } from "./settings-panel";
 import { attachStream, type StreamHandle, type StreamTracks } from "./stream";
 import { useMediaState } from "./use-media-state";
@@ -179,6 +181,8 @@ export interface VideoPlayerProps {
   startFraction?: number;
   live?: LiveOptions | null;
   next?: NextUp | null;
+  /** Capítulos del video, si el título los trae: marcas en la línea de tiempo y su nombre. */
+  chapters?: readonly ScrubberChapter[];
   onExit: () => void;
   /** Avance (cada 5 s reproduciendo, al pausar, al salir y al ocultar la pestaña). */
   onProgress?: (position: number, duration: number) => void;
@@ -219,7 +223,8 @@ type FullscreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
 
 /**
  * Reproductor de Aura sobre Shaka (HLS/DASH) o el `<video>` nativo: controles propios
- * que se ocultan solos, línea de tiempo con lo descargado, ±10 s, volumen, audio,
+ * (barra de vidrio abajo, degradé de cine arriba) que se desvanecen solos, línea de tiempo
+ * con lo descargado, ±10 s, volumen, audio,
  * subtítulos con estilo propio, calidad, velocidad, pantalla completa, PiP, próximo
  * episodio con cuenta regresiva y Media Session. En TV se maneja con el control (foco
  * encerrado en el player, Back cierra el panel o sale); en desktop, con atajos de teclado;
@@ -236,6 +241,7 @@ export function VideoPlayer({
   startFraction = 0,
   live = null,
   next = null,
+  chapters,
   onExit,
   onProgress,
   onWatchTick,
@@ -244,6 +250,7 @@ export function VideoPlayer({
 }: VideoPlayerProps) {
   const tier = useDeviceTier();
   const tv = tier === "tv";
+  const mobile = tier === "mobile";
   const reduce = usePrefersReducedMotion();
   const t = useCopy(copy);
   const locale = useLocale();
@@ -879,6 +886,45 @@ export function VideoPlayer({
     media.muted || media.volume === 0 ? VolumeX : media.volume < 0.5 ? Volume1 : Volume2;
   const hidden = !showControls;
 
+  // Transporte: en la barra (desktop y TV) o grande al centro (celular); nunca en los dos.
+  const toggleButton = (size: ControlSize) => (
+    <ControlButton
+      label={media.paused ? t.play : t.pause}
+      focusKey="player:toggle"
+      size={size}
+      tone="solid"
+      onClick={togglePlay}
+    >
+      {media.paused ? (
+        <Play aria-hidden className="ml-0.5 fill-current" />
+      ) : (
+        <Pause aria-hidden className="fill-current" />
+      )}
+    </ControlButton>
+  );
+  const seekBackButton = (size: ControlSize) => (
+    <ControlButton
+      label={t.rewind(SEEK_STEP)}
+      focusKey="player:back10"
+      size={size}
+      tone={size === "xl" ? "glass" : "ghost"}
+      onClick={() => seekBy(-SEEK_STEP)}
+    >
+      <RotateCcw aria-hidden />
+    </ControlButton>
+  );
+  const seekForwardButton = (size: ControlSize) => (
+    <ControlButton
+      label={t.forward(SEEK_STEP)}
+      focusKey="player:forward10"
+      size={size}
+      tone={size === "xl" ? "glass" : "ghost"}
+      onClick={() => seekBy(SEEK_STEP)}
+    >
+      <RotateCw aria-hidden />
+    </ControlButton>
+  );
+
   return (
     <FocusContext.Provider value={focusKey}>
       <div
@@ -918,7 +964,7 @@ export function VideoPlayer({
           className="absolute inset-0 z-10"
         />
 
-        {/* Tinte del aura y degradés para leer los controles. */}
+        {/* Degradés de cine (arriba y abajo) y tinte del aura: la legibilidad sale de la luz. */}
         <div
           aria-hidden
           className={cn(
@@ -926,14 +972,21 @@ export function VideoPlayer({
             hidden && "opacity-0",
           )}
         >
-          <div className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-black/80 via-black/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-80 bg-linear-to-t from-black/80 via-black/40 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-56 bg-linear-to-b from-black/85 via-black/40 to-transparent tv:h-72" />
+          <div className="absolute inset-x-0 bottom-0 h-[26rem] bg-linear-to-t from-black/90 via-black/45 to-transparent" />
           <div
             className="absolute inset-x-0 bottom-0 h-80 mix-blend-screen"
             style={{
               backgroundImage:
                 "radial-gradient(70% 90% at 12% 115%, color-mix(in oklab, var(--aura-1) 34%, transparent), transparent 70%), radial-gradient(55% 80% at 92% 120%, color-mix(in oklab, var(--aura-2) 26%, transparent), transparent 70%)",
             }}
+          />
+          {/* En pausa la imagen baja un punto: el cromo pasa al frente. */}
+          <div
+            className={cn(
+              "absolute inset-0 bg-black/30 opacity-0 transition-opacity duration-500",
+              media.paused && media.ready && !ended && "opacity-100",
+            )}
           />
         </div>
 
@@ -943,77 +996,105 @@ export function VideoPlayer({
             aria-label={t.loading}
             className="pointer-events-none absolute inset-0 z-20 grid place-items-center"
           >
-            <span className="relative grid size-20 place-items-center">
-              <span className="absolute inset-0 rounded-full bg-aura opacity-25 blur-xl" />
-              <LoaderCircle aria-hidden className="size-14 animate-spin text-aura-1" />
-            </span>
+            <PlayerSpinner className="tv:size-28" />
           </div>
         )}
 
         <AnimatePresence>
-          {flash && (
-            <motion.div
-              key={flash.id}
-              aria-hidden
-              style={{ x: flash.kind === "play" || flash.kind === "pause" ? "-50%" : 0, y: "-50%" }}
-              initial={{ opacity: 0, scale: reduce ? 1 : 0.7 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: reduce ? 1 : 1.25 }}
-              transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-              onAnimationComplete={() =>
-                setFlash((value) => (value?.id === flash.id ? null : value))
-              }
-              className={cn(
-                "pointer-events-none absolute top-1/2 z-20",
-                flash.kind === "back" && "left-[18%]",
-                flash.kind === "forward" && "right-[18%]",
-                (flash.kind === "play" || flash.kind === "pause") && "left-1/2",
-              )}
-            >
-              <span className="glass-subtle flex size-20 flex-col items-center justify-center rounded-full tv:size-28">
-                {flash.kind === "play" && <Play className="size-9 fill-current" />}
-                {flash.kind === "pause" && <Pause className="size-9 fill-current" />}
-                {flash.kind === "back" && <RotateCcw className="size-7" />}
-                {flash.kind === "forward" && <RotateCw className="size-7" />}
-                {(flash.kind === "back" || flash.kind === "forward") && (
-                  <span className="mt-0.5 font-display text-caption font-semibold">
+          {flash &&
+            (flash.kind === "play" || flash.kind === "pause" ? (
+              // Pulso central: el ícono en un disco de vidrio y un anillo que se abre.
+              <motion.div
+                key={flash.id}
+                aria-hidden
+                style={{ x: "-50%", y: "-50%" }}
+                initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: reduce ? 1 : 1.35 }}
+                transition={{ duration: 0.26, ease: [0.2, 0, 0, 1] }}
+                onAnimationComplete={() =>
+                  setFlash((value) => (value?.id === flash.id ? null : value))
+                }
+                className="pointer-events-none absolute top-1/2 left-1/2 z-20 grid size-28 place-items-center tv:size-40"
+              >
+                <span className="absolute inset-0 rounded-full bg-black/45 inset-ring inset-ring-white/25 backdrop-blur-md lite:backdrop-blur-none" />
+                <span className="absolute -inset-3 rounded-full border border-white/25" />
+                {flash.kind === "play" ? (
+                  <Play className="relative ml-1 size-11 fill-current tv:size-16" />
+                ) : (
+                  <Pause className="relative size-11 fill-current tv:size-16" />
+                )}
+              </motion.div>
+            ) : (
+              // Salto de 10 s: una onda de luz desde el borde del lado que se tocó.
+              <motion.div
+                key={flash.id}
+                aria-hidden
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+                onAnimationComplete={() =>
+                  setFlash((value) => (value?.id === flash.id ? null : value))
+                }
+                className={cn(
+                  "pointer-events-none absolute inset-y-0 z-20 flex w-[38%] items-center",
+                  flash.kind === "back" ? "left-0 justify-start" : "right-0 justify-end",
+                )}
+                style={{
+                  backgroundImage: `radial-gradient(ellipse 100% 70% at ${
+                    flash.kind === "back" ? "0%" : "100%"
+                  } 50%, rgb(255 255 255 / 0.16), transparent 70%)`,
+                }}
+              >
+                <span className="mx-[18%] flex flex-col items-center gap-1">
+                  {flash.kind === "back" ? (
+                    <RotateCcw className="size-9 tv:size-12" />
+                  ) : (
+                    <RotateCw className="size-9 tv:size-12" />
+                  )}
+                  <span className="font-display text-body font-semibold tabular-nums">
                     {flash.kind === "back" ? "−" : "+"}
                     {SEEK_STEP} s
                   </span>
-                )}
-              </span>
-            </motion.div>
-          )}
+                </span>
+              </motion.div>
+            ))}
         </AnimatePresence>
 
-        {/* Arriba: volver, título y estado. */}
+        {/* Arriba: volver, título y episodio. */}
         <header
           className={cn(
-            "absolute inset-x-0 top-0 z-30 flex items-start gap-3 px-[max(1rem,var(--safe-x))] pt-[max(1rem,var(--safe-y))] transition-[opacity,transform] duration-300 ease-(--ease-standard) desktop:px-[max(2rem,var(--safe-x))] desktop:pt-6",
-            overlay && "sm:pr-[min(27rem,50%)] desktop:pr-[min(27rem,50%)]",
-            hidden && "pointer-events-none [transform:translateY(-0.5rem)] opacity-0",
+            "absolute inset-x-0 top-0 z-30 flex items-center gap-4 px-[max(1rem,var(--safe-x))] pt-[max(1rem,var(--safe-y),env(safe-area-inset-top))] transition-[opacity,transform] duration-500 ease-(--ease-standard) tv:gap-6 desktop:px-[max(2rem,var(--safe-x))] desktop:pt-6",
+            overlay
+              ? "sm:pr-[min(27rem,50%)] desktop:pr-[min(27rem,50%)]"
+              : "pr-[max(4.5rem,var(--safe-x))] sm:pr-[max(8rem,var(--safe-x))]",
+            hidden && "pointer-events-none [transform:translateY(-0.75rem)] opacity-0",
           )}
         >
-          <ControlButton label={t.back} focusKey="player:back" onClick={onExit}>
+          <ControlButton label={t.back} focusKey="player:back" tone="glass" onClick={onExit}>
             <ArrowLeft aria-hidden />
           </ControlButton>
-          <div className="flex min-w-0 flex-col gap-0.5 pt-1.5">
-            <h1 className="truncate font-display text-title font-semibold text-shadow-lg tv:text-headline">
-              {title}
-            </h1>
+          <span aria-hidden className="h-9 w-px shrink-0 bg-white/20 tv:h-12" />
+          <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="truncate font-display text-title leading-tight font-semibold tv:text-headline">
+                {title}
+              </h1>
+              {live && (
+                <Badge variant="live" className="shrink-0">
+                  {t.live}
+                </Badge>
+              )}
+            </div>
             {subtitle && (
-              <p className="truncate text-body text-text-secondary tv:text-lead">{subtitle}</p>
+              <p className="truncate text-body text-white/70 tv:text-lead">{subtitle}</p>
             )}
           </div>
-          {live && (
-            <Badge variant="live" className="mt-2 ml-auto">
-              {t.live}
-            </Badge>
-          )}
         </header>
 
         {(mutedByPolicy && media.muted) || resumeVisible || digits ? (
-          <div className="absolute top-[max(5.5rem,calc(var(--safe-y)+4.5rem))] left-1/2 z-30 flex [transform:translateX(-50%)] flex-col items-center gap-2 tv:top-[calc(var(--safe-y)+7rem)]">
+          <div className="absolute top-[max(5.75rem,calc(var(--safe-y)+4.75rem))] left-1/2 z-30 flex [transform:translateX(-50%)] flex-col items-center gap-2 tv:top-[calc(var(--safe-y)+7rem)]">
             {digits && (
               <p
                 role="status"
@@ -1053,171 +1134,176 @@ export function VideoPlayer({
           </div>
         ) : null}
 
-        {/* Abajo: línea de tiempo (o el canal) y los controles. */}
+        {/* Celular: play y ±10 s grandes, al centro (el pulgar llega sin estirarse). */}
+        {mobile && !loading && !error && !playBlocked && !(ended && !next) && (
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-0 z-30 flex items-center justify-center gap-7 transition-opacity duration-500 ease-(--ease-standard)",
+              hidden && "opacity-0",
+            )}
+          >
+            <div className={cn("flex items-center gap-7", !hidden && "pointer-events-auto")}>
+              {!live && seekBackButton("xl")}
+              {toggleButton("hero")}
+              {!live && seekForwardButton("xl")}
+            </div>
+          </div>
+        )}
+
+        {/* Abajo: barra de control de vidrio con la línea de tiempo (o el canal) y los botones. */}
         <div
           className={cn(
-            "absolute inset-x-0 bottom-0 z-30 flex flex-col gap-2 px-[max(1rem,var(--safe-x))] pb-[max(1rem,env(safe-area-inset-bottom))] transition-[opacity,transform] duration-300 ease-(--ease-standard) tv:gap-4 tv:pb-(--safe-y) desktop:px-[max(2rem,var(--safe-x))] desktop:pb-6",
-            hidden && "pointer-events-none [transform:translateY(0.5rem)] opacity-0",
+            "absolute inset-x-0 bottom-0 z-30 px-[max(0.5rem,calc(var(--safe-x)-0.75rem))] pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-[opacity,transform] duration-500 ease-(--ease-standard) tv:pb-[calc(var(--safe-y)-1rem)] desktop:px-[max(1.25rem,calc(var(--safe-x)-0.75rem))] desktop:pb-5",
+            hidden && "pointer-events-none [transform:translateY(0.75rem)] opacity-0",
           )}
         >
-          {/* Barra de control de vidrio: una capa detrás de la línea de tiempo y los botones. */}
-          <span
-            aria-hidden
-            className="glass absolute inset-x-[max(0.25rem,calc(var(--safe-x)-0.75rem))] -top-3 bottom-[max(0.25rem,calc(env(safe-area-inset-bottom)-0.75rem))] -z-10 rounded-xl tv:-top-5 tv:bottom-[calc(var(--safe-y)-1rem)] desktop:inset-x-[max(1.25rem,calc(var(--safe-x)-0.75rem))] desktop:bottom-3"
-          />
-          {live ? (
-            live.info
-          ) : (
-            <div className="flex items-center gap-3 tv:gap-5">
-              <span className="min-w-12 text-caption font-medium text-text-primary tabular-nums tv:text-body">
-                {formatClock(media.currentTime)}
-              </span>
-              <Scrubber
-                current={media.currentTime}
-                duration={media.duration}
-                buffered={media.bufferedEnd}
-                step={SEEK_STEP}
-                onSeek={(time) => {
-                  seekTo(time);
-                  poke();
-                }}
-                onScrubChange={setScrubbing}
-              />
-              <span className="min-w-12 text-right text-caption text-text-secondary tabular-nums tv:text-body">
-                -{formatClock(remaining)}
-              </span>
-            </div>
-          )}
-          <div className="flex items-center gap-1 tv:gap-3">
-            <ControlButton
-              label={media.paused ? t.play : t.pause}
-              focusKey="player:toggle"
-              size="lg"
-              onClick={togglePlay}
-            >
-              {media.paused ? (
-                <Play aria-hidden className="fill-current" />
-              ) : (
-                <Pause aria-hidden className="fill-current" />
-              )}
-            </ControlButton>
-            {!live && (
-              <>
-                <ControlButton
-                  label={t.rewind(SEEK_STEP)}
-                  focusKey="player:back10"
-                  className="max-[22.5rem]:hidden"
-                  onClick={() => seekBy(-SEEK_STEP)}
-                >
-                  <RotateCcw aria-hidden />
-                </ControlButton>
-                <ControlButton
-                  label={t.forward(SEEK_STEP)}
-                  focusKey="player:forward10"
-                  className="max-[22.5rem]:hidden"
-                  onClick={() => seekBy(SEEK_STEP)}
-                >
-                  <RotateCw aria-hidden />
-                </ControlButton>
-              </>
-            )}
-            {live && (
-              <>
-                <ControlButton
-                  label={t.channelDown}
-                  focusKey="player:channel-down"
-                  onClick={() => live.onChannelStep(-1)}
-                >
-                  <ChevronDown aria-hidden />
-                </ControlButton>
-                <ControlButton
-                  label={t.channelUp}
-                  focusKey="player:channel-up"
-                  onClick={() => live.onChannelStep(1)}
-                >
-                  <ChevronUp aria-hidden />
-                </ControlButton>
-              </>
-            )}
-            {!tv && (
-              <div className="group/volume flex items-center">
-                <ControlButton
-                  label={media.muted ? t.unmute : t.mute}
-                  focusKey="player:mute"
-                  onClick={toggleMute}
-                >
-                  <VolumeIcon aria-hidden />
-                </ControlButton>
-                {tier === "desktop" && (
-                  <div className="w-0 overflow-hidden opacity-0 transition-[width,opacity] duration-(--duration-base) ease-(--ease-standard) group-focus-within/volume:w-28 group-focus-within/volume:opacity-100 group-hover/volume:w-28 group-hover/volume:opacity-100">
-                    <Slider
-                      label={t.volume}
-                      min={0}
-                      max={100}
-                      step={5}
-                      value={[media.muted ? 0 : Math.round(media.volume * 100)]}
-                      onValueChange={([value]) => setVolume((value ?? 0) / 100)}
-                      formatValue={(value) => `${Math.round(value)} %`}
-                      className="mx-3 w-22"
-                    />
-                  </div>
-                )}
+          <div className="relative flex flex-col gap-0.5 rounded-xl px-3 pt-2 pb-2 tv:gap-3 tv:px-6 tv:pt-4 tv:pb-5 desktop:px-5 desktop:pt-3 desktop:pb-3">
+            {/* El vidrio va en una capa hermana (los paneles que se abren arriba también son de vidrio). */}
+            <span aria-hidden className="glass absolute inset-0 -z-10 rounded-xl" />
+            <span
+              aria-hidden
+              className="absolute inset-x-8 top-0 -z-10 h-px bg-linear-to-r from-transparent via-white/40 to-transparent"
+            />
+            {live ? (
+              live.info
+            ) : (
+              <div className="flex items-center gap-3 tv:gap-5">
+                <span className="min-w-11 text-caption font-medium text-text-primary tabular-nums tv:min-w-16 tv:text-body">
+                  {formatClock(media.currentTime)}
+                </span>
+                <Scrubber
+                  current={media.currentTime}
+                  duration={media.duration}
+                  buffered={media.bufferedEnd}
+                  step={SEEK_STEP}
+                  chapters={chapters}
+                  onSeek={(time) => {
+                    seekTo(time);
+                    poke();
+                  }}
+                  onScrubChange={setScrubbing}
+                />
+                <span className="min-w-11 text-right text-caption text-white/65 tabular-nums tv:min-w-16 tv:text-body">
+                  -{formatClock(remaining)}
+                </span>
               </div>
             )}
-            <div className="flex-1" />
-            {next && !nextVisible && (
-              <FocusableButton
-                focusKey="player:next-button"
-                remember={false}
-                onClick={next.onPlay}
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "rounded-full text-text-primary data-[focused=true]:bg-white/16 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1 tv:min-h-12 tv:px-5 tv:text-body",
+            <div className="flex items-center gap-1 tv:gap-3">
+              {/* Transporte (en el celular va al centro de la pantalla). */}
+              {!mobile && (
+                <div className="flex items-center gap-1 tv:gap-3">
+                  {toggleButton("lg")}
+                  {!live && seekBackButton("md")}
+                  {!live && seekForwardButton("md")}
+                </div>
+              )}
+              {live && (
+                <div className="flex items-center gap-1 tv:gap-3">
+                  <ControlButton
+                    label={t.channelDown}
+                    focusKey="player:channel-down"
+                    onClick={() => live.onChannelStep(-1)}
+                  >
+                    <ChevronDown aria-hidden />
+                  </ControlButton>
+                  <ControlButton
+                    label={t.channelUp}
+                    focusKey="player:channel-up"
+                    onClick={() => live.onChannelStep(1)}
+                  >
+                    <ChevronUp aria-hidden />
+                  </ControlButton>
+                </div>
+              )}
+              {!tv && (
+                <>
+                  {!mobile && <Divider />}
+                  <div className="group/volume flex items-center rounded-full transition-colors duration-(--duration-base) focus-within:bg-white/8 hover:bg-white/8">
+                    <ControlButton
+                      label={media.muted ? t.unmute : t.mute}
+                      focusKey="player:mute"
+                      onClick={toggleMute}
+                    >
+                      <VolumeIcon aria-hidden />
+                    </ControlButton>
+                    {tier === "desktop" && (
+                      <div className="w-0 overflow-hidden opacity-0 transition-[width,opacity] duration-(--duration-base) ease-(--ease-standard) group-focus-within/volume:w-28 group-focus-within/volume:opacity-100 group-hover/volume:w-28 group-hover/volume:opacity-100">
+                        <Slider
+                          label={t.volume}
+                          min={0}
+                          max={100}
+                          step={5}
+                          value={[media.muted ? 0 : Math.round(media.volume * 100)]}
+                          onValueChange={([value]) => setVolume((value ?? 0) / 100)}
+                          formatValue={(value) => `${Math.round(value)} %`}
+                          className="mr-4 ml-1 w-22"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+              <div className="flex-1" />
+              {next && !nextVisible && (
+                <>
+                  <FocusableButton
+                    focusKey="player:next-button"
+                    remember={false}
+                    onClick={next.onPlay}
+                    className={cn(
+                      "flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-caption font-semibold text-text-primary inset-ring inset-ring-white/18 outline-none tv:h-15 tv:px-6 tv:text-body mobile:size-11 mobile:justify-center mobile:px-0 mobile:inset-ring-0",
+                      "transition-[background-color,transform] duration-(--duration-fast) ease-(--ease-standard) hover:bg-white/12 focus-visible:bg-white/14 active:[transform:scale(0.96)]",
+                      "data-[focused=true]:[transform:scale(1.06)] data-[focused=true]:bg-white data-[focused=true]:text-black [&_svg]:size-5 tv:[&_svg]:size-7 mobile:[&_svg]:size-6",
+                    )}
+                  >
+                    <SkipForward aria-hidden />
+                    <span className="mobile:sr-only">{t.nextEpisode}</span>
+                  </FocusableButton>
+                  <Divider />
+                </>
+              )}
+              <div className="flex items-center gap-1 tv:gap-3">
+                {languageSections.length > 0 && (
+                  <ControlButton
+                    label={t.language}
+                    focusKey="player:language"
+                    active={panel === "language"}
+                    onClick={() => setPanel((value) => (value === "language" ? null : "language"))}
+                  >
+                    <Captions aria-hidden />
+                  </ControlButton>
                 )}
-              >
-                <SkipForward aria-hidden />
-                <span className="mobile:sr-only">{t.nextEpisode}</span>
-              </FocusableButton>
-            )}
-            {languageSections.length > 0 && (
-              <ControlButton
-                label={t.language}
-                focusKey="player:language"
-                active={panel === "language"}
-                onClick={() => setPanel((value) => (value === "language" ? null : "language"))}
-              >
-                <Captions aria-hidden />
-              </ControlButton>
-            )}
-            {settingsSections.length > 0 && (
-              <ControlButton
-                label={live ? t.quality : t.qualityAndSpeed}
-                focusKey="player:settings"
-                active={panel === "settings"}
-                onClick={() => setPanel((value) => (value === "settings" ? null : "settings"))}
-              >
-                <Settings aria-hidden />
-              </ControlButton>
-            )}
-            {support.pip && (
-              <ControlButton
-                label={pip ? t.exitPip : t.pip}
-                focusKey="player:pip"
-                className="max-sm:hidden"
-                onClick={togglePip}
-              >
-                <PictureInPicture2 aria-hidden />
-              </ControlButton>
-            )}
-            {support.fullscreen && (
-              <ControlButton
-                label={fullscreen ? t.exitFullscreen : t.fullscreen}
-                focusKey="player:fullscreen"
-                onClick={toggleFullscreen}
-              >
-                {fullscreen ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
-              </ControlButton>
-            )}
+                {settingsSections.length > 0 && (
+                  <ControlButton
+                    label={live ? t.quality : t.qualityAndSpeed}
+                    focusKey="player:settings"
+                    active={panel === "settings"}
+                    onClick={() => setPanel((value) => (value === "settings" ? null : "settings"))}
+                  >
+                    <Settings aria-hidden />
+                  </ControlButton>
+                )}
+                {support.pip && (
+                  <ControlButton
+                    label={pip ? t.exitPip : t.pip}
+                    focusKey="player:pip"
+                    className="max-sm:hidden"
+                    onClick={togglePip}
+                  >
+                    <PictureInPicture2 aria-hidden />
+                  </ControlButton>
+                )}
+                {support.fullscreen && (
+                  <ControlButton
+                    label={fullscreen ? t.exitFullscreen : t.fullscreen}
+                    focusKey="player:fullscreen"
+                    onClick={toggleFullscreen}
+                  >
+                    {fullscreen ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+                  </ControlButton>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1251,17 +1337,15 @@ export function VideoPlayer({
         </AnimatePresence>
 
         {ended && !next && (
-          <Overlay>
-            <p className="text-caption font-semibold tracking-[0.2em] text-aura-1 uppercase">
-              {t.ended}
-            </p>
+          <Overlay icon={<Check aria-hidden />}>
+            <p className="eyebrow text-aura-1">{t.ended}</p>
             <p className="font-display text-headline font-semibold text-balance">{title}</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <div className="mt-3 flex flex-wrap justify-center gap-3">
               <FocusableButton
                 focusKey="player:replay"
                 remember={false}
                 onClick={play}
-                className={buttonVariants({ variant: "primary" })}
+                className={cn(buttonVariants({ variant: "primary" }), overlayFocus)}
               >
                 <RefreshCw aria-hidden />
                 {t.again}
@@ -1270,7 +1354,7 @@ export function VideoPlayer({
                 focusKey="player:exit"
                 remember={false}
                 onClick={onExit}
-                className={buttonVariants({ variant: "secondary" })}
+                className={cn(buttonVariants({ variant: "secondary" }), overlayFocus)}
               >
                 <ArrowLeft aria-hidden />
                 {t.back}
@@ -1280,15 +1364,15 @@ export function VideoPlayer({
         )}
 
         {error && (
-          <Overlay role="alert">
+          <Overlay role="alert" tone="danger" icon={<WifiOff aria-hidden />}>
             <p className="font-display text-title font-semibold">{t.error}</p>
             <p className="max-w-sm text-body text-text-secondary">{t.errorText}</p>
-            <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <div className="mt-3 flex flex-wrap justify-center gap-3">
               <FocusableButton
                 focusKey="player:retry"
                 remember={false}
                 onClick={() => setAttempt((value) => value + 1)}
-                className={buttonVariants({ variant: "primary" })}
+                className={cn(buttonVariants({ variant: "primary" }), overlayFocus)}
               >
                 <RefreshCw aria-hidden />
                 {t.retry}
@@ -1297,7 +1381,7 @@ export function VideoPlayer({
                 focusKey="player:error-exit"
                 remember={false}
                 onClick={onExit}
-                className={buttonVariants({ variant: "secondary" })}
+                className={cn(buttonVariants({ variant: "secondary" }), overlayFocus)}
               >
                 {t.back}
               </FocusableButton>
@@ -1312,7 +1396,7 @@ export function VideoPlayer({
               remember={false}
               aria-label={t.play}
               onClick={play}
-              className="grid size-24 place-items-center rounded-full bg-aura text-bg shadow-glow-md transition-transform hover:[transform:scale(1.05)] active:[transform:scale(0.95)] data-[focused=true]:[transform:scale(1.1)] tv:size-32"
+              className="grid size-24 place-items-center rounded-full bg-white text-black ring-8 ring-white/20 transition-transform outline-none hover:[transform:scale(1.05)] active:[transform:scale(0.95)] data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:ring-aura-1/70 tv:size-32"
             >
               <Play aria-hidden className="ml-1 size-10 fill-current tv:size-14" />
             </FocusableButton>
@@ -1324,11 +1408,30 @@ export function VideoPlayer({
   );
 }
 
+const overlayFocus =
+  "data-[focused=true]:[transform:scale(1.06)] data-[focused=true]:ring-3 data-[focused=true]:ring-white";
+
+type ControlSize = "md" | "lg" | "xl" | "hero";
+
+const CONTROL_SIZES: Record<ControlSize, string> = {
+  md: "size-11 tv:size-15 [&_svg]:size-6 tv:[&_svg]:size-7",
+  lg: "size-12 tv:size-18 [&_svg]:size-6 tv:[&_svg]:size-9",
+  // Celular: botones grandes al centro de la pantalla.
+  xl: "size-16 [&_svg]:size-8",
+  hero: "size-20 [&_svg]:size-10",
+};
+
+/** Separador fino entre grupos de controles. */
+function Divider() {
+  return <span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-white/16 tv:mx-3 tv:h-9" />;
+}
+
 function ControlButton({
   label,
   focusKey,
   onClick,
   size = "md",
+  tone = "ghost",
   active = false,
   className,
   children,
@@ -1336,7 +1439,9 @@ function ControlButton({
   label: string;
   focusKey: string;
   onClick: () => void;
-  size?: "md" | "lg";
+  size?: ControlSize;
+  /** `solid`: el botón principal (disco blanco). `glass`: sobre el video, fuera de la barra. */
+  tone?: "ghost" | "solid" | "glass";
   active?: boolean;
   className?: string;
   children: ReactNode;
@@ -1349,21 +1454,23 @@ function ControlButton({
       aria-pressed={active || undefined}
       onClick={onClick}
       className={cn(
-        "group/ctl relative grid shrink-0 place-items-center rounded-full text-text-primary outline-none",
-        "transition-[background-color,transform,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
-        size === "lg"
-          ? "size-14 tv:size-18 [&_svg]:size-7 tv:[&_svg]:size-9"
-          : "size-11 tv:size-15 [&_svg]:size-6 tv:[&_svg]:size-7",
-        "hover:bg-white/12 focus-visible:bg-white/14 focus-visible:ring-2 focus-visible:ring-aura-1 active:[transform:scale(0.95)]",
-        "data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:bg-white/18 data-[focused=true]:shadow-glow-sm data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
-        active && "bg-white/14 text-aura-1",
+        "group/ctl relative grid shrink-0 place-items-center rounded-full outline-none",
+        "transition-[background-color,color,transform] duration-(--duration-fast) ease-(--ease-standard) active:[transform:scale(0.94)]",
+        CONTROL_SIZES[size],
+        tone === "solid" &&
+          "bg-white text-black hover:bg-white/90 focus-visible:ring-4 focus-visible:ring-white/35 data-[focused=true]:[transform:scale(1.12)] data-[focused=true]:ring-4 data-[focused=true]:ring-aura-1/80",
+        tone === "glass" &&
+          "bg-black/35 text-text-primary inset-ring inset-ring-white/22 backdrop-blur-md hover:bg-white/16 focus-visible:bg-white/18 data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:bg-white data-[focused=true]:text-black lite:backdrop-blur-none",
+        tone === "ghost" &&
+          "text-text-primary hover:bg-white/12 focus-visible:bg-white/14 focus-visible:ring-2 focus-visible:ring-white/60 data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:bg-white data-[focused=true]:text-black",
+        active && tone === "ghost" && "bg-white/16 text-aura-1 inset-ring inset-ring-white/20",
         className,
       )}
     >
       {children}
       <span
         aria-hidden
-        className="pointer-events-none absolute bottom-full left-1/2 mb-2 [transform:translateX(-50%)] rounded-md bg-surface-1/95 px-2 py-1 text-caption font-medium whitespace-nowrap text-text-primary opacity-0 inset-ring inset-ring-white/14 transition-opacity duration-(--duration-fast) group-hover/ctl:opacity-100 group-focus-visible/ctl:opacity-100 tv:hidden mobile:hidden"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-3 [transform:translateX(-50%)] rounded-md bg-surface-1/95 px-2.5 py-1 text-caption font-medium whitespace-nowrap text-text-primary opacity-0 inset-ring inset-ring-white/14 transition-opacity duration-(--duration-fast) group-hover/ctl:opacity-100 group-hover/ctl:delay-300 tv:hidden mobile:hidden"
       >
         {label}
       </span>
@@ -1371,15 +1478,54 @@ function ControlButton({
   );
 }
 
-function Overlay({ children, role }: { children: ReactNode; role?: "alert" }) {
+function Overlay({
+  children,
+  role,
+  icon,
+  tone = "aura",
+}: {
+  children: ReactNode;
+  role?: "alert";
+  icon?: ReactNode;
+  tone?: "aura" | "danger";
+}) {
   return (
-    <div role={role} className="absolute inset-0 z-40 grid place-items-center bg-black/60 px-6">
-      <div className="glass-strong flex max-w-xl flex-col items-center gap-3 rounded-xl p-8 text-center">
+    <div className="absolute inset-0 z-40 grid place-items-center overflow-y-auto px-6 py-10">
+      {/* Velo: oscurece el cuadro y deja un foco de luz detrás del panel. */}
+      <div aria-hidden className="absolute inset-0 bg-black/70" />
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-70"
+        style={{
+          backgroundImage:
+            tone === "danger"
+              ? "radial-gradient(45% 45% at 50% 45%, color-mix(in oklab, var(--color-danger) 22%, transparent), transparent 70%)"
+              : "radial-gradient(45% 45% at 50% 45%, color-mix(in oklab, var(--aura-1) 24%, transparent), transparent 70%)",
+        }}
+      />
+      <div
+        role={role}
+        className="glass-strong relative flex w-full max-w-md flex-col items-center gap-3 rounded-xl p-8 text-center tv:max-w-2xl tv:p-12"
+      >
+        {icon && (
+          <span
+            className={cn(
+              "mb-1 grid size-16 place-items-center rounded-full inset-ring tv:size-20 [&_svg]:size-7 tv:[&_svg]:size-9",
+              tone === "danger"
+                ? "bg-danger/15 text-danger inset-ring-danger/40"
+                : "bg-white/10 text-aura-1 inset-ring-white/20",
+            )}
+          >
+            {icon}
+          </span>
+        )}
         {children}
       </div>
     </div>
   );
 }
+
+const NEXT_RING = 2 * Math.PI * 20;
 
 function NextCard({
   next,
@@ -1397,6 +1543,7 @@ function NextCard({
   const total = NEXT_LEAD - NEXT_AT;
   const progress = clamp(1 - seconds / total, 0, 1);
   const t = useCopy(copy);
+  const counting = !paused && seconds > 0;
   return (
     <motion.aside
       aria-label={t.upNext}
@@ -1404,19 +1551,52 @@ function NextCard({
       animate={{ opacity: 1, x: 0 }}
       exit={reduce ? { opacity: 0 } : { opacity: 0, x: 24 }}
       transition={{ duration: reduce ? 0.12 : 0.32, ease: [0.05, 0.7, 0.1, 1] }}
-      className="glass-strong absolute right-[max(1rem,var(--safe-x))] bottom-32 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl tv:bottom-44 tv:w-[30rem] desktop:right-[max(2rem,var(--safe-x))]"
+      className="glass-strong absolute right-[max(0.75rem,var(--safe-x))] bottom-36 z-40 w-[min(23rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl tv:bottom-52 tv:w-[32rem] desktop:right-[max(2rem,var(--safe-x))]"
     >
       <div className="relative aspect-video bg-surface-2">
         {next.still && (
-          <Image src={next.still} alt="" fill sizes="30rem" className="object-cover" />
+          <Image src={next.still} alt="" fill sizes="32rem" className="object-cover" />
         )}
-        <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/30 to-transparent" />
-        <p className="absolute bottom-3 left-4 text-caption font-semibold tracking-[0.18em] text-aura-1 uppercase">
-          {t.upNext}
-        </p>
+        <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+        <p className="absolute bottom-3 left-4 eyebrow text-aura-1">{t.upNext}</p>
+        {/* Cuenta regresiva: un aro que se completa cuando arranca el episodio. */}
+        <span
+          aria-hidden
+          className="absolute right-3 bottom-3 grid size-14 place-items-center rounded-full bg-black/55 backdrop-blur-md tv:size-18 lite:backdrop-blur-none"
+        >
+          <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90">
+            <circle
+              cx="24"
+              cy="24"
+              r="20"
+              fill="none"
+              stroke="rgb(255 255 255 / 0.2)"
+              strokeWidth="3"
+            />
+            <circle
+              cx="24"
+              cy="24"
+              r="20"
+              fill="none"
+              stroke="var(--aura-1)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray={NEXT_RING}
+              strokeDashoffset={NEXT_RING * (1 - progress)}
+              className="transition-[stroke-dashoffset] duration-1000 ease-linear motion-reduce:transition-none"
+            />
+          </svg>
+          {counting ? (
+            <span className="relative font-display text-lead font-semibold tabular-nums tv:text-title">
+              {seconds}
+            </span>
+          ) : (
+            <Play className="relative ml-0.5 size-5 fill-current tv:size-7" />
+          )}
+        </span>
       </div>
-      <div className="flex flex-col gap-3 p-4 tv:p-5">
-        <p className="text-body text-text-secondary tv:text-lead">
+      <div className="flex flex-col gap-3 p-4 tv:gap-4 tv:p-6">
+        <p className="text-caption text-text-secondary tv:text-body">
           {next.label}
           <span className="block truncate font-display text-lead font-semibold text-text-primary tv:text-title">
             {next.name}
@@ -1429,18 +1609,12 @@ function NextCard({
             onClick={next.onPlay}
             className={cn(
               buttonVariants({ variant: "primary", size: "sm" }),
-              "relative flex-1 overflow-hidden rounded-full data-[focused=true]:shadow-glow-md tv:min-h-12 tv:text-body",
+              "flex-1 rounded-full tv:min-h-14 tv:text-body",
+              overlayFocus,
             )}
           >
-            <span
-              aria-hidden
-              className="absolute inset-y-0 left-0 bg-white/25 transition-[width] duration-1000 ease-linear"
-              style={{ width: `${progress * 100}%` }}
-            />
-            <Play aria-hidden className="relative fill-current" />
-            <span className="relative">
-              {paused || seconds <= 0 ? t.watchNow : t.nextIn(seconds)}
-            </span>
+            <Play aria-hidden className="fill-current" />
+            <span>{counting ? t.nextIn(seconds) : t.watchNow}</span>
           </FocusableButton>
           <FocusableButton
             focusKey="player:next-dismiss"
@@ -1448,7 +1622,7 @@ function NextCard({
             onClick={onDismiss}
             className={cn(
               buttonVariants({ variant: "ghost", size: "sm" }),
-              "rounded-full data-[focused=true]:bg-white/14 tv:min-h-12 tv:text-body",
+              "rounded-full data-[focused=true]:bg-white data-[focused=true]:text-black tv:min-h-14 tv:text-body",
             )}
           >
             {t.hide}

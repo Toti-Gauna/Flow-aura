@@ -237,7 +237,7 @@ export function HouseRanking({
                 </span>
                 <span
                   aria-hidden
-                  className="size-10 shrink-0 rounded-full shadow-[inset_-4px_-6px_12px_rgb(0_0_0/0.4)]"
+                  className="size-10 shrink-0 rounded-full"
                   style={{
                     backgroundImage: `radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.8), ${rival.palette[0]} 20%, ${rival.palette[1]} 55%, ${rival.palette[2]} 85%)`,
                   }}
@@ -388,7 +388,7 @@ function Toggle({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="glass-flat flex flex-1 items-center gap-4 rounded-lg p-4 text-left transition-colors hover:bg-white/8 disabled:opacity-50 data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
+      className="data-[focused=true]:shadow-glow-md glass-flat flex flex-1 items-center gap-4 rounded-lg p-4 text-left transition-colors hover:bg-white/8 disabled:opacity-50 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-semibold text-text-primary">{label}</span>
@@ -398,12 +398,12 @@ function Toggle({
         aria-hidden
         className={cn(
           "relative h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors",
-          checked ? "bg-aura shadow-glow-sm" : "bg-white/14 inset-ring inset-ring-white/14",
+          checked ? "shadow-glow-sm bg-aura" : "bg-white/14 inset-ring inset-ring-white/14",
         )}
       >
         <span
           className={cn(
-            "block size-6 rounded-full bg-text-primary shadow-depth-sm transition-transform",
+            "shadow-depth-sm block size-6 rounded-full bg-text-primary transition-transform",
             checked && "[transform:translateX(1.25rem)]",
           )}
         />

@@ -16,8 +16,9 @@ import { useEffect, useState } from "react";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { useRouter } from "@/components/i18n/navigation";
+import { SoundToggle } from "@/components/sound/sound-toggle";
 import { FocusableButton, FocusableLink } from "@/components/tv";
-import { Badge, buttonVariants, EmptyState, ProgressBar, useToast } from "@/components/ui";
+import { Badge, buttonVariants, EmptyState, useToast } from "@/components/ui";
 import {
   accountErrorMessage,
   accountsBackend,
@@ -30,10 +31,8 @@ import {
   type LinkedDevice,
 } from "@/lib/accounts";
 import { useDeviceTier } from "@/lib/device";
-import { levelInfo } from "@/lib/gamification/levels";
-import { useGamification } from "@/lib/gamification/store";
 import { defineCopy } from "@/lib/i18n/copy";
-import { dateFormat, formatNumber } from "@/lib/i18n/format";
+import { dateFormat } from "@/lib/i18n/format";
 import type { Locale } from "@/lib/i18n/locales";
 import { useActiveProfile } from "@/lib/profiles";
 import { cn } from "@/lib/utils/cn";
@@ -47,13 +46,6 @@ const longDate = (locale: Locale, iso: string) =>
 
 const copy = defineCopy({
   es: {
-    levelOf: "Nivel de",
-    level: "Nivel",
-    levelProgress: "Avance del nivel",
-    levelText: (xp: string, toNext: string, next: number) =>
-      `${xp} XP, faltan ${toNext} para el nivel ${next}`,
-    xpHint: "XP · mirando, jugando Aura Flow y cumpliendo misiones se suma XP.",
-    seeAura: "Ver tu Aura",
     unlinked: (name: string) => `Se desvinculó ${name}`,
     loading: "Cargando…",
     noDevices:
@@ -85,13 +77,6 @@ const copy = defineCopy({
     serverNote: "Tus perfiles, Mi Lista, reacciones y progreso se sincronizan con tu cuenta.",
   },
   en: {
-    levelOf: "Level of",
-    level: "Level",
-    levelProgress: "Level progress",
-    levelText: (xp: string, toNext: string, next: number) =>
-      `${xp} XP, ${toNext} to go for level ${next}`,
-    xpHint: "XP · you earn XP by watching, playing Aura Flow and completing quests.",
-    seeAura: "See your Aura",
     unlinked: (name: string) => `${name} was unlinked`,
     loading: "Loading…",
     noDevices:
@@ -149,45 +134,6 @@ function Section({
       </header>
       {children}
     </section>
-  );
-}
-
-/** Nivel y XP del perfil activo (los suma el motor de gamificación: mirar, jugar, misiones). */
-function LevelCard({ name }: { name: string }) {
-  const state = useGamification();
-  const { level, tier, progress, toNext } = levelInfo(state.xp);
-  const t = useCopy(copy);
-  const locale = useLocale();
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-white/5 p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-body text-text-secondary">
-          {t.levelOf} <strong className="text-text-primary">{name}</strong>
-        </p>
-        <p className="font-display text-headline font-semibold tabular-nums">
-          {t.level} {level} · {tier.name[locale]}
-        </p>
-      </div>
-      <ProgressBar
-        value={progress * 100}
-        label={t.levelProgress}
-        valueText={t.levelText(
-          formatNumber(locale, state.xp),
-          formatNumber(locale, toNext),
-          level + 1,
-        )}
-      />
-      <p className="text-caption text-text-secondary">
-        {formatNumber(locale, state.xp)} {t.xpHint}{" "}
-        <FocusableLink
-          focusKey="account:aura"
-          href="/aura"
-          className="text-text-primary underline underline-offset-2 data-[focused=true]:text-brand-teal"
-        >
-          {t.seeAura}
-        </FocusableLink>
-      </p>
-    </div>
   );
 }
 
@@ -315,6 +261,7 @@ export function AccountScreen() {
               {t.signUp}
             </FocusableLink>
             <LanguageSwitch variant="pill" focusKey="account:language" />
+            <SoundToggle focusKey="account:sound" />
           </>
         }
       />
@@ -353,6 +300,7 @@ export function AccountScreen() {
           {t.signOut}
         </FocusableButton>
         <LanguageSwitch variant="pill" focusKey="account:language" />
+        <SoundToggle focusKey="account:sound" />
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2 tv:grid-cols-2 tv:gap-8">
@@ -415,7 +363,6 @@ export function AccountScreen() {
               {t.add}
             </FocusableButton>
           )}
-          {accountActive && <LevelCard name={accountActive.name} />}
         </Section>
 
         <Section

@@ -179,3 +179,28 @@ no están en `TEXTURES` (esa lista es de los juegos 3D).
 > blanco de grosor parejo formando rombos regulares (4 rombos por lado), nudos apenas
 > marcados en los cruces, vista frontal plana, sin sombras, sin fondo, tileable en los cuatro
 > bordes.
+
+## Textura del tablero de Gran Barrio
+
+El tablero de Gran Barrio (`components/games/gran-barrio/board.tsx`) es SVG y no necesita
+ningún archivo. Si `public/textures/manifest.json` lista `gran-barrio-board`, `useBoardTexture`
+pone `public/textures/gran-barrio-board.webp` como fondo del disco (los casilleros se dibujan
+encima, translúcidos, y el centro lleva un velo oscuro para que se lean los paneles). Este
+nombre tampoco está en `TEXTURES`.
+
+| Nombre              | Juego       | Dónde se usa                         | Tamaño    | Repite | Tipo            |
+| ------------------- | ----------- | ------------------------------------ | --------- | ------ | --------------- |
+| `gran-barrio-board` | Gran Barrio | Fondo del tablero circular (la tele) | 2048×2048 | no     | color, de noche |
+
+**`gran-barrio-board`**
+
+> Mapa ilustrado de una ciudad rioplatense imaginaria de noche, vista cenital perfectamente
+> plana, 2048×2048, composición **circular y centrada** (lo importante dentro de un círculo
+> inscripto; las esquinas no se ven): una plaza arbolada con una fuente en el centro exacto,
+> manzanas en damero alrededor, una costanera con un río ancho que cruza en diagonal por
+> abajo, avenidas con faroles cálidos y vías de colectivo. Paleta oscura y luminosa: azul
+> noche y violeta profundo de base, luces cálidas ámbar en ventanas y faroles, acentos turquesa
+> y magenta en algunos carteles. Estilo vectorial limpio y moderno, formas simples, brillo
+> suave **sin sombras proyectadas**, sin texto, sin logos, sin personas, sin marcas de agua.
+> El anillo exterior (el 40 % del radio hacia afuera) más calmo y oscuro, con poco detalle:
+> encima van los casilleros del juego.

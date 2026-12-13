@@ -22,11 +22,13 @@ describe("secciones", () => {
       live: "/live",
       search: "/search",
       aura: "/aura",
+      "my-aura": "/cuenta/aura",
       "my-list": "/my-list",
       kids: "/kids",
       profiles: "/perfiles",
       account: "/cuenta",
-      games: "/games/aura-flow",
+      games: "/aura",
+      "aura-flow": "/games/aura-flow",
     });
   });
 
@@ -42,7 +44,8 @@ describe("secciones", () => {
     ["buscar", "search"],
     ["abrí el buscador", "search"],
     ["ir a aura", "aura"],
-    ["mostrame mi aura", "aura"],
+    ["mostrame mi aura", "my-aura"],
+    ["ir a tu aura", "my-aura"],
     ["mi lista", "my-list"],
     ["andá a mi lista", "my-list"],
     ["abrir favoritos", "my-list"],
@@ -53,7 +56,8 @@ describe("secciones", () => {
     ["mi cuenta", "account"],
     ["ir a la cuenta", "account"],
     ["juegos", "games"],
-    ["aura flow", "games"],
+    ["ir a juegos", "games"],
+    ["aura flow", "aura-flow"],
     ["ir a watch party", "party"],
     ["ir a gestos", "gestures"],
   ])("es: «%s» → %s", (said, section) => {
@@ -68,7 +72,8 @@ describe("secciones", () => {
     ["live TV", "live"],
     ["go to search", "search"],
     ["open my list", "my-list"],
-    ["show me my aura", "aura"],
+    ["show me my aura", "my-aura"],
+    ["go to aura", "aura"],
     ["go to kids", "kids"],
     ["switch profile", "profiles"],
     ["go to my account", "account"],
@@ -423,7 +428,7 @@ describe("palabra de activación", () => {
       hasWakeWord: true,
     });
     expect(interpretVoice("aura flow", "es")).toMatchObject({
-      command: go("games"),
+      command: go("aura-flow"),
       hasWakeWord: false,
     });
   });

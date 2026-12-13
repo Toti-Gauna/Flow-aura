@@ -1,5 +1,7 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
+
 import { Link } from "@/components/i18n/link";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { usePathname } from "@/components/i18n/navigation";
@@ -7,7 +9,15 @@ import { cn } from "@/lib/utils/cn";
 
 import { Brand } from "./brand";
 import { CategoriesMenu } from "./categories-menu";
-import { activeSection, HOME_HREF, NAV_ITEMS, NAV_LABEL } from "./nav-items";
+import {
+  ACCOUNT_HREF,
+  activeSection,
+  HOME_HREF,
+  MY_AURA_HREF,
+  MY_AURA_LABEL,
+  NAV_ITEMS,
+  NAV_LABEL,
+} from "./nav-items";
 import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 import { useScrolled } from "./use-scrolled";
 
@@ -29,6 +39,8 @@ export function TopNav() {
   const scrolled = useScrolled();
   const profile = useProfileLabel();
   const locale = useLocale();
+  const path = pathname.replace(/\/+$/, "");
+  const inMyAura = path === MY_AURA_HREF || path.startsWith(`${MY_AURA_HREF}/`);
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 hidden px-(--page-inset) pt-3 desktop:block">
@@ -69,7 +81,7 @@ export function TopNav() {
                   className={cn(
                     navItem,
                     // Sección activa: píldora de vidrio con halo del aura.
-                    "aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:shadow-glow-sm aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18",
+                    "aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18",
                   )}
                 >
                   <item.icon aria-hidden className="size-4" />
@@ -80,11 +92,20 @@ export function TopNav() {
             <CategoriesMenu />
           </ul>
         </nav>
+        {/* Tu Aura (nivel, racha, logros) es del usuario: va junto a su avatar. */}
         <Link
-          href="/cuenta"
+          href={MY_AURA_HREF}
+          aria-current={inMyAura ? "page" : undefined}
+          className="ml-auto flex min-h-10 items-center gap-2 rounded-full px-3 text-body font-medium text-text-secondary transition-[color,background-color] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
+        >
+          <Sparkles aria-hidden className="size-4 text-aura-1" />
+          <span className="max-xl:sr-only">{MY_AURA_LABEL[locale]}</span>
+        </Link>
+        <Link
+          href={ACCOUNT_HREF}
           aria-label={profile.title}
-          aria-current={pathname.replace(/\/+$/, "") === "/cuenta" ? "page" : undefined}
-          className="ml-auto flex items-center gap-3 rounded-full py-1 pr-1 pl-4 text-body font-medium text-text-secondary transition-[color,background-color,box-shadow] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
+          aria-current={path === ACCOUNT_HREF ? "page" : undefined}
+          className="flex items-center gap-3 rounded-full py-1 pr-1 pl-4 text-body font-medium text-text-secondary transition-[color,background-color,box-shadow] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
         >
           <span className="max-w-40 truncate">{profile.label}</span>
           <ActiveProfileAvatar />

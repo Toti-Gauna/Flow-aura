@@ -206,7 +206,7 @@ function WrappedStory({
             )}
           </p>
           <FocusableLink
-            href="/aura"
+            href="/cuenta/aura"
             focusKey="wrapped:close"
             aria-label={t.close}
             className="grid size-10 place-items-center rounded-full bg-white/12 inset-ring inset-ring-white/16 transition-colors hover:bg-white/20 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1"
@@ -331,7 +331,6 @@ function SlideBody({
             className="size-32 animate-orb-breathe rounded-full tv:size-36"
             style={{
               background: `radial-gradient(circle at 35% 30%, #ffffffcc, ${data.tier.colors[0]} 35%, ${data.tier.colors[1]} 65%, ${data.tier.colors[2]})`,
-              boxShadow: `0 0 80px ${data.tier.colors[0]}88`,
             }}
           />
           <Kicker>{profileName}</Kicker>
@@ -458,10 +457,7 @@ function TitlesSlide({
     <div className="flex w-full max-w-4xl flex-col gap-5 sm:gap-6">
       <Kicker>{t.titlesKicker}</Kicker>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5 sm:gap-6">
-        <div
-          className="card-edge relative aspect-[2/3] w-28 overflow-hidden rounded-lg bg-white/10 shadow-depth-lg sm:w-40"
-          style={{ boxShadow: topPoster ? `0 0 60px ${topPoster.color}66` : undefined }}
-        >
+        <div className="shadow-depth-lg card-edge relative aspect-[2/3] w-28 overflow-hidden rounded-lg bg-white/10 sm:w-40">
           {topPoster && (
             <Image src={topPoster.poster} alt="" fill sizes="16rem" className="object-cover" />
           )}
@@ -608,7 +604,7 @@ function SummaryCard({ data, profileName }: { data: WrappedData; profileName: st
   return (
     <figure
       aria-label={t.summary}
-      className="relative flex w-full max-w-[22rem] flex-col gap-2 overflow-hidden rounded-xl border border-white/15 bg-[#06070b] p-5 shadow-depth-lg sm:aspect-[4/5] sm:w-[min(22rem,46dvh)] sm:gap-3 sm:p-6"
+      className="shadow-depth-lg relative flex w-full max-w-[22rem] flex-col gap-2 overflow-hidden rounded-xl border border-white/15 bg-[#06070b] p-5 sm:aspect-[4/5] sm:w-[min(22rem,46dvh)] sm:gap-3 sm:p-6"
       style={{
         backgroundImage: `radial-gradient(70% 50% at 15% 10%, ${a}88, transparent 70%), radial-gradient(60% 45% at 95% 40%, ${b}77, transparent 70%), radial-gradient(70% 50% at 35% 100%, ${c}77, transparent 70%)`,
       }}

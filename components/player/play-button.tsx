@@ -45,7 +45,7 @@ export function PlayButton({
       aria-label={[`${verb} ${title.name}`, episode].filter(Boolean).join(", ")}
       className={cn(
         buttonVariants({ variant: "primary" }),
-        "overflow-hidden data-[focused=true]:shadow-glow-lg",
+        "overflow-hidden data-[focused=true]:ring-3 data-[focused=true]:ring-white",
         className,
       )}
     >

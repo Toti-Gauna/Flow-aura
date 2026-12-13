@@ -74,20 +74,18 @@ export function SettingsPanel({ label, sections, onSelect, tv, onClose }: Settin
         exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
         transition={{ duration: reduce ? 0.12 : 0.2, ease: [0.2, 0, 0, 1] }}
         className={cn(
-          "absolute right-[max(1rem,var(--safe-x))] bottom-28 z-40 flex max-h-[60dvh] max-w-[calc(100vw-2rem)] gap-1 overflow-hidden rounded-lg p-2",
+          "absolute right-[max(1.25rem,var(--safe-x))] bottom-32 z-40 flex max-h-[60dvh] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl p-2",
           "glass-strong",
-          "tv:right-(--safe-x) tv:bottom-40 mobile:right-3 mobile:bottom-24 mobile:left-3 mobile:flex-col mobile:overflow-y-auto",
+          "tv:right-(--safe-x) tv:bottom-48 mobile:right-2 mobile:bottom-28 mobile:left-2 mobile:flex-col mobile:overflow-y-auto",
         )}
       >
         {sections.map((section) => (
           <section
             key={section.id}
             aria-label={section.title}
-            className="flex min-w-48 flex-col gap-0.5 overflow-y-auto p-2 tv:min-w-72"
+            className="flex min-w-52 flex-col gap-0.5 overflow-y-auto p-2 not-first:border-l not-first:border-white/10 tv:min-w-72 mobile:not-first:border-t mobile:not-first:border-l-0"
           >
-            <h2 className="px-3 pb-2 text-caption font-semibold tracking-[0.18em] text-text-secondary uppercase">
-              {section.title}
-            </h2>
+            <h2 className="px-3 pt-1 pb-2 eyebrow text-text-secondary">{section.title}</h2>
             {section.options.map((option) => {
               const key = optionKey(section.id, option.id);
               return (
@@ -99,15 +97,20 @@ export function SettingsPanel({ label, sections, onSelect, tv, onClose }: Settin
                   aria-pressed={option.active}
                   onClick={() => onSelect(section.id, option.id)}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-left text-body transition-colors outline-none tv:min-h-14 tv:text-lead",
-                    "hover:bg-white/8 focus-visible:bg-white/12 focus-visible:ring-2 focus-visible:ring-aura-1",
-                    "data-[focused=true]:bg-white/14 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
-                    option.active ? "font-semibold text-text-primary" : "text-text-secondary",
+                    "flex min-h-11 items-center gap-3 rounded-md px-3 text-left text-body transition-colors outline-none tv:min-h-14 tv:text-lead mobile:min-h-12",
+                    "hover:bg-white/8 focus-visible:bg-white/12 focus-visible:ring-2 focus-visible:ring-white/60",
+                    "data-[focused=true]:bg-white data-[focused=true]:text-black",
+                    option.active
+                      ? "bg-white/8 font-semibold text-text-primary"
+                      : "text-text-secondary",
                   )}
                 >
                   <Check
                     aria-hidden
-                    className={cn("size-4 shrink-0 text-aura-1", !option.active && "invisible")}
+                    className={cn(
+                      "size-4 shrink-0 text-aura-1 in-data-[focused=true]:text-black",
+                      !option.active && "invisible",
+                    )}
                   />
                   {option.label}
                 </FocusableButton>

@@ -39,13 +39,35 @@ El player:
 
 ### Teclas
 
-| Dispositivo | Teclas                                                                                                                                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop     | `Espacio`/`K` pausa, `J`/`L` y ←/→ ±10 s, ↑/↓ volumen, `M` mudo, `F` pantalla completa, `C` subtítulos, `Esc` sale                                                                                               |
-| TV          | Foco encerrado en el player; con los controles ocultos la primera tecla los muestra (←/→ saltan, ↑/↓ cambian de canal en vivo); teclas de medios, CH+/CH−, números y Back (cierra el panel o sale)               |
-| Mobile      | Tocar muestra u oculta los controles; doble toque a los costados ±10 s, al centro pausa. Sin botón de PiP (lo da el player del sistema) y, con 360 px o menos, sin los botones ±10 s: la barra entra en una fila |
+| Dispositivo | Teclas                                                                                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop     | `Espacio`/`K` pausa, `J`/`L` y ←/→ ±10 s, ↑/↓ volumen, `M` mudo, `F` pantalla completa, `C` subtítulos, `Esc` sale                                                                                 |
+| TV          | Foco encerrado en el player; con los controles ocultos la primera tecla los muestra (←/→ saltan, ↑/↓ cambian de canal en vivo); teclas de medios, CH+/CH−, números y Back (cierra el panel o sale) |
+| Mobile      | Tocar muestra u oculta los controles; doble toque a los costados ±10 s, al centro pausa. Play y ±10 s van grandes al centro. Sin botón de PiP (lo da el player del sistema)                        |
 
-## Progreso
+## Cromo
+
+Sin sombras: lo que se lee sobre el video sale de degradés, velos y vidrio.
+
+- **Arriba**: degradé de cine, "volver" en un disco de vidrio, título y episodio (en vivo, la
+  etiqueta al lado del título).
+- **Abajo**: una barra flotante de vidrio (el vidrio va en una capa hermana) con la línea de
+  tiempo y los controles en grupos separados por líneas finas: transporte (play en un disco
+  blanco, ±10 s), volumen con su deslizador (desktop), "Siguiente episodio", audio y
+  subtítulos, calidad y velocidad, PiP y pantalla completa.
+- **Línea de tiempo** (`scrubber.tsx`): pista de 3 px que engorda con el puntero, el foco o al
+  arrastrar; lo descargado, el avance con el degradé del aura, una estela hasta el puntero y
+  una burbuja de vidrio con el tiempo. Con `chapters` (`VideoPlayer` y `Scrubber` lo aceptan;
+  hoy el catálogo no trae capítulos) dibuja las marcas y suma el nombre a la burbuja.
+- **Pulso central** al pausar o reproducir; al saltar 10 s, una onda de luz desde el borde.
+- **Carga** (`player-spinner.tsx`): aro fino con un arco del aura. **Error** y **fin**: velo
+  con un foco de luz y un panel de vidrio con ícono.
+- **Próximo episodio**: tarjeta con la imagen, un aro de cuenta regresiva y "Siguiente en N".
+- **Ocultar**: el cromo se desvanece (500 ms) y se desliza apenas; en pausa la imagen baja un
+  punto.
+- **TV**: controles grandes y foco bien marcado (disco blanco, anillo del aura en play).
+- **Celular**: play y ±10 s grandes al centro de la pantalla (no en la barra, así cada control
+  existe una sola vez), perilla siempre visible y la barra con menos botones.
 
 `lib/player/progress.ts` guarda en `localStorage` (`flow-aura:progress`) un registro por
 título: episodio, posición y duración. Se guarda cada 5 s reproduciendo, al pausar, saltar,
@@ -71,6 +93,8 @@ botones del player o tecleando el número del canal.
 
 - Unitarios: `tests/unit/player/player.test.ts` (tiempos, episodios, progreso, destino de
   "Reproducir", atajos).
+  `tests/unit/player/chrome.test.tsx` (cromo: encabezado, cada control una sola vez en
+  desktop, celular y TV, carga, error, próximo episodio, en vivo y la línea de tiempo).
 - e2e: `tests/e2e/player.spec.ts` en mobile, desktop y TV. Cortan los manifiestos a
   propósito (no dependen de la red ni de los códecs de CI): cubren abrir el player desde la
   ficha, el episodio de la URL, el error con "Reintentar", salir, la guía, abrir un canal,

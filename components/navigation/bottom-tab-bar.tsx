@@ -44,7 +44,7 @@ export function BottomTabBar() {
                   <motion.span
                     layoutId="tab-indicator"
                     aria-hidden
-                    className="absolute inset-0 rounded-lg bg-white/12 shadow-glow-sm inset-ring inset-ring-white/16"
+                    className="absolute inset-0 rounded-lg bg-white/12 inset-ring inset-ring-white/16"
                     transition={{ type: "spring", stiffness: 520, damping: 40 }}
                   />
                 )}

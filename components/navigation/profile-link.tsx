@@ -1,6 +1,6 @@
 "use client";
 
-import { UserRound } from "lucide-react";
+import { Sparkles, UserRound } from "lucide-react";
 
 import { ProfileAvatar } from "@/components/accounts/profile-avatar";
 import { Link } from "@/components/i18n/link";
@@ -8,6 +8,8 @@ import { useLocale } from "@/components/i18n/locale-provider";
 import { useAccount } from "@/lib/accounts";
 import { useActiveProfile } from "@/lib/profiles";
 import { cn } from "@/lib/utils/cn";
+
+import { ACCOUNT_HREF, MY_AURA_HREF, MY_AURA_LABEL } from "./nav-items";
 
 /** Avatar del perfil activo (o un ícono si no hay ninguno), para la navegación. */
 export function ActiveProfileAvatar({ className }: { className?: string }) {
@@ -57,18 +59,24 @@ export function useProfileLabel(): { label: string; title: string } {
 }
 
 /**
- * Mobile: el avatar del perfil arriba a la derecha de la Home (en desktop y TV el acceso está
- * en la navegación).
+ * Mobile: arriba a la derecha de la Home, una cápsula de vidrio con el acceso a Tu Aura y el
+ * avatar del perfil (en desktop y TV los dos están en la navegación).
  */
 export function MobileProfileLink() {
   const { title } = useProfileLabel();
+  const locale = useLocale();
   return (
-    <Link
-      href="/cuenta"
-      aria-label={title}
-      className="glass-subtle absolute top-[max(env(safe-area-inset-top),0.75rem)] right-(--page-inset) z-30 rounded-full p-1 tv:hidden desktop:hidden"
-    >
-      <ActiveProfileAvatar className="size-9" />
-    </Link>
+    <div className="glass-subtle absolute top-[max(env(safe-area-inset-top),0.75rem)] right-(--page-inset) z-30 flex items-center gap-1 rounded-full p-1 tv:hidden desktop:hidden">
+      <Link
+        href={MY_AURA_HREF}
+        aria-label={MY_AURA_LABEL[locale]}
+        className="grid size-9 place-items-center rounded-full text-aura-1 active:bg-white/12"
+      >
+        <Sparkles aria-hidden className="size-5" />
+      </Link>
+      <Link href={ACCOUNT_HREF} aria-label={title} className="rounded-full">
+        <ActiveProfileAvatar className="size-9" />
+      </Link>
+    </div>
   );
 }

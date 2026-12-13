@@ -193,7 +193,7 @@ export function GamificationToasts() {
               reduce ? { duration: 0.12 } : { type: "spring", stiffness: 400, damping: 30 }
             }
             className="glass-strong relative flex items-center gap-3 overflow-hidden rounded-lg p-3"
-            style={{ boxShadow: `0 0 0 1px ${item.color}33, 0 18px 40px rgb(0 0 0 / 0.45)` }}
+            style={{ boxShadow: `0 0 0 1px ${item.color}55` }}
           >
             <span
               aria-hidden

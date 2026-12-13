@@ -292,7 +292,7 @@ function VoiceSession({ standalone }: { standalone: boolean }) {
           data-voice-toggle
           onClick={() => (open ? stop() : start())}
           className={cn(
-            "glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary shadow-glow-sm max-sm:px-3.5",
+            "glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary max-sm:px-3.5",
             "transition-transform duration-(--duration-fast) hover:[transform:scale(1.05)] active:[transform:scale(0.95)]",
             "data-[focused=true]:[transform:scale(1.08)] data-[focused=true]:ring-2 data-[focused=true]:ring-brand-teal",
             open && "bg-black/80 text-brand-teal ring-1 ring-brand-teal/60",
@@ -324,7 +324,7 @@ function VoiceSession({ standalone }: { standalone: boolean }) {
               transition={
                 reduce ? { duration: 0.12 } : { type: "spring", stiffness: 380, damping: 32 }
               }
-              className="glass pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-xl bg-black/70 py-2.5 pr-2 pl-4 shadow-glow-md tv:max-w-3xl"
+              className="glass pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-xl bg-black/70 py-2.5 pr-2 pl-4 tv:max-w-3xl"
             >
               <ListeningBars active={status === "listening"} reduce={reduce} />
               <div

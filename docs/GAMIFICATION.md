@@ -3,8 +3,14 @@
 Todo lo que se hace en Aura (mirar, terminar un episodio, ver un tráiler, armar Mi Lista,
 calificar, jugar Aura Flow, mirar en una Watch Party) suma a un perfil: XP y niveles, una
 racha diaria, misiones, logros, un pase de temporada y cartas coleccionables. Se ve en **Tu
-Aura** (`/aura`) y, una vez al año, en **Tu año en Aura** (`/aura/wrapped`). Se puede pausar
-(y apagar los avisos) desde el mismo hub.
+Aura** (`/cuenta/aura`) y, una vez al año, en **Tu año en Aura** (`/aura/wrapped`). Se puede
+pausar (y apagar los avisos) desde el mismo hub.
+
+> **Dónde vive.** "Aura" en la navegación principal es el hub de juegos (`/aura`, ver
+> [GAMES.md](GAMES.md)). Tu Aura es del usuario y se abre desde su área: el acceso "Tu Aura"
+> junto al avatar (barra superior en desktop, riel lateral en TV, cápsula del avatar en la Home
+> del celular) y la tarjeta de resumen de **Mi cuenta** (`AuraSummaryCard`: nivel, racha,
+> logros y cartas). Por voz: «mi aura» / “my aura”.
 
 ## El motor
 
@@ -113,7 +119,7 @@ de las cartas del pase. Con el álbum completo, una carta más da 50 XP.
   el rango), logros con su rareza, misiones, cartas, congeladores y premios del pase. Hasta 3
   a la vez durante 5,2 s, `role="status"`; abajo a la derecha (sobre la barra en mobile),
   arriba a la derecha en TV.
-- **Tu Aura** (`/aura`): orbe del nivel (3D donde hay WebGL) con el anillo de avance, racha y
+- **Tu Aura** (`/cuenta/aura`): orbe del nivel (3D donde hay WebGL) con el anillo de avance, racha y
   congeladores, temporada, "Tu año en Aura", misiones, pase en un carril de 50, logros,
   álbum, ranking de la casa (los perfiles del dispositivo o de la cuenta), actividad reciente
   y ajustes. En TV todo se recorre con el control.
