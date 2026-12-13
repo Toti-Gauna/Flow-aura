@@ -114,6 +114,45 @@ lugar para acciones, y el contenido en `<main id="main">` respetando el área se
 - La página (servidor) pasa nombre, año, tipo, géneros, sinopsis y paleta de los 40 títulos
   más populares (`loadTriviaTitles`) y los nombres de los géneros.
 
+## Salas con celulares de control (`lib/games/sala`, `components/games/sala`)
+
+La pantalla grande (tele o compu) hospeda la partida y es la autoridad del juego; los
+celulares entran con el código o el QR y son los controles. El servicio realtime (`/sala`)
+no conoce ningún juego: reenvía entradas (celular → pantalla) y estados (pantalla → todos, o
+a un solo jugador si es privado), guarda los lugares para reconectarse con un token y el
+último estado para quien vuelve.
+
+- `lib/games/sala/protocol.ts`: mensajes (zod), topes de tamaño (32 KB) y de ritmo.
+- `lib/games/sala/relay.ts`: `SalaRelay` (lugares, reconexión, espera de 2 minutos a la
+  pantalla, expulsar, cerrar).
+- `lib/games/sala/client.ts`: socket con reconexión y una foto para `useSyncExternalStore`.
+- `components/games/sala/use-sala.ts`: `useSalaHost(game)`, `useSalaInputs`, `useSalaSeat`
+  (el comentario del archivo explica el uso).
+- `components/games/sala/sala-lobby.tsx`: sala de espera con QR, código y jugadores.
+- `components/games/sala/controller-screen.tsx` + `controllers.tsx`: la ruta `/c?sala=CODE`
+  del celular y el control de cada juego, cargado a pedido.
+
+Para sumar un juego con celulares: una entrada en `lib/games/registry.ts`, su control en
+`controllers.tsx`, un motor puro con `publicView`/`privateView` y la pantalla con
+`useSalaHost`. La pantalla valida cada entrada (¿es su turno?) antes de aplicarla.
+
+Sin servicio realtime (el sitio estático sin `NEXT_PUBLIC_REALTIME_URL`) estas salas no
+abren: la sala de espera lo avisa.
+
+## Garabato (`/games/garabato`, online, 2 a 8)
+
+Dibujar y adivinar, cada persona en su dispositivo. A diferencia de las salas, acá manda el
+servidor (`lib/games/garabato/hub.ts`, en `/garabato`): guarda la palabra, lleva el reloj,
+juzga los intentos, reparte el dibujo y da pistas de letras con el tiempo.
+
+- Por turnos, quien dibuja elige entre tres palabras (15 s) y dibuja (45 a 100 s).
+- Adivinar antes vale más (100 a 500, +50 a la primera persona); quien dibuja suma por cada
+  acierto. Quien ya sabe la palabra chatea solo con quienes también la saben.
+- Un corte no es irse: hay 12 s para volver al mismo lugar (token por pestaña) con el dibujo
+  y el puntaje. La invitación es `/games/garabato?sala=CODE`.
+- Reglas en `rules.ts`, protocolo en `protocol.ts`, cliente en `client.ts`, pizarra y
+  pantallas en `components/games/garabato/`.
+
 ## Tests
 
 - Unitarios: `tests/unit/games/memoria/engine.test.ts`, `tests/unit/games/trivia/trivia.test.ts`
