@@ -271,7 +271,7 @@ function ListItem({
       aria-label={t.itemLabel(title.name, position, total)}
       style={auraStyle(title.palette)}
       data-dragging={dragging || undefined}
-      className="group/item glass-flat relative flex items-center gap-4 rounded-lg p-3 ring-aura-1 transition-shadow outline-none focus-visible:ring-2 data-dragging:z-10 data-dragging:shadow-glow-md data-dragging:ring-2"
+      className="group/item glass-flat relative flex items-center gap-4 rounded-lg p-3 ring-aura-1 transition-shadow outline-none focus-visible:ring-2 data-dragging:z-10 data-dragging:ring-2"
     >
       <span
         aria-hidden
@@ -287,7 +287,7 @@ function ListItem({
         href={href}
         tabIndex={-1}
         aria-hidden
-        className="card-edge relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-md bg-surface-2 shadow-depth-sm tv:w-24"
+        className="card-edge relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-md bg-surface-2 tv:w-24"
       >
         <Image
           src={title.images.poster}

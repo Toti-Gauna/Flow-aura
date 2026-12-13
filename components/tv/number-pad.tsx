@@ -82,9 +82,9 @@ export function NumberPad({
           className={cn(
             "flex h-14 items-center justify-center rounded-lg text-title font-semibold transition-[background-color,transform,box-shadow] active:[transform:scale(0.95)]",
             key === "ok"
-              ? "bg-aura text-bg shadow-glow-sm inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]"
+              ? "bg-aura text-bg inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]"
               : "glass-flat text-text-primary hover:bg-white/14",
-            "data-[focused=true]:[transform:scale(1.05)] data-[focused=true]:shadow-glow-md data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
+            "data-[focused=true]:[transform:scale(1.05)] data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
           )}
         >
           {key === "delete" ? (

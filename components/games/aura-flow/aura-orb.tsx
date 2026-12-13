@@ -95,7 +95,7 @@ export function AuraOrb({
           className={cn(
             "relative flex items-center justify-center rounded-full font-display font-semibold text-bg transition-[filter,opacity] duration-(--duration-slow)",
             "bg-[radial-gradient(circle_at_32%_28%,#fff_0%,var(--orb)_38%,color-mix(in_oklab,var(--orb)_55%,#07070b)_100%)]",
-            "shadow-[0_0_28px_-4px_var(--orb),inset_0_-6px_14px_rgb(0_0_0/0.35)]",
+            "",
             isYou && "ring-2 ring-text-primary ring-offset-4 ring-offset-bg",
             !connected && "opacity-45 grayscale",
             SIZES[size],
@@ -106,7 +106,7 @@ export function AuraOrb({
         {isHost ? (
           <span
             aria-hidden
-            className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-warning text-bg shadow-[0_0_12px_-2px_var(--color-warning)]"
+            className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-warning text-bg"
           >
             <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor">
               <path d="M2 12h12l1-8-4 3-3-5-3 5-4-3 1 8Z" />

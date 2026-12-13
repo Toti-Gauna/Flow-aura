@@ -191,8 +191,9 @@ export function CardShell({
         transition={spring.snappy}
         style={reduce ? undefined : { rotateX, rotateY }}
         className={cn(
-          "card-edge relative overflow-hidden rounded-lg bg-surface-2 shadow-depth-sm transition-shadow duration-(--duration-base) ease-(--ease-standard)",
-          "data-card-active:shadow-lift",
+          "card-edge relative overflow-hidden rounded-lg bg-surface-2 transition-shadow duration-(--duration-base) ease-(--ease-standard)",
+          // Tarjeta activa: un anillo fino del aura (luz, no sombra).
+          "data-card-active:ring-1 data-card-active:ring-aura-1/60",
           "group-focus-visible/card:outline-3 group-focus-visible/card:outline-offset-3 group-focus-visible/card:outline-(--aura-1)",
           "group-data-[focused=true]/card:outline-3 group-data-[focused=true]/card:outline-offset-3 group-data-[focused=true]/card:outline-(--aura-1)",
           className,

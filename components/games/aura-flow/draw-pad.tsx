@@ -284,7 +284,7 @@ export function DrawPad({ model, send, word, secondsLeft, initialColor, actions 
                   "aspect-square min-h-9 rounded-full transition-transform duration-(--duration-fast)",
                   selected && "scale-110 ring-2 ring-text-primary ring-offset-2 ring-offset-bg",
                 )}
-                style={{ backgroundColor: option.hex, boxShadow: `0 0 14px ${option.hex}55` }}
+                style={{ backgroundColor: option.hex }}
               />
             );
           })}

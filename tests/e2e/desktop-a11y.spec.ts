@@ -17,14 +17,19 @@ async function audit(page: Page, label: string) {
 }
 
 const PAGES: [path: string, heading: RegExp][] = [
-  ["/", /Aura/],
+  ["/", /Ingresá|Sign in/],
+  ["/conoce", /Flow Aura/],
   ["/perfiles", /mirar|watching/i],
   ["/home", /./],
   ["/title/distrito-neon", /Distrito Neón/],
   ["/search", /Buscar|Search/],
   ["/live", /En vivo|Live/],
   ["/my-list", /Mi Lista|My List/],
-  ["/aura", /./],
+  ["/aura", /Jugá en familia|Play together/],
+  ["/cuenta", /Mi cuenta|My account/],
+  ["/cuenta/aura", /Tu Aura|Your Aura/],
+  ["/games/memoria", /Memoria|Memory/],
+  ["/games/trivia", /Trivia/],
   ["/offline", /Sin conexión|offline/i],
 ];
 

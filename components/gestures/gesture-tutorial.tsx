@@ -337,7 +337,7 @@ export function GestureTutorial({
         className="flex items-center gap-3 font-display text-headline font-semibold text-balance"
       >
         {done && (
-          <span className="grid size-[1.1em] shrink-0 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_32px_rgb(0_221_179/0.55)]">
+          <span className="grid size-[1.1em] shrink-0 place-items-center rounded-full bg-brand-teal text-black">
             <Check aria-hidden className="size-[0.7em]" strokeWidth={3} />
           </span>
         )}
@@ -400,7 +400,7 @@ export function GestureTutorial({
           !done && "ml-auto",
           "inline-flex min-h-12 items-center rounded-full px-7 text-body font-semibold transition-[transform,background-color,color] duration-(--duration-fast)",
           done
-            ? "bg-brand-teal text-black shadow-[0_0_28px_rgb(0_221_179/0.45)] hover:[transform:scale(1.03)] active:[transform:scale(0.95)]"
+            ? "bg-brand-teal text-black hover:[transform:scale(1.03)] active:[transform:scale(0.95)]"
             : "text-text-secondary ring-1 ring-white/15 hover:bg-white/8 hover:text-text-primary focus-visible:text-text-primary",
           focusGlow,
           "tv:focus-visible:[transform:scale(1.06)]",
@@ -583,7 +583,7 @@ function Stage({
         <SensorView
           hud={false}
           onFace={onFace}
-          className="aspect-[4/3] w-full rounded-2xl shadow-[0_0_32px_rgb(0_221_179/0.2)] ring-1 ring-brand-teal/35"
+          className="aspect-[4/3] w-full rounded-2xl ring-1 ring-brand-teal/35"
         />
         <figcaption className="text-[0.6875rem] font-semibold tracking-[0.14em] text-brand-teal/90 uppercase">
           {scene3d ? t.avatar : t.sensor}
@@ -665,7 +665,7 @@ function Stage({
               transition={{ type: "spring", stiffness: 420, damping: 16 }}
               className="flex flex-col items-center gap-3"
             >
-              <span className="grid size-28 place-items-center rounded-full bg-brand-teal text-black shadow-[0_0_64px_rgb(0_221_179/0.6)]">
+              <span className="grid size-28 place-items-center rounded-full bg-brand-teal text-black">
                 <Check aria-hidden className="size-16" strokeWidth={3} />
               </span>
               <span className="font-display text-title font-semibold">{t.nice}</span>

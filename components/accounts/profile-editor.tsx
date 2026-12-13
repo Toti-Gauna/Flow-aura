@@ -43,7 +43,7 @@ const SignEnroll = lazy(() =>
 const choice = cn(
   "relative flex items-center justify-center rounded-2xl border-2 border-transparent transition-[border-color,transform,background-color] duration-(--duration-fast)",
   "hover:bg-white/10 aria-pressed:border-aura-1 aria-pressed:bg-white/10",
-  "data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:border-text-primary data-[focused=true]:shadow-glow-md",
+  "data-[focused=true]:[transform:scale(1.1)] data-[focused=true]:border-text-primary",
 );
 
 /** Editor de un perfil de la cuenta (o uno nuevo, con `profile` en `null`). */
@@ -379,7 +379,7 @@ function EditorBody({
           aria-checked={kids}
           focusKey="editor:kids"
           onClick={() => setKids((value) => !value)}
-          className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4 text-left transition-colors hover:bg-white/8 data-[focused=true]:bg-white/10 data-[focused=true]:shadow-glow-md"
+          className="flex items-center justify-between gap-4 rounded-2xl bg-white/5 p-4 text-left transition-colors hover:bg-white/8 data-[focused=true]:bg-white/10"
         >
           <span className="flex flex-col">
             <span className="text-body font-semibold text-text-primary">{t.kids}</span>

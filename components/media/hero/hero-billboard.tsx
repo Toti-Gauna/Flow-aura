@@ -185,10 +185,7 @@ export function HeroBillboard({ titles }: HeroBillboardProps) {
             href={`/title/${title.slug}`}
             focusKey="hero:primary"
             initialFocus={!playable}
-            className={cn(
-              buttonVariants({ variant: playable ? "secondary" : "primary" }),
-              "data-[focused=true]:shadow-glow-lg",
-            )}
+            className={buttonVariants({ variant: playable ? "secondary" : "primary" })}
           >
             <Info aria-hidden />
             {t.details}
@@ -254,7 +251,7 @@ function HeroCopy({ title, reduce }: { title: Title; reduce: boolean }) {
         <Badge>{title.maturity}</Badge>
         {quality && <Badge variant="quality">{quality}</Badge>}
       </div>
-      <h2 className="font-display text-display font-semibold tracking-tight text-balance text-text-primary drop-shadow-[0_6px_32px_rgb(0_0_0/0.55)] tv:text-headline">
+      <h2 className="font-display text-display font-semibold tracking-tight text-balance text-text-primary tv:text-headline">
         {title.images.logo ? (
           <HeroLogo src={title.images.logo} name={title.name} reduce={reduce} />
         ) : (
@@ -309,7 +306,7 @@ function HeroLogo({ src, name, reduce }: { src: string; name: string; reduce: bo
         alt={name}
         width={500}
         height={200}
-        className="h-auto max-h-28 w-auto max-w-[min(30rem,80vw)] object-contain object-left drop-shadow-[0_4px_24px_rgb(0_0_0/0.65)] tv:max-h-36 desktop:max-h-40"
+        className="h-auto max-h-28 w-auto max-w-[min(30rem,80vw)] object-contain object-left tv:max-h-36 desktop:max-h-40"
       />
     </motion.span>
   );

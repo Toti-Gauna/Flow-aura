@@ -5,7 +5,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils/cn";
 
-import { focusGlow } from "./focus";
+import { focusRing } from "./focus";
 
 export interface SwitchProps extends Omit<ComponentProps<typeof SwitchPrimitive.Root>, "children"> {
   /** Texto visible a la izquierda; también es el nombre accesible. */
@@ -26,16 +26,16 @@ export function Switch({ label, description, id, className, ...props }: SwitchPr
       className={cn(
         "peer relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5",
         "bg-white/14 inset-ring inset-ring-white/14 transition-[background-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
-        "data-[state=checked]:bg-aura data-[state=checked]:shadow-glow-sm",
+        "data-[state=checked]:bg-aura",
         "disabled:cursor-not-allowed disabled:opacity-40 tv:h-9 tv:w-16",
-        focusGlow,
+        focusRing,
         !label && className,
       )}
       {...props}
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none block size-6 rounded-full bg-text-primary shadow-depth-sm",
+          "pointer-events-none block size-6 rounded-full bg-text-primary",
           "transition-transform duration-(--duration-fast) ease-(--ease-emphasized)",
           "data-[state=checked]:translate-x-5 tv:size-8 tv:data-[state=checked]:translate-x-7",
         )}

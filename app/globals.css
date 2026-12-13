@@ -35,21 +35,16 @@
   --radius-lg: 20px;
   --radius-xl: 28px;
 
-  /* Profundidad: sombras suaves que despegan el vidrio del lienzo */
-  --shadow-depth-sm: 0 8px 20px -10px rgb(0 0 0 / 0.6);
-  --shadow-depth-md: 0 20px 44px -18px rgb(0 0 0 / 0.72);
-  --shadow-depth-lg: 0 36px 90px -28px rgb(0 0 0 / 0.85);
-  /* Tarjeta levantada (hover/foco): profundidad + halo del aura */
-  --shadow-lift:
-    0 26px 50px -22px rgb(0 0 0 / 0.85),
-    0 0 44px -10px color-mix(in oklab, var(--aura-1) 60%, transparent);
-
-  /* Sombras "glow" teñidas con el aura activa */
-  --shadow-glow-sm: 0 0 16px -4px color-mix(in oklab, var(--aura-1) 55%, transparent);
-  --shadow-glow-md: 0 0 32px -6px color-mix(in oklab, var(--aura-1) 60%, transparent);
-  --shadow-glow-lg:
-    0 0 64px -8px color-mix(in oklab, var(--aura-1) 65%, transparent),
-    0 0 24px -4px color-mix(in oklab, var(--aura-2) 45%, transparent);
+  /*
+   * Sin sombras. La profundidad se hace con luz: bordes y anillos finos, filo de luz arriba,
+   * escalones de luminancia y halos radiales DETRÁS del elemento (capas de fondo). Se anulan
+   * también las escalas por defecto de Tailwind: `shadow-lg`, `drop-shadow-md`,
+   * `text-shadow-sm` y compañía no generan nada.
+   */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
 
   /* Tipografía fluida */
   --text-caption: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
@@ -74,6 +69,8 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  /* Resorte suave (leve rebote) para hover, foco y press: se siente físico sin marear. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
 }
 
 /*
@@ -143,9 +140,9 @@ html[data-device="tv"] {
 /*
  * Sistema de vidrio (tres niveles + dos variantes sin blur). Todos comparten la misma
  * anatomía: tinte translúcido, velo de luz arriba, borde especular degradado de 1px (capa
- * ::before enmascarada, termina en el color del aura), highlight interior y sombra de
- * profundidad. La sombra usa las variables componibles de Tailwind: `shadow-*` y
- * `inset-shadow-*` se suman al vidrio en lugar de pisarlo.
+ * ::before enmascarada, termina en el color del aura) y un filo de luz interior arriba. No
+ * hay sombras: el `box-shadow` solo dibuja ese filo de 1px y los anillos (`ring-*`,
+ * `inset-ring-*`) con las variables componibles de Tailwind.
  *
  *   glass-subtle  chips, controles chicos, metadatos sobre arte      blur 12px
  *   glass         paneles y tarjetas destacadas (por defecto)         blur 24px
@@ -165,8 +162,7 @@ html[data-device="tv"] {
   --tw-inset-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
   box-shadow:
     var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
-    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
-    var(--tw-shadow, 0 0 #0000);
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
 
   &::before {
     content: "";
@@ -216,10 +212,9 @@ html[data-device="tv"] {
   );
   backdrop-filter: blur(24px) saturate(165%);
   --tw-inset-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.11);
-  --tw-shadow: var(--shadow-depth-md);
   box-shadow:
     var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
-    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
 
   &::before {
     content: "";
@@ -269,11 +264,9 @@ html[data-device="tv"] {
   );
   backdrop-filter: blur(40px) saturate(180%);
   --tw-inset-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.14);
-  --tw-shadow:
-    var(--shadow-depth-lg), 0 0 60px -24px color-mix(in oklab, var(--aura-1) 45%, transparent);
   box-shadow:
     var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
-    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
 
   &::before {
     content: "";
@@ -320,8 +313,7 @@ html[data-device="tv"] {
   --tw-inset-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.07);
   box-shadow:
     var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
-    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
-    var(--tw-shadow, 0 0 #0000);
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
 
   &::before {
     content: "";
@@ -433,6 +425,19 @@ html[data-device="tv"] {
     );
 }
 
+/*
+ * Halo de luz del aura para capas decorativas DETRÁS de un elemento (un hermano absoluto con
+ * `-z-10`): reemplaza al glow por sombra. Es un degradé radial, sin blur ni filtros.
+ */
+@utility aura-light {
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--aura-1) 34%, transparent),
+    color-mix(in oklab, var(--aura-2) 12%, transparent) 55%,
+    transparent
+  );
+}
+
 @utility bg-aura {
   background-image: var(--gradient-aura);
 }
@@ -480,15 +485,21 @@ html[data-device="tv"] {
     background-size: 160px 160px;
   }
 
+  /* Foco: contorno del color del aura (sin sombras ni glow). */
   :focus-visible {
     outline: 3px solid var(--aura-1);
     outline-offset: 3px;
-    box-shadow: var(--shadow-glow-md);
   }
 
-  /* En TV el foco es la única guía: glow más amplio para leerse a 3 metros. */
-  [data-device="tv"] :focus-visible {
-    box-shadow: var(--shadow-glow-lg);
+  /*
+   * En TV el foco es la única guía: contorno más grueso y separado para leerse a 3 metros.
+   * Vale también para el foco del control remoto (`data-focused`, lo marca Norigin). Está en
+   * la capa base: un componente con su propio indicador lo pisa con `outline-*`.
+   */
+  [data-device="tv"] :focus-visible,
+  [data-device="tv"] [data-focused="true"] {
+    outline: 4px solid var(--aura-1);
+    outline-offset: 4px;
   }
 
   ::selection {
@@ -692,16 +703,15 @@ html[data-device="tv"] {
     0% {
       opacity: 0;
       transform: scale(0.85);
-      text-shadow: 0 0 0 transparent;
     }
     40% {
       opacity: 1;
       transform: scale(1.08);
-      text-shadow: 0 0 24px var(--aura-1);
+      filter: brightness(1.5);
     }
     100% {
       transform: none;
-      text-shadow: 0 0 0 transparent;
+      filter: none;
     }
   }
 
@@ -818,16 +828,77 @@ html:not([data-intro="play"]) .aura-intro {
   display: none;
 }
 
+/*
+ * Mientras la intro está visible, la página de atrás no se scrollea. `scrollbar-gutter:
+ * stable` deja reservado el lugar de la barra: al soltar el scroll el contenido no se corre.
+ */
+html[data-intro="play"] {
+  /* El color de la intro: el lugar reservado para la barra no se nota. */
+  background-color: #030305;
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+/* Barrido de luz del logo (`AuraLogo animated`): pasa y descansa. Solo `transform`. */
+@theme {
+  --animate-logo-sweep: logo-sweep 6s var(--ease-standard) 1.2s infinite both;
+
+  @keyframes logo-sweep {
+    0% {
+      transform: translateX(0);
+    }
+    26%,
+    100% {
+      transform: translateX(880px);
+    }
+  }
+}
+
+/* ── Transiciones entre pantallas (View Transitions) ─────────────────────────
+ * `RouteTransition` (components/motion) envuelve la página: al navegar, la pantalla
+ * anterior se va con un fundido corto y la nueva entra subiendo unos píxeles. Solo opacidad
+ * y transform sobre las capturas del navegador (60 fps). Con movimiento reducido es un
+ * fundido de 120 ms; en `lite` y en TV el componente ni pide la transición.
+ */
+::view-transition-old(.route) {
+  animation: route-out var(--duration-fast) var(--ease-exit) both;
+}
+::view-transition-new(.route) {
+  animation: route-in var(--duration-slow) var(--ease-emphasized) both;
+}
+@keyframes route-out {
+  to {
+    opacity: 0;
+    transform: scale(0.992);
+  }
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.route),
+  ::view-transition-new(.route) {
+    animation: route-fade var(--duration-reduced) linear both;
+  }
+  ::view-transition-old(.route) {
+    animation-direction: reverse;
+  }
+}
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Control por gestos: el elemento que eligieron las manos (fuera de TV, donde Norigin ya marca el foco). */
 html[data-gestures="on"] [data-gesture-focus] {
   outline: 3px solid var(--color-brand-teal);
   outline-offset: 4px;
-  box-shadow:
-    0 0 0 8px rgb(0 221 179 / 0.16),
-    0 0 36px rgb(0 221 179 / 0.45);
-  transition:
-    outline-offset var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+  transition: outline-offset var(--duration-fast) var(--ease-standard);
 }
 
 /* ── Player ──────────────────────────────────────────────────────────────── */
@@ -850,7 +921,6 @@ html[data-gestures="on"] [data-gesture-focus] {
   border-radius: 0.25em;
   background-color: rgb(0 0 0 / 0.62);
   color: #fff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }

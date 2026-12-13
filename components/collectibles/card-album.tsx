@@ -186,10 +186,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
           focusKey="album:flip"
           aria-pressed={flipped}
           onClick={() => setFlipped((value) => !value)}
-          className={cn(
-            buttonVariants({ variant: "secondary" }),
-            "data-[focused=true]:shadow-glow-md",
-          )}
+          className={cn(buttonVariants({ variant: "secondary" }))}
         >
           <RotateCcw aria-hidden />
           {t.flip}
@@ -198,10 +195,7 @@ function CardViewer({ card, tv }: { card: CollectibleCard; tv: boolean }) {
           <FocusableLink
             href={`/title/${card.title.slug}`}
             focusKey="album:detail"
-            className={cn(
-              buttonVariants({ variant: "primary" }),
-              "data-[focused=true]:shadow-glow-md",
-            )}
+            className={cn(buttonVariants({ variant: "primary" }))}
           >
             {t.details}
           </FocusableLink>

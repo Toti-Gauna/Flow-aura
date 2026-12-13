@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { FocusableLink } from "@/components/tv";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils/cn";
 
 /** Cierre de la landing: una sola acción, en un panel de vidrio sobre un brillo del aura. */
 export function LandingCta() {
@@ -25,10 +24,7 @@ export function LandingCta() {
       <FocusableLink
         href="/perfiles"
         focusKey="landing:cta"
-        className={cn(
-          buttonVariants({ variant: "primary", size: "lg" }),
-          "data-[focused=true]:shadow-glow-lg",
-        )}
+        className={buttonVariants({ variant: "primary", size: "lg" })}
       >
         {en ? "Choose profile" : "Elegir perfil"}
         <ArrowRight aria-hidden />

@@ -6,7 +6,7 @@ import type { ComponentProps } from "react";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/utils/cn";
 
-import { focusGlow } from "./focus";
+import { focusRing } from "./focus";
 import { useControllableState } from "./use-controllable-state";
 
 export interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root> {
@@ -53,11 +53,11 @@ export function Slider({
           }
           aria-valuetext={formatValue?.(thumbValue)}
           className={cn(
-            "block size-5 cursor-grab rounded-full bg-text-primary shadow-glow-sm",
+            "block size-5 cursor-grab rounded-full bg-text-primary ring-1 ring-black/20",
             "transition-[transform,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
             "hover:scale-110 active:scale-115 active:cursor-grabbing",
             "focus-visible:scale-115 tv:size-7",
-            focusGlow,
+            focusRing,
           )}
         />
       ))}

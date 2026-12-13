@@ -3,11 +3,12 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 
 import { useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion";
 import { scrimVariants, surfaceVariants } from "@/lib/motion/presets";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils/cn";
 
 import { IconButton } from "./icon-button";
@@ -21,9 +22,18 @@ export interface DialogProps {
   children: ReactNode;
 }
 
-/** Raíz del diálogo. El estado abierto se comparte para animar la salida con motion. */
+/**
+ * Raíz del diálogo. El estado abierto se comparte para animar la salida con motion. Abrir y
+ * cerrar suenan acá (`open` / `close`), así que valen también para los sheets.
+ */
 export function Dialog({ open, defaultOpen = false, onOpenChange, children }: DialogProps) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
+  const wasOpen = useRef(isOpen);
+  useEffect(() => {
+    if (wasOpen.current === isOpen) return;
+    wasOpen.current = isOpen;
+    playSound(isOpen ? "open" : "close");
+  }, [isOpen]);
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
       <OverlayContext.Provider value={{ open: isOpen, setOpen }}>

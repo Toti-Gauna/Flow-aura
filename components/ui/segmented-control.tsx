@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion"
 import { layoutTransition } from "@/lib/motion/presets";
 import { cn } from "@/lib/utils/cn";
 
-import { focusGlow } from "./focus";
+import { focusRing } from "./focus";
 import { useControllableState } from "./use-controllable-state";
 
 export interface SegmentedOption<T extends string> {
@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string>({
                 "disabled:opacity-40 data-[state=on]:text-text-primary [&_svg]:size-[1.15em]",
                 size === "sm" ? "min-h-8 px-3 text-caption" : "min-h-10 px-4 text-body",
                 "tv:min-h-12 tv:px-6",
-                focusGlow,
+                focusRing,
               )}
             >
               {selected && (
@@ -76,7 +76,7 @@ export function SegmentedControl<T extends string>({
                   aria-hidden
                   layoutId={thumbId}
                   transition={layoutTransition(reduce)}
-                  className="absolute inset-0 rounded-full bg-aura shadow-glow-sm inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]"
+                  className="absolute inset-0 rounded-full bg-aura inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]"
                 />
               )}
               <span

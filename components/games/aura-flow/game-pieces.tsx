@@ -186,11 +186,7 @@ export function GuessFeed({
 function Dot({ color }: { color: number }) {
   const hex = auraColor(color).hex;
   return (
-    <span
-      aria-hidden
-      className="size-3 shrink-0 rounded-full"
-      style={{ backgroundColor: hex, boxShadow: `0 0 10px ${hex}` }}
-    />
+    <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ backgroundColor: hex }} />
   );
 }
 
@@ -240,7 +236,7 @@ export function AuraMeter({
       >
         {/* Resorte "bouncy": la barra se pasa un poco y vuelve (curva con rebote). */}
         <div
-          className="h-full rounded-full bg-aura shadow-glow-md transition-[width] duration-900 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+          className="shadow-glow-md h-full rounded-full bg-aura transition-[width] duration-900 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
           style={{ width: `${ratio * 100}%` }}
         />
         {team.aura > 0 ? (
@@ -353,10 +349,7 @@ export function Sparks({ count, className }: { count: number; className?: string
           key={i}
           aria-hidden
           viewBox="0 0 24 24"
-          className={cn(
-            "size-[1.2em]",
-            i < count ? "fill-warning drop-shadow-[0_0_6px_var(--color-warning)]" : "fill-white/12",
-          )}
+          className={cn("size-[1.2em]", i < count ? "fill-warning" : "fill-white/12")}
         >
           <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
         </svg>
@@ -380,9 +373,7 @@ export function Stars({ count, className }: { count: number; className?: string 
           viewBox="0 0 24 24"
           className={cn(
             "size-[1em] animate-orb-land",
-            i < count
-              ? "fill-warning drop-shadow-[0_0_14px_var(--color-warning)]"
-              : "fill-white/10",
+            i < count ? "fill-warning" : "fill-white/10",
           )}
           style={{ animationDelay: `${i * 180}ms` }}
         >

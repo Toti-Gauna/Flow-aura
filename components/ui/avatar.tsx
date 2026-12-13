@@ -19,7 +19,7 @@ export const avatarVariants = cva(
       },
       /** Perfil activo o en foco: anillo aura con glow. */
       active: {
-        true: "shadow-glow-md ring-2 ring-aura-1 ring-offset-2 ring-offset-bg",
+        true: "ring-2 ring-aura-1 ring-offset-2 ring-offset-bg",
       },
     },
     defaultVariants: { size: "md" },

@@ -186,7 +186,7 @@ export function GestureWelcome({
           </header>
 
           <div className="grid flex-1 items-center gap-6 tv:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] desktop:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <SensorView className="aspect-[4/3] w-full rounded-3xl shadow-[0_0_60px_rgb(0_221_179/0.18)] ring-1 ring-brand-teal/30">
+            <SensorView className="aspect-[4/3] w-full rounded-3xl ring-1 ring-brand-teal/30">
               {loading && (
                 <div
                   role="status"
@@ -293,7 +293,7 @@ export function GestureWelcome({
                   onClick={onTutorial}
                   disabled={loading !== null}
                   className={cn(
-                    "inline-flex min-h-12 items-center rounded-full bg-brand-teal px-7 text-body font-semibold text-black shadow-[0_0_28px_rgb(0_221_179/0.45)] transition-transform duration-(--duration-fast) hover:[transform:scale(1.03)] active:[transform:scale(0.95)] disabled:opacity-50",
+                    "inline-flex min-h-12 items-center rounded-full bg-brand-teal px-7 text-body font-semibold text-black transition-transform duration-(--duration-fast) hover:[transform:scale(1.03)] active:[transform:scale(0.95)] disabled:opacity-50",
                     focusGlow,
                   )}
                 >

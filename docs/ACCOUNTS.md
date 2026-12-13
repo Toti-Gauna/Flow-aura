@@ -14,6 +14,12 @@ sincronizados con la cuenta.
 | `/perfiles`     | Con cuenta, sus perfiles (con candado si tienen PIN); "Administrar perfiles" los edita. Sin cuenta, los cuatro perfiles demo.                |
 | `/cuenta`       | "Mi cuenta": perfiles y nivel de Aura Flow de cada uno, TVs vinculadas (se desvinculan) y cerrar sesión.                                     |
 
+`/` es la entrada (`EntryScreen`, en el mismo grupo `(auth)`): sin sesión muestra la pantalla de
+`/ingresar`, con "Seguir sin cuenta" (los perfiles demo de `/perfiles`) y "Conocé Flow Aura" (la
+presentación, `/conoce`); con una cuenta abierta sigue a `/perfiles`. Se decide en el navegador,
+así que el sitio estático la exporta como cualquier página. Solo `/` hace de puerta: `/home`,
+`/perfiles` y el resto siguen abiertos sin cuenta.
+
 Las tres primeras usan el grupo `app/[lang]/(auth)` (sin navegación, foco de TV propio). Todas aceptan
 `?next=` con una ruta interna para volver después de ingresar (`components/accounts/use-next-path.ts`
 descarta cualquier cosa que no empiece con una sola `/`).

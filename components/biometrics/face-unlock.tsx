@@ -347,12 +347,12 @@ export function FaceUnlock({ profileId, onPass, onFallback }: FaceUnlockProps) {
                 : "right-0 justify-end bg-linear-to-l from-brand-teal/25 to-transparent pr-3",
             )}
           >
-            <Arrow className="size-10 animate-pulse text-white drop-shadow-[0_0_10px_var(--color-brand-teal)] motion-reduce:animate-none tv:size-14" />
+            <Arrow className="size-10 animate-pulse text-white motion-reduce:animate-none tv:size-14" />
           </div>
         )}
         {scan.outcome === "passed" && (
           <div aria-hidden className="absolute inset-0 grid place-items-center bg-brand-teal/10">
-            <ShieldCheck className="size-16 text-brand-teal drop-shadow-[0_0_18px_var(--color-brand-teal)]" />
+            <ShieldCheck className="size-16 text-brand-teal" />
           </div>
         )}
         {blocked && (

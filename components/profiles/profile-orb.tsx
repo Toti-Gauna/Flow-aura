@@ -47,7 +47,7 @@ export function ProfileOrb({
           style={{ backgroundImage: `conic-gradient(from 0deg, ${a}, ${b}, ${c}, ${a})` }}
         />
         <span
-          className="absolute inset-0 rounded-full shadow-[inset_-12px_-18px_40px_rgb(0_0_0/0.45)]"
+          className="absolute inset-0 rounded-full"
           style={{
             backgroundImage: `radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), ${a} 18%, ${b} 52%, ${c} 82%)`,
           }}

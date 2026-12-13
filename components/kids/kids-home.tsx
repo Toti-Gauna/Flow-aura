@@ -237,7 +237,7 @@ function KidsCard({
       className={cn(
         "group/kid relative block aspect-video w-72 overflow-hidden rounded-[1.75rem] border-4 border-(--shelf) bg-surface-2 text-left outline-none tv:w-80",
         "transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.04] hover:-rotate-1 motion-reduce:transition-none motion-reduce:hover:transform-none",
-        "focus-visible:scale-[1.06] focus-visible:shadow-[0_0_0_6px_white] data-[focused=true]:scale-[1.08] data-[focused=true]:shadow-[0_0_0_6px_white]",
+        "focus-visible:scale-[1.06] data-[focused=true]:scale-[1.08]",
       )}
     >
       <Image
@@ -254,7 +254,7 @@ function KidsCard({
       />
       <span
         aria-hidden
-        className="absolute inset-x-4 bottom-3 line-clamp-2 font-display text-lead leading-tight font-bold text-white drop-shadow tv:text-title"
+        className="absolute inset-x-4 bottom-3 line-clamp-2 font-display text-lead leading-tight font-bold text-white tv:text-title"
       >
         {title.name}
       </span>

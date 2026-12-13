@@ -111,7 +111,7 @@ function GenreCard({
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={spring.snappy}
       aria-label={`${genre.name}, ${count}`}
-      className="group/genre card-edge relative block aspect-[16/10] w-full overflow-hidden rounded-lg text-left shadow-depth-sm ring-aura-1 outline-none focus-visible:shadow-glow-md focus-visible:ring-2 data-[focused=true]:scale-[1.06] data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 motion-safe:transition-[box-shadow,scale]"
+      className="group/genre card-edge relative block aspect-[16/10] w-full overflow-hidden rounded-lg text-left ring-aura-1 outline-none focus-visible:ring-2 data-[focused=true]:scale-[1.06] data-[focused=true]:ring-2 motion-safe:transition-[box-shadow,scale]"
     >
       <Image
         src={genre.image}

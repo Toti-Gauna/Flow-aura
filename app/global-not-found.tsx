@@ -34,7 +34,7 @@ export default function GlobalNotFound() {
             <div className="flex flex-wrap justify-center gap-3">
               <a
                 href={`${base}/home/`}
-                className="inline-flex min-h-12 items-center rounded-full bg-aura px-6 font-semibold text-bg shadow-glow-sm inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]"
+                className="inline-flex min-h-12 items-center rounded-full bg-aura px-6 font-semibold text-bg inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]"
               >
                 Ir al inicio
               </a>

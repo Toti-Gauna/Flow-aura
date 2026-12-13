@@ -33,8 +33,8 @@ const MORE_ICONS: readonly LucideIcon[] = [Sparkles, Popcorn, Smile];
 
 const copy = defineCopy({
   es: {
-    title: "Aura · Tu streaming, con aura propia",
-    eyebrow: "Por qué Aura",
+    title: "Flow Aura · Tu streaming, con aura propia",
+    eyebrow: "Por qué Flow Aura",
     heading: "Todo lo que esperás de un streaming, y un poco de magia.",
     facts: [
       { value: "20", label: "canales en vivo con guía" },
@@ -86,8 +86,8 @@ const copy = defineCopy({
     ],
   },
   en: {
-    title: "Aura · Your streaming, with an aura of its own",
-    eyebrow: "Why Aura",
+    title: "Flow Aura · Your streaming, with an aura of its own",
+    eyebrow: "Why Flow Aura",
     heading: "Everything you expect from streaming, plus a little magic.",
     facts: [
       { value: "20", label: "live channels with a guide" },
@@ -144,6 +144,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: copy[await getLocale()].title } };
 }
 
+/** `/conoce`: la presentación del producto (se llega desde la pantalla de ingreso). */
 export default async function LandingPage() {
   const locale = await getLocale();
   const t = copy[locale];

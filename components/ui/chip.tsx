@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils/cn";
 
-import { focusGlow } from "./focus";
+import { focusRing } from "./focus";
 
 export interface ChipProps extends Omit<ComponentProps<"button">, "onChange"> {
   /** Estado de filtro activo. Sin `selected` el chip es una acción simple. */
@@ -38,8 +38,8 @@ export function Chip({
         "hover:bg-white/12 hover:text-text-primary active:scale-[0.97]",
         "disabled:pointer-events-none disabled:opacity-40",
         "tv:min-h-11 tv:px-5 tv:focus-visible:scale-[1.06]",
-        focusGlow,
-        "data-selected:bg-aura-1/24 data-selected:text-text-primary data-selected:shadow-glow-sm",
+        focusRing,
+        "data-selected:bg-aura-1/24 data-selected:text-text-primary",
         "data-selected:inset-ring data-selected:inset-ring-aura-1/70",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         className,

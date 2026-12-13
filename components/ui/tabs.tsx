@@ -8,7 +8,7 @@ import { usePrefersReducedMotion } from "@/components/motion/use-reduced-motion"
 import { layoutTransition } from "@/lib/motion/presets";
 import { cn } from "@/lib/utils/cn";
 
-import { focusGlow } from "./focus";
+import { focusRing } from "./focus";
 import { useControllableState } from "./use-controllable-state";
 
 export type TabsVariant = "underline" | "pill";
@@ -95,7 +95,7 @@ export function TabsTrigger({ value, className, children, ...props }: TabsTrigge
         "transition-colors duration-(--duration-fast) hover:text-text-primary",
         "disabled:opacity-40 data-[state=active]:text-text-primary",
         "[&_svg]:size-[1.15em]",
-        focusGlow,
+        focusRing,
         variant === "underline" && "min-h-11 pb-1 text-body tv:min-h-14",
         variant === "pill" && "min-h-10 rounded-full px-4 text-caption tv:min-h-12 tv:px-6",
         className,
@@ -109,10 +109,9 @@ export function TabsTrigger({ value, className, children, ...props }: TabsTrigge
           transition={layoutTransition(reduce)}
           className={cn(
             "absolute",
-            variant === "underline" &&
-              "inset-x-0 -bottom-px h-0.5 rounded-full bg-aura shadow-glow-sm",
+            variant === "underline" && "inset-x-0 -bottom-px h-0.5 rounded-full bg-aura",
             variant === "pill" &&
-              "inset-0 -z-0 rounded-full bg-white/14 shadow-glow-sm inset-ring inset-ring-white/20",
+              "inset-0 -z-0 rounded-full bg-white/14 inset-ring inset-ring-white/20",
           )}
         />
       )}

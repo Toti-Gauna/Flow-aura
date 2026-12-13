@@ -58,8 +58,8 @@ lib/device             plataforma y capacidad
 components/tv          navegación espacial (Norigin): FocusRoot, FocusableRail, OverscanSafeArea
 components/navigation  AppShell: barra superior (desktop), tab bar (mobile), menú lateral (TV)
 app/[lang]                     idioma de la ruta (es sin prefijo, en bajo /en): ver I18N.md
-app/[lang]/(marketing)        landing (/), selector de perfiles (/perfiles) y "Sin conexión" (/offline)
-app/[lang]/(auth)             /ingresar, /crear-cuenta y /activar (código de la TV), sin navegación
+app/[lang]/(marketing)        presentación (/conoce), selector de perfiles (/perfiles) y "Sin conexión" (/offline)
+app/[lang]/(auth)             / (entrada: ingreso o perfiles), /ingresar, /crear-cuenta y /activar (código de la TV), sin navegación
 app/[lang]/(app)/(shell)      pantallas con la navegación principal: /home, /live, /search, /aura, /my-list, /cuenta, /title/[slug], /party, /gestos
 app/[lang]/(app)/aura/wrapped Tu año en Aura: historias a pantalla completa, sin navegación principal
 app/[lang]/(app)/kids         Kids: layout propio, sin navegación principal (se sale con PIN o una cuenta)
@@ -87,7 +87,7 @@ components/kids        Kids: mascota, estantes, puerta para adultos y control pa
 lib/search             motor de búsqueda sin servidor, índice armado en el build, URL de filtros
 lib/kids               control parental de la cuenta o del dispositivo (PIN como hash, límite de edad)
 components/brand       logo Aura en SVG propio (wordmark e isotipo) e intro de entrada
-lib/brand              script de arranque de la intro (una vez por sesión) y partículas
+lib/brand              script de arranque de la intro (en cada carga) y partículas
 components/three       escenas 3D diferidas (túnel, orbes, partículas de la intro) y su modo 3D/2D
 lib/three              decisión de escena por capacidad, geometría del túnel y de las partículas
 components/landing     landing: héroe con el túnel 3D o la pared de pósters 2D

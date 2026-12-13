@@ -175,7 +175,7 @@ function Guide({ channels, titles }: LiveGuideProps) {
                 className={cn(
                   "glass-flat min-h-10 rounded-full px-4 text-body font-medium transition-[color,background-color,box-shadow] outline-none tv:min-h-12 tv:px-5",
                   category === item
-                    ? "bg-aura-1/24 text-text-primary shadow-glow-sm inset-ring inset-ring-aura-1/70"
+                    ? "bg-aura-1/24 text-text-primary inset-ring inset-ring-aura-1/70"
                     : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
                   "focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
                 )}
@@ -249,7 +249,7 @@ function ChannelRow({
         className={cn(
           "group/row glass-flat relative grid w-full grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-lg p-3 text-left transition-[background-color,box-shadow] outline-none",
           "tv:grid-cols-[15rem_minmax(0,1.3fr)_minmax(0,2fr)] tv:p-4 desktop:grid-cols-[13rem_minmax(0,1.3fr)_minmax(0,2fr)]",
-          "hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:bg-surface-3 data-[focused=true]:shadow-glow-md data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
+          "hover:bg-white/8 focus-visible:ring-2 focus-visible:ring-aura-1 data-[focused=true]:bg-surface-3 data-[focused=true]:ring-2 data-[focused=true]:ring-aura-1",
         )}
       >
         <span
@@ -306,7 +306,7 @@ function ChannelRow({
         </span>
         <span
           aria-hidden
-          className="absolute top-1/2 right-4 grid size-11 [transform:translateY(-50%)] place-items-center rounded-full bg-aura text-bg opacity-0 shadow-glow-sm transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-[focused=true]/row:opacity-100"
+          className="absolute top-1/2 right-4 grid size-11 [transform:translateY(-50%)] place-items-center rounded-full bg-aura text-bg opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-[focused=true]/row:opacity-100"
         >
           <Play className="size-5 fill-current" />
         </span>

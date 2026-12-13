@@ -23,13 +23,13 @@ Fuente de verdad: bloque `@theme static` de `app/globals.css`. Espejo en TS: `li
 
 ## Aura dinámica
 
-`--aura-1`, `--aura-2`, `--aura-3` arrancan con los colores de marca y se reescriben en runtime con la paleta del título en foco (`components/aura`; detalle en [ARCHITECTURE.md](ARCHITECTURE.md#home-y-medios)). Están registradas con `@property` para que el cambio se interpole en 900 ms, y dentro del `AuraScope` `--gradient-aura` se arma con ellas. Los utilities `bg-aura-1`, `text-aura-2`, etc. y `shadow-glow-*` las consumen. `--gradient-aura` es el gradiente de marca (utilities `bg-aura` y `text-aura`).
+`--aura-1`, `--aura-2`, `--aura-3` arrancan con los colores de marca y se reescriben en runtime con la paleta del título en foco (`components/aura`; detalle en [ARCHITECTURE.md](ARCHITECTURE.md#home-y-medios)). Están registradas con `@property` para que el cambio se interpole en 900 ms, y dentro del `AuraScope` `--gradient-aura` se arma con ellas. Los utilities `bg-aura-1`, `text-aura-2`, `ring-aura-1`, etc. y `aura-light` las consumen. `--gradient-aura` es el gradiente de marca (utilities `bg-aura` y `text-aura`).
 
 ## Dirección visual
 
 Lienzo casi negro con una malla de luz ambiente (`aura-mesh`: tres halos del aura activa). El arte del contenido es el protagonista y todo el cromo (navegación, paneles, controles) es vidrio. La identidad es propia: teal de marca y la re-tinción de la página con la paleta del título en foco.
 
-## Radios y sombras
+## Radios y profundidad (sin sombras)
 
 Radios `sm 6 · md 12 · lg 20 · xl 28` px, con un uso fijo:
 
@@ -43,11 +43,19 @@ Radios `sm 6 · md 12 · lg 20 · xl 28` px, con un uso fijo:
 
 No se usan `rounded-2xl` ni `rounded-3xl` (son de la escala por defecto de Tailwind y no encajan en la propia).
 
-Sombras:
+**No hay sombras en la interfaz.** Ni `box-shadow` de profundidad, ni glow, ni `text-shadow`, ni `drop-shadow`. El tema anula las escalas de Tailwind (`--shadow-*`, `--inset-shadow-*`, `--drop-shadow-*`, `--text-shadow-*: initial`), así que `shadow-lg`, `drop-shadow-md` o `text-shadow-sm` no generan nada, y no se escriben sombras arbitrarias (`shadow-[…]`, `boxShadow` en `style`). `tests/unit/tokens-sync.test.ts` lo verifica en el CSS y en `components/ui`, `brand`, `landing`, `motion` y `sound`.
 
-- `shadow-depth-sm/md/lg`: profundidad (negro suave) que despega el vidrio y las tarjetas del lienzo.
-- `shadow-lift`: tarjeta levantada con hover o foco (profundidad + halo del aura).
-- `shadow-glow-sm/md/lg`: halo teñido con el aura (CTA, foco, ítem activo).
+La profundidad se hace con luz:
+
+| Recurso                  | Cómo                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Borde y anillo fino      | `ring-1 ring-white/10`, `inset-ring inset-ring-white/14`, `ring-aura-1/60` para lo activo.             |
+| Filo de luz arriba       | `inset-shadow-[0_1px_0_rgb(255_255_255/0.5)]`: una línea de 1 px sin desenfoque (CTA, badges, vidrio). |
+| Borde especular degradé  | El `::before` de los `glass*` y `card-edge`.                                                           |
+| Escalones de luminancia  | `surface-1/2/3`, `bg-white/8 → /14`, `hover:brightness-110`.                                           |
+| Halo detrás del elemento | `aura-light` en un hermano absoluto con `-z-10` (degradé radial, sin blur): tarjetas de auth, hero.    |
+
+El único `box-shadow` que queda en el CSS es el que compone ese filo interior y los anillos (`ring-*`, `inset-ring-*`) con las variables de Tailwind. El `shadowBlur` de los dibujos dentro de un `<canvas>` no es interfaz y puede quedar.
 
 ## Tipografía
 
@@ -58,14 +66,15 @@ Escala fluida con `clamp()`: `caption`, `body`, `lead`, `title`, `headline`, `di
 
 ## Marca
 
-- **Logo:** `components/brand/aura-logo.tsx` dibuja el wordmark "aura" (trazos redondeados; la primera "a" es el anillo con el play) y el isotipo en SVG propio, con degradé teal o en un solo color (`variant`, `tone`). La geometría vive en `AURA_LOGO` y la reusa la intro. `app/icon.svg` es el isotipo.
+- **Logo:** `components/brand/aura-logo.tsx` dibuja el wordmark "flow aura" en SVG propio: minúsculas de trazo redondeado sobre una misma altura de x, "flow" liviana (trazo 16) y clara, "aura" más pesada (trazo 22) con el degradé de marca teal → cian → violeta; la primera "a" de "aura" es la marca, un anillo con el play. El kerning está resuelto en las coordenadas. `variant="mark"` es el isotipo (el anillo con el play y dos arcos de luz, su aura); `tone="solid"` lo pinta en `currentColor`; `animated` suma un barrido de luz recortado a las letras (solo `transform`; apagado con movimiento reducido y en `lite`). Se lee nítido a 20 px de alto y a tamaño hero. El nombre accesible es "Flow Aura". La geometría vive en `AURA_LOGO` y la reusan la intro y sus partículas 3D. `app/icon.svg` es el isotipo.
 - **Paleta:** el teal `#00ddb3` es el color de marca; el aura por defecto es teal, cian y violeta (`defaultAura`).
-- **Intro de entrada:** `AuraIntro` (ver [MOTION.md](MOTION.md#intro-de-marca)).
+- **Pantalla de carga:** `AuraIntro`, en cada carga completa (ver [MOTION.md](MOTION.md#intro-de-marca)).
+- **Sonido:** la interfaz suena bajito (foco, selección, diálogos); ver [MOTION.md](MOTION.md#sonidos-de-la-interfaz).
 - **Aviso:** el pie aclara que es un prototipo de diseño no oficial, sin relación con Flow ni con sus dueños.
 
 ## Vidrio
 
-Todo el cromo sale de cinco utilities de `app/globals.css`. Comparten anatomía: tinte translúcido, velo de luz arriba, borde especular degradado de 1 px (capa `::before` enmascarada que termina en el color del aura), highlight interior y sombra de profundidad.
+Todo el cromo sale de cinco utilities de `app/globals.css`. Comparten anatomía: tinte translúcido, velo de luz arriba, borde especular degradado de 1 px (capa `::before` enmascarada que termina en el color del aura) y un filo de luz interior arriba. Sin sombra: se despegan del lienzo por luminancia y borde.
 
 | Utility        | Blur  | Uso                                                                                            |
 | -------------- | ----- | ---------------------------------------------------------------------------------------------- |
@@ -78,10 +87,10 @@ Todo el cromo sale de cinco utilities de `app/globals.css`. Comparten anatomía:
 Reglas:
 
 - El vidrio pone `position: relative`, `isolation` y usa `::before`; `fixed`/`absolute`/`sticky` lo pisan sin problema. No uses `before:` en un elemento de vidrio.
-- La sombra usa las variables componibles de Tailwind: `shadow-*`, `ring-*`, `inset-ring-*` e `inset-shadow-*` se suman al vidrio (el highlight interior no se pierde con `shadow-glow-md`).
+- El filo interior usa las variables componibles de Tailwind: `ring-*`, `inset-ring-*` e `inset-shadow-[…]` se suman al vidrio sin pisarlo.
 - Pocas capas con blur a la vez: una por zona (la cápsula, un panel, un overlay). Para listas y grillas, `glass-flat`. No anides vidrio con blur dentro de vidrio con blur: el hijo solo desenfoca al padre. Si un panel de vidrio lleva un menú de vidrio, el vidrio del padre va en una capa hermana (`<span aria-hidden className="glass-strong absolute inset-0 -z-10 rounded-full" />`), como en `TopNav`.
 - El velo de los overlays (`Scrim`) no desenfoca: el blur lo pone el panel.
-- Estado activo o seleccionado sobre vidrio: `bg-aura-1/24 text-text-primary shadow-glow-sm inset-ring inset-ring-aura-1/70` (chips, filtros) o `bg-white/12 inset-ring inset-ring-white/18 shadow-glow-sm` (navegación).
+- Estado activo o seleccionado sobre vidrio: `bg-aura-1/24 text-text-primary inset-ring inset-ring-aura-1/70` (chips, filtros) o `bg-white/12 inset-ring inset-ring-white/18` (navegación).
 - Capacidad: en `balanced` el blur baja (y `glass-subtle` lo pierde); en `lite` y con `prefers-reduced-transparency: reduce` todos los niveles son superficies opacas sin `backdrop-filter`.
 
 Otros utilities de composición:
@@ -89,6 +98,7 @@ Otros utilities de composición:
 | Utility         | Uso                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------ |
 | `aura-mesh`     | Luz ambiente del lienzo (la usan `AuraScope`, la portada, auth y el 404).            |
+| `aura-light`    | Halo radial del aura para una capa detrás de un elemento (reemplaza al glow).        |
 | `scrim-canvas`  | Fundido del arte hacia el lienzo: abajo, a la izquierda y arriba (billboard, ficha). |
 | `eyebrow`       | Sobretítulo en mayúsculas espaciadas; con `text-aura-1` sobre un título de sección.  |
 | `section-title` | Título de rail o de bloque (un escalón debajo de `text-title`).                      |
@@ -103,8 +113,8 @@ Otros utilities de composición:
 
 ### Navegación
 
-- Desktop (`TopNav`): cápsula flotante de vidrio. Arriba ocupa el ancho de la página con vidrio liviano; al scrollear se condensa (68 rem) y pasa a `glass-strong`. La sección activa es una píldora con halo. El contenido deja `pt-20` y los héroes sangran con `-mt-20`.
-- Mobile (`BottomTabBar`): dock flotante `glass-strong`; una píldora con halo se desliza a la pestaña activa.
+- Desktop (`TopNav`): cápsula flotante de vidrio. Arriba ocupa el ancho de la página con vidrio liviano; al scrollear se condensa (68 rem) y pasa a `glass-strong`. La sección activa es una píldora con anillo interior. El contenido deja `pt-20` y los héroes sangran con `-mt-20`.
+- Mobile (`BottomTabBar`): dock flotante `glass-strong`; una píldora con anillo interior se desliza a la pestaña activa.
 - TV (`TvSideNav`): riel de vidrio (opaco en `lite`) que se expande con el foco.
 
 ## Plataforma y capacidad
@@ -118,7 +128,7 @@ Además configura `motion` (`MotionProvider`), el trazo de los íconos Lucide (1
 
 ## Accesibilidad base
 
-Foco visible de 3 px con glow de aura (`:focus-visible`), enlace "Saltar al contenido" y `prefers-reduced-motion` global (fades de 120 ms). Los controles repiten el glow con `focusGlow` (la sombra de la capa base pierde contra sus `shadow-*`) y en TV crecen (escala 1.06) con glow `lg`. Todas las stories pasan axe; los rojos `danger` y `live` se oscurecen un 20 % en oklab bajo texto claro para llegar a 4.5:1.
+Foco visible: contorno de 3 px del color del aura separado 3 px (`:focus-visible`), sin sombra ni glow; enlace "Saltar al contenido" y `prefers-reduced-motion` global (fades de 120 ms). Los controles lo repiten con `focusRing` (`components/ui/focus.ts`; `focusGlow` queda como alias obsoleto). En TV el contorno es de 4 px separado 4 px, vale también para el foco del control remoto (`[data-focused="true"]`, regla base de `globals.css`) y los controles crecen (escala 1.06). Todas las stories pasan axe; los rojos `danger` y `live` se oscurecen un 20 % en oklab bajo texto claro para llegar a 4.5:1.
 
 ## Componentes
 
@@ -127,6 +137,7 @@ Viven en `components/ui` (barrel `components/ui/index.ts`), con Radix como primi
 | Componente         | Notas                                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------------ |
 | `Button`           | Píldora. `primary` (aura), `secondary` (vidrio), `ghost`, `danger`; `sm/md/lg`, `loading`. |
+| `SoundToggle`      | (`components/sound`) Enciende o silencia los sonidos de la interfaz.                       |
 | `IconButton`       | Circular, `label` obligatorio como nombre accesible.                                       |
 | `Chip`             | Filtro con `aria-pressed` si recibe `selected`; acción simple si no.                       |
 | `Badge`            | `quality` (4K, HDR, Dolby Atmos), `new`, `live` (punto pulsante), `neutral`.               |
@@ -148,7 +159,7 @@ Viven en `components/ui` (barrel `components/ui/index.ts`), con Radix como primi
 
 En `components/media` (stories en **Medios / Home**). Todas comparten `CardShell`: escala
 1 → 1.08 con spring al enfocar o pasar el mouse, tilt 3D en desktop, borde especular
-(`card-edge`), sombra de profundidad que pasa a `shadow-lift` (halo del aura) y contorno de foco
+(`card-edge`), un anillo fino del aura cuando está activa (sin sombras) y contorno de foco
 visible.
 
 | Card                   | Uso                                                                 |

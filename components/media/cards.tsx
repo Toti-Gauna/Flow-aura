@@ -169,16 +169,9 @@ export function LandscapeCard({ title, initialFocus, preload }: TitleCardProps) 
   );
 }
 
-/** Capas de la extrusión del número (px por capa en TV, la mitad en mobile). */
-const EXTRUDE_LAYERS = 9;
-const extrusion = Array.from(
-  { length: EXTRUDE_LAYERS },
-  (_, index) => `${(index + 1) * 0.9}px ${(index + 1) * 0.9}px 0 var(--aura-2)`,
-).join(", ");
-
 /**
- * Número del Top 10 en 3D: cara con el degradé del aura y un canto extruido (capas de
- * `text-shadow` oscurecidas), en perspectiva. Al enfocar la tarjeta gira de frente. Es CSS,
+ * Número del Top 10 en 3D: cara con el degradé del aura y, detrás, su contorno
+ * desplazado (sin sombras: un segundo trazo), en perspectiva. Al enfocar la tarjeta gira de frente. Es CSS,
  * así que se ve igual en la TV.
  */
 function Top10Numeral({ rank }: { rank: number }) {
@@ -192,9 +185,9 @@ function Top10Numeral({ rank }: { rank: number }) {
       <span
         className={cn(
           type,
-          "absolute inset-0 text-transparent [filter:brightness(0.42)_saturate(1.2)]",
+          "absolute inset-0 [transform:translate(5px,5px)] text-transparent opacity-60",
         )}
-        style={{ textShadow: extrusion }}
+        style={{ WebkitTextStroke: "1.5px var(--aura-2)" }}
       >
         {rank}
       </span>

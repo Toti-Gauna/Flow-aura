@@ -264,8 +264,8 @@ export function CatchGameView({ reduce, onCatch, onExit, backdrop }: CatchGameVi
               "absolute grid size-[clamp(3.5rem,11vmin,7rem)] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full",
               "motion-safe:animate-[pulse_1.6s_ease-in-out_infinite]",
               orb.golden
-                ? "bg-[radial-gradient(circle_at_35%_30%,#fff7d6,#fbbf24_45%,#b4530966_72%,transparent_74%)] shadow-[0_0_48px_rgb(251_191_36/0.7)]"
-                : "bg-[radial-gradient(circle_at_35%_30%,#eafffb,#00ddb3_45%,#7b5cff66_72%,transparent_74%)] shadow-[0_0_48px_rgb(0_221_179/0.6)]",
+                ? "bg-[radial-gradient(circle_at_35%_30%,#fff7d6,#fbbf24_45%,#b4530966_72%,transparent_74%)]"
+                : "bg-[radial-gradient(circle_at_35%_30%,#eafffb,#00ddb3_45%,#7b5cff66_72%,transparent_74%)]",
             )}
             style={{ left: `${orb.x * 100}%`, top: `${orb.y * 100}%` }}
           >
@@ -284,7 +284,7 @@ export function CatchGameView({ reduce, onCatch, onExit, backdrop }: CatchGameVi
             onAnimationComplete={() =>
               setPops((current) => current.filter((item) => item.id !== pop.id))
             }
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 font-display text-title font-semibold text-brand-teal drop-shadow-[0_0_12px_rgb(0_221_179/0.8)]"
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 font-display text-title font-semibold text-brand-teal"
             style={{ left: `${pop.x * 100}%`, top: `${pop.y * 100}%` }}
           >
             +{pop.points}
@@ -299,7 +299,7 @@ export function CatchGameView({ reduce, onCatch, onExit, backdrop }: CatchGameVi
         className="group pointer-events-none absolute z-10 opacity-0 transition-opacity duration-150"
         style={{ left: "50%", top: "50%" }}
       >
-        <span className="absolute block size-10 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_18px_rgb(0_221_179/0.9)] ring-2 ring-white transition-transform duration-100 group-data-[pressed=true]:scale-60 group-data-[pressed=true]:bg-brand-teal/60" />
+        <span className="absolute block size-10 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white transition-transform duration-100 group-data-[pressed=true]:scale-60 group-data-[pressed=true]:bg-brand-teal/60" />
         <span className="absolute block size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
       </div>
 
@@ -339,7 +339,7 @@ export function CatchGameView({ reduce, onCatch, onExit, backdrop }: CatchGameVi
                 remember={false}
                 onClick={onExit}
                 className={cn(
-                  "inline-flex min-h-12 items-center rounded-full bg-brand-teal px-6 text-body font-semibold text-black shadow-[0_0_28px_rgb(0_221_179/0.45)]",
+                  "inline-flex min-h-12 items-center rounded-full bg-brand-teal px-6 text-body font-semibold text-black",
                   focusGlow,
                 )}
               >

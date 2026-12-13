@@ -107,7 +107,7 @@ export function EpisodeList({
                 <motion.span
                   layoutId="season-indicator"
                   transition={reduce ? { duration: 0 } : spring.snappy}
-                  className="absolute inset-0 -z-10 rounded-full bg-aura shadow-glow-sm inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]"
+                  className="absolute inset-0 -z-10 rounded-full bg-aura inset-shadow-[0_1px_0_rgb(255_255_255/0.45)]"
                 />
               )}
               <span className="relative">{item.name}</span>
@@ -192,7 +192,7 @@ function EpisodeCard({
   const focusKey = `episodes:${episode.id}`;
   const content = (
     <>
-      <div className="card-edge relative aspect-video overflow-hidden rounded-lg bg-surface-2 shadow-depth-sm ring-aura-1 transition-shadow group-hover/episode:shadow-glow-sm group-focus-visible/episode:shadow-glow-md group-focus-visible/episode:ring-2 group-data-[focused=true]/episode:shadow-glow-md group-data-[focused=true]/episode:ring-2">
+      <div className="card-edge relative aspect-video overflow-hidden rounded-lg bg-surface-2 ring-aura-1 transition-shadow group-focus-visible/episode:ring-2 group-data-[focused=true]/episode:ring-2">
         <Image
           src={episode.still ?? backdrop}
           alt=""

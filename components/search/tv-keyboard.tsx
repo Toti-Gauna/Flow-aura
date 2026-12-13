@@ -27,7 +27,7 @@ const copy = defineCopy({
 });
 
 const key =
-  "glass-flat flex h-12 items-center justify-center rounded-md text-lead font-medium text-text-primary uppercase transition-[background-color,transform,box-shadow] duration-(--duration-fast) data-[focused=true]:scale-110 data-[focused=true]:bg-aura-1 data-[focused=true]:text-bg data-[focused=true]:shadow-glow-md";
+  "glass-flat flex h-12 items-center justify-center rounded-md text-lead font-medium text-text-primary uppercase transition-[background-color,transform,box-shadow] duration-(--duration-fast) data-[focused=true]:scale-110 data-[focused=true]:bg-aura-1 data-[focused=true]:text-bg ";
 
 /**
  * Teclado en pantalla para TV: se recorre con las flechas y OK escribe. Las teclas de

@@ -151,7 +151,7 @@ export function PartyJoin() {
       aria-labelledby="party-join-title"
       className="glass mx-auto my-8 flex w-[calc(100%-2*var(--page-inset))] max-w-md flex-col items-center gap-6 rounded-xl px-6 py-10 text-center sm:px-10 tv:my-0 desktop:my-14"
     >
-      <span className="grid size-20 place-items-center rounded-full bg-aura-1/15 text-aura-1 shadow-glow-md inset-ring inset-ring-aura-1/40">
+      <span className="grid size-20 place-items-center rounded-full bg-aura-1/15 text-aura-1 inset-ring inset-ring-aura-1/40">
         <Popcorn aria-hidden className="size-10" />
       </span>
       <div className="flex flex-col gap-2">

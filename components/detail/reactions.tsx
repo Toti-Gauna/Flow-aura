@@ -51,7 +51,7 @@ export function Reactions({ slug, name }: { slug: string; name: string }) {
               active
                 ? "bg-aura-1/20 text-text-primary inset-ring inset-ring-aura-1/70"
                 : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
-              "data-[focused=true]:shadow-glow-sm data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
+              "data-[focused=true]:outline-2 data-[focused=true]:outline-aura-1",
             )}
           >
             <motion.span

@@ -159,7 +159,7 @@ async function TitleDetail({ params }: { params: PageProps<"/[lang]/title/[slug]
           {title.languages.audioDescription && <Badge variant="neutral">AD</Badge>}
           {title.languages.subtitles.length > 0 && <Badge variant="neutral">CC</Badge>}
         </div>
-        <h1 className="max-w-3xl font-display text-display font-semibold text-balance drop-shadow-[0_6px_32px_rgb(0_0_0/0.55)] motion-safe:animate-fade-up">
+        <h1 className="max-w-3xl font-display text-display font-semibold text-balance motion-safe:animate-fade-up">
           {title.images.logo ? (
             <Image
               src={title.images.logo}

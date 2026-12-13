@@ -226,7 +226,7 @@ export function HandGlyph({ shape, className, mirrored, tone = "brand", title }:
           cy={PINCH_POINT[1]}
           r={4}
           fill={line}
-          className={tone === "brand" ? "drop-shadow-[0_0_6px_rgb(0_221_179)]" : undefined}
+          className={tone === "brand" ? "" : undefined}
         />
       )}
     </svg>
@@ -292,7 +292,7 @@ function Ring({
               }
             : { duration: 0.1 }
         }
-        className="drop-shadow-[0_0_6px_rgb(0_221_179/0.8)]"
+        className=""
       />
     </svg>
   );
@@ -357,7 +357,7 @@ function Trail({ direction, reduce }: { direction: Side; reduce: boolean }) {
         style={{ ...ARROW_AT[direction], transform: "translate(-50%, -50%)" }}
       >
         <Arrow
-          className="text-brand-teal drop-shadow-[0_0_12px_rgb(0_221_179/0.8)]"
+          className="text-brand-teal"
           style={{ width: "var(--arrow, 3rem)", height: "var(--arrow, 3rem)" }}
           strokeWidth={2.5}
         />

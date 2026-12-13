@@ -553,7 +553,7 @@ export function GestureControl() {
         }
         transition={{ type: "spring", stiffness: 380, damping: 32 }}
         className={cn(
-          "glass w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl shadow-glow-md",
+          "shadow-glow-md glass w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl",
           shown && "pointer-events-auto",
         )}
       >
@@ -762,7 +762,7 @@ export function GestureControl() {
         aria-pressed={open}
         onClick={() => (open ? stop() : void start())}
         className={cn(
-          "glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary shadow-glow-sm max-sm:px-3.5",
+          "shadow-glow-sm glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary max-sm:px-3.5",
           "transition-transform duration-(--duration-fast) hover:[transform:scale(1.05)] active:[transform:scale(0.95)]",
           open && "bg-black/80 text-brand-teal ring-1 ring-brand-teal/60",
           captured && "invisible",
@@ -790,7 +790,7 @@ function PointerCursor({ cursorRef }: { cursorRef: RefObject<HTMLDivElement | nu
     >
       <span
         className={cn(
-          "absolute -top-5 -left-5 block size-10 rounded-full bg-brand-teal/15 shadow-[0_0_24px_rgb(0_221_179/0.6)] ring-2 ring-brand-teal",
+          "absolute -top-5 -left-5 block size-10 rounded-full bg-brand-teal/15 ring-2 ring-brand-teal",
           "transition-[transform,background-color] duration-100",
           "group-data-[pose=pinch]:[transform:scale(0.6)] group-data-[pose=pinch]:bg-brand-teal",
           "group-data-[pose=fist]:ring-amber-300",

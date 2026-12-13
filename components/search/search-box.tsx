@@ -117,8 +117,8 @@ export function SearchBox({
     <div className={cn("relative", className)}>
       <div
         className={cn(
-          "glass flex h-14 items-center gap-3 rounded-full pr-2 pl-5 ring-aura-1 transition-shadow focus-within:shadow-glow-md focus-within:ring-2 tv:h-16",
-          listening && "shadow-glow-md ring-2",
+          "glass flex h-14 items-center gap-3 rounded-full pr-2 pl-5 ring-aura-1 transition-shadow focus-within:ring-2 tv:h-16",
+          listening && "ring-2",
         )}
       >
         <Search aria-hidden className="size-5 shrink-0 text-text-secondary" />

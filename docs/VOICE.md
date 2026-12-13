@@ -59,12 +59,13 @@ app escucha en el idioma en el que está, pero entiende los comandos del otro co
 | Ir a Inicio                         | «inicio», «andá a inicio», «volver al inicio»                     | “home”, “go to home”                                  |
 | Ir a En vivo                        | «en vivo», «andá a en vivo», «poné la tele», «canales»            | “live”, “go to live”, “live TV”                       |
 | Ir a Buscar                         | «buscar», «ir a buscar», «abrí el buscador»                       | “search”, “go to search”                              |
-| Ir a Aura                           | «ir a aura», «mi aura»                                            | “go to aura”, “my aura”                               |
+| Ir a Aura (hub de juegos)           | «ir a aura», «juegos»                                             | “go to aura”, “games”                                 |
+| Ir a Tu Aura (nivel, racha, logros) | «mi aura», «tu aura», «mis logros»                                | “my aura”, “my achievements”                          |
 | Ir a Mi Lista                       | «mi lista», «favoritos»                                           | “my list”, “watchlist”                                |
 | Ir a Kids                           | «kids», «niños», «chicos»                                         | “kids”                                                |
 | Ir a Perfiles                       | «perfiles», «cambiar de perfil»                                   | “profiles”, “switch profile”                          |
 | Ir a Cuenta                         | «cuenta», «mi cuenta», «ajustes»                                  | “account”, “settings”                                 |
-| Ir a Juegos (Aura Flow)             | «juegos», «aura flow»                                             | “games”, “aura flow”                                  |
+| Abrir Aura Flow                     | «aura flow»                                                       | “aura flow”                                           |
 | Ir a Watch Party                    | «watch party»                                                     | “watch party”                                         |
 | Ir al sandbox de gestos             | «ir a gestos», «jugar con las manos»                              | “go to gestures”, “sandbox”                           |
 | Buscar un texto                     | «buscá comedias», «buscar Ricardo Darín»                          | “search for comedies”, “find Ricardo Darín”           |

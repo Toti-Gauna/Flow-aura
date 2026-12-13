@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 
 import { useLocale } from "@/components/i18n/locale-provider";
 import { duration } from "@/lib/motion/tokens";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils/cn";
 
 export type ToastTone = "neutral" | "success" | "danger";
@@ -58,6 +59,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     nextId.current += 1;
     const id = nextId.current;
     setToasts((list) => [...list, { ...options, id, open: true }]);
+    // El tono del aviso también se oye: acorde si salió bien, dos golpes graves si falló.
+    if (options.tone === "success") playSound("success");
+    else if (options.tone === "danger") playSound("error");
     return id;
   }, []);
 

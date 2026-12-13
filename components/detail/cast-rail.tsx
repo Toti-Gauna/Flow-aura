@@ -34,7 +34,7 @@ export function PersonCard({ person }: { person: Person }) {
       <Avatar
         name={person.name}
         size="lg"
-        className="transition-[box-shadow,transform] duration-200 group-hover/person:scale-105 group-focus-visible/person:shadow-glow-md group-focus-visible/person:ring-2 group-focus-visible/person:ring-aura-1 group-data-[focused=true]/person:scale-110 group-data-[focused=true]/person:shadow-glow-md group-data-[focused=true]/person:ring-2 group-data-[focused=true]/person:ring-aura-1 motion-reduce:transition-none tv:size-24"
+        className="transition-[box-shadow,transform] duration-200 group-hover/person:scale-105 group-focus-visible/person:ring-2 group-focus-visible/person:ring-aura-1 group-data-[focused=true]/person:scale-110 group-data-[focused=true]/person:ring-2 group-data-[focused=true]/person:ring-aura-1 motion-reduce:transition-none tv:size-24"
       />
       <span className="line-clamp-2 text-body font-medium text-text-primary">{person.name}</span>{" "}
       <span className="line-clamp-1 text-caption text-text-secondary">{person.role}</span>

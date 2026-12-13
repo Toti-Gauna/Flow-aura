@@ -1,13 +1,50 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { expectAccountProfiles, newAccount, signUp } from "./accounts-helpers";
+
 /**
- * Fase 8: la landing, el selector de perfiles y el álbum de cartas. Chromium sin GPU arranca
+ * La entrada (`/`), la presentación (`/conoce`), el selector de perfiles y el álbum de cartas. Chromium sin GPU arranca
  * en el tier `lite`: las escenas se ven en su versión 2D (la que tiene que funcionar siempre).
  */
 
-test("la landing muestra la marca y su versión 2D, y lleva a elegir perfil", async ({ page }) => {
+test("sin sesión, / es el ingreso y deja seguir sin cuenta o conocer el producto", async ({
+  page,
+}) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Aura" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Ingresá/ })).toBeVisible();
+  // La intro de marca no corre en los tests (navegador automatizado): nada tapa la pantalla.
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "skip");
+
+  await page.getByRole("link", { name: "Seguir sin cuenta" }).click();
+  await expect(page).toHaveURL(/\/perfiles$/);
+  await expect(page.getByRole("heading", { level: 1, name: "¿Quién va a mirar?" })).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Conocé Flow Aura" }).click();
+  await expect(page).toHaveURL(/\/conoce$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Flow Aura" })).toBeVisible();
+});
+
+test("con una cuenta abierta, / sigue a elegir perfil", async ({ page }, testInfo) => {
+  // En la TV la cuenta se abre desde el celular (tv-accounts.spec.ts): el formulario no va.
+  test.skip(testInfo.project.name === "tv", "el alta con formulario es de mobile y desktop");
+  await signUp(page, newAccount("Lucía"));
+  await expectAccountProfiles(page, ["Lucía"]);
+  await page.goto("/");
+  await expectAccountProfiles(page, ["Lucía"]);
+});
+
+test("sin cuenta, la Home sigue abierta (el ingreso solo es la portada)", async ({ page }) => {
+  await page.goto("/home");
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+});
+
+test("la presentación muestra la marca y su versión 2D, y lleva a elegir perfil", async ({
+  page,
+}) => {
+  await page.goto("/conoce");
+  await expect(page.getByRole("heading", { level: 1, name: "Flow Aura" })).toBeVisible();
   await expect(page.getByText("Tu streaming, con aura propia.")).toBeVisible();
   await expect(page.locator("section[data-scene]")).toHaveAttribute("data-scene", "2d");
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -42,7 +79,7 @@ async function seedCards(page: Page, cards: number[]) {
 
 test("el álbum de Aura muestra el progreso y la carta se abre y se da vuelta", async ({ page }) => {
   await seedCards(page, [1, 2]);
-  await page.goto("/aura");
+  await page.goto("/cuenta/aura");
   await expect(page.getByRole("heading", { level: 2, name: "Álbum de cartas" })).toBeVisible();
   const progress = page.getByRole("progressbar", { name: "Cartas conseguidas" });
   await expect(progress).toHaveAttribute("aria-valuetext", "2 de 24");

@@ -338,9 +338,7 @@ function Slots({ done, total, label }: { done: number; total: number; label: str
           key={i}
           className={cn(
             "size-3.5 rounded-full transition-[background-color,box-shadow,transform] duration-200",
-            i < done
-              ? "bg-brand-teal shadow-[0_0_12px_rgb(0_221_179/0.7)]"
-              : "bg-white/12 ring-1 ring-white/15",
+            i < done ? "bg-brand-teal" : "bg-white/12 ring-1 ring-white/15",
             i === done && "scale-125 ring-brand-teal/60",
           )}
         />
@@ -489,7 +487,7 @@ export function SignUnlock({ profileId, onPass }: SignUnlockProps) {
       >
         {phase === "passed" && (
           <div aria-hidden className="absolute inset-0 grid place-items-center bg-brand-teal/10">
-            <ShieldCheck className="size-16 text-brand-teal drop-shadow-[0_0_18px_var(--color-brand-teal)]" />
+            <ShieldCheck className="size-16 text-brand-teal" />
           </div>
         )}
         {blocked && (
@@ -650,7 +648,7 @@ export function SignEnroll({ profileId, onDone, onCancel }: SignEnrollProps) {
         >
           {phase === "saved" && (
             <div aria-hidden className="absolute inset-0 grid place-items-center bg-brand-teal/10">
-              <ShieldCheck className="size-16 text-brand-teal drop-shadow-[0_0_18px_var(--color-brand-teal)]" />
+              <ShieldCheck className="size-16 text-brand-teal" />
             </div>
           )}
         </SensorViewport>

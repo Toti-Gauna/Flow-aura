@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { AccountSync } from "@/components/accounts/account-sync";
+import { AuraIntro } from "@/components/brand/aura-intro";
 import { GamificationBoot } from "@/components/gamification/gamification-boot";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { PwaRoot } from "@/components/pwa/pwa-root";
+import { SoundProvider } from "@/components/sound/sound-provider";
 import { UIProvider } from "@/components/ui/provider";
 import { introBootScript } from "@/lib/brand/intro";
 import { deviceBootScript } from "@/lib/device/boot";
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "es";
   return {
-    title: { default: "Aura", template: "%s · Aura" },
+    title: { default: "Flow Aura", template: "%s · Flow Aura" },
     description: copy[locale].description,
     manifest: MANIFEST_URL,
   };
@@ -70,7 +72,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: localeBootScript(lang) }} />
         {/* Plataforma y capacidad antes del primer pintado: cada layout sale bien de entrada. */}
         <script dangerouslySetInnerHTML={{ __html: deviceBootScript() }} />
-        {/* Si corre la intro de marca (data-intro), sin que se vea un cuadro de más. */}
+        {/* Qué intro de marca corre (data-intro), sin que se vea un cuadro de más. */}
         <script dangerouslySetInnerHTML={{ __html: introBootScript() }} />
       </head>
       <body>
@@ -82,9 +84,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </a>
         <LocaleProvider locale={lang}>
           <UIProvider>
+            {/* Pantalla de carga de marca: en cada carga completa, sobre cualquier pantalla. */}
+            <AuraIntro />
             {children}
             <PwaRoot />
           </UIProvider>
+          {/* Sonidos de la interfaz: foco, selección y Back, cableados en un solo lugar. */}
+          <SoundProvider />
           <AccountSync />
           <Suspense fallback={null}>
             <GamificationBoot />

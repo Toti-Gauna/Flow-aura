@@ -220,7 +220,7 @@ export function PartyOverlay({
                 }
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduce ? 0.2 : 2.4, ease: "easeOut" }}
-                className="absolute bottom-40 grid size-12 place-items-center rounded-full shadow-[0_8px_24px_rgb(0_0_0/0.4)] tv:size-16"
+                className="absolute bottom-40 grid size-12 place-items-center rounded-full tv:size-16"
                 style={{
                   right: `${72 + reaction.lane * 96}px`,
                   backgroundColor: `${style.color}33`,
@@ -268,7 +268,7 @@ export function PartyOverlay({
               aria-label={t.invite}
               aria-expanded={inviting}
               onClick={() => setInviting((value) => !value)}
-              className="mt-2 grid size-11 place-items-center rounded-full bg-aura text-bg transition-transform hover:[transform:scale(1.1)] data-[focused=true]:[transform:scale(1.15)] data-[focused=true]:shadow-glow-md tv:size-14"
+              className="mt-2 grid size-11 place-items-center rounded-full bg-aura text-bg transition-transform hover:[transform:scale(1.1)] data-[focused=true]:[transform:scale(1.15)] tv:size-14"
             >
               <QrCode aria-hidden className="size-5 tv:size-7" />
             </FocusableButton>

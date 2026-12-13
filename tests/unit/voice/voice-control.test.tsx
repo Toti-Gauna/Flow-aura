@@ -66,6 +66,9 @@ function mountPlayer(playing: boolean) {
   return { root, video };
 }
 
+/** `useRouter` de la app marca cada navegación para la transición entre pantallas. */
+const ROUTE = { transitionTypes: ["route"] };
+
 describe("<VoiceControl>", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -114,7 +117,7 @@ describe("<VoiceControl>", () => {
     expect(router.push).not.toHaveBeenCalled();
 
     say("ir a en vivo");
-    expect(router.push).toHaveBeenCalledExactlyOnceWith("/live", undefined);
+    expect(router.push).toHaveBeenCalledExactlyOnceWith("/live", ROUTE);
     expect(status()).toHaveAttribute("data-result", "ok");
     expect(status()).toHaveTextContent("Ir a En vivo");
     expect(status()).toHaveTextContent("«ir a en vivo»");
@@ -124,10 +127,7 @@ describe("<VoiceControl>", () => {
     renderVoice();
     await listen();
     say("Buscá películas de terror.");
-    expect(router.push).toHaveBeenLastCalledWith(
-      "/search?q=pel%C3%ADculas%20de%20terror",
-      undefined,
-    );
+    expect(router.push).toHaveBeenLastCalledWith("/search?q=pel%C3%ADculas%20de%20terror", ROUTE);
     expect(status()).toHaveTextContent("Buscar «películas de terror»");
     say("volver");
     expect(router.back).toHaveBeenCalledOnce();
@@ -139,7 +139,7 @@ describe("<VoiceControl>", () => {
     expect(recognition.lang).toBe("en-US");
     expect(status()).toHaveTextContent("Listening");
     say("Go to search.");
-    expect(router.push).toHaveBeenCalledExactlyOnceWith("/en/search", undefined);
+    expect(router.push).toHaveBeenCalledExactlyOnceWith("/en/search", ROUTE);
     expect(status()).toHaveTextContent("Go to Search");
   });
 
@@ -298,6 +298,6 @@ describe("<VoiceControl>", () => {
     expect(FakeRecognition.instances.filter((one) => one.started && !one.aborted)).toHaveLength(1);
     expect(document.querySelectorAll("[data-voice-hud]")).toHaveLength(1);
     say("mi lista");
-    expect(router.push).toHaveBeenCalledExactlyOnceWith("/my-list", undefined);
+    expect(router.push).toHaveBeenCalledExactlyOnceWith("/my-list", ROUTE);
   });
 });

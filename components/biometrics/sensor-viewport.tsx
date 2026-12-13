@@ -204,7 +204,6 @@ export function SensorViewport({
           <path
             d={cornerPath(box.x * width, box.y * height, box.width * width, box.height * height)}
             strokeWidth={unit * 0.9}
-            style={{ filter: `drop-shadow(0 0 ${unit * 1.2}px ${color})` }}
           />
         )}
       </svg>
