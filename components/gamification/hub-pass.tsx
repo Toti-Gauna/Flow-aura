@@ -164,7 +164,7 @@ export function SeasonPassSection({ state, now }: { state: GamificationState; no
                   className={cn(
                     "glass-flat flex w-28 flex-col gap-2 rounded-lg p-2 tv:w-36",
                     number === tier + 1
-                      ? "bg-aura-1/12 shadow-glow-sm inset-ring inset-ring-aura-1/60"
+                      ? "shadow-glow-sm bg-aura-1/12 inset-ring inset-ring-aura-1/60"
                       : reached
                         ? "bg-white/8"
                         : "opacity-70",

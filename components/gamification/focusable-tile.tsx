@@ -24,7 +24,7 @@ export function FocusableTile({
     <div
       ref={ref}
       className={cn(
-        "outline-none tv:data-[focused=true]:[transform:scale(1.03)] tv:data-[focused=true]:shadow-glow-md tv:data-[focused=true]:ring-2 tv:data-[focused=true]:ring-aura-1",
+        "tv:data-[focused=true]:shadow-glow-md outline-none tv:data-[focused=true]:[transform:scale(1.03)] tv:data-[focused=true]:ring-2 tv:data-[focused=true]:ring-aura-1",
         "transition-[transform,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
         className,
       )}

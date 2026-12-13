@@ -364,7 +364,7 @@ function GuessPanel({
           spellCheck={false}
           enterKeyHint="send"
           placeholder={t.placeholder}
-          className="min-h-14 min-w-0 flex-1 rounded-xl border border-white/12 bg-surface-1 px-4 text-lead outline-none focus:border-brand-violet focus:shadow-glow-md"
+          className="focus:shadow-glow-md min-h-14 min-w-0 flex-1 rounded-xl border border-white/12 bg-surface-1 px-4 text-lead outline-none focus:border-brand-violet"
         />
         <Button type="submit" variant="primary" disabled={!text.trim()}>
           {t.guess}
