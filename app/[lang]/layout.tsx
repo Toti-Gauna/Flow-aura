@@ -15,6 +15,7 @@ import { fontDisplay, fontSans } from "@/lib/fonts";
 import { localeBootScript } from "@/lib/i18n/boot";
 import { defineCopy } from "@/lib/i18n/copy";
 import { isLocale, LOCALE_TAGS, LOCALES } from "@/lib/i18n/locales";
+import { installBootScript } from "@/lib/pwa/install-boot";
 import { MANIFEST_URL } from "@/lib/pwa/manifest";
 
 import "../globals.css";
@@ -74,6 +75,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: deviceBootScript() }} />
         {/* Qué intro de marca corre (data-intro), sin que se vea un cuadro de más. */}
         <script dangerouslySetInnerHTML={{ __html: introBootScript() }} />
+        {/* La invitación a instalar puede llegar antes de que la app cargue: se guarda. */}
+        <script dangerouslySetInnerHTML={{ __html: installBootScript() }} />
       </head>
       <body>
         <a

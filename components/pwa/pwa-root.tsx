@@ -7,6 +7,7 @@ import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import { useDeviceTier } from "@/lib/device";
 import { defineCopy } from "@/lib/i18n/copy";
+import { EARLY_INSTALL } from "@/lib/pwa/install-boot";
 import { cn } from "@/lib/utils/cn";
 
 const copy = defineCopy({
@@ -124,6 +125,11 @@ export function PwaRoot() {
       if (!installDismissed()) setInstall(event as InstallPromptEvent);
     };
     const onInstalled = () => setInstall(null);
+    // La invitación pudo llegar antes de que esto se montara (installBootScript).
+    const early = (window as unknown as Record<string, InstallPromptEvent | undefined>)[
+      EARLY_INSTALL
+    ];
+    if (early) queueMicrotask(() => onPrompt(early));
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
