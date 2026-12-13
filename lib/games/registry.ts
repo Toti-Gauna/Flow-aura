@@ -83,6 +83,19 @@ export const GAMES: readonly GameEntry[] = [
     icon: "Lightbulb",
   },
   {
+    slug: "ruleta",
+    href: "/games/ruleta",
+    kind: "phones",
+    name: { es: "Ruleta del Saber", en: "Wheel of Wits" },
+    pitch: {
+      es: "Girá la ruleta, respondé desde el celular y juntá las seis insignias.",
+      en: "Spin the wheel, answer on your phone and collect all six badges.",
+    },
+    players: "2–6",
+    colors: ["#22c55e", "#0ea5e9"],
+    icon: "LoaderPinwheel",
+  },
+  {
     slug: "generala",
     href: "/games/generala",
     kind: "phones",

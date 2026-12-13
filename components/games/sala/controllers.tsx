@@ -17,5 +17,6 @@ export const CONTROLLERS: Readonly<Record<string, ComponentType<ControllerProps>
   generala: dynamic(() => import("@/components/games/generala/controller")),
   ludo: dynamic(() => import("@/components/games/ludo/controller")),
   "gran-barrio": dynamic(() => import("@/components/games/gran-barrio/controller")),
+  ruleta: dynamic(() => import("@/components/games/ruleta/controller")),
   sabelotodo: dynamic(() => import("@/components/games/sabelotodo/controller")),
 };
