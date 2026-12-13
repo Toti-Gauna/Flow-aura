@@ -93,7 +93,7 @@ export function AchievementsSection({ state }: { state: GamificationState }) {
               className={cn(
                 "glass-flat min-h-9 rounded-full px-4 text-caption font-semibold transition-[color,background-color,box-shadow]",
                 filter === item
-                  ? "bg-aura-1/24 text-text-primary shadow-glow-sm inset-ring inset-ring-aura-1/70"
+                  ? "shadow-glow-sm bg-aura-1/24 text-text-primary inset-ring inset-ring-aura-1/70"
                   : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
                 "data-[focused=true]:shadow-glow-md",
               )}

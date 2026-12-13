@@ -88,7 +88,7 @@ export function ConnectionBanner({ connection }: { connection: TransportStatus |
       )}
     >
       {visible ? (
-        <span className="flex items-center gap-3 rounded-full border border-white/10 bg-surface-2/90 px-5 py-2 text-body shadow-glow-sm backdrop-blur">
+        <span className="shadow-glow-sm flex items-center gap-3 rounded-full border border-white/10 bg-surface-2/90 px-5 py-2 text-body backdrop-blur">
           <Spinner className="size-4" />
           {connection === "reconnecting" ? t.reconnecting : t.connecting}
         </span>

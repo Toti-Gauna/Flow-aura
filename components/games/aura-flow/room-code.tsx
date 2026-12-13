@@ -25,7 +25,7 @@ export function RoomCode({ code, size = "xl", className }: RoomCodeProps) {
           key={index}
           aria-hidden
           className={cn(
-            "flex items-center justify-center rounded-md border border-white/10 bg-surface-2 font-display font-semibold text-text-primary shadow-glow-sm",
+            "shadow-glow-sm flex items-center justify-center rounded-md border border-white/10 bg-surface-2 font-display font-semibold text-text-primary",
             size === "xl" ? "h-[1.4em] w-[1.1em] text-[min(6vw,9vh)]" : "size-12 text-2xl",
           )}
         >
