@@ -1,6 +1,5 @@
-import { expect, test } from "@playwright/test";
-
 import { expectAccountProfiles, field, newAccount, signUp } from "./accounts-helpers";
+import { expect, test } from "./fixtures";
 
 /** Fase 9 en el celular: ingresar, errores claros y el acceso a la cuenta desde la Home. */
 

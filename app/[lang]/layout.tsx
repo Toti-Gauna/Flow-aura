@@ -6,6 +6,7 @@ import { AccountSync } from "@/components/accounts/account-sync";
 import { AuraIntro } from "@/components/brand/aura-intro";
 import { GamificationBoot } from "@/components/gamification/gamification-boot";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
+import { SkipLink } from "@/components/navigation/skip-link";
 import { PwaRoot } from "@/components/pwa/pwa-root";
 import { SoundProvider } from "@/components/sound/sound-provider";
 import { UIProvider } from "@/components/ui/provider";
@@ -79,12 +80,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: installBootScript() }} />
       </head>
       <body>
-        <a
-          href="#main"
-          className="fixed top-3 left-3 z-[10000] [transform:translateY(-5rem)] rounded-md bg-surface-2 px-4 py-2 text-text-primary focus:[transform:none]"
-        >
-          {t.skip}
-        </a>
+        <SkipLink>{t.skip}</SkipLink>
         <LocaleProvider locale={lang}>
           <UIProvider>
             {/* Pantalla de carga de marca: en cada carga completa, sobre cualquier pantalla. */}

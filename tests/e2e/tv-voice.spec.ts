@@ -1,5 +1,4 @@
-import { expect as baseExpect, test } from "@playwright/test";
-
+import { expect as baseExpect, test } from "./fixtures";
 import { fakeSpeech, say } from "./voice-helpers";
 
 /** Comandos de voz en TV (docs/VOICE.md): el botón se alcanza y se usa con el control remoto. */

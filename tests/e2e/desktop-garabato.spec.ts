@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /**
  * Garabato (dibujar y adivinar online) entre dos pestañas contra el servicio realtime: crear la

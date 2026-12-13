@@ -19,11 +19,13 @@
  *     `playing`  `phase === "playing"` (solo ahí avanza la simulación)
  *     `run`      sube con cada partida nueva: reiniciar el estado del juego cuando cambia
  *     `camera`   se está jugando con la cámara
- *     `reducedMotion`, `muted`
+ *     `reducedMotion`, `muted`, `lite` (dispositivo de capacidad baja: menos efectos)
  *     `setHud({ score, lives, maxLives, time, meter, meterLabel, note })`  HUD estándar;
  *                llamarlo solo cuando cambia un valor (no en todos los cuadros)
  *     `finish({ score, stats })`  termina la partida: guarda el récord y muestra el final
  *     `sound(nombre)`  efecto corto (respeta el silencio)
+ *     `cue({ text, light, rgb })`  cartel que salta y destello de luz sobre el juego (los
+ *                juegos 3D lo usan para aros, pasadas y choques; los 2D dibujan los suyos)
  * - Un `<Canvas>` de r3f NO hereda el contexto: leer `useMotionGame()` afuera del Canvas y
  *   pasarlo por props a la escena.
  *
@@ -39,7 +41,18 @@
  * `hud` (HUD propio, encima del juego), `accent` (color del juego), `hideScore`.
  * Para tests: el nodo raíz lleva `data-motion-stage` y `data-phase`; el puntaje, `data-hud-score`.
  */
-import { Camera, Gamepad2, Hand, LoaderCircle, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import {
+  Camera,
+  Hand,
+  Keyboard,
+  LoaderCircle,
+  Pause,
+  Play,
+  RotateCcw,
+  Trophy,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { motion } from "motion/react";
 import {
   createContext,
@@ -77,7 +90,7 @@ import { useRouter } from "@/components/i18n/navigation";
 import { usePrefersReducedMotion } from "@/components/motion";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { setSpatialNavigationActive } from "@/components/tv/spatial";
-import { remoteAction, useDeviceTier } from "@/lib/device";
+import { remoteAction, useCapability, useDeviceTier } from "@/lib/device";
 import {
   commitBest,
   createControls,
@@ -115,6 +128,16 @@ export interface MotionStat {
   value: string;
 }
 
+/** Respuesta de la carcasa a un evento del juego (para escenas que no dibujan en 2D). */
+export interface MotionCue {
+  /** Cartel corto que salta en el centro ("+150", "¡Finito!"). */
+  text?: string;
+  /** Destello de luz de pantalla, de 0 a 1 (con movimiento reducido queda casi apagado). */
+  light?: number;
+  /** Color del destello y del cartel, "r,g,b" (blanco por defecto). */
+  rgb?: string;
+}
+
 export interface MotionGame {
   phase: MotionPhase;
   playing: boolean;
@@ -122,10 +145,13 @@ export interface MotionGame {
   camera: boolean;
   muted: boolean;
   reducedMotion: boolean;
+  /** Capacidad `lite` del dispositivo: menos partículas y efectos. */
+  lite: boolean;
   controls: RefObject<MotionControls>;
   setHud: (hud: Partial<MotionHud>) => void;
   finish: (result: { score: number; stats?: MotionStat[] }) => void;
   sound: (name: MotionSound) => void;
+  cue: (cue: MotionCue) => void;
 }
 
 export interface MotionStageProps {
@@ -147,6 +173,8 @@ export interface MotionStageProps {
 const copy = defineCopy({
   es: {
     kicker: "Sensor de movimiento",
+    howWithCamera: "Con la cámara",
+    howWithout: "Teclado, mouse o dedo",
     withCamera: "Jugar con la cámara",
     withoutCamera: "Jugar sin cámara",
     exit: "Salir a Aura",
@@ -201,6 +229,8 @@ const copy = defineCopy({
   },
   en: {
     kicker: "Motion sensor",
+    howWithCamera: "With the camera",
+    howWithout: "Keyboard, mouse or touch",
     withCamera: "Play with the camera",
     withoutCamera: "Play without camera",
     exit: "Back to Aura",
@@ -290,6 +320,8 @@ const LOST_PAUSE_MS = 2600;
 /** Manos a la vista este tiempo en pausa: sigue (ms). */
 const RESUME_MS = 1000;
 const COUNT_MS = 800;
+/** Cuánto queda a la vista el "¡Ya!" al arrancar (ms). */
+const GO_MS = 650;
 
 function storage(): Storage | null {
   try {
@@ -338,36 +370,82 @@ function StageHud({
   store,
   best,
   hideScore,
+  calm,
 }: {
   store: HudStore;
   best: number;
   hideScore: boolean;
+  calm: boolean;
 }) {
   const t = useCopy(copy);
   const hud = useSyncExternalStore(store.subscribe, store.get, () => EMPTY_HUD);
+  const scoreRef = useRef<HTMLSpanElement>(null);
+  const noteRef = useRef<HTMLSpanElement>(null);
+  const shown = useRef({ score: 0, note: "" });
+  const note = hud.note ?? "";
+
+  // Cada punto que entra hace latir el número; un combo nuevo hace latir su etiqueta.
+  useEffect(() => {
+    const before = shown.current;
+    const gained = hud.score > before.score;
+    const changed = note !== "" && note !== before.note;
+    shown.current = { score: hud.score, note };
+    if (calm) return;
+    const options = { duration: 240, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" };
+    if (gained) {
+      scoreRef.current?.animate?.(
+        [{ transform: "scale(1.16)" }, { transform: "scale(1)" }],
+        options,
+      );
+    }
+    if (changed) {
+      noteRef.current?.animate?.(
+        [{ transform: "scale(1.22)" }, { transform: "scale(1)" }],
+        options,
+      );
+    }
+  }, [hud.score, note, calm]);
+
+  const low = hud.time !== undefined && hud.time <= 10 && hud.time > 0;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-6 bg-linear-to-b from-black/55 to-transparent px-[max(1.5rem,var(--safe-x))] pt-[max(1.25rem,env(safe-area-inset-top),var(--safe-y))] pb-16">
+    <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-6 bg-linear-to-b from-black/60 via-black/25 to-transparent px-[max(1.5rem,var(--safe-x))] pt-[max(1.25rem,env(safe-area-inset-top),var(--safe-y))] pb-20">
       {!hideScore && (
-        <div className="flex flex-col">
+        <div className="flex flex-col items-start">
           <span className="text-[0.6875rem] font-semibold tracking-[0.22em] text-white/60 uppercase">
             {t.score}
           </span>
           <span
+            ref={scoreRef}
             data-hud-score
             role="status"
             aria-label={`${t.score}: ${hud.score}`}
-            className="font-display text-[clamp(2.25rem,1.5rem+3vw,4rem)] leading-none font-semibold tracking-tight text-white tabular-nums"
+            className="origin-left font-display text-[clamp(2.25rem,1.5rem+3vw,4rem)] leading-none font-semibold tracking-tight text-white tabular-nums"
           >
             {hud.score.toLocaleString("es-AR")}
           </span>
-          <span className="mt-1.5 min-h-[1.2em] text-caption font-semibold tracking-wide text-(--stage-accent) tabular-nums">
-            {hud.note ?? (best > 0 ? `${t.best} ${best.toLocaleString("es-AR")}` : "")}
-          </span>
+          {note ? (
+            <span
+              ref={noteRef}
+              data-hud-note
+              className="mt-2 inline-flex min-h-7 origin-left items-center rounded-full bg-[color-mix(in_oklab,var(--stage-accent)_22%,rgb(0_0_0/0.45))] px-3 text-caption font-semibold tracking-wide text-white tabular-nums ring-1 ring-[color-mix(in_oklab,var(--stage-accent)_60%,transparent)]"
+            >
+              {note}
+            </span>
+          ) : (
+            <span className="mt-2 min-h-7 text-caption font-semibold tracking-wide text-(--stage-accent) tabular-nums">
+              {best > 0 ? `${t.best} ${best.toLocaleString("es-AR")}` : ""}
+            </span>
+          )}
         </div>
       )}
       <div className="mr-28 ml-auto flex flex-col items-end gap-2.5">
         {hud.time !== undefined && (
-          <span className="font-display text-title leading-none font-semibold text-white tabular-nums">
+          <span
+            className={cn(
+              "font-display text-title leading-none font-semibold tabular-nums transition-colors duration-(--duration-base)",
+              low ? "text-danger" : "text-white",
+            )}
+          >
             {formatTime(hud.time)}
           </span>
         )}
@@ -382,8 +460,8 @@ function StageHud({
               <span
                 key={i}
                 className={cn(
-                  "h-2 w-7 rounded-full transition-colors duration-(--duration-base)",
-                  i < (hud.lives ?? 0) ? "bg-(--stage-accent)" : "bg-white/15",
+                  "h-2.5 w-8 rounded-full transition-[background-color,transform] duration-(--duration-base)",
+                  i < (hud.lives ?? 0) ? "bg-(--stage-accent)" : "scale-x-75 bg-white/15",
                 )}
               />
             ))}
@@ -396,7 +474,7 @@ function StageHud({
                 {hud.meterLabel}
               </span>
             )}
-            <span className="block h-1.5 w-36 overflow-hidden rounded-full bg-white/15">
+            <span className="block h-2 w-36 overflow-hidden rounded-full bg-white/15">
               <span
                 className={cn(
                   "block h-full origin-left rounded-full",
@@ -412,16 +490,24 @@ function StageHud({
   );
 }
 
-/** Panel centrado de los carteles (inicio, calibración, pausa, final). */
+/**
+ * Panel centrado de los carteles (inicio, calibración, pausa, final): una placa de vidrio
+ * oscuro sobre el juego apagado, para que el texto se lea encima de cualquier escena.
+ */
 function Panel({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_center,rgb(4_6_12/0.82),rgb(4_6_12/0.58)_55%,rgb(4_6_12/0.3))] px-6 py-10 backdrop-blur-[3px]">
+    <div className="absolute inset-0 flex overflow-y-auto bg-[radial-gradient(ellipse_at_center,rgb(4_6_12/0.78),rgb(4_6_12/0.6)_55%,rgb(4_6_12/0.42))] px-4 py-8 backdrop-blur-[3px] sm:px-6 sm:py-10">
       <div
         className={cn(
-          "flex w-full flex-col items-center gap-7 text-center",
+          "relative isolate m-auto flex w-full flex-col items-center gap-7 overflow-hidden rounded-[2rem] bg-[rgb(8_10_18/0.72)] px-6 py-9 text-center ring-1 ring-white/12 backdrop-blur-xl sm:px-10 sm:py-11",
           wide ? "max-w-3xl" : "max-w-xl",
         )}
       >
+        {/* Luz del color del juego, desde arriba. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-2/3 bg-[radial-gradient(ellipse_70%_100%_at_50%_0%,color-mix(in_oklab,var(--stage-accent)_26%,transparent),transparent)]"
+        />
         {children}
       </div>
     </div>
@@ -433,6 +519,26 @@ const Kicker = ({ children }: { children: ReactNode }) => (
     {children}
   </p>
 );
+
+/** Cómo se juega, de una forma: pictograma, etiqueta y una oración. */
+function HowTile({ icon: Icon, label, text }: { icon: typeof Hand; label: string; text: string }) {
+  return (
+    <li className="flex items-start gap-4 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 sm:p-5">
+      <span
+        aria-hidden
+        className="grid size-12 shrink-0 place-items-center rounded-full bg-[color-mix(in_oklab,var(--stage-accent)_20%,transparent)] text-(--stage-accent) ring-1 ring-[color-mix(in_oklab,var(--stage-accent)_45%,transparent)]"
+      >
+        <Icon className="size-6" />
+      </span>
+      <span className="flex flex-col gap-1">
+        <span className="text-[0.6875rem] font-semibold tracking-[0.2em] text-white/60 uppercase">
+          {label}
+        </span>
+        <span className="text-body text-white/90">{text}</span>
+      </span>
+    </li>
+  );
+}
 
 /** Aviso para un juego 3D cuando el dispositivo no puede mostrar WebGL. */
 export function MotionSceneNotice() {
@@ -478,6 +584,7 @@ export function MotionStage({
   const router = useRouter();
   const reducedMotion = usePrefersReducedMotion();
   const tv = useDeviceTier() === "tv";
+  const lite = useCapability() === "lite";
   const { status } = useCamera();
   const [phase, setPhase] = useState<MotionPhase>("intro");
   const [run, setRun] = useState(0);
@@ -494,6 +601,7 @@ export function MotionStage({
   const [seen, setSeen] = useState(0);
   const [hold, setHold] = useState(0);
   const [lost, setLost] = useState(false);
+  const [go, setGo] = useState(false);
 
   const controls = useRef<MotionControls>(null as unknown as MotionControls);
   controls.current ??= createControls();
@@ -507,6 +615,8 @@ export function MotionStage({
   const startedCamera = useRef(false);
   const starting = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLSpanElement>(null);
   const live = useRef({ phase, useCam, hands, pauseGesture, face });
   useEffect(() => {
     live.current = { phase, useCam, hands, pauseGesture, face };
@@ -649,11 +759,19 @@ export function MotionStage({
       if (count > 1) setCount(count - 1);
       else {
         playSound("go");
+        setGo(true);
         setPhase("playing");
       }
     }, COUNT_MS);
     return () => window.clearTimeout(timer);
   }, [phase, count]);
+
+  // El "¡Ya!" se apaga solo.
+  useEffect(() => {
+    if (!go) return;
+    const timer = window.setTimeout(() => setGo(false), GO_MS);
+    return () => window.clearTimeout(timer);
+  }, [go]);
 
   const pause = useCallback((reason: "user" | "lost" = "user") => {
     if (live.current.phase !== "playing") return;
@@ -864,6 +982,37 @@ export function MotionStage({
     [slug],
   );
 
+  const cue = useCallback(
+    ({ text, light = 0, rgb = "255,255,255" }: MotionCue) => {
+      const amount = reducedMotion ? Math.min(0.05, light) : Math.min(1, light);
+      const lamp = lightRef.current;
+      if (lamp && amount > 0.004) {
+        lamp.style.backgroundImage = `radial-gradient(ellipse at center, rgb(${rgb} / 0.35), rgb(${rgb}))`;
+        lamp.animate?.([{ opacity: amount }, { opacity: 0 }], {
+          duration: 420,
+          easing: "ease-out",
+        });
+      }
+      const label = cueRef.current;
+      if (label && text) {
+        label.textContent = text;
+        label.style.color = `rgb(${rgb})`;
+        label.animate?.(
+          reducedMotion
+            ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }]
+            : [
+                { opacity: 0, transform: "translateY(0.4em) scale(0.6)" },
+                { opacity: 1, transform: "translateY(0) scale(1.15)", offset: 0.18 },
+                { opacity: 1, transform: "translateY(-0.1em) scale(1)", offset: 0.6 },
+                { opacity: 0, transform: "translateY(-0.7em) scale(1)" },
+              ],
+          { duration: 900, easing: "ease-out" },
+        );
+      }
+    },
+    [reducedMotion],
+  );
+
   const game = useMemo<MotionGame>(
     () => ({
       phase,
@@ -872,12 +1021,14 @@ export function MotionStage({
       camera: useCam && status === "on",
       muted,
       reducedMotion,
+      lite,
       controls,
       setHud: (next) => hudStore.set(next),
       finish,
       sound: playSound,
+      cue,
     }),
-    [phase, run, useCam, status, muted, reducedMotion, finish, hudStore],
+    [phase, run, useCam, status, muted, reducedMotion, lite, finish, hudStore, cue],
   );
 
   const cameraOn = useCam && status === "on";
@@ -896,6 +1047,17 @@ export function MotionStage({
         className="fixed inset-0 z-[120] touch-none overflow-hidden bg-[#05060a] text-text-primary select-none"
       >
         <div className="absolute inset-0">{children}</div>
+        {/* Luz y cartel de `game.cue()`: quietos y transparentes hasta que el juego los pide. */}
+        <div
+          ref={lightRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen"
+        />
+        <span
+          ref={cueRef}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-[24%] text-center font-display text-[clamp(2.5rem,9vmin,6rem)] leading-none font-bold tabular-nums opacity-0 [-webkit-text-stroke:0.06em_rgb(6_8_16/0.55)] [paint-order:stroke_fill]"
+        />
 
         <FocusContext.Provider value={focusKey}>
           <div ref={boundaryRef} className="absolute inset-0">
@@ -904,7 +1066,12 @@ export function MotionStage({
 
               {inGame && (
                 <>
-                  <StageHud store={hudStore} best={best} hideScore={hideScore} />
+                  <StageHud
+                    store={hudStore}
+                    best={best}
+                    hideScore={hideScore}
+                    calm={reducedMotion}
+                  />
                   {hud}
                   <div className="absolute top-[max(1.25rem,env(safe-area-inset-top),var(--safe-y))] right-[max(1.5rem,var(--safe-x))] flex gap-2">
                     <FocusableButton
@@ -981,24 +1148,15 @@ export function MotionStage({
                     <p className="max-w-xl text-lead text-white/75">{tagline}</p>
                   </header>
                   <ul className="grid w-full gap-3 text-left sm:grid-cols-2">
-                    <li className="flex gap-3.5 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
-                      <Hand aria-hidden className="mt-0.5 size-5 shrink-0 text-(--stage-accent)" />
-                      <span className="text-body text-white/85">{howCamera}</span>
-                    </li>
-                    <li className="flex gap-3.5 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
-                      <Gamepad2
-                        aria-hidden
-                        className="mt-0.5 size-5 shrink-0 text-(--stage-accent)"
-                      />
-                      <span className="text-body text-white/85">{howFallback}</span>
-                    </li>
+                    <HowTile icon={Hand} label={t.howWithCamera} text={howCamera} />
+                    <HowTile icon={Keyboard} label={t.howWithout} text={howFallback} />
                   </ul>
                   <div className="flex flex-wrap justify-center gap-3">
                     <FocusableButton
                       focusKey="stage:camera"
                       remember={false}
                       onClick={() => void startCamera()}
-                      className={stageButton("primary")}
+                      className={cn(stageButton("primary"), "min-h-14 px-8 text-lead")}
                     >
                       <Camera aria-hidden className="size-5" />
                       {t.withCamera}
@@ -1007,20 +1165,21 @@ export function MotionStage({
                       focusKey="stage:keys"
                       remember={false}
                       onClick={playWithoutCamera}
-                      className={stageButton("secondary")}
+                      className={cn(stageButton("secondary"), "min-h-14 px-8 text-lead")}
                     >
+                      <Play aria-hidden className="size-5 fill-current" />
                       {t.withoutCamera}
                     </FocusableButton>
                     <FocusableButton
                       focusKey="stage:exit"
                       remember={false}
                       onClick={exit}
-                      className={stageButton("ghost")}
+                      className={cn(stageButton("ghost"), "min-h-14")}
                     >
                       {t.exit}
                     </FocusableButton>
                   </div>
-                  <p className="max-w-md text-caption text-white/50">
+                  <p className="max-w-md text-caption text-white/60">
                     {t.privacy}
                     {best > 0 && (
                       <span className="mt-2 block font-semibold text-white/70 tabular-nums">
@@ -1147,15 +1306,67 @@ export function MotionStage({
                   aria-live="assertive"
                   className="pointer-events-none absolute inset-0 grid place-items-center"
                 >
+                  <span className="relative grid size-[clamp(11rem,46vmin,26rem)] place-items-center">
+                    {/* Luz detrás del número y un aro que se cierra con cada segundo. */}
+                    <span
+                      aria-hidden
+                      className="absolute inset-[-35%] bg-[radial-gradient(circle,color-mix(in_oklab,var(--stage-accent)_38%,transparent),transparent_62%)]"
+                    />
+                    <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="46"
+                        fill="rgb(4 6 12 / 0.45)"
+                        stroke="rgb(255 255 255 / 0.16)"
+                        strokeWidth="2.5"
+                      />
+                      <motion.circle
+                        key={count}
+                        cx="50"
+                        cy="50"
+                        r="46"
+                        fill="none"
+                        stroke="var(--stage-accent)"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        pathLength={1}
+                        strokeDasharray="1 1"
+                        initial={{ strokeDashoffset: reducedMotion ? 0 : 1 }}
+                        animate={{ strokeDashoffset: 0 }}
+                        transition={{ duration: COUNT_MS / 1000, ease: "linear" }}
+                      />
+                    </svg>
+                    <motion.span
+                      key={count}
+                      data-countdown={count}
+                      initial={reducedMotion ? false : { scale: 1.7, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.35, ease: [0.05, 0.7, 0.1, 1] }}
+                      className="relative font-display text-[clamp(7rem,30vmin,18rem)] leading-none font-semibold text-white tabular-nums"
+                    >
+                      {count}
+                    </motion.span>
+                  </span>
+                </div>
+              )}
+
+              {phase === "playing" && go && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 grid place-items-center"
+                >
                   <motion.span
-                    key={count}
-                    data-countdown={count}
-                    initial={reducedMotion ? false : { scale: 1.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.35, ease: [0.05, 0.7, 0.1, 1] }}
-                    className="font-display text-[clamp(7rem,30vmin,18rem)] leading-none font-semibold text-white tabular-nums"
+                    initial={reducedMotion ? { opacity: 1 } : { scale: 0.6, opacity: 0 }}
+                    animate={
+                      reducedMotion
+                        ? { opacity: [1, 1, 0] }
+                        : { scale: [0.6, 1.08, 1.3], opacity: [0, 1, 0] }
+                    }
+                    transition={{ duration: GO_MS / 1000, times: [0, 0.3, 1], ease: "easeOut" }}
+                    className="font-display text-[clamp(5rem,22vmin,13rem)] leading-none font-semibold text-(--stage-accent)"
                   >
-                    {count}
+                    {t.ready}
                   </motion.span>
                 </div>
               )}
@@ -1212,25 +1423,43 @@ export function MotionStage({
               {phase === "over" && result && (
                 <Panel>
                   <div role="status" className="flex flex-col items-center gap-3">
-                    <Kicker>{result.record ? t.record : t.over}</Kicker>
-                    <p
+                    {result.record ? (
+                      <motion.p
+                        initial={reducedMotion ? false : { scale: 0.7, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.45, ease: [0.2, 1.4, 0.4, 1] }}
+                        className="inline-flex min-h-9 items-center gap-2 rounded-full bg-(--stage-accent) px-4 text-[0.75rem] font-bold tracking-[0.2em] text-black uppercase"
+                      >
+                        <Trophy aria-hidden className="size-4" />
+                        {t.record}
+                      </motion.p>
+                    ) : (
+                      <Kicker>{t.over}</Kicker>
+                    )}
+                    <motion.p
                       data-final-score
+                      initial={reducedMotion ? false : { scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.4, ease: [0.05, 0.7, 0.1, 1] }}
                       className="font-display text-[clamp(4rem,2.5rem+8vw,8.5rem)] leading-none font-semibold tracking-tight text-white tabular-nums"
                     >
                       {result.score.toLocaleString("es-AR")}
-                    </p>
+                    </motion.p>
                     <p className="text-body font-semibold text-white/65 tabular-nums">
                       {t.best} {best.toLocaleString("es-AR")}
                     </p>
                   </div>
                   {result.stats.length > 0 && (
-                    <dl className="flex flex-wrap justify-center gap-x-10 gap-y-4 border-y border-white/10 py-5">
+                    <dl className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))]">
                       {result.stats.map((stat) => (
-                        <div key={stat.label} className="flex flex-col gap-1">
-                          <dt className="text-[0.6875rem] font-semibold tracking-[0.22em] text-white/55 uppercase">
+                        <div
+                          key={stat.label}
+                          className="flex flex-col gap-1.5 rounded-2xl bg-white/[0.06] px-3 py-4 ring-1 ring-white/10"
+                        >
+                          <dt className="text-[0.625rem] font-semibold tracking-[0.18em] text-white/60 uppercase">
                             {stat.label}
                           </dt>
-                          <dd className="font-display text-title font-semibold text-white tabular-nums">
+                          <dd className="font-display text-title leading-none font-semibold text-white tabular-nums">
                             {stat.value}
                           </dd>
                         </div>
@@ -1242,15 +1471,16 @@ export function MotionStage({
                       focusKey="stage:again"
                       remember={false}
                       onClick={begin}
-                      className={stageButton("primary")}
+                      className={cn(stageButton("primary"), "min-h-14 px-8 text-lead")}
                     >
+                      <RotateCcw aria-hidden className="size-5" />
                       {t.again}
                     </FocusableButton>
                     <FocusableButton
                       focusKey="stage:exit"
                       remember={false}
                       onClick={exit}
-                      className={stageButton("ghost")}
+                      className={cn(stageButton("ghost"), "min-h-14")}
                     >
                       {t.exit}
                     </FocusableButton>

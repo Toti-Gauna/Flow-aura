@@ -6,6 +6,8 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Gauge,
+  Hand,
   Maximize,
   Minimize,
   Pause,
@@ -34,22 +36,41 @@ import {
 
 import { useCopy, useLocale } from "@/components/i18n/locale-provider";
 import { usePrefersReducedMotion } from "@/components/motion";
+import { PlayerSigns, useSignsToggle } from "@/components/signs/player-signs";
 import { FocusableButton, FocusContext, setFocus, useFocusable } from "@/components/tv";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { auraStyle, type AuraPalette } from "@/lib/aura";
+import { DEMO_SUBTITLES } from "@/lib/content/mock/streams";
 import { remoteAction, useDeviceTier } from "@/lib/device";
 import { isTextInput } from "@/lib/device/keys";
 import { defineCopy } from "@/lib/i18n/copy";
-import { formatNumber } from "@/lib/i18n/format";
-import { formatClock, shortcutAction, type PlayerAction } from "@/lib/player/playback";
+import {
+  DEFAULT_SPEED,
+  formatClock,
+  formatSpeed,
+  shortcutAction,
+  SPEEDS,
+  stepSpeed,
+  type PlayerAction,
+} from "@/lib/player/playback";
+import {
+  getPlaybackPrefs,
+  setPlaybackPrefs,
+  setSubtitleStyle,
+  SUBTITLE_BACKGROUNDS,
+  SUBTITLE_SIZES,
+  usePlaybackPrefs,
+  useSubtitleStyle,
+} from "@/lib/player/preferences";
+import { matchLanguage } from "@/lib/player/tracks";
 import { cn } from "@/lib/utils/cn";
 
 import { PlayerSpinner } from "./player-spinner";
 import { Scrubber, type ScrubberChapter } from "./scrubber";
-import { SettingsPanel, type PanelSection } from "./settings-panel";
-import { attachStream, type StreamHandle, type StreamTracks } from "./stream";
+import { SettingsPanel, type PanelFooter, type PanelSection } from "./settings-panel";
+import { attachStream, type SideloadedText, type StreamHandle, type StreamTracks } from "./stream";
 import { useMediaState } from "./use-media-state";
 
 /** Sin actividad, los controles se ocultan a los… (ms). */
@@ -62,16 +83,26 @@ const SEEK_STEP = 10;
 const NEXT_LEAD = 20;
 /** …y arranca solo cuando faltan (segundos). */
 const NEXT_AT = 5;
-const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+/** El aviso de la velocidad nueva se queda en pantalla… (ms). */
+const SPEED_TOAST = 1400;
 
 const copy = defineCopy({
   es: {
-    audio: "Audio",
+    dubbing: "Doblaje",
+    originalAudio: "Audio original",
+    singleAudio: "Este título tiene un solo audio.",
     subtitles: "Subtítulos",
     off: "Desactivados",
+    noSubtitles: "Este título no trae subtítulos.",
+    appearance: "Apariencia de los subtítulos",
+    size: "Tamaño",
+    sizes: { s: "Chico", m: "Mediano", l: "Grande" },
+    background: "Fondo",
+    backgrounds: { none: "Sin fondo", semi: "Translúcido", solid: "Sólido" },
     quality: "Calidad",
     auto: "Automática",
     speed: "Velocidad",
+    speedAt: (speed: string) => `Velocidad: ${speed}`,
     normal: "Normal",
     loading: "Cargando",
     back: "Volver",
@@ -90,7 +121,6 @@ const copy = defineCopy({
     volume: "Volumen",
     nextEpisode: "Siguiente episodio",
     language: "Audio y subtítulos",
-    qualityAndSpeed: "Calidad y velocidad",
     exitPip: "Salir de imagen en imagen",
     pip: "Imagen en imagen",
     exitFullscreen: "Salir de pantalla completa",
@@ -106,12 +136,21 @@ const copy = defineCopy({
     hide: "Ocultar",
   },
   en: {
-    audio: "Audio",
+    dubbing: "Dubbing",
+    originalAudio: "Original audio",
+    singleAudio: "This title has a single audio track.",
     subtitles: "Subtitles",
     off: "Off",
+    noSubtitles: "This title has no subtitles.",
+    appearance: "Subtitle appearance",
+    size: "Size",
+    sizes: { s: "Small", m: "Medium", l: "Large" },
+    background: "Background",
+    backgrounds: { none: "None", semi: "Translucent", solid: "Solid" },
     quality: "Quality",
     auto: "Auto",
     speed: "Speed",
+    speedAt: (speed: string) => `Speed: ${speed}`,
     normal: "Normal",
     loading: "Loading",
     back: "Back",
@@ -130,7 +169,6 @@ const copy = defineCopy({
     volume: "Volume",
     nextEpisode: "Next episode",
     language: "Audio and subtitles",
-    qualityAndSpeed: "Quality and speed",
     exitPip: "Exit picture-in-picture",
     pip: "Picture-in-picture",
     exitFullscreen: "Exit full screen",
@@ -183,6 +221,10 @@ export interface VideoPlayerProps {
   next?: NextUp | null;
   /** Capítulos del video, si el título los trae: marcas en la línea de tiempo y su nombre. */
   chapters?: readonly ScrubberChapter[];
+  /** Idioma original del título, si el catálogo lo sabe: se marca entre los audios. */
+  originalLanguage?: string | null;
+  /** Subtítulos que se cargan aparte si el stream no trae ninguno (por defecto, los de demo). */
+  fallbackSubtitles?: readonly SideloadedText[];
   onExit: () => void;
   /** Avance (cada 5 s reproduciendo, al pausar, al salir y al ocultar la pestaña). */
   onProgress?: (position: number, duration: number) => void;
@@ -197,7 +239,13 @@ export interface VideoPlayerProps {
   overlay?: (state: { controlsVisible: boolean }) => ReactNode;
 }
 
-type Panel = "language" | "settings";
+type Panel = "language" | "speed" | "settings";
+
+const PANEL_FOCUS: Record<Panel, string> = {
+  language: "player:language",
+  speed: "player:speed",
+  settings: "player:settings",
+};
 
 interface KeyHandlers {
   act: (action: PlayerAction) => void;
@@ -221,11 +269,27 @@ function whenMetadata(video: HTMLVideoElement): Promise<void> {
 
 type FullscreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
+type PitchVideo = HTMLVideoElement & {
+  mozPreservesPitch?: boolean;
+  webkitPreservesPitch?: boolean;
+};
+
+/** Cambia la velocidad sin cambiar el tono de las voces. */
+function applyRate(video: HTMLVideoElement, rate: number) {
+  const target = video as PitchVideo;
+  target.preservesPitch = true;
+  if ("mozPreservesPitch" in target) target.mozPreservesPitch = true;
+  if ("webkitPreservesPitch" in target) target.webkitPreservesPitch = true;
+  // Una carga nueva vuelve a la velocidad por defecto: se cambian las dos.
+  if (video.defaultPlaybackRate !== rate) video.defaultPlaybackRate = rate;
+  if (video.playbackRate !== rate) video.playbackRate = rate;
+}
+
 /**
  * Reproductor de Aura sobre Shaka (HLS/DASH) o el `<video>` nativo: controles propios
  * (barra de vidrio abajo, degradé de cine arriba) que se desvanecen solos, línea de tiempo
- * con lo descargado, ±10 s, volumen, audio,
- * subtítulos con estilo propio, calidad, velocidad, pantalla completa, PiP, próximo
+ * con lo descargado, ±10 s, volumen, velocidad, doblaje y subtítulos (con tamaño y fondo a
+ * elección), calidad, pantalla completa, PiP, próximo
  * episodio con cuenta regresiva y Media Session. En TV se maneja con el control (foco
  * encerrado en el player, Back cierra el panel o sale); en desktop, con atajos de teclado;
  * en mobile, tocando (doble toque a los costados salta 10 s).
@@ -242,6 +306,8 @@ export function VideoPlayer({
   live = null,
   next = null,
   chapters,
+  originalLanguage = null,
+  fallbackSubtitles = DEMO_SUBTITLES,
   onExit,
   onProgress,
   onWatchTick,
@@ -296,7 +362,12 @@ export function VideoPlayer({
   const [resumedAt, setResumedAt] = useState({ key: "", time: 0 });
   const [nextDismissed, setNextDismissed] = useState<string | null>(null);
   const [digits, setDigits] = useState("");
-  const lastText = useRef<string | null>(null);
+  const [speedToast, setSpeedToast] = useState<{ label: string; id: number } | null>(null);
+  const prefs = usePlaybackPrefs();
+  const subtitleStyle = useSubtitleStyle();
+  /** En vivo no hay velocidad: siempre la normal (la preferencia queda para lo demás). */
+  const speed = live ? DEFAULT_SPEED : prefs.speed;
+  const lastTextLanguage = useRef<string | null>(null);
   const lastTap = useRef({ time: 0, side: 0.5 });
   const nextFired = useRef<string | null>(null);
 
@@ -399,6 +470,10 @@ export function VideoPlayer({
         onTracksChange: refresh,
         onError: fail,
         locale,
+        preferredAudio: getPlaybackPrefs().audio,
+        preferredText: getPlaybackPrefs().text,
+        originalLanguage,
+        fallbackText: fallbackSubtitles,
       });
       if (cancelled) {
         void handle.destroy();
@@ -486,15 +561,34 @@ export function VideoPlayer({
       if (video.volume === 0) video.volume = 0.5;
     }
   };
+  const selectAudio = (id: string) => {
+    stream.current?.selectAudio(id);
+    const language = currentTracks.audio.find((track) => track.id === id)?.language;
+    if (language) setPlaybackPrefs({ audio: language });
+  };
   const selectText = (id: string | null) => {
     const active = currentTracks.text.find((track) => track.active);
-    if (active) lastText.current = active.id;
+    if (active?.language) lastTextLanguage.current = active.language;
     stream.current?.selectText(id);
+    const chosen = id === null ? null : currentTracks.text.find((track) => track.id === id);
+    // Se recuerda el idioma (o que van apagados) para el próximo título.
+    if (id === null || chosen?.language) setPlaybackPrefs({ text: chosen?.language ?? null });
   };
+  const signs = useSignsToggle();
   const toggleCaptions = () => {
-    const active = currentTracks.text.find((track) => track.active);
-    if (active) selectText(null);
-    else selectText(lastText.current ?? currentTracks.text[0]?.id ?? null);
+    const text = currentTracks.text.map((track) => ({ ...track, language: track.language ?? "" }));
+    if (text.some((track) => track.active)) {
+      selectText(null);
+      return;
+    }
+    const wanted =
+      matchLanguage(text, lastTextLanguage.current) ?? matchLanguage(text, locale) ?? text[0];
+    if (wanted) selectText(wanted.id);
+  };
+  const setSpeed = (value: number) => {
+    if (live) return;
+    setPlaybackPrefs({ speed: value });
+    setSpeedToast({ label: formatSpeed(value, locale), id: Date.now() });
   };
   const toggleFullscreen = () => {
     const root = rootRef.current;
@@ -520,7 +614,7 @@ export function VideoPlayer({
   const selectOption = (section: string, option: string) => {
     switch (section) {
       case "audio":
-        stream.current?.selectAudio(option);
+        selectAudio(option);
         break;
       case "text":
         selectText(option === "off" ? null : option);
@@ -529,14 +623,23 @@ export function VideoPlayer({
         stream.current?.selectQuality(option);
         break;
       case "speed":
-        if (videoRef.current) videoRef.current.playbackRate = Number(option);
+        setSpeed(Number(option));
+        break;
+      case "size":
+        setSubtitleStyle({ size: SUBTITLE_SIZES.find((size) => size === option) });
+        break;
+      case "background":
+        setSubtitleStyle({
+          background: SUBTITLE_BACKGROUNDS.find((background) => background === option),
+        });
         break;
     }
   };
   const closePanel = () => {
     setPanel(null);
-    if (tv) void setFocus(panel === "language" ? "player:language" : "player:settings");
+    if (tv && panel) void setFocus(PANEL_FOCUS[panel]);
   };
+  const togglePanel = (target: Panel) => setPanel((value) => (value === target ? null : target));
 
   const act = (action: PlayerAction) => {
     switch (action) {
@@ -569,6 +672,12 @@ export function VideoPlayer({
         break;
       case "captions":
         toggleCaptions();
+        break;
+      case "speed-up":
+        setSpeed(stepSpeed(speed, 1));
+        break;
+      case "speed-down":
+        setSpeed(stepSpeed(speed, -1));
         break;
       case "back":
         if (panel) closePanel();
@@ -683,6 +792,17 @@ export function VideoPlayer({
       window.removeEventListener("keydown", onBubble);
     };
   }, []);
+
+  // Velocidad: se aplica al elegirla y otra vez con cada carga (un stream nuevo la resetea).
+  useEffect(() => {
+    if (video) applyRate(video, speed);
+  }, [video, speed, loadKey, media.ready]);
+
+  useEffect(() => {
+    if (!speedToast) return;
+    const id = window.setTimeout(() => setSpeedToast(null), SPEED_TOAST);
+    return () => window.clearTimeout(id);
+  }, [speedToast]);
 
   // Número de canal: se confirma 1,2 s después de la última tecla.
   useEffect(() => {
@@ -815,35 +935,68 @@ export function VideoPlayer({
 
   /* ── Paneles ────────────────────────────────────────────────────────────────────── */
 
+  const audioTracks = currentTracks.audio;
+  const textActive = currentTracks.text.some((track) => track.active);
   const languageSections: PanelSection[] = [
-    ...(currentTracks.audio.length > 1
-      ? [
-          {
-            id: "audio",
-            title: t.audio,
-            options: currentTracks.audio,
-          },
-        ]
-      : []),
-    ...(currentTracks.text.length > 0
-      ? [
-          {
-            id: "text",
-            title: t.subtitles,
-            options: [
-              {
-                id: "off",
-                label: t.off,
-                active: !currentTracks.text.some((track) => track.active),
-              },
-              ...currentTracks.text,
-            ],
-          },
-        ]
-      : []),
+    {
+      id: "audio",
+      title: t.dubbing,
+      // Sin pistas informadas (MP4, o todavía cargando) el único audio es el del video.
+      options:
+        audioTracks.length > 0
+          ? audioTracks
+          : [{ id: "original", label: t.originalAudio, active: true }],
+      hint: audioTracks.length > 1 ? undefined : t.singleAudio,
+    },
+    {
+      id: "text",
+      title: t.subtitles,
+      options: [{ id: "off", label: t.off, active: !textActive }, ...currentTracks.text],
+      hint: currentTracks.text.length > 0 ? undefined : t.noSubtitles,
+    },
   ];
-  const settingsSections: PanelSection[] = [
-    ...(currentTracks.quality.length > 1
+  const languageFooter: PanelFooter = {
+    title: t.appearance,
+    groups: [
+      {
+        id: "size",
+        title: t.size,
+        options: SUBTITLE_SIZES.map((size) => ({
+          id: size,
+          label: size.toUpperCase(),
+          description: `${t.size}: ${t.sizes[size]}`,
+          active: subtitleStyle.size === size,
+        })),
+      },
+      {
+        id: "background",
+        title: t.background,
+        options: SUBTITLE_BACKGROUNDS.map((background) => ({
+          id: background,
+          label: t.backgrounds[background],
+          description: `${t.background}: ${t.backgrounds[background]}`,
+          active: subtitleStyle.background === background,
+        })),
+      },
+    ],
+  };
+  const speedLabel = formatSpeed(speed, locale);
+  const speedSections: PanelSection[] = [
+    {
+      id: "speed",
+      title: t.speed,
+      options: SPEEDS.map((option) => ({
+        id: String(option),
+        label:
+          option === DEFAULT_SPEED
+            ? `${formatSpeed(option, locale)} · ${t.normal}`
+            : formatSpeed(option, locale),
+        active: speed === option,
+      })),
+    },
+  ];
+  const settingsSections: PanelSection[] =
+    currentTracks.quality.length > 1
       ? [
           {
             id: "quality",
@@ -857,21 +1010,12 @@ export function VideoPlayer({
             ],
           },
         ]
-      : []),
-    ...(live
-      ? []
-      : [
-          {
-            id: "speed",
-            title: t.speed,
-            options: SPEEDS.map((speed) => ({
-              id: String(speed),
-              label: speed === 1 ? t.normal : `${formatNumber(locale, speed)}×`,
-              active: media.rate === speed,
-            })),
-          },
-        ]),
-  ];
+      : [];
+  const panels: Record<Panel, { label: string; sections: PanelSection[] }> = {
+    language: { label: t.language, sections: languageSections },
+    speed: { label: t.speed, sections: speedSections },
+    settings: { label: t.quality, sections: settingsSections },
+  };
 
   const resumeFrom = startTime > 0 ? startTime : resumedAt.key === loadKey ? resumedAt.time : 0;
   const resumeVisible =
@@ -931,6 +1075,8 @@ export function VideoPlayer({
         ref={rootRef}
         data-player
         data-controls={hidden ? "hidden" : "visible"}
+        data-subtitle-size={subtitleStyle.size}
+        data-subtitle-background={subtitleStyle.background}
         style={auraStyle(palette)}
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") poke();
@@ -1093,7 +1239,7 @@ export function VideoPlayer({
           </div>
         </header>
 
-        {(mutedByPolicy && media.muted) || resumeVisible || digits ? (
+        {(mutedByPolicy && media.muted) || resumeVisible || digits || speedToast ? (
           <div className="absolute top-[max(5.75rem,calc(var(--safe-y)+4.75rem))] left-1/2 z-30 flex [transform:translateX(-50%)] flex-col items-center gap-2 tv:top-[calc(var(--safe-y)+7rem)]">
             {digits && (
               <p
@@ -1102,6 +1248,16 @@ export function VideoPlayer({
               >
                 {t.channel} {digits}
                 <span className="animate-pulse text-aura-1">_</span>
+              </p>
+            )}
+            {speedToast && (
+              <p
+                role="status"
+                data-speed-toast
+                className="glass-strong flex items-center gap-2.5 rounded-full px-5 py-2 font-display text-title font-semibold tabular-nums tv:px-7 tv:py-3 tv:text-headline [&_svg]:size-5 [&_svg]:text-aura-1 tv:[&_svg]:size-7"
+              >
+                <Gauge aria-hidden />
+                {speedToast.label}
               </p>
             )}
             {mutedByPolicy && media.muted && (
@@ -1263,22 +1419,40 @@ export function VideoPlayer({
                 </>
               )}
               <div className="flex items-center gap-1 tv:gap-3">
-                {languageSections.length > 0 && (
-                  <ControlButton
-                    label={t.language}
-                    focusKey="player:language"
-                    active={panel === "language"}
-                    onClick={() => setPanel((value) => (value === "language" ? null : "language"))}
+                <ControlButton
+                  label={signs.label}
+                  focusKey="player:signs"
+                  active={signs.enabled}
+                  onClick={signs.toggle}
+                >
+                  <Hand aria-hidden />
+                </ControlButton>
+                {!live && (
+                  <PillButton
+                    label={t.speedAt(speedLabel)}
+                    focusKey="player:speed"
+                    active={panel === "speed"}
+                    onClick={() => togglePanel("speed")}
                   >
-                    <Captions aria-hidden />
-                  </ControlButton>
+                    <Gauge aria-hidden className="mobile:hidden" />
+                    <span className="tabular-nums">{speedLabel}</span>
+                  </PillButton>
                 )}
+                <PillButton
+                  label={t.language}
+                  focusKey="player:language"
+                  active={panel === "language"}
+                  onClick={() => togglePanel("language")}
+                >
+                  <Captions aria-hidden />
+                  <span className="max-lg:hidden mobile:hidden">{t.language}</span>
+                </PillButton>
                 {settingsSections.length > 0 && (
                   <ControlButton
-                    label={live ? t.quality : t.qualityAndSpeed}
+                    label={t.quality}
                     focusKey="player:settings"
                     active={panel === "settings"}
-                    onClick={() => setPanel((value) => (value === "settings" ? null : "settings"))}
+                    onClick={() => togglePanel("settings")}
                   >
                     <Settings aria-hidden />
                   </ControlButton>
@@ -1311,8 +1485,9 @@ export function VideoPlayer({
           {panel && (
             <SettingsPanel
               key={panel}
-              label={panel === "language" ? t.language : t.qualityAndSpeed}
-              sections={panel === "language" ? languageSections : settingsSections}
+              label={panels[panel].label}
+              sections={panels[panel].sections}
+              footer={panel === "language" ? languageFooter : undefined}
               onSelect={selectOption}
               tv={tv}
               onClose={closePanel}
@@ -1402,6 +1577,16 @@ export function VideoPlayer({
             </FocusableButton>
           </div>
         )}
+        <PlayerSigns
+          video={video}
+          ready={media.ready}
+          hasSubtitles={currentTracks.text.length > 0}
+          subtitlesOn={currentTracks.text.some((track) => track.active)}
+          onShowSubtitles={() => {
+            if (!currentTracks.text.some((track) => track.active)) toggleCaptions();
+          }}
+          controlsVisible={!hidden}
+        />
         {overlay?.({ controlsVisible: !hidden })}
       </div>
     </FocusContext.Provider>
@@ -1424,6 +1609,39 @@ const CONTROL_SIZES: Record<ControlSize, string> = {
 /** Separador fino entre grupos de controles. */
 function Divider() {
   return <span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-white/16 tv:mx-3 tv:h-9" />;
+}
+
+/** Control con texto a la vista (velocidad, audio y subtítulos): una píldora en la barra. */
+function PillButton({
+  label,
+  focusKey,
+  onClick,
+  active,
+  children,
+}: {
+  label: string;
+  focusKey: string;
+  onClick: () => void;
+  active: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <FocusableButton
+      focusKey={focusKey}
+      remember={false}
+      aria-label={label}
+      aria-pressed={active || undefined}
+      onClick={onClick}
+      className={cn(
+        "flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-3.5 text-caption font-semibold text-text-primary inset-ring inset-ring-white/18 outline-none tv:h-15 tv:gap-3 tv:px-6 tv:text-body mobile:px-2 mobile:inset-ring-0",
+        "transition-[background-color,color,transform] duration-(--duration-fast) ease-(--ease-standard) hover:bg-white/12 focus-visible:bg-white/14 focus-visible:ring-2 focus-visible:ring-white/60 active:[transform:scale(0.96)]",
+        "data-[focused=true]:[transform:scale(1.06)] data-[focused=true]:bg-white data-[focused=true]:text-black [&_svg]:size-5 tv:[&_svg]:size-7 mobile:[&_svg]:size-6",
+        active && "bg-white/16 text-aura-1",
+      )}
+    >
+      {children}
+    </FocusableButton>
+  );
 }
 
 function ControlButton({

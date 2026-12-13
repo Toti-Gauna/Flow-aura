@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test("la tab bar inferior navega entre secciones y marca la activa", async ({ page }) => {
   await page.goto("/home");

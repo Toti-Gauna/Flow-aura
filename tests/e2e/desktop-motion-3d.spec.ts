@@ -1,4 +1,4 @@
-import { expect as baseExpect, type Page, test } from "@playwright/test";
+import { expect as baseExpect, type Page, test } from "./fixtures";
 
 /**
  * Juegos 3D con el sensor de movimiento (docs/GAMES.md): Vuelo y Autos, jugados con el

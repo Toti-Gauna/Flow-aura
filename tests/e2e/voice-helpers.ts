@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "./fixtures";
 
 /**
  * Reconocimiento de voz de mentira para los tests: reemplaza `webkitSpeechRecognition` antes

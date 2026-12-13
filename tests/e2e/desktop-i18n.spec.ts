@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Inglés (docs/I18N.md): rutas con `/en`, textos y contenido traducidos, y el selector de

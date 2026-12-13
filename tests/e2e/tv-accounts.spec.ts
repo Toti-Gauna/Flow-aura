@@ -1,6 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
-
 import { field, newAccount, signUp } from "./accounts-helpers";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Fase 9 en la TV: ingresar con un código que se aprueba desde el celular. En el sitio sin

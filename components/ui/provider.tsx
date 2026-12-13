@@ -48,6 +48,11 @@ export function UIProvider({
     if (device) document.documentElement.dataset.device = device;
   }, [device]);
 
+  // La app ya responde a clics y teclas: las pruebas e2e esperan esta marca antes de actuar.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "true";
+  }, []);
+
   useEffect(() => {
     if (forced) return;
     // Después de la carga y con el hilo libre: medir durante la hidratación daría lento.

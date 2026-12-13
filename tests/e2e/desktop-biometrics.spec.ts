@@ -1,6 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
 import { expectAccountProfiles, newAccount, signUp } from "./accounts-helpers";
+import { expect, test, type Page } from "./fixtures";
 
 /**
  * Desbloqueo rápido (docs/BIOMETRICS.md) sin cámara ni red: lo que tiene que pasar alrededor

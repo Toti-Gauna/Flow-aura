@@ -25,8 +25,19 @@ const copy = defineCopy({
   },
 });
 
-/** Reacciones al título: una por perfil, se puede cambiar o quitar. */
-export function Reactions({ slug, name }: { slug: string; name: string }) {
+/**
+ * Reacciones al título: una por perfil, se puede cambiar o quitar. `compact` deja solo los
+ * íconos (ficha del título): el texto y el conteo quedan en el nombre accesible y el `title`.
+ */
+export function Reactions({
+  slug,
+  name,
+  compact = false,
+}: {
+  slug: string;
+  name: string;
+  compact?: boolean;
+}) {
   const [mine, choose] = useReaction(slug);
   const reduce = usePrefersReducedMotion();
   const counts = reactionCounts(slug, mine);
@@ -34,7 +45,11 @@ export function Reactions({ slug, name }: { slug: string; name: string }) {
   const locale = useLocale();
   const count = (value: number) => formatNumber(locale, value, { notation: "compact" });
   return (
-    <div role="group" aria-label={t.question(name)} className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label={t.question(name)}
+      className={cn("flex flex-wrap", compact ? "gap-2 tv:gap-3 desktop:gap-3" : "gap-2")}
+    >
       {REACTIONS.map((reaction) => {
         const label = t.labels[reaction];
         const Icon = ICONS[reaction];
@@ -45,9 +60,11 @@ export function Reactions({ slug, name }: { slug: string; name: string }) {
             focusKey={`reactions:${reaction}`}
             aria-pressed={active}
             aria-label={`${label}, ${count(counts[reaction])}`}
+            title={compact ? `${label} · ${count(counts[reaction])}` : undefined}
             onClick={() => choose(reaction)}
             className={cn(
-              "glass-subtle inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-body outline-offset-2 transition-[color,background-color,box-shadow]",
+              "glass-subtle inline-flex items-center rounded-full text-body outline-offset-2 transition-[color,background-color,box-shadow]",
+              compact ? "size-12 justify-center" : "min-h-10 gap-2 px-4",
               active
                 ? "bg-aura-1/20 text-text-primary inset-ring inset-ring-aura-1/70"
                 : "text-text-secondary hover:bg-white/12 hover:text-text-primary",
@@ -63,10 +80,14 @@ export function Reactions({ slug, name }: { slug: string; name: string }) {
             >
               <Icon aria-hidden className={cn("size-5", active && "fill-aura-1 text-aura-1")} />
             </motion.span>
-            <span aria-hidden>{label}</span>{" "}
-            <span aria-hidden className="text-caption text-text-secondary tabular-nums">
-              {count(counts[reaction])}
-            </span>
+            {!compact && (
+              <>
+                <span aria-hidden>{label}</span>{" "}
+                <span aria-hidden className="text-caption text-text-secondary tabular-nums">
+                  {count(counts[reaction])}
+                </span>
+              </>
+            )}
           </FocusableButton>
         );
       })}

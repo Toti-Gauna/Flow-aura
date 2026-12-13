@@ -9,6 +9,9 @@
  *   solo en la cuenta regresiva y jugando; en pausa o en los carteles dibuja un cuadro y para.
  *   El lienzo usa `devicePixelRatio` con tope de 2.
  * - `glowSprite`, `Particles`, `Ribbon`, `Popups`: luz aditiva sin crear objetos por cuadro.
+ * - `Impact`: la respuesta a un golpe que comparten todos los juegos (destello de luz, temblor
+ *   de cámara, un instante de pausa y ondas). Con movimiento reducido queda solo un destello
+ *   tenue.
  * - `namedImage(nombre, …)`: textura 2D por nombre, generada en un canvas y reemplazable por
  *   `public/textures/<nombre>.webp` si `public/textures/manifest.json` la lista.
  */
@@ -399,24 +402,159 @@ export class Popups {
     }
   }
 
+  /**
+   * Cada cartel entra con un salto (crece de más y se asienta), sube y se apaga. Lleva un filo
+   * oscuro para leerse sobre fondos claros. `still`: sin salto ni desplazamiento.
+   */
   draw(ctx: CanvasRenderingContext2D, font: string, still = false): void {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    let lastSize = -1;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(6,8,16,0.6)";
     for (let i = 0; i < this.capacity; i++) {
       const life = this.life[i]!;
       if (life <= 0) continue;
       const t = 1 - life / Popups.SPAN;
-      const size = this.size[i]!;
-      if (size !== lastSize) {
-        ctx.font = `600 ${Math.round(size)}px ${font}`;
-        lastSize = size;
-      }
-      ctx.globalAlpha = t < 0.12 ? t / 0.12 : Math.min(1, (1 - t) * 2.2);
+      const pop = still || t >= 0.22 ? 1 : 0.55 + 0.75 * Math.sin((t / 0.22) * Math.PI * 0.7);
+      const size = Math.round(this.size[i]! * pop);
+      ctx.font = `700 ${size}px ${font}`;
+      ctx.globalAlpha = t < 0.08 ? t / 0.08 : Math.min(1, (1 - t) * 2.6);
+      const x = this.x[i]!;
+      const y = this.y[i]! - (still ? 0 : t * this.size[i]! * 1.1);
+      ctx.lineWidth = Math.max(2, size * 0.12);
+      ctx.strokeText(this.text[i]!, x, y);
       ctx.fillStyle = this.color[i]!;
-      ctx.fillText(this.text[i]!, this.x[i]!, this.y[i]! - (still ? 0 : t * size * 1.1));
+      ctx.fillText(this.text[i]!, x, y);
     }
     ctx.globalAlpha = 1;
+  }
+}
+
+/**
+ * La respuesta a un golpe, igual en todos los juegos: destello de luz, temblor de cámara, un
+ * instante de pausa ("hit-stop") y ondas que se abren desde el punto del golpe.
+ *
+ *   const sim = this.impact.step(dt);      // `sim` es 0 mientras dura la pausa del golpe
+ *   …simular con `sim`…                     // this.impact.hit(0.6, "255,80,80") al chocar
+ *   this.impact.begin(s, calm);             // antes de dibujar
+ *   …dibujar…  this.impact.rings(ctx);
+ *   this.impact.end(s, calm);               // al final: destello encima de todo
+ *
+ * Con `calm` (movimiento reducido) no hay temblor ni pausa y el destello queda casi apagado.
+ */
+export class Impact {
+  private flash = 0;
+  private rgb = "255,255,255";
+  private shake = 0;
+  private freeze = 0;
+  private clock = 0;
+  private readonly ringX = new Float32Array(Impact.RINGS);
+  private readonly ringY = new Float32Array(Impact.RINGS);
+  private readonly ringR = new Float32Array(Impact.RINGS);
+  private readonly ringLife = new Float32Array(Impact.RINGS);
+  private readonly ringColor = new Array<string>(Impact.RINGS).fill("#fff");
+  private nextRing = 0;
+  private static readonly RINGS = 8;
+  private static readonly RING_SPAN = 0.42;
+
+  reset(): void {
+    this.flash = this.shake = this.freeze = 0;
+    this.ringLife.fill(0);
+  }
+
+  /** Solo luz: un destello de pantalla de intensidad `amount` (0 a 1). */
+  light(amount: number, rgb = "255,255,255"): void {
+    if (amount >= this.flash) {
+      this.flash = amount;
+      this.rgb = rgb;
+    }
+  }
+
+  /**
+   * Un golpe de fuerza `strength` (0 a 1): destello, temblor y, desde 0,5, una pausa corta.
+   * Los aciertos comunes van con 0,15–0,3; un choque o un premio grande, con 0,6–1.
+   */
+  hit(strength: number, rgb = "255,255,255"): void {
+    this.light(0.04 + strength * 0.3, rgb);
+    if (strength > this.shake) this.shake = strength;
+    if (strength >= 0.5) this.freeze = Math.max(this.freeze, 0.02 + strength * 0.05);
+  }
+
+  /** Una onda que se abre desde (x, y) hasta `radius`. `color` es un color CSS. */
+  ring(x: number, y: number, radius: number, color: string): void {
+    const i = this.nextRing;
+    this.nextRing = (i + 1) % Impact.RINGS;
+    this.ringX[i] = x;
+    this.ringY[i] = y;
+    this.ringR[i] = radius;
+    this.ringLife[i] = Impact.RING_SPAN;
+    this.ringColor[i] = color;
+  }
+
+  /** Avanza los efectos y devuelve el `dt` para la simulación (0 durante la pausa del golpe). */
+  step(dt: number, calm = false): number {
+    if (dt <= 0) return 0;
+    this.clock += dt;
+    this.flash = Math.max(0, this.flash - dt * 1.7);
+    this.shake = Math.max(0, this.shake - dt * 3.2);
+    for (let i = 0; i < Impact.RINGS; i++) {
+      if (this.ringLife[i]! > 0) this.ringLife[i]! -= dt;
+    }
+    if (calm) {
+      this.freeze = 0;
+      return dt;
+    }
+    if (this.freeze > 0) {
+      this.freeze -= dt;
+      return 0;
+    }
+    return dt;
+  }
+
+  /** Antes de dibujar: corre y agranda apenas la imagen mientras dura el temblor. */
+  begin(s: Surface, calm: boolean): void {
+    if (calm || this.shake < 0.02) return;
+    const power = this.shake * this.shake;
+    const reach = Math.min(s.w, s.h) * 0.022 * power;
+    const zoom = 1 + (reach * 2.4) / Math.min(s.w, s.h);
+    const t = this.clock * 62;
+    s.ctx.translate(s.w / 2 + Math.sin(t) * reach, s.h / 2 + Math.cos(t * 1.31) * reach);
+    s.ctx.scale(zoom, zoom);
+    s.ctx.translate(-s.w / 2, -s.h / 2);
+  }
+
+  /** Las ondas, con luz aditiva (llamar donde tengan que quedar en el orden de dibujo). */
+  rings(ctx: CanvasRenderingContext2D): void {
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < Impact.RINGS; i++) {
+      const life = this.ringLife[i]!;
+      if (life <= 0) continue;
+      const t = 1 - life / Impact.RING_SPAN;
+      const eased = 1 - (1 - t) * (1 - t);
+      const radius = this.ringR[i]! * (0.25 + 0.75 * eased);
+      ctx.globalAlpha = (1 - t) * 0.9;
+      ctx.strokeStyle = this.ringColor[i]!;
+      ctx.lineWidth = Math.max(1.5, this.ringR[i]! * 0.09 * (1 - t));
+      ctx.beginPath();
+      ctx.arc(this.ringX[i]!, this.ringY[i]!, radius, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  /** Al final del cuadro: vuelve la cámara a su lugar y suma el destello encima de todo. */
+  end(s: Surface, calm: boolean): void {
+    const { ctx } = s;
+    ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+    const flash = calm ? Math.min(0.05, this.flash) : this.flash;
+    if (flash <= 0.004) return;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = flash;
+    ctx.fillStyle = `rgb(${this.rgb})`;
+    ctx.fillRect(0, 0, s.w, s.h);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
   }
 }
 

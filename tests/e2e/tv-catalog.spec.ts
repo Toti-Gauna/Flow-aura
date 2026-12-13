@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /** TV: buscar con el teclado en pantalla y Kids sin salida con Back. */
 
@@ -35,5 +35,12 @@ test("en Kids el foco arranca en un título y Back no sale", async ({ page }) =>
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
+  // En la cabecera, Señas está antes que la salida: se llega con la flecha derecha.
+  for (let i = 0; i < 3; i++) {
+    const name =
+      (await focused(page).getAttribute("aria-label")) ?? (await focused(page).innerText());
+    if (/Padres|Salir/.test(name)) break;
+    await page.keyboard.press("ArrowRight");
+  }
   await expect(focused(page)).toHaveAccessibleName(/Padres|Salir/);
 });

@@ -8,6 +8,7 @@ import { TrailerVideo } from "@/components/media/trailer-video";
 import { FocusableButton } from "@/components/tv";
 import { buttonVariants, Dialog, DialogContent, type ButtonVariant } from "@/components/ui";
 import { track } from "@/lib/gamification/store";
+import { cn } from "@/lib/utils/cn";
 
 /** Id de un video de YouTube (watch?v=, youtu.be/ o embed/), o null si la URL es de otro lado. */
 export function youtubeId(url: string): string | null {
@@ -36,6 +37,7 @@ export function TrailerButton({
   slug,
   variant = "primary",
   initialFocus = true,
+  className,
 }: {
   url: string;
   name: string;
@@ -45,11 +47,13 @@ export function TrailerButton({
   variant?: ButtonVariant;
   /** TV: recibe el foco al llegar (si no hay una acción principal antes). */
   initialFocus?: boolean;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const youtube = youtubeId(url);
   const en = useLocale() === "en";
   const label = en ? `${name} trailer` : `Tráiler de ${name}`;
+  const text = en ? "Watch trailer" : "Ver tráiler";
   return (
     <>
       <FocusableButton
@@ -59,14 +63,15 @@ export function TrailerButton({
           setOpen(true);
           if (slug) track({ type: "trailer", slug });
         }}
-        className={buttonVariants({ variant })}
+        title={text}
+        className={cn(buttonVariants({ variant }), className)}
       >
         {variant === "primary" ? (
           <Play aria-hidden className="fill-current" />
         ) : (
           <Clapperboard aria-hidden />
         )}
-        {en ? "Watch trailer" : "Ver tráiler"}
+        <span>{text}</span>
       </FocusableButton>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent

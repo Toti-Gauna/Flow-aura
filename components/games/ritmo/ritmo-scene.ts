@@ -21,6 +21,7 @@ import {
   dust,
   glowSprite,
   HudSync,
+  Impact,
   Particles,
   Popups,
   softBlob,
@@ -159,6 +160,8 @@ export class RitmoScene implements Scene<RitmoOptions> {
     this.hands[0].visible = this.hands[1].visible = false;
   }
 
+  private readonly impact = new Impact();
+
   private hit(lane: number, t: number, s: Surface, game: MotionGame, options: RitmoOptions): void {
     const judge = strike(this.state, lane, t);
     const pad = RITMO_PADS[lane]!;
@@ -173,7 +176,7 @@ export class RitmoScene implements Scene<RitmoOptions> {
     this.particles.burst(
       x,
       y,
-      game.reducedMotion ? 8 : perfect ? 26 : 14,
+      game.reducedMotion || game.lite ? 8 : perfect ? 26 : 14,
       s.h * 0.7,
       0.55,
       s.h * 0.03,
@@ -188,6 +191,14 @@ export class RitmoScene implements Scene<RitmoOptions> {
       Math.max(24, s.h * 0.05),
       perfect ? "#ffffff" : "#c7d2fe",
     );
+    // Sin temblor ni pausa: acá manda el compás. Solo luz y una onda en el parche.
+    this.impact.ring(
+      x,
+      y,
+      s.h * RITMO.padRadius * (perfect ? 2.1 : 1.6),
+      perfect ? "#ffffff" : "#c7d2fe",
+    );
+    if (perfect) this.impact.light(0.07);
     if (!game.muted) hitSpark(this.track, perfect);
   }
 
@@ -265,6 +276,7 @@ export class RitmoScene implements Scene<RitmoOptions> {
         });
       }
     }
+    this.impact.step(dt, true);
     if (dt > 0) {
       this.particles.step(dt, 0, 2.2);
       this.popups.step(dt);
@@ -387,7 +399,9 @@ export class RitmoScene implements Scene<RitmoOptions> {
       ctx.arc(hand.x * H, hand.y * H, H * 0.022, 0, TAU);
       ctx.stroke();
     }
+    this.impact.rings(ctx);
     this.popups.draw(ctx, s.font, game.reducedMotion);
+    this.impact.end(s, game.reducedMotion);
   }
 
   private readonly glowList: readonly HTMLCanvasElement[] = [...this.glows, this.white];

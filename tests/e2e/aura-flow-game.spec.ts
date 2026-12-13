@@ -1,6 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
 import { audit, drawStroke, join, openPhone, openTv } from "./aura-flow-helpers";
+import { expect, test, type Page } from "./fixtures";
 
 /**
  * Una partida completa con dispositivos reales: elegir palabra, intentos con "¡Casi!",

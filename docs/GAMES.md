@@ -187,6 +187,20 @@ Todo juego `motion` se arma sobre estas piezas (la API está documentada arriba 
   del shell no hay control por gestos montado: prende su propia cámara (`startHandCamera`) y
   la publica en `hand-bus`; adentro del shell usa la del control. Hooks: `useMotionGame()` y
   `useMotionControls()` (un ref que se actualiza en cada cuadro, sin re-render).
+  - **Carteles**: una placa de vidrio oscuro con la luz del color del juego (`accent`), para
+    que se lean encima de cualquier escena. El inicio muestra las dos formas de jugar, cada una
+    con su pictograma ("Con la cámara" / "Teclado, mouse o dedo"), y los botones grandes.
+  - **Cuenta 3-2-1**: el número dentro de un aro que se cierra con cada segundo y, al arrancar,
+    un "¡Ya!" que se apaga solo.
+  - **HUD**: el puntaje late con cada punto que entra; la nota (`note`: combo, racha, round) va
+    en una pastilla del color del juego que late al cambiar; el reloj se pone rojo en los
+    últimos 10 s.
+  - **Final**: puntaje grande, insignia de "¡Nuevo récord!", las estadísticas en tarjetas y
+    "Jugar de nuevo".
+  - **`game.cue({ text, light, rgb })`**: un cartel que salta en el centro y un destello de luz
+    sobre el juego, para las escenas que no dibujan en 2D (Vuelo: puntos de cada aro y choque;
+    Autos: pasada finita, nitro y choque). `game.lite` avisa la capacidad `lite` (menos
+    partículas). Con movimiento reducido no hay saltos y el destello queda casi apagado.
 - **Escenas 3D** (`scene-kit.tsx`, solo desde chunks diferidos): `GameCanvas` (dpr 1–1,5,
   sin sombras, quieto en pausa o con la pestaña oculta, `SceneBoundary`),
   `GradientEnvironment` (reflejos sin HDR), `GlowSprites` (destellos aditivos instanciados) y
@@ -304,15 +318,23 @@ forma:
   - `canvas.ts`: `useScene()` (un solo `requestAnimationFrame`, que corre en la cuenta
     regresiva y jugando; en pausa dibuja un cuadro y para; `devicePixelRatio` ≤ 2), `Backdrop`
     (fondo horneado una vez por tamaño), `glowSprite`/`Particles`/`Ribbon`/`Popups` (luz aditiva
-    sin objetos por cuadro), `HudSync` y `namedImage()` (texturas 2D por nombre, ver
+    sin objetos por cuadro; los carteles entran con un salto y llevan filo oscuro para leerse
+    sobre fondos claros), `HudSync` y `namedImage()` (texturas 2D por nombre, ver
     `docs/TEXTURES.md`).
+  - `Impact` (en `canvas.ts`): la respuesta a un golpe, igual en los seis juegos. `hit(fuerza,
+rgb)` da un destello de luz, un temblor corto de cámara y, desde fuerza 0,5, una pausa de
+    30 a 70 ms ("hit-stop"); `ring(x, y, radio, color)` abre una onda; `light()` es solo luz.
+    `step(dt)` devuelve el `dt` de la simulación (0 durante la pausa). Aciertos comunes: 0,15 a
+    0,3; choques y premios grandes: 0,6 a 1. Ritmo usa solo luz y ondas (ahí manda el compás) y
+    Globos no pausa. Con movimiento reducido no hay temblor ni pausa.
   - `hands.ts`: `readHands()` pasa las manos del kit a altos de pantalla, con la posición
     anterior; sin manos ni puntero, las flechas mueven una mano virtual.
   - `audio.ts`: `AudioContext` propio (música de Ritmo, notas de Globos y Sable); respeta el
     silencio de la carcasa.
   - `stage-options.tsx`: selector de modo arriba al centro en los carteles (teclas 1, 2, 3).
 - **Sin sombras**: la profundidad sale de degradados y de luz aditiva. Con movimiento reducido
-  los destellos de pantalla quedan casi apagados y los carteles no se desplazan.
+  los destellos de pantalla quedan casi apagados y los carteles no se desplazan. En capacidad
+  `lite` (`game.lite`) los estallidos usan menos partículas.
 - **Tests e2e**: `tests/e2e/desktop-motion-2d.spec.ts` juega los seis con mouse y teclado. Los
   lienzos publican `data-target` (dónde está el blanco) para que el test pueda jugar.
 
@@ -362,6 +384,11 @@ usa `HeadTracker` (`components/games/esquive/head.ts`), que escucha el mismo seg
 cara de la carcasa y compara la altura de la cabeza con la del primer segundo; sin cara, sirve
 bajar las manos o la flecha abajo.
 
+Las paredes son rejas de láser con una puerta de luz (el hueco) y las vigas, una reja rosa con
+filo amarillo; la nave se ladea hacia donde te movés, se aplasta al agacharte y titila con el
+escudo; desde el punto de fuga salen líneas de velocidad (no con movimiento reducido ni en
+`lite`).
+
 ### Guantes
 
 Tres rounds de 45 s con 8 s de descanso. Blancos rojos (izquierda) y violetas (derecha): pegar
@@ -369,6 +396,13 @@ es entrar al blanco con la mano rápida, empujándola hacia la cámara o con el 
 la mano del color vale ×1,5. Cada 6–10 s se anuncia un golpe 1,15 s antes: viene de un costado
 (inclinarse al otro) o alto (agacharse). No se pierde: al final muestra golpes, precisión,
 esquives y energía.
+
+La escena es un ring de noche (focos, tribuna, cuerdas y postes de los dos colores) con un
+**entrenador**: un robot de práctica de diseño propio que flota en el medio y sostiene las
+manoplas (los blancos) con los brazos; mira al blanco, retrocede con cada golpe y el núcleo del
+pecho muestra el multiplicador del combo. El golpe anunciado es su guante ámbar, que viene
+desde su lado y crece, con tres flechas que indican hacia dónde ir. Tus manos son dos guantes
+de boxeo (rojo y violeta). Guantes, manoplas y robot se hornean una vez en sprites.
 
 ### Globos
 

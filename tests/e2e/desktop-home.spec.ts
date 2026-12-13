@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /** Home en desktop: destacado rotativo, previews al pasar el mouse, Mi Lista y colecciones. */
 

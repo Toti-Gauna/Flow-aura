@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { devices, expect, type Browser, type Locator, type Page } from "@playwright/test";
+
+import { devices, expect, type Browser, type Locator, type Page } from "./fixtures";
 
 /** Dispositivos de los tests de Aura Flow: TV 1920×1080 sin touch y celulares iPhone 14. */
 

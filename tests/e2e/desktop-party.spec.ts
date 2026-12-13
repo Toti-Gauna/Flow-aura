@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 /**
  * Watch Party (fase 10) entre dos pestañas: el anfitrión la abre desde la ficha, el invitado

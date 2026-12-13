@@ -1,5 +1,4 @@
-import { expect as baseExpect, type Page, test } from "@playwright/test";
-
+import { expect as baseExpect, type Page, test } from "./fixtures";
 import { fakeSpeech, listeningLang, noSpeech, say } from "./voice-helpers";
 
 /**
