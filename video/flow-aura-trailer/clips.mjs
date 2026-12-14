@@ -5,7 +5,7 @@
  * los guarda livianos en clips/, que sí se versiona. clips/clips.json dice de qué segundo de la toma
  * sale cada clip: trailer.js escribe sus mapas de tiempo en segundos de la toma original.
  *
- *   node docs/trailer/captura/grabar.mjs sala celulares garabato senas-mora senas-chapita \
+ *   node docs/trailer/captura/grabar.mjs sala celulares garabato-celulares senas-mora senas-chapita \
  *     vuelo autos guantes esquive sable
  *   node video/flow-aura-trailer/clips.mjs
  *
@@ -27,8 +27,8 @@ const CLIPS = [
   ["sabelotodo-tv", "celulares-tv", 1.0, 16.0, 1000],
   ["sabelotodo-cel1", "celulares-cel1", 1.0, 16.0, 390],
   ["sabelotodo-cel2", "celulares-cel2", 1.0, 16.0, 390],
-  ["garabato-dibuja", "garabato-dibuja", 2.8, 16.5, 1280],
-  ["garabato-adivina", "garabato-adivina", 2.8, 16.5, 1280],
+  ["garabato-cel-dibuja", "garabato-cel-dibuja", 2.2, 11.6, 390],
+  ["garabato-cel-adivina", "garabato-cel-adivina", 2.2, 11.6, 390],
   ["senas-mora", "senas-mora", 0, 5.1, 540],
   ["senas-chapita", "senas-chapita", 0, 5.1, 540],
   ["vuelo", "vuelo", 3.4, 6.2, 1000],

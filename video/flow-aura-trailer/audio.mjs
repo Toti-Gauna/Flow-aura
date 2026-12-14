@@ -256,8 +256,10 @@ whoosh(T(32) - 0.1, 0.8, 0.18, false);
 for (let i = 0; i < 6; i++)
   blip(T(32) + 0.4 + i * 0.05, 2400 + i * 120, 0.01, (i % 2 ? 1 : -1) * 0.4, 90);
 sweep(T(32) + 0.9, T(34) - T(32) - 0.9, 3500, 5500, 0.02, 0, (k) => 0.6 + 0.4 * Math.sin(k * 60));
-riser(T(34) - 0.9, 0.9, 0.12);
-impact(T(34), 0.36);
+// el cierre épico: sube un compás entero, golpe más grande y la onda que se abre
+riser(T(33), T(34) - T(33), 0.16);
+impact(T(34), 0.46);
+whoosh(T(34) + 0.02, 1.1, 0.14, false);
 shimmer(T(34), 1.0, 0.016, 2800);
 sweep(T(34) + 0.9, 0.6, 3000, 9000, 0.03, 0, (k) => Math.sin(Math.PI * k));
 

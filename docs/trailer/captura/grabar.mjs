@@ -505,87 +505,12 @@ const CLIPS = {
 
   /** Garabato: una persona dibuja en su compu y otra adivina desde la suya. */
   async garabato(nav) {
-    const ana = await nuevaPagina(nav, { equipo: "desktop", ritmo: 1 });
-    await ir(ana, "/games/garabato/?tier=high", { quieto: 1000 });
-    await ana.page.getByLabel("Tu nombre").fill("Ana");
-    await ana.page.getByRole("button", { name: "Crear sala" }).click();
-    const codigo = (await ana.page.getByTestId("garabato-code").textContent())?.trim();
-    const beto = await nuevaPagina(nav, { equipo: "desktop", ritmo: 1 });
-    await ir(beto, `/games/garabato/?sala=${codigo}&tier=high`, { quieto: 1000 });
-    await beto.page.getByLabel("Tu nombre").fill("Beto");
-    await beto.page.getByRole("button", { name: "Entrar" }).click();
-    await ana.page.getByText("Jugadores · 2/8").waitFor();
-    await ana.espera(800);
-    const grabacion = new GrabacionMultiple([
-      new Grabadora(ana, "garabato-dibuja"),
-      new Grabadora(beto, "garabato-adivina"),
-    ]);
-    await grabacion.empezar();
-    await ana.espera(900);
-    await ana.page.getByRole("button", { name: "Empezar" }).click();
-    await ana.page.getByText("Elegí qué dibujar").waitFor();
-    grabacion.marca("elige");
-    await ana.espera(1400);
-    await ana.page.locator(".glass-strong").getByRole("button").first().click();
-    const palabra = (await ana.page.getByTestId("garabato-word").textContent())?.trim() ?? "";
-    console.log(`  · palabra: ${palabra}`);
-    grabacion.marca("dibuja");
-    const pizarra = ana.page.getByTestId("garabato-board");
-    const caja = await pizarra.boundingBox();
-    const punto = (u, v) => ({ x: caja.x + caja.width * u, y: caja.y + caja.height * v });
-    // Un dibujo simple: una casa con sol (sirve de garabato para cualquier palabra).
-    const trazos = [
-      [
-        [0.3, 0.75],
-        [0.3, 0.48],
-        [0.45, 0.3],
-        [0.6, 0.48],
-        [0.6, 0.75],
-        [0.3, 0.75],
-      ],
-      [
-        [0.41, 0.75],
-        [0.41, 0.6],
-        [0.49, 0.6],
-        [0.49, 0.75],
-      ],
-      [
-        [0.78, 0.2],
-        [0.84, 0.26],
-        [0.78, 0.32],
-        [0.72, 0.26],
-        [0.78, 0.2],
-      ],
-      [
-        [0.15, 0.78],
-        [0.85, 0.78],
-      ],
-    ];
-    for (const trazo of trazos) {
-      await ana.page.mouse.move(...Object.values(punto(...trazo[0])));
-      await ana.page.mouse.down();
-      for (let i = 1; i < trazo.length; i++) {
-        const a = punto(...trazo[i - 1]);
-        const b = punto(...trazo[i]);
-        for (let s = 1; s <= 8; s++) {
-          await ana.page.mouse.move(a.x + ((b.x - a.x) * s) / 8, a.y + ((b.y - a.y) * s) / 8);
-          await ana.espera(16);
-        }
-      }
-      await ana.page.mouse.up();
-      await ana.espera(150);
-    }
-    grabacion.marca("adivina");
-    const chat = beto.page.getByPlaceholder("Escribí qué es…");
-    await chat.pressSequentially("casa", { delay: 110 });
-    await chat.press("Enter");
-    await ana.espera(1000);
-    await chat.pressSequentially(palabra, { delay: 110 });
-    await chat.press("Enter");
-    grabacion.marca("acierta");
-    await ana.espera(3000);
-    await grabacion.terminar();
-    for (const x of [ana, beto]) await x.contexto.close();
+    await garabato(nav, "desktop", "garabato");
+  },
+
+  /** Garabato en dos celulares: el mismo juego, cada uno en su celu. */
+  async "garabato-celulares"(nav) {
+    await garabato(nav, "mobile", "garabato-cel");
   },
 
   /** Señas con Mora (muñeca de trapo). */
@@ -598,6 +523,91 @@ const CLIPS = {
     await senas(nav, "senas-chapita", "Chapita", "querés jugar");
   },
 };
+
+/** Garabato entre Ana (dibuja) y Beto (adivina), cada uno en su equipo. */
+async function garabato(nav, equipo, nombre) {
+  const ana = await nuevaPagina(nav, { equipo, ritmo: 1 });
+  await ir(ana, "/games/garabato/?tier=high", { quieto: 1000 });
+  await ana.page.getByLabel("Tu nombre").fill("Ana");
+  await ana.page.getByRole("button", { name: "Crear sala" }).click();
+  const codigo = (await ana.page.getByTestId("garabato-code").textContent())?.trim();
+  const beto = await nuevaPagina(nav, { equipo, ritmo: 1 });
+  await ir(beto, `/games/garabato/?sala=${codigo}&tier=high`, { quieto: 1000 });
+  await beto.page.getByLabel("Tu nombre").fill("Beto");
+  await beto.page.getByRole("button", { name: "Entrar" }).click();
+  await ana.page.getByText("Jugadores · 2/8").waitFor();
+  await ana.espera(800);
+  const grabacion = new GrabacionMultiple([
+    new Grabadora(ana, `${nombre}-dibuja`),
+    new Grabadora(beto, `${nombre}-adivina`),
+  ]);
+  await grabacion.empezar();
+  await ana.espera(900);
+  await ana.page.getByRole("button", { name: "Empezar" }).click();
+  await ana.page.getByText("Elegí qué dibujar").waitFor();
+  grabacion.marca("elige");
+  await ana.espera(1400);
+  await ana.page.locator(".glass-strong").getByRole("button").first().click();
+  const palabra = (await ana.page.getByTestId("garabato-word").textContent())?.trim() ?? "";
+  console.log(`  · palabra: ${palabra}`);
+  grabacion.marca("dibuja");
+  const pizarra = ana.page.getByTestId("garabato-board");
+  const caja = await pizarra.boundingBox();
+  const punto = (u, v) => ({ x: caja.x + caja.width * u, y: caja.y + caja.height * v });
+  // Un dibujo simple: una casa con sol (sirve de garabato para cualquier palabra).
+  const trazos = [
+    [
+      [0.3, 0.75],
+      [0.3, 0.48],
+      [0.45, 0.3],
+      [0.6, 0.48],
+      [0.6, 0.75],
+      [0.3, 0.75],
+    ],
+    [
+      [0.41, 0.75],
+      [0.41, 0.6],
+      [0.49, 0.6],
+      [0.49, 0.75],
+    ],
+    [
+      [0.78, 0.2],
+      [0.84, 0.26],
+      [0.78, 0.32],
+      [0.72, 0.26],
+      [0.78, 0.2],
+    ],
+    [
+      [0.15, 0.78],
+      [0.85, 0.78],
+    ],
+  ];
+  for (const trazo of trazos) {
+    await ana.page.mouse.move(...Object.values(punto(...trazo[0])));
+    await ana.page.mouse.down();
+    for (let i = 1; i < trazo.length; i++) {
+      const a = punto(...trazo[i - 1]);
+      const b = punto(...trazo[i]);
+      for (let s = 1; s <= 8; s++) {
+        await ana.page.mouse.move(a.x + ((b.x - a.x) * s) / 8, a.y + ((b.y - a.y) * s) / 8);
+        await ana.espera(16);
+      }
+    }
+    await ana.page.mouse.up();
+    await ana.espera(150);
+  }
+  grabacion.marca("adivina");
+  const chat = beto.page.getByPlaceholder("Escribí qué es…");
+  await chat.pressSequentially("casa", { delay: 110 });
+  await chat.press("Enter");
+  await ana.espera(1000);
+  await chat.pressSequentially(palabra, { delay: 110 });
+  await chat.press("Enter");
+  grabacion.marca("acierta");
+  await ana.espera(3000);
+  await grabacion.terminar();
+  for (const x of [ana, beto]) await x.contexto.close();
+}
 
 /** Los juegos 3D por software dan ~2 cuadros por segundo: se graban 25 veces más lentos. */
 const RITMO_3D = Number(process.env.RITMO_3D ?? 0.04);

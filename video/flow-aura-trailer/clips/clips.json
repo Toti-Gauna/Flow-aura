@@ -19,15 +19,15 @@
     "from": 1,
     "to": 16
   },
-  "garabato-dibuja": {
-    "take": "garabato-dibuja",
-    "from": 2.8,
-    "to": 16.5
+  "garabato-cel-dibuja": {
+    "take": "garabato-cel-dibuja",
+    "from": 2.2,
+    "to": 11.6
   },
-  "garabato-adivina": {
-    "take": "garabato-adivina",
-    "from": 2.8,
-    "to": 16.5
+  "garabato-cel-adivina": {
+    "take": "garabato-cel-adivina",
+    "from": 2.2,
+    "to": 11.6
   },
   "senas-mora": {
     "take": "senas-mora",

@@ -1,0 +1,18 @@
+{
+  "nombre": "garabato-cel-dibuja",
+  "equipo": "mobile",
+  "modo": "screencast",
+  "ritmo": 1,
+  "fps": 30,
+  "duracion": 12.174,
+  "cuadros": 365,
+  "capturas": 411,
+  "ancho": 780,
+  "alto": 1688,
+  "marcas": {
+    "elige": 1.024,
+    "dibuja": 2.597,
+    "adivina": 7.187,
+    "acierta": 9.174
+  }
+}

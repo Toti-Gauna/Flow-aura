@@ -63,8 +63,9 @@
             : (2 - Math.pow(2, -20 * k + 10)) / 2,
     outBack: (k) => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2),
     outQuint: (k) => 1 - Math.pow(1 - k, 5),
+    inOutSine: (k) => -(Math.cos(Math.PI * k) - 1) / 2,
   };
-  const { outCubic, inCubic, inOutCubic, outExpo, inExpo, outBack, outQuint } = E;
+  const { outCubic, inCubic, inOutCubic, outExpo, outBack, outQuint } = E;
   const window01 = (t, a, b, c, d) => Math.min(seg(t, a, b), 1 - seg(t, c, d));
 
   function rng(seed) {
@@ -342,18 +343,67 @@
   }
 
   /**
+   * Cámara: se mueve de verdad (cambia el punto de fuga de cada equipo y gira apenas lo que mira),
+   * una dirección por sección. x/y en unidades del mundo, zoom relativo. En cero donde algo 2D se
+   * abre sobre una pantalla en un instante fijo (portal del anillo, puntos de los gestos, papel).
+   */
+  const Z0 = { x: 0, y: 0, zoom: 1 };
+  const CAM_KEYS = [
+    [T(3) - 0.2, Z0],
+    // 3–6 · de izquierda a derecha sobre la tele y el celu
+    [T(6) - 0.2, { x: 80, y: 0, zoom: 1.04 }, "inOutSine"],
+    [T(6) + 0.5, Z0],
+    [T(8), Z0],
+    // 8–16 · gestos: se acerca despacio
+    [T(16) - 0.3, { x: 0, y: -12, zoom: 1.07 }, "inOutSine"],
+    // 16–20 · juegos: de derecha a izquierda
+    [T(16) + 0.3, { x: 70, y: 0, zoom: 1 }, "inOutExpo"],
+    [T(20) - 0.5, { x: -60, y: 0, zoom: 1.02 }, "inOutSine"],
+    [T(20) + 0.15, Z0],
+    [T(22) + 0.3, Z0],
+    // 22–25 · sala y Sabelotodo: de izquierda a derecha, acercándose
+    [T(25) - 0.2, { x: 75, y: 0, zoom: 1.06 }, "inOutSine"],
+    // 25–27 · Garabato: baja la mirada despacio
+    [T(25) + 0.3, { x: 0, y: -60, zoom: 1 }, "inOutExpo"],
+    [T(27) - 0.1, { x: 0, y: 15, zoom: 1.03 }, "inOutSine"],
+    // 27 · Watch Party: de derecha a izquierda
+    [T(27) + 0.25, { x: 75, y: 0, zoom: 1 }, "inOutExpo"],
+    [T(28) - 0.05, { x: -65, y: 0, zoom: 1.02 }, "linear"],
+    // 28 · voz: entra
+    [T(28) + 0.3, { x: 0, y: 0, zoom: 0.98 }, "inOutExpo"],
+    [T(29) - 0.05, { x: 0, y: -10, zoom: 1.08 }, "inOutSine"],
+    // 29 · todo conectado: se abre
+    [T(29) + 0.3, { x: 0, y: 0, zoom: 1.1 }, "inOutExpo"],
+    [T(30) - 0.1, { x: 0, y: 0, zoom: 0.96 }, "inOutSine"],
+    // 30–32 · señas: se acerca y vuelve al centro para el punto del logo
+    [T(30) + 0.3, Z0],
+    [T(31, 2), { x: 0, y: -10, zoom: 1.04 }, "inOutSine"],
+    [T(32) - 0.1, Z0],
+  ];
+  /** En vertical el cuadro es angosto: la cámara se mueve la mitad para no cortar los equipos. */
+  const CAM_K = pick({ x: 0.5, zoom: 0.6 }, { x: 1, zoom: 1 });
+  const camAt = (t) => {
+    const c = track(CAM_KEYS, t);
+    return { x: c.x * CAM_K.x, y: c.y, zoom: 1 + (c.zoom - 1) * CAM_K.zoom };
+  };
+  /** Giro aparente de cada equipo cuando la cámara se corre (lo sigue mirando). */
+  const camYaw = (c) => -c.x * 0.06;
+
+  /**
    * Rectángulo de la pantalla de un equipo en el cuadro, en el instante t: sirve para que un
    * elemento 2D (estrella, tarjeta, punto, píldora) se abra justo en la pantalla que presenta.
    */
   function screenRect(d, t) {
     const p = track(d.keys, t);
+    const c = camAt(t);
+    const S = FRAME.s * c.zoom;
     const spec = SPEC[d.kind];
     const f = PERSP / (PERSP - p.z);
-    const k = p.s * f * FRAME.s;
-    const w = spec.screen[0] * k * Math.cos((p.ry * Math.PI) / 180);
+    const k = p.s * f * S;
+    const w = spec.screen[0] * k * Math.cos(((p.ry + camYaw(c)) * Math.PI) / 180);
     const h = spec.screen[1] * k * Math.cos((p.rx * Math.PI) / 180);
-    const x = CX + p.x * f * FRAME.s;
-    const y = CY + p.y * f * FRAME.s + FRAME.dy;
+    const x = CX + (p.x - c.x) * f * S;
+    const y = CY + (p.y - c.y) * f * S + FRAME.dy;
     return { x: x - w / 2, y: y - h / 2, w, h, r: spec.r * k };
   }
 
@@ -439,7 +489,9 @@
     d.cam.style.display = "block";
     d.cam.style.opacity = p.o.toFixed(3);
     d.cam.style.zIndex = String(Math.round(5000 + p.z));
-    d.el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${p.z.toFixed(1)}px) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
+    const c = camAt(t);
+    d.cam.style.perspectiveOrigin = `calc(50% + ${c.x.toFixed(1)}px) calc(50% + ${c.y.toFixed(1)}px)`;
+    d.el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${p.z.toFixed(1)}px) rotateX(${p.rx.toFixed(2)}deg) rotateY(${(p.ry + camYaw(c)).toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
     if (d.lid)
       d.lid.style.transform = `rotateX(${(d.lidAngle ? track(d.lidAngle, t) : 0).toFixed(2)}deg)`;
     // brillo que cruza la pantalla según el giro
@@ -495,11 +547,11 @@
     keys: [
       [T(2, 3) - 0.01, SRC.portal(at({ y: 110, s: 0.9 }, { y: 30, s: 1.25 }))],
       [T(3), at({ y: 110, s: 0.9 }, { y: 30, s: 1.25 }), "outCubic"],
-      [T(4) - 0.05, at({ y: 100, s: 0.94, ry: -5 }, { y: 25, s: 1.29, ry: -5 }), "linear"],
+      [T(4) - 0.05, at({ y: 100, s: 0.9, ry: -5 }, { y: 25, s: 1.29, ry: -5 }), "linear"],
       [
         T(4) + 0.45,
         at(
-          { x: -170, y: 60, z: -400, ry: 20, s: 0.8 },
+          { x: 0, y: -70, z: -200, rx: 3, ry: 6, s: 0.74 },
           { x: -330, y: 20, z: -300, ry: 18, s: 0.9 },
         ),
         "inOutExpo",
@@ -507,14 +559,14 @@
       [
         T(5) + 0.3,
         at(
-          { x: -150, y: 40, z: -300, ry: 12, s: 0.82 },
+          { x: -10, y: -70, z: -200, rx: 3, ry: 0, s: 0.74 },
           { x: -300, y: 10, z: -200, ry: 10, s: 0.92 },
         ),
       ],
       [
         T(6) - 0.2,
         at(
-          { x: -140, y: 40, z: -280, ry: 6, s: 0.82 },
+          { x: -20, y: -70, z: -180, rx: 3, ry: -6, s: 0.74 },
           { x: -290, y: 10, z: -180, ry: 5, s: 0.92 },
         ),
         "linear",
@@ -534,7 +586,7 @@
         T(4, 2.8),
         SRC.portal(
           at(
-            { x: 250, y: 240, z: 250, ry: -12, s: 0.7 },
+            { x: 265, y: 380, z: 250, ry: -12, s: 0.6 },
             { x: 430, y: 20, z: 200, ry: -12, s: 0.66 },
           ),
         ),
@@ -542,14 +594,14 @@
       [
         T(4, 3.3),
         at(
-          { x: 250, y: 240, z: 250, ry: -12, s: 0.7 },
+          { x: 265, y: 380, z: 250, ry: -12, s: 0.6 },
           { x: 430, y: 20, z: 200, ry: -12, s: 0.66 },
         ),
         "outCubic",
       ],
       [
         T(6) - 0.2,
-        at({ x: 235, y: 225, z: 290, ry: -4, s: 0.7 }, { x: 415, y: 15, z: 240, ry: -4, s: 0.66 }),
+        at({ x: 255, y: 370, z: 290, ry: -4, s: 0.6 }, { x: 415, y: 15, z: 240, ry: -4, s: 0.66 }),
         "linear",
       ],
       [T(6) + 0.2, OUT_R, "inExpo"],
@@ -571,6 +623,7 @@
   const GEST = at({ y: 60, s: 0.9 }, { x: -190, y: 10, s: 1.2 });
   /** 16–20: los juegos con el cuerpo; la tele deja lugar abajo (o a la derecha) para la cámara. */
   const GAME = at({ y: -10, s: 0.92 }, { x: -200, y: 20, s: 1.18 });
+  const GAME_PUSH = at({ y: 0, z: 900, s: 1.1 }, { x: 0, y: 0, z: 900, s: 1.3 });
   /** Segundo de cada toma de juego en el que arranca su compás (la acción, a velocidad real). */
   const GAME_AT = { vuelo: 3.8, autos: 3.6, guantes: 3.4, esquive: 4.8, sable: 3.5 };
   const gameMap = (t0, c0) => [
@@ -586,8 +639,10 @@
       [T(8), GEST, "inOutExpo"],
       [T(16) - 0.3, { ...GEST, ry: 2, y: GEST.y - 6 }, "linear"],
       [T(16) + 0.25, GAME, "inOutExpo"],
-      [T(20) - 0.3, { ...GAME, ry: -2, y: GAME.y - 6 }, "linear"],
-      [T(20) + 0.3, GONE({ ...GAME, ry: -2 }), "linear"],
+      [T(20) - 0.5, { ...GAME, ry: -2, y: GAME.y - 6 }, "linear"],
+      // la tele viene hacia la cámara y su pantalla se vuelve la hoja clara
+      [T(20) + 0.15, GAME_PUSH, "inCubic"],
+      [T(20) + 0.3, GONE(GAME_PUSH), "linear"],
     ],
     screens: [
       [0, "t-home"],
@@ -705,35 +760,29 @@
   const phoneS1 = sabPhone(1, 0.6, -1);
   const phoneS2 = sabPhone(2, 1.6, 1);
 
-  /** Garabato: dos notebooks, una dibuja y la otra adivina, cada una con su pantalla. */
+  /** Garabato: dos celulares, uno dibuja y el otro adivina, cada uno con su pantalla. */
   const GARA_MAP = [
-    [T(25) + 0.1, 3.0],
-    [T(26, 1), 11.4, "linear"],
-    [T(26, 3), 14.4, "linear"],
-    [T(27) + 0.2, 16.2, "linear"],
+    [T(25) + 0.1, 2.5],
+    [T(26, 1), 6.9, "linear"],
+    [T(26, 3), 9.0, "linear"],
+    [T(27) + 0.2, 10.6, "linear"],
   ];
   const GARA = [
-    [
-      at({ y: -20, rx: -6, ry: 8, s: 0.72 }, { x: -440, y: 30, rx: -8, ry: 14, s: 0.86 }),
-      at({ y: -30, rx: -6, ry: 3, s: 0.74 }, { x: -430, y: 25, rx: -8, ry: 8, s: 0.88 }),
-    ],
-    [
-      at({ y: 470, rx: -6, ry: -8, s: 0.72 }, { x: 440, y: 30, rx: -8, ry: -14, s: 0.86 }),
-      at({ y: 460, rx: -6, ry: -3, s: 0.74 }, { x: 430, y: 25, rx: -8, ry: -8, s: 0.88 }),
-    ],
+    at({ x: -228, y: 170, ry: 12, s: 0.95 }, { x: -260, y: 40, ry: 14, s: 0.8 }),
+    at({ x: -222, y: 160, ry: 5, s: 0.97 }, { x: -250, y: 35, ry: 7, s: 0.82 }),
   ];
-  const garaLaptop = (i) => ({
-    kind: "laptop",
-    keys: shotKeys(T(25) + i * 0.12, T(27), ...GARA[i], i ? "right" : "left", i ? OUT_R : OUT_L),
-    lidAngle: [
-      [T(25) + i * 0.12, -40],
-      [T(25) + i * 0.12 + 0.6, 0, "outCubic"],
-    ],
-    screens: [[0, i ? "clip:garabato-adivina" : "clip:garabato-dibuja"]],
-    clips: { [i ? "clip:garabato-adivina" : "clip:garabato-dibuja"]: GARA_MAP },
-  });
-  const laptopGA = garaLaptop(0);
-  const laptopGB = garaLaptop(1);
+  const garaPhone = (i) => {
+    const [a, b] = i ? GARA.map(mirrorX) : GARA;
+    const name = i ? "clip:garabato-cel-adivina" : "clip:garabato-cel-dibuja";
+    return {
+      kind: "phone",
+      keys: shotKeys(T(25) + i * 0.12, T(27), a, b, i ? "right" : "left", i ? OUT_R : OUT_L),
+      screens: [[0, name]],
+      clips: { [name]: GARA_MAP },
+    };
+  };
+  const phoneGA = garaPhone(0);
+  const phoneGB = garaPhone(1);
 
   // ---- 27 · Watch Party
   const PARTY_L = [
@@ -836,8 +885,8 @@
     tvS,
     phoneS1,
     phoneS2,
-    laptopGA,
-    laptopGB,
+    phoneGA,
+    phoneGB,
     laptopD,
     phoneD,
     tvF,
@@ -937,6 +986,7 @@
   RAIL_LAYER.height = H;
   function rails(t, t0, vpY, amount, spread = 1) {
     if (amount <= 0) return;
+    const railShift = camAt(t).x * FRAME.s * 2.2;
     const lt = t - t0;
     const lg = RAIL_LAYER.getContext("2d");
     lg.clearRect(0, 0, W, H);
@@ -947,7 +997,7 @@
       const grow = outExpo(seg(lt, a * 0.35, a * 0.35 + 0.75));
       if (grow <= 0) continue;
       const sway = Math.sin(lt * 1.8 + r.u * 4) * 26;
-      const bx = CX + r.u * 1500 * spread * pick(1, 1.5) + sway;
+      const bx = CX + r.u * 1500 * spread * pick(1, 1.5) + sway - railShift;
       const by = H + 80;
       const ex = lerp(CX, bx, grow);
       const ey = lerp(vpY, by, grow);
@@ -1021,6 +1071,7 @@
       0.18 + pu * 0.08,
     );
     bloom(CX, H * 0.57, big * 0.31, C.cyan, 0.06 + pu * 0.06);
+    drawPoles(t);
     if (t >= T(8) && t < T(20)) {
       rails(
         t,
@@ -1037,11 +1088,82 @@
         0.28 * seg(t, T(22), T(22) + 0.3) * (1 - seg(t, T(29, 3), T(30))),
         1.2,
       );
+    } else if (t >= T(33)) {
+      // el cierre: los rieles corren hacia el logo y quedan fluyendo debajo
+      const ly = LOGO.y + 70 * LOGO.scale;
+      rails(
+        t,
+        T(33) - 0.6,
+        ly,
+        (0.12 + 0.3 * Math.exp(-Math.max(0, t - T(34)) * 2.5) * seg(t, T(33), T(34))) *
+          (1 - seg(t, DURATION - 1.0, DURATION - 0.1)),
+        1.4,
+      );
     }
   }
 
   // ---------------------------------------------------------------- 0–3 · apertura
   /** El punto cae, los discos se abren y «Tu streaming,» */
+  /**
+   * 0–3 · el fondo es un degradé con dos polos (aguamarina y violeta) que siguen a la forma que
+   * viene: entran desde las esquinas, se abren con el golpe del punto, giran con el anillo, se
+   * paran en dos puntas de la estrella y terminan en las esquinas de la tele.
+   */
+  function polesAt(t) {
+    const hit = T(0, 1);
+    const big = Math.max(W, H);
+    // antes del golpe: lejos, en esquinas opuestas
+    const far = [
+      [-W * 0.25, -H * 0.1],
+      [W * 1.25, H * 1.1],
+    ];
+    const open = outExpo(seg(t, hit, hit + 0.9));
+    const g = ringGeom(Math.max(t, T(1)));
+    const onRing = inOutCubic(seg(t, T(1) - 0.4, T(1) + 0.5));
+    return [0, 1].map((i) => {
+      const sgn = i ? 1 : -1;
+      // abiertos sobre el eje vertical (como venía el punto) …
+      const openP = [CX + sgn * W * 0.06, CY + sgn * H * 0.24];
+      // … y después sobre el anillo, en dos puntas opuestas que giran con él
+      const [lx, ly] = squirclePoint(i ? 0 : Math.PI, g.A * 1.2, g.B * 1.2, Math.max(1, g.p));
+      const c = Math.cos(g.rot);
+      const sn = Math.sin(g.rot);
+      const ringP = [g.cx + lx * c - ly * sn, g.cy + lx * sn + ly * c];
+      // en el portal: las esquinas de la tele
+      const corner = [
+        g.rect.x + (i ? g.rect.w : 0) + sgn * 80 * U,
+        g.rect.y + (i ? g.rect.h : 0) + sgn * 60 * U,
+      ];
+      let x = lerp(far[i][0], openP[0], open);
+      let y = lerp(far[i][1], openP[1], open);
+      x = lerp(x, ringP[0], onRing);
+      y = lerp(y, ringP[1], onRing);
+      x = lerp(x, corner[0], g.port);
+      y = lerp(y, corner[1], g.port);
+      return { x, y, r: big * lerp(0.42, 0.34, g.port), color: i ? C.violet : C.teal };
+    });
+  }
+  function drawPoles(t) {
+    const end = T(3, 2);
+    if (t > end) return;
+    const hit = T(0, 1);
+    const a =
+      lerp(0.25, 1, seg(t, hit - 0.1, hit + 0.3)) *
+      (1 - seg(t, T(3), end)) *
+      (1 + 0.6 * Math.exp(-Math.max(0, t - hit) * 4) * (t > hit ? 1 : 0));
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const pole of polesAt(t)) {
+      const g = ctx.createRadialGradient(pole.x, pole.y, 0, pole.x, pole.y, pole.r);
+      g.addColorStop(0, rgba(mix(pole.color, "#ffffff", 0.15), 0.5 * a));
+      g.addColorStop(0.35, rgba(pole.color, 0.26 * a));
+      g.addColorStop(1, rgba(pole.color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+  }
+
   function drawOpening(t) {
     if (t > T(1) + 0.6) return;
     const hit = T(0, 1);
@@ -1057,29 +1179,18 @@
       ctx.restore();
       glowDot(CX, lerp(-30, CY, fall), 9, C.cyan, 1);
     } else {
-      const k = outExpo(seg(t, hit, hit + 0.8));
-      const close = inCubic(seg(t, T(1) - 0.3, T(1)));
-      const d = lerp(0, 380 * U, k) * (1 - close);
-      const rx = lerp(30, 260 * pick(1, 1.4), k) * (1 + close * 0.6);
-      const fade = 1 - seg(t, T(1), T(1) + 0.4);
-      for (const [dir, color] of [
-        [-1, C.violet],
-        [1, C.teal],
-      ]) {
+      // el punto se abre en una onda fina; el color lo ponen los dos polos del fondo
+      const k = outCubic(seg(t, hit, hit + 0.9));
+      if (k < 1) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.translate(CX, CY + dir * d);
-        ctx.scale(1, 0.16);
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * 1.6);
-        g.addColorStop(0, rgba("#ffffff", 0.8 * fade));
-        g.addColorStop(0.18, rgba(C.cyan, 0.6 * fade));
-        g.addColorStop(0.5, rgba(color, 0.4 * fade));
-        g.addColorStop(1, rgba(color, 0));
-        ctx.fillStyle = g;
+        ctx.strokeStyle = rgba(C.cyan, 0.5 * (1 - k));
+        ctx.lineWidth = lerp(6, 1, k);
         ctx.beginPath();
-        ctx.arc(0, 0, rx * 1.6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(CX, CY, lerp(10, Math.max(W, H) * 0.42, k), 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
+        glowDot(CX, CY, 9, C.cyan, 1 - seg(t, hit, hit + 0.3));
       }
       textRuns(
         [{ s: "Tu streaming,", weight: 300, size: 92 * U, fill: C.ink }],
@@ -1101,28 +1212,46 @@
     ];
   }
 
-  /** 1–3 · «ahora» en un anillo con flechas → estrella «con aura» → la estrella abre la tele. */
-  function drawRing(t) {
+  /** Forma del anillo en t: círculo (1–2), estrella (2–2¾) y el marco de la tele (2¾–3). */
+  function ringGeom(t) {
     const t0 = T(1);
     const tm = T(2);
     const tp0 = T(2, 1.8);
     const tp1 = T(2, 3.4);
-    const tEnd = T(3, 1.2);
-    if (t < t0 - 0.05 || t > tEnd) return;
     const appear = outExpo(seg(t, t0, t0 + 0.7));
     const morph = outBack(seg(t, tm, tm + 0.6));
     const port = inOutCubic(seg(t, tp0, tp1));
-    const fade = seg(t, T(3), tEnd);
     const R0 = lerp(290, 400, morph) * U * lerp(0.6, 1, appear);
     const spin = (tt) => (tt - t0) * 0.35 + morph * (Math.PI / 4);
-    const rotP = Math.round(spin(tp0) / (Math.PI / 2)) * (Math.PI / 2);
+    // medio giro, no un cuarto: así el marco queda apaisado como la tele
+    const rotP = Math.round(spin(tp0) / Math.PI) * Math.PI;
     const rot = lerp(spin(Math.min(t, tp0)), rotP, port);
     const rect = screenRect(tvA, T(3));
-    const cx = lerp(CX, rect.x + rect.w / 2, port);
-    const cy = lerp(CY, rect.y + rect.h / 2, port);
-    const p = lerp(lerp(1, 3.2, morph), 0.08, port);
-    const A = lerp(R0, rect.w / 2, port);
-    const B = lerp(R0, rect.h / 2, port);
+    return {
+      t0,
+      tm,
+      tp0,
+      tp1,
+      appear,
+      morph,
+      port,
+      R0,
+      rot,
+      rect,
+      cx: lerp(CX, rect.x + rect.w / 2, port),
+      cy: lerp(CY, rect.y + rect.h / 2, port),
+      p: lerp(lerp(1, 3.2, morph), 0.08, port),
+      A: lerp(R0, rect.w / 2, port),
+      B: lerp(R0, rect.h / 2, port),
+    };
+  }
+
+  /** 1–3 · «ahora» en un anillo con flechas → estrella «con aura» → la estrella abre la tele. */
+  function drawRing(t) {
+    const tEnd = T(3, 1.2);
+    if (t < T(1) - 0.05 || t > tEnd) return;
+    const { t0, tm, tp0, tp1, appear, morph, rot, cx, cy, p, A, B } = ringGeom(t);
+    const fade = seg(t, T(3), tEnd);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(rot);
@@ -1849,7 +1978,7 @@
     ctx.restore();
   }
   function drawPip(t) {
-    const a = seg(t, T(8) + 0.3, T(8) + 0.7) * (1 - seg(t, T(20) - 0.3, T(20)));
+    const a = seg(t, T(8) + 0.3, T(8) + 0.7) * (1 - seg(t, T(20) - 0.75, T(20) - 0.4));
     if (a <= 0) return;
     const grow = inOutCubic(seg(t, T(16) - 0.25, T(16) + 0.25));
     const x = lerp(PIP.x, BODY_PIP.x, grow);
@@ -1883,11 +2012,13 @@
     if (handA > 0) {
       const st = handState(t);
       const { pts } = poseState(t);
-      const hs = (h / 330) * HAND.s * 0.95;
-      const hx = x + w * 0.55 - (st.x - HAND.x) * 0.25;
-      const hy = y + h * 0.98 + (st.y - HAND.y) * 0.25;
-      drawHand(hx, hy, hs, -st.rot, pts, handA, true);
-      if (st.two > 0) drawHand(x + w * 0.22 + st.spread * 14, hy, hs, 0, HP.open, st.two, false);
+      // la mano entera adentro de la tarjeta: ~280 unidades de alto, de la muñeca a la punta
+      const hs = ((h * 0.74) / 280) * lerp(1, 0.86, st.two);
+      const drift = clamp((st.x - HAND.x) * 0.08, -w * 0.1, w * 0.1);
+      const hx = x + w * lerp(0.5, 0.7, st.two) + 15 * hs - drift;
+      const hy = y + h * 0.9;
+      drawHand(hx, hy, hs, -st.rot * 0.6, pts, handA, true);
+      if (st.two > 0) drawHand(x + w * 0.3 - 15 * hs, hy, hs, 0, HP.open, st.two * handA, false);
     }
     const bodyA = seg(t, T(16) + 0.05, T(16) + 0.3);
     if (bodyA > 0) drawBody(x, y, w, h, t, bodyA);
@@ -1921,11 +2052,11 @@
     const a = window01(t, T(25) + 0.45, T(25) + 0.7, T(27) - 0.2, T(27));
     if (a <= 0) return;
     [
-      [laptopGA, "Dibuja Ana", C.violet],
-      [laptopGB, "Adivina Beto", C.amber],
+      [phoneGA, "Dibuja Ana", C.teal],
+      [phoneGB, "Adivina Beto", C.violet],
     ].forEach(([d, text, dot], i) => {
       const sr = screenRect(d, t);
-      const y = V ? sr.y + sr.h + 6 : sr.y - 44;
+      const y = sr.y + sr.h + pick(44, 36);
       drawTag(
         text,
         sr.x + sr.w / 2,
@@ -1954,10 +2085,7 @@
     const fs = pick(28, 24);
     const y = pick(1530, 990);
     const k = seg(t, T(30, 2), T(31));
-    for (const [j, line] of [
-      "Señas en borrador, pendientes de revisión con la comunidad sorda.",
-      "No es LSA certificada ni reemplaza a un intérprete.",
-    ].entries()) {
+    for (const [j, line] of ["No es LSA certificada ni reemplaza a un intérprete."].entries()) {
       textRuns([{ s: line, weight: 400, size: fs, fill: C.ink2 }], CX, y + j * fs * 1.45, k, {
         alpha: a,
         stagger: 0.01,
@@ -2218,22 +2346,35 @@
   function drawPaper(t) {
     const t0 = T(20);
     const t1 = T(22);
-    if (t < t0 - 0.15 || t > t1 + 0.7) return;
-    const tv = screenRect(tvB, T(20) - 0.3);
+    if (t < t0 - 0.5 || t > t1 + 0.7) return;
+    const tv = screenRect(tvB, T(20) + 0.15);
     const [w2, h2] = pillSize(PAPER_P2.s);
-    const open = inExpo(seg(t, t0 - 0.12, t0 + 0.22));
     // el papel se cierra detrás de la segunda píldora antes de que se abra en la tele
     const close = inOutCubic(seg(t, T(21, 1.8), T(21, 3.1)));
-    const ox = lerp(tv.x + tv.w / 2, PAPER_P2.x, close);
-    const oy = lerp(tv.y + tv.h / 2, PAPER_P2.y, close);
-    const rad = open * lerp(Math.hypot(W, H), h2 * 0.4, close);
-    if (rad > 0 && close < 1) {
+    if (close <= 0) {
+      // abrir: la pantalla de la tele (que viene hacia la cámara) se aclara y crece hasta ser la hoja
+      const sr = screenRect(tvB, Math.min(t, T(20) + 0.15));
+      const fill = seg(t, t0 - 0.45, t0 - 0.05);
+      const grow = inOutCubic(seg(t, t0 - 0.12, t0 + 0.4));
+      const r = lerpRect(sr, { x: -60, y: -60, w: W + 120, h: H + 120, r: 0 }, grow);
       ctx.save();
-      ctx.fillStyle = mix("#bff7ec", C.paper, open);
-      ctx.beginPath();
-      ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+      ctx.globalAlpha = fill;
+      ctx.fillStyle = mix("#bff7ec", C.paper, grow);
+      roundRect(r.x, r.y, r.w, r.h, r.r);
       ctx.fill();
       ctx.restore();
+    } else {
+      const ox = lerp(tv.x + tv.w / 2, PAPER_P2.x, close);
+      const oy = lerp(tv.y + tv.h / 2, PAPER_P2.y, close);
+      const rad = lerp(Math.hypot(W, H), h2 * 0.4, close);
+      if (close < 1) {
+        ctx.save();
+        ctx.fillStyle = C.paper;
+        ctx.beginPath();
+        ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
     const fadeP1 = 1 - seg(t, T(21, 1.4), T(21, 2.3));
     const [, h1] = pillSize(PAPER_P1.s);
@@ -2378,7 +2519,7 @@
     );
     // hilos de luz de la píldora a cada pantalla
     [tvG, laptopG, phoneG].forEach((d, i) => {
-      const sr = screenRect(d, T(29, 1));
+      const sr = screenRect(d, t);
       const tx = sr.x + sr.w / 2;
       const ty = sr.y + (V ? 0 : 0);
       const sx = CX + (i === 0 ? 0 : (tx < CX ? -1 : 1) * w * 0.3);
@@ -2420,7 +2561,7 @@
       ],
     },
     play: "M391 75 L391 95 L408 85 Z",
-    scale: pick(1.3, 1.4),
+    scale: pick(1.18, 1.4),
   };
   LOGO.x = (W - 702 * LOGO.scale) / 2;
   LOGO.y = CY - 70 * LOGO.scale - pick(40, 70);
@@ -2450,6 +2591,150 @@
     }
   }
   /** La canción vuelve en T(34): ahí el logo toma peso y color. */
+  // ---------------------------------------------------------------- 34 · el golpe del logo
+  /** Temblor corto del golpe: dos senos que se apagan. */
+  function shake(t) {
+    const k = t - T(34);
+    if (k < 0 || k > 0.5) return [0, 0];
+    const a = 14 * U * Math.exp(-k * 9);
+    return [Math.sin(k * 97) * a, Math.cos(k * 71) * a * 0.7];
+  }
+  const SPARKS = Array.from({ length: 90 }, (_, i) => {
+    const h = (n) => {
+      const v = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    return {
+      ang: h(1) * Math.PI * 2,
+      speed: 0.25 + h(2) * 0.75,
+      size: 2 + h(3) * 5,
+      tw: h(4) * 6,
+      col: h(5) < 0.5 ? C.teal : h(5) < 0.8 ? C.violet : "#ffffff",
+      lift: 20 + h(6) * 60,
+    };
+  });
+  function star(x, y, r, col, a) {
+    if (a <= 0) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = rgba(col, a);
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 2.4);
+    ctx.quadraticCurveTo(x, y, x + r * 2.4, y);
+    ctx.quadraticCurveTo(x, y, x, y + r * 2.4);
+    ctx.quadraticCurveTo(x, y, x - r * 2.4, y);
+    ctx.quadraticCurveTo(x, y, x, y - r * 2.4);
+    ctx.fill();
+    ctx.restore();
+    glowDot(x, y, r * 0.5, col, a * 0.8, r * 2);
+  }
+  /** Detrás del logo: los dos polos del principio vuelven en espiral, rayos y aurora. */
+  function drawEpicBack(t) {
+    const hit = T(34);
+    if (t < T(33) - 0.2) return;
+    const fadeAll = 1 - seg(t, DURATION - 1.0, DURATION - 0.1);
+    const big = Math.max(W, H);
+    const lx = CX;
+    const ly = LOGO.y + 70 * LOGO.scale;
+    // antes del golpe: los dos polos giran hacia el centro
+    const pre = seg(t, T(33) - 0.2, hit);
+    if (t < hit + 0.3) {
+      const k = Math.pow(pre, 1.6);
+      const out = 1 - seg(t, hit, hit + 0.3);
+      for (const [i, col] of [
+        [0, C.teal],
+        [1, C.violet],
+      ]) {
+        const ang = Math.PI * 0.75 + i * Math.PI + k * Math.PI * 2.2;
+        const rad = big * 0.62 * (1 - k);
+        bloom(
+          lx + Math.cos(ang) * rad,
+          ly + Math.sin(ang) * rad * pick(1.2, 0.7),
+          big * lerp(0.55, 0.22, k),
+          col,
+          0.55 * seg(pre, 0, 0.3) * out,
+        );
+      }
+    }
+    if (t < hit) return;
+    const age = t - hit;
+    const burst = Math.exp(-age * 2.2);
+    // base oscura para que el aviso de abajo se lea sobre los rieles
+    const vb = ctx.createLinearGradient(0, H - pick(420, 260), 0, H);
+    vb.addColorStop(0, "rgba(7,7,11,0)");
+    vb.addColorStop(0.6, "rgba(7,7,11,0.75)");
+    vb.addColorStop(1, "rgba(7,7,11,0.9)");
+    ctx.fillStyle = vb;
+    ctx.fillRect(0, H - pick(420, 260), W, pick(420, 260));
+    const hold = (0.5 + 0.5 * burst) * fadeAll;
+    const beat = Math.exp(-((barAt(t) * 4) % 1) * 5);
+    // aurora: aguamarina a la izquierda, violeta a la derecha, respirando
+    const sway = Math.sin(age * 1.3) * W * 0.05;
+    bloom(lx - W * 0.22 + sway, ly - H * 0.04, big * 0.5, C.teal, (0.28 + 0.4 * burst) * fadeAll);
+    bloom(lx + W * 0.22 - sway, ly + H * 0.04, big * 0.5, C.violet, (0.3 + 0.4 * burst) * fadeAll);
+    // rayos que giran detrás del logo
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.translate(lx, ly);
+    ctx.rotate(age * 0.18);
+    const n = 16;
+    const len = big * lerp(0.35, 0.8, outExpo(seg(age, 0, 0.6)));
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2;
+      const wdt = (i % 2 ? 0.05 : 0.09) + 0.02 * Math.sin(age * 2 + i);
+      const col = i % 2 ? C.violet : C.teal;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+      g.addColorStop(0, rgba(col, 0));
+      g.addColorStop(0.12, rgba(col, (0.22 + 0.08 * beat) * hold));
+      g.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, len, a0 - wdt, a0 + wdt);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  /** Delante: onda de choque, chispas y su brillo. */
+  function drawEpicFront(t) {
+    const hit = T(34);
+    if (t < hit) return;
+    const age = t - hit;
+    const fadeAll = 1 - seg(t, DURATION - 1.0, DURATION - 0.1);
+    const big = Math.max(W, H);
+    const lx = CX;
+    const ly = LOGO.y + 70 * LOGO.scale;
+    for (const [d, col, wdt] of [
+      [0, C.cyan, 34],
+      [0.12, C.violet, 18],
+      [0.26, "#ffffff", 8],
+    ]) {
+      const k = seg(age, d, d + 1.1);
+      if (k <= 0 || k >= 1) continue;
+      const r = outCubic(k) * big * 0.75;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = rgba(col, 0.55 * (1 - k));
+      ctx.lineWidth = wdt * U * (1 - k) + 1;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 40;
+      ctx.beginPath();
+      ctx.ellipse(lx, ly, r, r * pick(1, 0.8), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of SPARKS) {
+      const fly = outExpo(seg(age, 0, 1.6));
+      const r = big * 0.45 * p.speed * fly;
+      const x = lx + Math.cos(p.ang) * r;
+      const y = ly + Math.sin(p.ang) * r * pick(1.3, 0.75) - p.lift * age;
+      const tw = 0.55 + 0.45 * Math.sin(age * 7 + p.tw);
+      const a = tw * (1 - seg(age, 1.2 + p.speed, 3.2 + p.speed * 2)) * fadeAll;
+      star(x, y, p.size * U * (1 - 0.4 * fly), p.col, a);
+    }
+  }
+
   function drawLogo(t) {
     const hit = T(34);
     const t0 = T(32) + 0.35;
@@ -2463,8 +2748,10 @@
     const hold = seg(t, hit, DURATION);
     const beatGlow = t > hit ? Math.exp(-((barAt(t) * 4) % 1) * 5) : 0;
     ctx.save();
-    ctx.translate(CX, CY);
-    ctx.scale(1 + 0.04 * hold, 1 + 0.04 * hold);
+    const [shx, shy] = shake(t);
+    const punch = t > hit ? 1 + 0.12 * Math.exp(-(t - hit) * 6) : 1;
+    ctx.translate(CX + shx, CY + shy);
+    ctx.scale((1 + 0.04 * hold) * punch, (1 + 0.04 * hold) * punch);
     ctx.translate(-CX, -CY);
     glowDot(
       CX,
@@ -2657,7 +2944,7 @@
       [T(0, 1), 0.12],
       [T(8), 0.7],
       [T(22), 0.7],
-      [T(34), 0.22],
+      [T(34), 0.55],
     ]) {
       const k = window01(t, tt - 0.08, tt, tt, tt + 0.35);
       if (k > 0) {
@@ -2697,7 +2984,9 @@
     drawBg(t);
     // cámara: un golpe de escala en cada negra de los drops
     const pu = pulse(t);
-    world.style.transform = `translateY(${FRAME.dy}px) scale(${(FRAME.s * (1 + pu * 0.012)).toFixed(4)})`;
+    const c = camAt(t);
+    const S = FRAME.s * c.zoom;
+    world.style.transform = `translate(${(-S * c.x).toFixed(1)}px,${(FRAME.dy - S * c.y).toFixed(1)}px) scale(${(S * (1 + pu * 0.012)).toFixed(4)})`;
     for (const d of DEVICES) updateDevice(d, t);
 
     ctx = fgx;
@@ -2727,7 +3016,9 @@
     drawGarabato(t);
     drawSenas(t);
     drawTitles(t);
+    drawEpicBack(t);
     drawLogo(t);
+    drawEpicFront(t);
     drawFlashes(t);
     // viñeta y grano
     ctx.save();

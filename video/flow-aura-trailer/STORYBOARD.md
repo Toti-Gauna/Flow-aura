@@ -1,6 +1,6 @@
 # flow-aura · trailer (spot de ~63 s, 9:16 y 16:9)
 
-Spot de la app: los elementos del reel (el punto, los discos, el anillo que se vuelve estrella, la
+Spot de la app: los elementos del reel (el punto, el anillo que se vuelve estrella, la
 píldora que se abre en tarjeta, los cinco puntos, las píldoras con hilo, «Todo conectado.») **se abren
 en la pantalla que presentan**, y ahí aparece la app real en un celular, una notebook o una tele hechos
 en CSS 3D, con **capturas reales** de flow-aura (`shots/`) y **tomas reales** de la app en movimiento
@@ -15,6 +15,13 @@ con un encuadre y una posición de cada cosa para cada uno (`pick(vertical, hori
 
 Cada equipo tiene su propia cámara 3D (`.cam`): dos equipos nunca se cortan entre sí, el de adelante
 tapa al de atrás.
+
+**Cámara** (`CAM_KEYS` en `trailer.js`): se corre de verdad (mueve el punto de fuga de cada `.cam`, gira
+apenas los equipos y los rieles del piso se abren al revés), una dirección por sección: de izquierda a
+derecha en 3–6, se acerca en los gestos, de derecha a izquierda en los juegos, de izquierda a derecha
+en la sala y Sabelotodo, baja la mirada en Garabato, de derecha a izquierda en la Watch Party, entra en
+la voz, se abre en «Todo conectado» y se acerca en las señas. En vertical se mueve la mitad. Queda
+quieta donde algo 2D se abre sobre una pantalla en un instante fijo (portal, puntos, papel, logo).
 
 ## Música
 
@@ -34,47 +41,46 @@ compases). La música es la nuestra: el video de referencia de la familia aporta
 
 ## Guion
 
-| Compases | Qué se ve                                                                                          | Titular                                                 |
-| -------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 0        | El punto cae, dos discos se abren                                                                  | «Tu streaming,»                                         |
-| 1–2      | Anillo con flechas → estrella                                                                      | «ahora» → «con aura»                                    |
-| 2½–3     | La estrella se vuelve el marco de la tele y la abre: inicio                                        | «Pelis y series, como en el cine.»                      |
-| 4        | Destello → píldora → tarjeta «Fichas completas» que se abre en el celu; la tele pasa a la ficha    | «Cada título, con su ficha.»                            |
-| 5        | Tele y celu deslizan a TV en vivo                                                                  | «Y TV en vivo, con guía.»                               |
-| 6        | Cinco puntos y el arco que salta                                                                   | «En el celu, la compu y la tele»                        |
-| 7        | Tres puntos se abren en celu, notebook y tele                                                      | «En todas tus pantallas.»                               |
-| 8        | Drop 1 · la tele al centro, la mano de luz entra y la cámara dice «Te veo: mano abierta»           | GESTOS · «Controlala con las manos.»                    |
-| 9        | Dos deslizamientos: el foco recorre el Top 10 hasta Dune                                           | «Deslizá para moverte.»                                 |
-| 10       | Pinza sobre Dune: la pantalla se abre desde el póster a la ficha                                   | «Pinza para elegir.»                                    |
-| 11       | Puño quieto: el anillo ámbar se llena en 1 s y vuelve al inicio                                    | «Puño para volver.»                                     |
-| 12       | Dos manos se abren: desliza a En vivo                                                              | «Dos manos: otra sección.»                              |
-| 13       | Puntero sobre el player: va hasta la pausa, pinza y se pausa                                       | PUNTERO · «O usala de puntero.»                         |
-| 14       | La pinza dibuja un corazón en el aire (página «Jugá con las manos»)                                | «Y dibujá en el aire.»                                  |
-| 15       | La mano saluda; el botón «Gestos» de la tele                                                       | «Sin control remoto. Todo corre en tu equipo.»          |
-| 16       | Juegos con el cuerpo: Vuelo en la tele; la cámara crece y ve el cuerpo («Te veo: brazos abiertos») | JUEGOS CON EL CUERPO · «Abrí los brazos y volá.»        |
-| 17       | Autos: el volante en el aire                                                                       | «Un volante en el aire.»                                |
-| 18       | Guantes: un puño por negra                                                                         | «Pegá con los puños.»                                   |
-| 19       | Esquive y Sable                                                                                    | «Tu cuerpo es el control.»                              |
-| 20–21    | Papel claro: píldoras unidas por un hilo                                                           | «Y cuando se juntan…» «Jugá en familia»                 |
-| 22       | Drop 2 · la píldora se abre en la tele: la sala de juegos                                          | JUEGOS · «La sala de juegos de la familia.»             |
-| 23       | Sabelotodo: código y QR en la tele, entran dos celus                                               | SABELOTODO · «La tele es el tablero.»                   |
-| 24       | La pregunta en la tele, los celus responden; correcto / «No era eso»                               | «Los celus, el control.»                                |
-| 25–26    | Garabato en dos notebooks: «Dibuja Ana» y «Adivina Beto»; acierta                                  | GARABATO · «Dibujá y adiviná, cada uno en su pantalla.» |
-| 27       | Notebook + celu con la Watch Party                                                                 | WATCH PARTY · «Mirá con amigos, a la vez.»              |
-| 28       | La tele escucha «Poné Duna» y se abre la ficha desde el botón Voz                                  | VOZ · «O pedíselo con la voz.»                          |
-| 29       | Los tres equipos y una píldora de luz con hilos a cada pantalla; se van al fondo                   | «Todo conectado.»                                       |
-| 30–31    | Mora y Chapita signan en dos paneles; aviso de las señas                                           | SEÑAS · «Señas para chicas y chicos sordos.»            |
-| 32–34    | Los paneles se juntan en un punto; grilla y lápiz del logo                                         |                                                         |
-| 34–fin   | Peso y color cuando vuelve la canción, «Streaming con aura», MOBILE · DESKTOP · TV, aviso          |                                                         |
+| Compases | Qué se ve                                                                                                                                              | Titular                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 0        | El punto cae y abre un fondo de dos polos (aguamarina y violeta) que siguen al anillo                                                                  | «Tu streaming,»                                         |
+| 1–2      | Anillo con flechas → estrella                                                                                                                          | «ahora» → «con aura»                                    |
+| 2½–3     | La estrella se vuelve el marco de la tele (horizontal) y la abre; los polos van a sus esquinas                                                         | «Pelis y series, como en el cine.»                      |
+| 4        | Destello → píldora → tarjeta «Fichas completas» que se abre en el celu; la tele pasa a la ficha                                                        | «Cada título, con su ficha.»                            |
+| 5        | Tele y celu deslizan a TV en vivo                                                                                                                      | «Y TV en vivo, con guía.»                               |
+| 6        | Cinco puntos y el arco que salta                                                                                                                       | «En el celu, la compu y la tele»                        |
+| 7        | Tres puntos se abren en celu, notebook y tele                                                                                                          | «En todas tus pantallas.»                               |
+| 8        | Drop 1 · la tele al centro, la mano de luz entra y la cámara dice «Te veo: mano abierta»                                                               | GESTOS · «Controlala con las manos.»                    |
+| 9        | Dos deslizamientos: el foco recorre el Top 10 hasta Dune                                                                                               | «Deslizá para moverte.»                                 |
+| 10       | Pinza sobre Dune: la pantalla se abre desde el póster a la ficha                                                                                       | «Pinza para elegir.»                                    |
+| 11       | Puño quieto: el anillo ámbar se llena en 1 s y vuelve al inicio                                                                                        | «Puño para volver.»                                     |
+| 12       | Dos manos se abren: desliza a En vivo                                                                                                                  | «Dos manos: otra sección.»                              |
+| 13       | Puntero sobre el player: va hasta la pausa, pinza y se pausa                                                                                           | PUNTERO · «O usala de puntero.»                         |
+| 14       | La pinza dibuja un corazón en el aire (página «Jugá con las manos»)                                                                                    | «Y dibujá en el aire.»                                  |
+| 15       | La mano saluda; el botón «Gestos» de la tele                                                                                                           | «Sin control remoto. Todo corre en tu equipo.»          |
+| 16       | Juegos con el cuerpo: Vuelo en la tele; la cámara crece y ve el cuerpo («Te veo: brazos abiertos»)                                                     | JUEGOS CON EL CUERPO · «Abrí los brazos y volá.»        |
+| 17       | Autos: el volante en el aire                                                                                                                           | «Un volante en el aire.»                                |
+| 18       | Guantes: un puño por negra                                                                                                                             | «Pegá con los puños.»                                   |
+| 19       | Esquive y Sable                                                                                                                                        | «Tu cuerpo es el control.»                              |
+| 20–21    | La tele viene a cámara, su pantalla se aclara y crece hasta ser el papel; píldoras con hilo                                                            | «Y cuando se juntan…» «Jugá en familia»                 |
+| 22       | Drop 2 · la píldora se abre en la tele: la sala de juegos                                                                                              | JUEGOS · «La sala de juegos de la familia.»             |
+| 23       | Sabelotodo: código y QR en la tele, entran dos celus                                                                                                   | SABELOTODO · «La tele es el tablero.»                   |
+| 24       | La pregunta en la tele, los celus responden; correcto / «No era eso»                                                                                   | «Los celus, el control.»                                |
+| 25–26    | Garabato en dos celus: «Dibuja Ana» y «Adivina Beto»; acierta                                                                                          | GARABATO · «Dibujá y adiviná, cada uno en su pantalla.» |
+| 27       | Notebook + celu con la Watch Party                                                                                                                     | WATCH PARTY · «Mirá con amigos, a la vez.»              |
+| 28       | La tele escucha «Poné Duna» y se abre la ficha desde el botón Voz                                                                                      | VOZ · «O pedíselo con la voz.»                          |
+| 29       | Los tres equipos y una píldora de luz con hilos a cada pantalla; se van al fondo                                                                       | «Todo conectado.»                                       |
+| 30–31    | Mora y Chapita signan en dos paneles; aviso de las señas                                                                                               | SEÑAS · «Señas para chicas y chicos sordos.»            |
+| 32–34    | Los paneles se juntan en un punto; grilla y lápiz del logo; los dos polos vuelven en espiral                                                           |                                                         |
+| 34–fin   | Golpe: destello, onda de choque, rayos que giran, aurora, chispas y temblor; peso y color del logo, «Streaming con aura», MOBILE · DESKTOP · TV, aviso |                                                         |
 
 Los gestos son los de la app (`components/gestures`): deslizar mueve el foco, la pinza elige, el puño
 quieto 1 s vuelve, dos manos cambian de sección; en modo puntero el anillo se achica y se llena con la
 pinza; en «Jugá con las manos» la pinza pinta en el aire. Los «Te veo: …» son los textos de la app.
 En los juegos con el cuerpo la cámara ve el esqueleto entero; lo que dice es una etiqueta del trailer.
 
-Las señas son las de la app, que hoy son un borrador: el spot lo dice debajo de Mora y Chapita
-(«Señas en borrador, pendientes de revisión con la comunidad sorda. No es LSA certificada ni reemplaza
-a un intérprete.»).
+Las señas son las de la app. Debajo de Mora y Chapita el spot avisa «No es LSA certificada ni reemplaza
+a un intérprete.» (sin la palabra «borrador» ni «en prueba» en pantalla, a pedido).
 
 Aviso en el cierre: «Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños.» y «Datos e
 imágenes de TMDB. Capturas reales de la app.»
@@ -98,7 +104,7 @@ marcas de tiempo en cada toma). `clips.mjs` los recorta y los guarda livianos en
 en segundos de la toma original (así se pueden acelerar, saltar o frenar). Para regrabar:
 
 ```sh
-node docs/trailer/captura/grabar.mjs sala celulares garabato senas-mora senas-chapita \
+node docs/trailer/captura/grabar.mjs sala celulares garabato-celulares senas-mora senas-chapita \
   vuelo autos guantes esquive sable
 node video/flow-aura-trailer/clips.mjs && rm -rf video/flow-aura-trailer/out/clips
 ```
