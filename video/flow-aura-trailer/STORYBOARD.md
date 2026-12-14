@@ -1,60 +1,80 @@
-# flow-aura · trailer (vertical, ~69 s)
+# flow-aura · trailer (spot de ~63 s, 9:16 y 16:9)
 
-Trailer de la app en tres equipos que vuelan y giran: celular, notebook y tele, hechos en CSS 3D, con
-**capturas reales** de flow-aura en sus pantallas (`shots/`). Por detrás, luz y rieles en un canvas; por
-delante, los titulares, la mano de los gestos, la onda de la voz y el logo del cierre.
+Spot de la app: los elementos del reel (el punto, los discos, el anillo que se vuelve estrella, la
+píldora que se abre en tarjeta, los cinco puntos, las píldoras con hilo, «Todo conectado.») **se abren
+en la pantalla que presentan**, y ahí aparece la app real en un celular, una notebook o una tele hechos
+en CSS 3D, con **capturas reales** de flow-aura (`shots/`) y **tomas reales** de la app en movimiento
+(`clips/`): los juegos con el cuerpo, la sala de juegos, Sabelotodo, Garabato y las señas de Mora y
+Chapita. El centro del spot son los gestos: la mano que maneja la tele, el puntero y el cuerpo entero
+en los juegos.
 
-1080 × 1920 · 30 cps · ~69 s. Todo está en compases: `T(compás, pulso)`. `tempo.js` (lo usan
+Un solo film en dos formatos: vertical 1080 × 1920 (por defecto) y horizontal 1920 × 1080 (`?fmt=h`),
+con un encuadre y una posición de cada cosa para cada uno (`pick(vertical, horizontal)` en
+`trailer.js`). 30 cps · ~63 s. Todo está en compases: `T(compás, pulso)`. `tempo.js` (lo usan
 `trailer.js` y `audio.mjs`) dice qué tramos de la canción se usan y en qué segundo cae cada compás.
+
+Cada equipo tiene su propia cámara 3D (`.cam`): dos equipos nunca se cortan entre sí, el de adelante
+tapa al de atrás.
 
 ## Música
 
-Pista provisoria: `music/cinematic-hit.mp3` (Suno, 3:22, ~145 BPM). Se edita en cuatro tramos, cortando
+Pista provisoria: `music/cinematic-hit.mp3` (Suno, 3:22, ~145 BPM). Se edita en tres tramos, cortando
 siempre en un tiempo fuerte, con un fundido de 50 ms:
 
-| Tramo de la canción | Compases del trailer | Qué es                                                                           |
-| ------------------- | -------------------- | -------------------------------------------------------------------------------- |
-| 0:06,8 – 0:39,9     | 0–20                 | Intro que crece (0–12) y el primer drop (12–20)                                  |
-| 1:49,8 – 1:56,4     | 20–24                | La pausa                                                                         |
-| 2:49,2 – 3:14,0     | 24–39                | Subida, segundo drop (26–34), el corte (34–38) y la vuelta en 38: golpe del logo |
-| 3:17,3 – final      | 39–fin               | El último compás y la cola                                                       |
+| Tramo de la canción | Compases del trailer | Qué es                                                                       |
+| ------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| 0:13,4 – 0:46,5     | 0–20                 | La intro que crece (0–8) y el primer drop (8–20): gestos y juegos con cuerpo |
+| 2:49,2 – 3:14,0     | 20–35                | Subida (20–22), segundo drop (22–30), corte (30–34) y golpe del logo (34)    |
+| 3:17,3 – final      | 35–fin               | El último compás y la cola                                                   |
 
-Por debajo van efectos sintetizados (whooshes, golpes, el lápiz del logo) que marcan cada movimiento y
-tapan los cortes de la edición. Para cambiar de canción se cambian `SOURCE` y `SEGMENTS` en `tempo.js`,
-respetando la forma (20 + 4 + 15 compases).
+Por debajo van efectos sintetizados (whooshes, golpes, los clics de la pinza, el puño que se sostiene,
+los aciertos de los juegos, el lápiz del logo) que marcan cada movimiento y tapan los cortes. Para
+cambiar de canción se cambian `SOURCE` y `SEGMENTS` en `tempo.js`, respetando la forma (20 + 15
+compases). La música es la nuestra: el video de referencia de la familia aporta escenas, no su audio.
 
 ## Guion
 
-| Compases | Tramo              | Qué se ve                                                                                 | Titular                                             |
-| -------- | ------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| 0–2      | Apertura           | Punto de luz que cae, dos discos, rieles                                                  | «Tu streaming,»                                     |
-| 2–4      | Intro              | La notebook llega desde el fondo y abre la tapa: landing que baja                         | «con aura propia.»                                  |
-| 4–6      |                    | Tele atrás, notebook a la izquierda, el celu entra girando                                | «En el celu, la compu y la tele.»                   |
-| 6–8      | Perfiles           | Notebook + celu                                                                           | «Cada uno, con su aura.»                            |
-| 8–10     | Inicio             | Tele grande con el hero                                                                   | «Un hero de cine.»                                  |
-| 10–12    | Catálogo           | El celu baja por el inicio y se lanza a cámara                                            | «Portadas y fichas reales.»                         |
-| 12       | Drop 1 · Ficha     | Notebook con la ficha (Dune)                                                              | «Todo sobre cada título.»                           |
-| 13       | Player             | Tele con el player propio                                                                 | «Un player propio.»                                 |
-| 14       | En vivo            | Notebook + celu con la grilla                                                             | «TV en vivo, con guía.»                             |
-| 15       | Buscar             | Celu + notebook                                                                           | «Por título, elenco o género.»                      |
-| 16       | Modo tele          | Tele con el foco del control                                                              | «Hecha para el control.»                            |
-| 17       | Kids               | Tele + celu                                                                               | «Un mundo para los chicos.»                         |
-| 18       | Activar            | Tele con QR y código + celu                                                               | «Activá la tele con el celu.»                       |
-| 19       | Cuentas            | Los tres equipos                                                                          | «Tus perfiles, en todas tus pantallas.»             |
-| 20–21    | Pausa · Gestos     | Notebook + mano de luz                                                                    | «Controlala con las manos.»                         |
-| 22       | Voz                | Tele + onda y «Poné Duna»                                                                 | «O pedíselo con la voz.»                            |
-| 23       | Señas              | Notebook con el avatar                                                                    | «Escribí algo y miralo en señas.»                   |
-| 24–26    | Subida             | Juegos en la notebook                                                                     | «Y cuando se juntan…»                               |
-| 26–28    | Drop 2 · Aura Flow | La tele dibuja «manzana» y dos celus juegan, en sincronía                                 | «La tele es la pizarra.» / «Los celus, el control.» |
-| 28       |                    | «¡Lo tenemos!» en la tele y el celu                                                       | «Adivinan en equipo.»                               |
-| 29       | Juegos             | Tele + celu                                                                               | «Para jugar en familia.»                            |
-| 30       |                    | Trivia → Arquero                                                                          | «Trivia, arquero y más.»                            |
-| 31       | Tu Aura            | Celu + notebook                                                                           | «Niveles, racha y misiones.»                        |
-| 32       | Watch Party        | Notebook + celu                                                                           | «Mirá con amigos, a la vez.»                        |
-| 33       | Tu año en Aura     | Historias en el celu, una por pulso                                                       | «Tu año, en historias.»                             |
-| 34–36    | Salida             | Los tres equipos orbitan y se van a un punto                                              |                                                     |
-| 36–38    | Logo               | Grilla y lápiz sobre el corte de la canción                                               |                                                     |
-| 38–fin   |                    | Peso y color cuando vuelve la canción, «Streaming con aura», MOBILE · DESKTOP · TV, aviso |                                                     |
+| Compases | Qué se ve                                                                                          | Titular                                                 |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 0        | El punto cae, dos discos se abren                                                                  | «Tu streaming,»                                         |
+| 1–2      | Anillo con flechas → estrella                                                                      | «ahora» → «con aura»                                    |
+| 2½–3     | La estrella se vuelve el marco de la tele y la abre: inicio                                        | «Pelis y series, como en el cine.»                      |
+| 4        | Destello → píldora → tarjeta «Fichas completas» que se abre en el celu; la tele pasa a la ficha    | «Cada título, con su ficha.»                            |
+| 5        | Tele y celu deslizan a TV en vivo                                                                  | «Y TV en vivo, con guía.»                               |
+| 6        | Cinco puntos y el arco que salta                                                                   | «En el celu, la compu y la tele»                        |
+| 7        | Tres puntos se abren en celu, notebook y tele                                                      | «En todas tus pantallas.»                               |
+| 8        | Drop 1 · la tele al centro, la mano de luz entra y la cámara dice «Te veo: mano abierta»           | GESTOS · «Controlala con las manos.»                    |
+| 9        | Dos deslizamientos: el foco recorre el Top 10 hasta Dune                                           | «Deslizá para moverte.»                                 |
+| 10       | Pinza sobre Dune: la pantalla se abre desde el póster a la ficha                                   | «Pinza para elegir.»                                    |
+| 11       | Puño quieto: el anillo ámbar se llena en 1 s y vuelve al inicio                                    | «Puño para volver.»                                     |
+| 12       | Dos manos se abren: desliza a En vivo                                                              | «Dos manos: otra sección.»                              |
+| 13       | Puntero sobre el player: va hasta la pausa, pinza y se pausa                                       | PUNTERO · «O usala de puntero.»                         |
+| 14       | La pinza dibuja un corazón en el aire (página «Jugá con las manos»)                                | «Y dibujá en el aire.»                                  |
+| 15       | La mano saluda; el botón «Gestos» de la tele                                                       | «Sin control remoto. Todo corre en tu equipo.»          |
+| 16       | Juegos con el cuerpo: Vuelo en la tele; la cámara crece y ve el cuerpo («Te veo: brazos abiertos») | JUEGOS CON EL CUERPO · «Abrí los brazos y volá.»        |
+| 17       | Autos: el volante en el aire                                                                       | «Un volante en el aire.»                                |
+| 18       | Guantes: un puño por negra                                                                         | «Pegá con los puños.»                                   |
+| 19       | Esquive y Sable                                                                                    | «Tu cuerpo es el control.»                              |
+| 20–21    | Papel claro: píldoras unidas por un hilo                                                           | «Y cuando se juntan…» «Jugá en familia»                 |
+| 22       | Drop 2 · la píldora se abre en la tele: la sala de juegos                                          | JUEGOS · «La sala de juegos de la familia.»             |
+| 23       | Sabelotodo: código y QR en la tele, entran dos celus                                               | SABELOTODO · «La tele es el tablero.»                   |
+| 24       | La pregunta en la tele, los celus responden; correcto / «No era eso»                               | «Los celus, el control.»                                |
+| 25–26    | Garabato en dos notebooks: «Dibuja Ana» y «Adivina Beto»; acierta                                  | GARABATO · «Dibujá y adiviná, cada uno en su pantalla.» |
+| 27       | Notebook + celu con la Watch Party                                                                 | WATCH PARTY · «Mirá con amigos, a la vez.»              |
+| 28       | La tele escucha «Poné Duna» y se abre la ficha desde el botón Voz                                  | VOZ · «O pedíselo con la voz.»                          |
+| 29       | Los tres equipos y una píldora de luz con hilos a cada pantalla; se van al fondo                   | «Todo conectado.»                                       |
+| 30–31    | Mora y Chapita signan en dos paneles; aviso de las señas                                           | SEÑAS · «Señas para chicas y chicos sordos.»            |
+| 32–34    | Los paneles se juntan en un punto; grilla y lápiz del logo                                         |                                                         |
+| 34–fin   | Peso y color cuando vuelve la canción, «Streaming con aura», MOBILE · DESKTOP · TV, aviso          |                                                         |
+
+Los gestos son los de la app (`components/gestures`): deslizar mueve el foco, la pinza elige, el puño
+quieto 1 s vuelve, dos manos cambian de sección; en modo puntero el anillo se achica y se llena con la
+pinza; en «Jugá con las manos» la pinza pinta en el aire. Los «Te veo: …» son los textos de la app.
+En los juegos con el cuerpo la cámara ve el esqueleto entero; lo que dice es una etiqueta del trailer.
+
+Las señas son las de la app, que hoy son un borrador: el spot lo dice debajo de Mora y Chapita
+(«Señas en borrador, pendientes de revisión con la comunidad sorda. No es LSA certificada ni reemplaza
+a un intérprete.»).
 
 Aviso en el cierre: «Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños.» y «Datos e
 imágenes de TMDB. Capturas reales de la app.»
@@ -64,18 +84,37 @@ imágenes de TMDB. Capturas reales de la app.»
 `shots/` tiene las pantallas de la app servida con `TMDB_SNAPSHOT=content/tmdb pnpm build:pages`:
 `d-*` notebook (1440 × 900, algunas de página entera para el scroll), `m-*` celular (390 × 844 a 2×) y
 `t-*` tele (1920 × 1080, `?device=tv`). La partida de Aura Flow (`t-flow-*`, `m-flow-*`) es real: tablero
-en la tele, tres celus unidos con el código, palabra «manzana» dibujada en tres trazos. Si cambia la app,
-se vuelven a capturar.
+en la tele, tres celus unidos con el código, palabra «manzana» dibujada en tres trazos. Lo que se dibuja
+encima (el foco, el puntero, el corazón, el anillo del puño) está en coordenadas de esas capturas; si
+cambia la app, se vuelven a capturar y a medir.
+
+## Tomas (`clips/`)
+
+Los tramos en movimiento salen de la app real, grabados con `docs/trailer/captura/grabar.mjs` (el mismo
+que usa el trailer de Remotion: la app servida con su servidor de tiempo real, jugadores simulados y
+marcas de tiempo en cada toma). `clips.mjs` los recorta y los guarda livianos en `clips/` (con
+`clips/clips.json`: de qué segundo de la toma sale cada clip); `render.mjs` los pasa a cuadros JPG en
+`out/clips/` y cada pantalla «clip:…» de `trailer.js` pide el cuadro que dice su mapa de tiempo, escrito
+en segundos de la toma original (así se pueden acelerar, saltar o frenar). Para regrabar:
+
+```sh
+node docs/trailer/captura/grabar.mjs sala celulares garabato senas-mora senas-chapita \
+  vuelo autos guantes esquive sable
+node video/flow-aura-trailer/clips.mjs && rm -rf video/flow-aura-trailer/out/clips
+```
 
 ## Comandos
 
 ```sh
-node video/flow-aura-trailer/audio.mjs                  # canción editada + efectos → out/flow-aura-trailer.wav
-node video/flow-aura-trailer/render.mjs --stills        # un cuadro por segundo + hojas de contacto
-node video/flow-aura-trailer/render.mjs --at=24.5       # un cuadro suelto
-node video/flow-aura-trailer/render.mjs                 # película → docs/media/flow-aura-trailer.mp4
-node video/flow-aura-trailer/render.mjs --audio=otra.wav  # con un audio ya mezclado
+node video/flow-aura-trailer/audio.mjs                       # canción editada + efectos → out/flow-aura-trailer.wav
+node video/flow-aura-trailer/render.mjs --stills [--fmt=h]   # un cuadro por segundo + hojas de contacto
+node video/flow-aura-trailer/render.mjs --stills --every=0.5 --from=26 --to=40   # solo un tramo
+node video/flow-aura-trailer/render.mjs --at=24.5 [--fmt=h]  # un cuadro suelto
+node video/flow-aura-trailer/render.mjs --fmt=v              # → docs/media/flow-aura-trailer-9x16.mp4
+node video/flow-aura-trailer/render.mjs --fmt=h              # → docs/media/flow-aura-trailer-16x9.mp4
+node video/flow-aura-trailer/render.mjs --audio=otra.wav     # con un audio ya mezclado
 ```
 
 Vista previa en el navegador: servir `video/` y abrir `flow-aura-trailer/index.html?play` (espacio para
-reproducir) o `?t=24.5`. Necesita Chromium con `playwright` y ffmpeg, como el reel.
+reproducir), `?t=24.5` o los mismos con `&fmt=h`. Necesita Chromium con `playwright` y ffmpeg, como el
+reel.

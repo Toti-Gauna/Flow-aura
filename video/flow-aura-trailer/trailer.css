@@ -28,6 +28,10 @@ body {
   overflow: hidden;
   background: #07070b;
 }
+#stage.h {
+  width: 1920px;
+  height: 1080px;
+}
 body.preview {
   display: grid;
   place-items: center;
@@ -35,6 +39,9 @@ body.preview {
 }
 body.preview #stage {
   zoom: 0.46;
+}
+body.preview #stage.h {
+  zoom: 0.5;
 }
 
 #bg,
@@ -45,16 +52,18 @@ body.preview #stage {
 #world {
   position: absolute;
   inset: 0;
+}
+/* Cada equipo tiene su propia cámara: así dos equipos nunca se cortan entre sí en 3D, solo se tapan. */
+.cam {
+  position: absolute;
+  inset: 0;
   perspective: 2300px;
-  perspective-origin: 50% 46%;
-  transform-style: preserve-3d;
+  perspective-origin: 50% 50%;
 }
 
 /* ---------------------------------------------------------------- dispositivos */
 .dev {
   position: absolute;
-  left: 540px;
-  top: 960px;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -89,6 +98,11 @@ body.preview #stage {
   overflow: hidden;
   background: #07070b;
 }
+.screen .layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
 .screen img {
   position: absolute;
   left: 0;
@@ -107,11 +121,13 @@ body.preview #stage {
   background-size: 300% 100%;
   mix-blend-mode: screen;
   pointer-events: none;
+  z-index: 6;
 }
 .screen canvas {
   position: absolute;
   left: 0;
   top: 0;
+  z-index: 5;
 }
 
 /* celular */
@@ -302,4 +318,45 @@ body.preview #stage {
   transform: translateZ(-40px) rotateX(90deg) translateY(-80px);
   background: linear-gradient(180deg, #3a3e55, #1e2030);
   backface-visibility: visible;
+}
+
+/* panel de vidrio (las señas) */
+.panel .face {
+  width: 548px;
+  height: 656px;
+  border-radius: 36px;
+  background: linear-gradient(160deg, rgba(70, 76, 110, 0.9), rgba(18, 20, 30, 0.95) 45%, #23263a);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.14),
+    0 0 60px rgba(0, 221, 179, 0.12);
+}
+.panel .face .screen {
+  left: 14px;
+  top: 14px;
+  width: 520px;
+  height: 628px;
+  border-radius: 24px;
+}
+.panel .slab {
+  width: 548px;
+  height: 656px;
+  border-radius: 36px;
+  background: #1c1e2b;
+}
+.panel .back {
+  width: 548px;
+  height: 656px;
+  border-radius: 36px;
+  background: linear-gradient(160deg, #2a2d40, #101119);
+}
+
+/* clips de la app: cubren la pantalla */
+.screen img.clip {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* la notebook es más alta que 16:9: el clip entra entero (la app es oscura, no se ven bandas) */
+.laptop .screen img.clip {
+  object-fit: contain;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Sonido del trailer de flow-aura: la canción editada según tempo.js (cuatro tramos, cortes en
+ * Sonido del trailer de flow-aura: la canción editada según tempo.js (tres tramos, cortes en
  * tiempo fuerte con un fundido corto) y, por debajo, los efectos de cada corte, sintetizados sin
  * dependencias en los mismos compases que trailer.js.
  *
@@ -19,7 +19,6 @@ mkdirSync(out, { recursive: true });
 
 await import("./tempo.js");
 const { SOURCE, parts, CROSSFADE, T, DURATION } = globalThis.FLOW_AURA_TEMPO;
-const BAR = T(1) - T(0);
 
 const SR = 48000;
 const END = DURATION;
@@ -38,7 +37,6 @@ const rand = () => {
 };
 const noise = () => rand() * 2 - 1;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 /** Escribe una voz: fn(tLocal, i) → muestra; pan −1..1. */
 function voice(bus, start, dur, pan, fn) {
@@ -84,14 +82,6 @@ parts.forEach((p, k) => {
 });
 
 // ---------------------------------------------------------------- efectos
-function pluck(t0, m, gain = 0.07, pan = 0) {
-  const f = mtof(m);
-  voice(bells, t0, 0.9, pan, (t) => {
-    const s = Math.sin(TAU * f * t) * 0.7 + Math.sin(TAU * f * 2 * t) * 0.2 * Math.exp(-t * 12);
-    return s * env(t, 0.003, 0.18) * gain;
-  });
-}
-
 /** Ruido filtrado (pasabanda) con el centro barriendo de f0 a f1: silbido, viento. */
 function sweep(t0, dur, f0, f1, gain, pan = 0, shape = (k) => Math.sin(Math.PI * k)) {
   let z1 = 0;
@@ -173,68 +163,103 @@ function pop(t0, f = 880, gain = 0.12, pan = 0) {
 }
 
 // ---------------------------------------------------------------- efectos de cada corte
-// Por debajo de la canción: marcan los movimientos y tapan los cortes de la edición (20, 24).
-// 0–2 · el punto cae, los discos se abren, los rieles
-glide(0.1, T(0, 2) - 0.1, 1900, 520, 0.03);
-impact(T(0, 2), 0.3);
-shimmer(T(0, 2), 0.8, 0.014, 2600);
-whoosh(T(1) - 0.2, 0.9, 0.18, true);
-sweep(T(1), 1.6, 5000, 9000, 0.04, 0, (k) => Math.sin(Math.PI * k));
-// 2–12 · llegan los equipos
-whoosh(T(2) - 0.1, 1.0, 0.2, true);
-impact(T(2) + 0.6, 0.14);
-whoosh(T(4) - 0.1, 0.6, 0.16, false, -0.5);
-whoosh(T(4, 1) - 0.05, 0.9, 0.18, true, 0.6);
-glide(T(4, 1), 0.8, 500, 1500, 0.02, 0.5);
-for (const bar of [6, 8, 10]) {
-  whoosh(T(bar) - 0.2, 0.7, 0.18, true, bar % 4 ? -0.3 : 0.3);
-  blip(T(bar) + 0.55, 1760, 0.03, 0, 20);
-}
-pop(T(6, 2) + 0.5, 988, 0.05, 0.4);
-// el celu se lanza a cámara y entra el drop 1
-whoosh(T(12) - 0.5, 0.55, 0.22, true);
-impact(T(12), 0.32);
-shimmer(T(12), 0.7, 0.014, 3000);
-// un whoosh por cada equipo que entra
-for (let bar = 13; bar < 20; bar++)
-  whoosh(T(bar) - 0.12, 0.55, 0.13, bar % 2 === 0, bar % 2 ? 0.5 : -0.5);
-// pausa: corte de la canción tapado, gestos (planeos que siguen la mano), voz y señas
-whoosh(T(20) - 0.35, 1.1, 0.2, false);
-impact(T(20), 0.16);
-for (let i = 0; i < 5; i++)
-  glide(T(20, 2) + i * 0.6, 0.55, 400 + i * 40, 900 + i * 60, 0.018, Math.sin(i * 2.4) * 0.6);
-whoosh(T(22) - 0.1, 0.6, 0.13, true, 0.5);
-for (let i = 0; i < 8; i++) blip(T(22, 1) + i * 0.09, 600 + ((i * 7) % 5) * 140, 0.016, 0, 40);
-whoosh(T(23) - 0.1, 0.6, 0.13, true, -0.5);
-shimmer(T(23, 1), 0.6, 0.01, 3200);
-// subida (otro corte) y drop 2
-whoosh(T(24) - 0.3, 0.9, 0.16, true);
-riser(T(24, 2), T(26) - T(24, 2), 0.14);
-impact(T(26), 0.34);
-shimmer(T(26), 0.8, 0.016, 3000);
-// Aura Flow: el lápiz dibuja y adivinan
-for (const b of [2, 4, 6])
-  sweep(T(26, b), 0.5, 1800, 4200, 0.025, 0, (k) => 0.5 + 0.5 * Math.sin(k * 30));
-[1175, 1480, 1760].forEach((f, i) => blip(T(28) + i * 0.09, f, 0.05, (i - 1) * 0.4, 18));
-pop(T(28) + 0.3, 1318, 0.06);
-for (let bar = 29; bar < 34; bar++)
-  whoosh(T(bar) - 0.12, 0.55, 0.13, bar % 2 === 0, bar % 2 ? 0.5 : -0.5);
-pop(T(30, 2), 880, 0.05, -0.3);
-[0, 2, 3].forEach((b, i) => pop(T(33, b) + 0.05, [988, 1175, 1318][i], 0.045, 0.4));
-// salida: los equipos orbitan y se van a un punto
-whoosh(T(34), 1.4, 0.2, false);
-sweep(T(34), 2 * BAR, 6000, 900, 0.05, 0, (k) => Math.sin(Math.PI * k));
-// el logo: grilla, lápiz y peso cuando vuelve la canción (38)
-for (let i = 0; i < 10; i++)
-  blip(T(36) + i * 0.05, 2400 + i * 120, 0.01, (i % 2 ? 1 : -1) * 0.4, 90);
-sweep(T(36) + 0.7, T(38) - T(36) - 0.7, 3500, 5500, 0.02, 0, (k) => 0.6 + 0.4 * Math.sin(k * 60));
-[62, 66, 69, 74, 78, 81, 86].forEach((m, i) =>
-  pluck(T(37) + i * 0.2, m, 0.035, (i % 2 ? 1 : -1) * 0.3),
+// Por debajo de la canción: marcan cada movimiento del guion (trailer.js) y tapan los cortes de la
+// edición (20 y 34).
+// 0–3 · el punto cae, los discos, el anillo, la estrella y el portal a la tele
+glide(0.05, T(0, 1) - 0.05, 1900, 520, 0.03);
+impact(T(0, 1), 0.26);
+shimmer(T(0, 1), 0.7, 0.012, 2600);
+whoosh(T(1) - 0.2, 0.8, 0.16, true);
+sweep(T(1), 1.4, 5000, 9000, 0.035, 0, (k) => Math.sin(Math.PI * k));
+pop(T(2) + 0.05, 1175, 0.05);
+shimmer(T(2), 0.6, 0.012, 3000);
+riser(T(2, 1.8), T(3) - T(2, 1.8), 0.1);
+whoosh(T(3) - 0.15, 0.7, 0.16, false);
+// 4 · la píldora se abre en tarjeta y la tarjeta en el celular
+pop(T(4, 0.3), 988, 0.05, 0.2);
+glide(T(4, 1), 0.45, 600, 1500, 0.02, 0.2);
+whoosh(T(4, 2.1), 0.7, 0.14, true, 0.4);
+// 5 · deslizan las pantallas en vivo
+whoosh(T(5) - 0.1, 0.5, 0.12, true, -0.3);
+whoosh(T(5, 0.5) - 0.1, 0.5, 0.1, true, 0.4);
+// 6–7 · salen los equipos, los cinco puntos saltan y se abren en tres pantallas
+whoosh(T(6) - 0.25, 0.6, 0.16, false);
+[0, 1, 2, 3, 4].forEach((i) =>
+  pop(T(6, 0.6 + i * 0.7), [784, 880, 988, 1175, 1318][i], 0.04, (i - 2) * 0.3),
 );
-riser(T(38) - 0.9, 0.9, 0.12);
-impact(T(38), 0.36);
-shimmer(T(38), 1.0, 0.016, 2800);
-sweep(T(38) + 0.9, 0.6, 3000, 9000, 0.03, 0, (k) => Math.sin(Math.PI * k));
+whoosh(T(7) - 0.05, 0.9, 0.16, true);
+shimmer(T(7, 1), 0.6, 0.012, 3200);
+whoosh(T(7, 3) - 0.1, 0.5, 0.14, false);
+// 8–16 · gestos: deslizar, pinza, puño, dos manos, puntero y dibujo
+impact(T(8), 0.3);
+shimmer(T(8), 0.6, 0.012, 3000);
+[T(9, 1), T(9, 3)].forEach((t, i) => whoosh(t - 0.18, 0.4, 0.16, true, i ? 0.4 : 0.2));
+blip(T(9, 1) + 0.15, 1318, 0.03, 0.2, 25);
+blip(T(9, 3) + 0.15, 1480, 0.03, 0.3, 25);
+pop(T(10, 1), 1568, 0.07, 0.3);
+whoosh(T(10, 1), 0.6, 0.12, true);
+glide(T(11, 0.3) + 0.1, 0.95, 220, 330, 0.03, 0.3); // el puño se sostiene
+pop(T(11, 3), 660, 0.06, 0.3);
+whoosh(T(11, 3), 0.6, 0.12, false);
+whoosh(T(12, 1.1), 0.5, 0.14, true, -0.5);
+whoosh(T(12, 1.2), 0.5, 0.14, true, 0.5);
+sweep(T(13) + 0.25, T(13, 2.7) - T(13) - 0.25, 1200, 2600, 0.02, -0.2);
+pop(T(13, 3), 1760, 0.07, -0.3);
+sweep(
+  T(14, 0.5),
+  T(14, 3.5) - T(14, 0.5),
+  2200,
+  4200,
+  0.018,
+  0,
+  (k) => 0.6 + 0.4 * Math.sin(k * 40),
+);
+pop(T(14, 3.5), 1318, 0.05);
+shimmer(T(15, 0.6), 0.5, 0.01, 3400);
+// 16–20 · juegos con el cuerpo: un golpe de aire en cada juego que entra
+for (const [bar, beat] of [
+  [17, 0],
+  [18, 0],
+  [19, 0],
+  [19, 2],
+])
+  whoosh(T(bar, beat) - 0.14, 0.5, 0.12, true, beat ? 0.4 : -0.4);
+[0, 1, 2, 3].forEach((b) => pop(T(18, b) + 0.02, 220 + (b % 2) * 40, 0.05, b % 2 ? 0.3 : -0.3));
+// 20–22 · el papel, las píldoras y el portal a la tele
+whoosh(T(20) - 0.35, 0.6, 0.2, true);
+pop(T(20, 1), 988, 0.06, -0.2);
+glide(T(21) - 0.6, 0.6, 500, 1200, 0.02, 0.2);
+pop(T(21), 1318, 0.06, 0.2);
+riser(T(21, 2), T(22) - T(21, 2), 0.14);
+// 22–30 · segundo drop: sala, Sabelotodo, Garabato, Watch Party, voz y «Todo conectado»
+impact(T(22), 0.32);
+shimmer(T(22), 0.7, 0.014, 3000);
+for (const bar of [23, 24, 25, 27, 28])
+  whoosh(T(bar) - 0.14, 0.55, 0.13, bar % 2 === 0, bar % 2 ? 0.5 : -0.5);
+// los dos celulares entran a la sala
+pop(T(23, 0.6) + 0.3, 1175, 0.05, -0.4);
+pop(T(23, 1.6) + 0.3, 1318, 0.05, 0.4);
+// respuesta correcta
+[1175, 1480, 1760].forEach((f, i) => blip(T(24, 3) + i * 0.09, f, 0.05, (i - 1) * 0.4, 18));
+// Garabato: acierta
+[1318, 1760].forEach((f, i) => blip(T(26, 3) + i * 0.1, f, 0.045, (i ? 1 : -1) * 0.3, 18));
+pop(T(27) + 0.3, 1318, 0.05, 0.3);
+for (let i = 0; i < 8; i++) blip(T(28) + 0.4 + i * 0.09, 600 + ((i * 7) % 5) * 140, 0.016, 0, 40);
+whoosh(T(28, 2.6), 0.6, 0.12, true, -0.3);
+whoosh(T(29) - 0.3, 0.6, 0.13, true);
+sweep(T(29), T(29, 2) - T(29), 3000, 6000, 0.02, 0, (k) => Math.sin(Math.PI * k));
+// 30–32 · los tres se van al fondo y aparecen Mora y Chapita
+whoosh(T(30) - 0.1, 0.8, 0.16, false);
+shimmer(T(30) + 0.3, 0.8, 0.01, 2600);
+// 32– · las señas se juntan, el logo se dibuja y vuelve la canción
+whoosh(T(32) - 0.1, 0.8, 0.18, false);
+for (let i = 0; i < 6; i++)
+  blip(T(32) + 0.4 + i * 0.05, 2400 + i * 120, 0.01, (i % 2 ? 1 : -1) * 0.4, 90);
+sweep(T(32) + 0.9, T(34) - T(32) - 0.9, 3500, 5500, 0.02, 0, (k) => 0.6 + 0.4 * Math.sin(k * 60));
+riser(T(34) - 0.9, 0.9, 0.12);
+impact(T(34), 0.36);
+shimmer(T(34), 1.0, 0.016, 2800);
+sweep(T(34) + 0.9, 0.6, 3000, 9000, 0.03, 0, (k) => Math.sin(Math.PI * k));
 
 // ---------------------------------------------------------------- reverb (Schroeder) para campanas y efectos
 function reverb(src, mix, size = 1) {

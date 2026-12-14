@@ -1,0 +1,67 @@
+{
+  "sala": {
+    "take": "sala",
+    "from": 0,
+    "to": 5.8
+  },
+  "sabelotodo-tv": {
+    "take": "celulares-tv",
+    "from": 1,
+    "to": 16
+  },
+  "sabelotodo-cel1": {
+    "take": "celulares-cel1",
+    "from": 1,
+    "to": 16
+  },
+  "sabelotodo-cel2": {
+    "take": "celulares-cel2",
+    "from": 1,
+    "to": 16
+  },
+  "garabato-dibuja": {
+    "take": "garabato-dibuja",
+    "from": 2.8,
+    "to": 16.5
+  },
+  "garabato-adivina": {
+    "take": "garabato-adivina",
+    "from": 2.8,
+    "to": 16.5
+  },
+  "senas-mora": {
+    "take": "senas-mora",
+    "from": 0,
+    "to": 5.1
+  },
+  "senas-chapita": {
+    "take": "senas-chapita",
+    "from": 0,
+    "to": 5.1
+  },
+  "vuelo": {
+    "take": "vuelo",
+    "from": 3.4,
+    "to": 6.2
+  },
+  "autos": {
+    "take": "autos",
+    "from": 3.2,
+    "to": 6
+  },
+  "guantes": {
+    "take": "guantes",
+    "from": 3,
+    "to": 5.8
+  },
+  "esquive": {
+    "take": "esquive",
+    "from": 4.4,
+    "to": 7.2
+  },
+  "sable": {
+    "take": "sable",
+    "from": 3.1,
+    "to": 5.9
+  }
+}
