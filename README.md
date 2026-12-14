@@ -6,6 +6,7 @@ Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop 
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
 Reel con música y efectos (31 s, vertical, luz sobre negro): [docs/media/flow-aura-reel.mp4](docs/media/flow-aura-reel.mp4); guion y render en [video/flow-aura-reel](video/flow-aura-reel/STORYBOARD.md).
+Trailer con la app en celu, notebook y tele (69 s, vertical, capturas reales): [docs/media/flow-aura-trailer.mp4](docs/media/flow-aura-trailer.mp4); guion y render en [video/flow-aura-trailer](video/flow-aura-trailer/STORYBOARD.md).
 
 Prompt para reconstruir toda la plataforma desde cero, con el detalle de cada decisión:
 [docs/PROMPT.md](docs/PROMPT.md).

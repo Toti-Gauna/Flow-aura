@@ -165,7 +165,8 @@ Para más adelante:
   sola vez y quede cacheado offline (fase 11, junto con la PWA).
 - Gestos en TV: probar en Tizen y webOS con cámara USB; hoy está probado en Chromium.
 - Música y efectos para el video promocional (hoy es mudo). El reel de 31 s
-  (`docs/media/flow-aura-reel.mp4`, `video/flow-aura-reel/`) ya tiene los suyos, sintetizados.
+  (`docs/media/flow-aura-reel.mp4`, `video/flow-aura-reel/`) ya tiene los suyos, sintetizados; el
+  trailer de 69 s (`video/flow-aura-trailer/`) usa una canción provisoria editada, con efectos sintetizados.
 
 ## Aura Flow (juego cooperativo TV + celulares)
 

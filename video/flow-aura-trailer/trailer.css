@@ -1,0 +1,305 @@
+@font-face {
+  font-family: "Outfit";
+  src: url("../flow-aura-reel/fonts/outfit-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("../flow-aura-reel/fonts/outfit-latin-ext-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  unicode-range:
+    U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+html,
+body {
+  margin: 0;
+  background: #000;
+}
+
+#stage {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #07070b;
+}
+body.preview {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+body.preview #stage {
+  zoom: 0.46;
+}
+
+#bg,
+#fg {
+  position: absolute;
+  inset: 0;
+}
+#world {
+  position: absolute;
+  inset: 0;
+  perspective: 2300px;
+  perspective-origin: 50% 46%;
+  transform-style: preserve-3d;
+}
+
+/* ---------------------------------------------------------------- dispositivos */
+.dev {
+  position: absolute;
+  left: 540px;
+  top: 960px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.dev .face,
+.dev .slab,
+.dev .back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
+}
+.dev .back {
+  transform: rotateY(180deg);
+}
+.dev .halo {
+  position: absolute;
+  left: -35%;
+  top: -30%;
+  width: 170%;
+  height: 160%;
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 221, 179, 0.32),
+    rgba(123, 92, 255, 0.16) 55%,
+    rgba(123, 92, 255, 0) 100%
+  );
+  transform: translateZ(-80px);
+  pointer-events: none;
+}
+.screen {
+  position: absolute;
+  overflow: hidden;
+  background: #07070b;
+}
+.screen img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+.screen .sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.16) 45%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  background-size: 300% 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.screen canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* celular */
+.phone .face {
+  width: 404px;
+  height: 868px;
+  border-radius: 64px;
+  background: linear-gradient(150deg, #3a3d52, #11121a 40%, #2b2e42 75%, #0d0e15);
+}
+.phone .face .screen {
+  left: 12px;
+  top: 12px;
+  width: 380px;
+  height: 844px;
+  border-radius: 53px;
+}
+.phone .island {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  width: 112px;
+  height: 32px;
+  margin-left: -56px;
+  border-radius: 20px;
+  background: #000;
+}
+.phone .slab {
+  width: 404px;
+  height: 868px;
+  border-radius: 64px;
+  background: #1c1e2b;
+}
+.phone .back {
+  width: 404px;
+  height: 868px;
+  border-radius: 64px;
+  background:
+    radial-gradient(120% 60% at 30% 10%, rgba(0, 221, 179, 0.25), rgba(0, 0, 0, 0) 60%),
+    linear-gradient(160deg, #23263a, #0e0f17 55%, #1c1d33);
+}
+.phone .back .bump {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 170px;
+  height: 170px;
+  border-radius: 46px;
+  background: linear-gradient(145deg, #2b2e44, #15161f);
+}
+.phone .back .bump i {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #3b4466, #05060a 60%);
+}
+.phone .back .mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+}
+
+/* notebook */
+.laptop .lid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 912px;
+  height: 590px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+}
+.laptop .lid .face {
+  width: 912px;
+  height: 590px;
+  border-radius: 26px 26px 8px 8px;
+  background: linear-gradient(180deg, #16171f, #0b0c12);
+  box-shadow: inset 0 0 0 2px #2d3042;
+}
+.laptop .lid .screen {
+  left: 16px;
+  top: 16px;
+  width: 880px;
+  height: 550px;
+  border-radius: 10px;
+}
+.laptop .lid .slab {
+  width: 912px;
+  height: 590px;
+  border-radius: 26px 26px 8px 8px;
+  background: #2a2d3c;
+}
+.laptop .lid .back {
+  width: 912px;
+  height: 590px;
+  border-radius: 26px 26px 8px 8px;
+  background: linear-gradient(160deg, #3b3f55, #1a1c27 60%, #2c2f42);
+}
+.laptop .lid .back .mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+}
+.laptop .base {
+  position: absolute;
+  left: -36px;
+  top: 590px;
+  width: 984px;
+  height: 640px;
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  border-radius: 6px 6px 30px 30px;
+  background: linear-gradient(180deg, #4a4e66, #2b2e3e 30%, #24273a);
+  backface-visibility: visible;
+}
+.laptop .base .keys {
+  position: absolute;
+  left: 92px;
+  top: 40px;
+  width: 800px;
+  height: 300px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0 52px, rgba(0, 0, 0, 0.55) 52px 56px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 46px, rgba(0, 0, 0, 0.55) 46px 50px), #0d0e14;
+}
+.laptop .base .pad {
+  position: absolute;
+  left: 322px;
+  top: 380px;
+  width: 340px;
+  height: 210px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #3a3e54, #2e3145);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* tele */
+.tv .face {
+  width: 1016px;
+  height: 579px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1b1c26, #0a0b10);
+  box-shadow: inset 0 0 0 2px #2b2e40;
+}
+.tv .face .screen {
+  left: 8px;
+  top: 8px;
+  width: 1000px;
+  height: 563px;
+  border-radius: 6px;
+}
+.tv .slab {
+  width: 1016px;
+  height: 579px;
+  border-radius: 12px;
+  background: #222433;
+}
+.tv .back {
+  width: 1016px;
+  height: 579px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #2a2d40, #101119);
+}
+.tv .neck {
+  position: absolute;
+  left: 478px;
+  top: 560px;
+  width: 60px;
+  height: 90px;
+  background: linear-gradient(90deg, #262939, #3a3e55, #262939);
+  transform: translateZ(-40px);
+}
+.tv .foot {
+  position: absolute;
+  left: 318px;
+  top: 640px;
+  width: 380px;
+  height: 160px;
+  border-radius: 20px;
+  transform-origin: 50% 0;
+  transform: translateZ(-40px) rotateX(90deg) translateY(-80px);
+  background: linear-gradient(180deg, #3a3e55, #1e2030);
+  backface-visibility: visible;
+}
