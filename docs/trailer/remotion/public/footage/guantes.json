@@ -1,0 +1,16 @@
+{
+  "nombre": "guantes",
+  "equipo": "juego",
+  "modo": "fotos",
+  "ritmo": 0.04,
+  "fps": 30,
+  "duracion": 8.54,
+  "cuadros": 256,
+  "capturas": 3929,
+  "ancho": 1280,
+  "alto": 720,
+  "marcas": {
+    "juega": 0,
+    "accion": 3.2
+  }
+}

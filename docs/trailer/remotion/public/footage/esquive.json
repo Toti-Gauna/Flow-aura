@@ -1,0 +1,16 @@
+{
+  "nombre": "esquive",
+  "equipo": "juego",
+  "modo": "fotos",
+  "ritmo": 0.04,
+  "fps": 30,
+  "duracion": 7.501,
+  "cuadros": 225,
+  "capturas": 3588,
+  "ancho": 1280,
+  "alto": 720,
+  "marcas": {
+    "juega": 0,
+    "accion": 3.2
+  }
+}

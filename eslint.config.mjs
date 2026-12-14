@@ -63,6 +63,8 @@ const eslintConfig = defineConfig([
     "public/mediapipe/**",
     // Modelos de face-api copiados en postinstall (scripts/copy-face-models.mjs).
     "public/face-models/**",
+    // Tráilers: paquete npm aparte (Remotion) y scripts de captura (docs/trailer/README.md).
+    "docs/trailer/**",
     "playwright-report/**",
     "test-results/**",
     "coverage/**",

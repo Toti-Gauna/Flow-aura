@@ -31,7 +31,7 @@ export const REST_TARGET: FullHandTarget = {
   shape: "relaxed",
   at: "rest",
   offset: [0, 0, 0],
-  palm: "back",
+  palm: "in",
   fingers: "down",
 };
 

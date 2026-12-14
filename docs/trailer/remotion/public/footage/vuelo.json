@@ -1,0 +1,16 @@
+{
+  "nombre": "vuelo",
+  "equipo": "juego",
+  "modo": "fotos",
+  "ritmo": 0.04,
+  "fps": 30,
+  "duracion": 8.828,
+  "cuadros": 265,
+  "capturas": 305,
+  "ancho": 1280,
+  "alto": 720,
+  "marcas": {
+    "juega": 0,
+    "accion": 3.2
+  }
+}

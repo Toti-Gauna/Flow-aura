@@ -1,0 +1,17 @@
+{
+  "nombre": "gestos",
+  "equipo": "desktop",
+  "modo": "fotos",
+  "ritmo": 0.2,
+  "fps": 30,
+  "duracion": 11.265,
+  "cuadros": 338,
+  "capturas": 122,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "tutorial": 1.601,
+    "paso2": 5.106,
+    "paso3": 8.176
+  }
+}

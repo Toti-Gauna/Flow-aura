@@ -2,32 +2,42 @@
 
 /**
  * Escena 3D del personaje que seña (trae three.js: se importa solo con `lazy`, desde
- * `sign-avatar.tsx`). Todo es geometría primitiva armada acá, sin modelos externos. No hay
- * sombras proyectadas: el volumen sale de la luz de relleno y de un contraluz de color, y
- * las manos y los brazos llevan un contorno (casco invertido) para leerse sobre cualquier
- * video.
+ * `sign-avatar.tsx`). Todo es geometría procedural armada acá, en `avatar-kit.ts` (manos,
+ * brazos, texturas) y en `avatar-figures.tsx` (cuerpos y caras), sin modelos externos. No hay sombras proyectadas: el volumen sale de una luz principal cálida,
+ * un relleno frío, dos contraluces de color y un reflejo de ambiente generado en la escena.
+ * Las manos llevan un contorno (casco invertido) y un borde de luz para leerse sobre
+ * cualquier fondo, y la palma es más clara que el dorso.
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
-  BackSide,
-  CylinderGeometry,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  SphereGeometry,
+  Matrix4,
+  NeutralToneMapping,
+  PMREMGenerator,
   Vector3,
   type Group,
   type Mesh,
   type Object3D,
 } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import { idleMotion, smoothPose, STILL } from "@/lib/signs/animate";
-import { BODY, HAND } from "@/lib/signs/body";
+import { createPoseFollower, gazeAt, idleMotion, STILL } from "@/lib/signs/animate";
+import { BODY } from "@/lib/signs/body";
 import { characterById, type Character, type CharacterId } from "@/lib/signs/characters";
 import type { Vec3 } from "@/lib/signs/math";
 import { solveSkeleton, type LimbRig } from "@/lib/signs/skeleton";
-import type { BodyPose, FacePose } from "@/lib/signs/types";
+import type { BodyPose } from "@/lib/signs/types";
 
+import {
+  Face,
+  poseFace,
+  RagdollBody,
+  RagdollHead,
+  RobotBody,
+  RobotHead,
+  useTextures,
+} from "./avatar-figures";
+import { ARM, createKit, OUTLINE, type Kit } from "./avatar-kit";
 import { VIEW } from "./draw-2d";
 
 export interface Avatar3DProps {
@@ -39,26 +49,48 @@ export interface Avatar3DProps {
   onReady: () => void;
 }
 
-const FOV = 30;
+const FOV = 24;
 const CAMERA_DISTANCE = VIEW.height / 2 / Math.tan((FOV * Math.PI) / 360);
-const OUTLINE = 0.009;
-const UPPER_ARM_RADIUS = 0.062;
-const FOREARM_RADIUS = 0.052;
+
+/* ── Ubicar piezas sin crear objetos en cada cuadro ─────────────────────────────── */
 
 const UP = new Vector3(0, 1, 0);
+const FORWARD = new Vector3(0, 0, 1);
 const from = new Vector3();
 const to = new Vector3();
-const direction = new Vector3();
+const axisY = new Vector3();
+const axisZ = new Vector3();
+const axisX = new Vector3();
+const basis = new Matrix4();
 
-/** Ubica un cilindro unitario entre dos puntos. */
-function placeTube(mesh: Object3D, a: Vec3, b: Vec3, radius: number): void {
+/** Apoya una pieza que crece sobre +y (falange, brazo) entre dos articulaciones. */
+function placeBone(mesh: Object3D, a: Vec3, b: Vec3, pad?: Vec3): void {
   from.set(a[0], a[1], a[2]);
   to.set(b[0], b[1], b[2]);
-  direction.subVectors(to, from);
-  const size = direction.length();
-  mesh.position.addVectors(from, to).multiplyScalar(0.5);
-  if (size > 1e-6) mesh.quaternion.setFromUnitVectors(UP, direction.divideScalar(size));
-  mesh.scale.set(radius, Math.max(size, 1e-4), radius);
+  axisY.subVectors(to, from);
+  const size = axisY.length();
+  mesh.position.copy(from);
+  if (size < 1e-6) return;
+  axisY.divideScalar(size);
+  if (!pad) {
+    mesh.quaternion.setFromUnitVectors(UP, axisY);
+    return;
+  }
+  // La yema hacia +z local (ahí no va la uña): base ortonormal con el hueso como eje y.
+  axisZ.set(pad[0], pad[1], pad[2]);
+  axisZ.addScaledVector(axisY, -axisZ.dot(axisY)).normalize();
+  axisX.crossVectors(axisY, axisZ);
+  basis.makeBasis(axisX, axisY, axisZ);
+  mesh.quaternion.setFromRotationMatrix(basis);
+}
+
+/** Un aro (toro sobre el plano xy) alrededor del tramo `a → b`, a la altura `t`. */
+function placeRing(mesh: Object3D, a: Vec3, b: Vec3, t: number): void {
+  from.set(a[0], a[1], a[2]);
+  to.set(b[0], b[1], b[2]);
+  axisY.subVectors(to, from);
+  mesh.position.copy(from).addScaledVector(axisY, t);
+  if (axisY.lengthSq() > 1e-10) mesh.quaternion.setFromUnitVectors(FORWARD, axisY.normalize());
 }
 
 function placeBall(mesh: Object3D, at: Vec3, radius: number): void {
@@ -66,117 +98,223 @@ function placeBall(mesh: Object3D, at: Vec3, radius: number): void {
   mesh.scale.setScalar(radius);
 }
 
-/** Tubos de un brazo con su mano: brazo, antebrazo y tres falanges por dedo. */
-const TUBES = 2 + 5 * 3;
-/** Esferas: hombro, codo, muñeca y cuatro puntos por dedo. */
-const BALLS = 3 + 5 * 4;
-
-/** Mueve las mallas de un brazo (`grow` engorda todo: es el contorno). */
-function poseLimb(group: Group, limb: LimbRig, grow: number): void {
-  const [tubes, balls, palm, pad] = group.children as [Group, Group, Mesh, Mesh | undefined];
-  const { arm, hand } = limb;
-  placeTube(tubes.children[0]!, arm.shoulder, arm.elbow, UPPER_ARM_RADIUS + grow);
-  placeTube(tubes.children[1]!, arm.elbow, arm.wrist, FOREARM_RADIUS + grow);
-  placeBall(balls.children[0]!, arm.shoulder, UPPER_ARM_RADIUS * 1.12 + grow);
-  placeBall(balls.children[1]!, arm.elbow, UPPER_ARM_RADIUS + grow);
-  placeBall(balls.children[2]!, arm.wrist, FOREARM_RADIUS * 1.1 + grow);
-  hand.fingers.forEach((chain, finger) => {
-    const radius = (finger === 0 ? HAND.thumbRadius : HAND.fingerRadius) + grow;
-    for (let joint = 0; joint < 3; joint += 1) {
-      placeTube(tubes.children[2 + finger * 3 + joint]!, chain[joint]!, chain[joint + 1]!, radius);
-    }
-    for (let point = 0; point < 4; point += 1) {
-      placeBall(balls.children[3 + finger * 4 + point]!, chain[point]!, radius);
-    }
-  });
+function placePalm(mesh: Object3D, limb: LimbRig, mirror: number): void {
+  const { hand } = limb;
   const [qx, qy, qz, qw] = hand.rotation;
-  palm.position.set(hand.palmCenter[0], hand.palmCenter[1], hand.palmCenter[2]);
-  palm.quaternion.set(qx, qy, qz, qw);
-  palm.scale.set(
-    HAND.palmWidth / 2 + grow,
-    HAND.palmLength * 0.58 + grow,
-    HAND.palmThickness / 2 + grow,
-  );
-  if (pad) {
-    const n = hand.palmNormal;
-    const lift = HAND.palmThickness * 0.36;
-    pad.position.set(
-      hand.palmCenter[0] + n[0] * lift,
-      hand.palmCenter[1] + n[1] * lift,
-      hand.palmCenter[2] + n[2] * lift,
-    );
-    pad.quaternion.set(qx, qy, qz, qw);
-    pad.scale.set(HAND.palmWidth * 0.4, HAND.palmLength * 0.46, HAND.palmThickness * 0.22);
-  }
+  mesh.position.set(hand.palmCenter[0], hand.palmCenter[1], hand.palmCenter[2]);
+  mesh.quaternion.set(qx, qy, qz, qw);
+  mesh.scale.set(mirror, 1, 1);
 }
 
-interface Kit {
-  tube: CylinderGeometry;
-  ball: SphereGeometry;
-  hand: MeshStandardMaterial;
-  palm: MeshStandardMaterial;
-  arm: MeshStandardMaterial;
-  forearm: MeshStandardMaterial;
-  joint: MeshStandardMaterial;
-  outline: MeshBasicMaterial;
+/** Índices de las piezas dentro del grupo de cada brazo (ver `Limb`). */
+const PART = { upper: 0, fore: 1, shoulder: 2, elbow: 3, wrist: 4, cuff: 5, palm: 6, finger: 7 };
+const OUTLINE_PART = { fore: 0, wrist: 1, palm: 2, finger: 3 };
+
+interface LimbStyle {
+  readonly shoulder: number;
+  readonly elbow: number;
+  readonly wrist: number;
+  /** El aro va en el brazo (`upper`, puño de la manga) o en el antebrazo (`fore`). */
+  readonly cuff: "upper" | "fore";
+}
+
+const LIMB_STYLE: Readonly<Record<Character["kind"], LimbStyle>> = {
+  ragdoll: { shoulder: 0.084, elbow: ARM.upper[1], wrist: 0.04, cuff: "upper" },
+  robot: { shoulder: 0.074, elbow: 0.064, wrist: 0.05, cuff: "fore" },
+};
+
+function poseLimb(group: Group, outline: Group, limb: LimbRig, mirror: number, style: LimbStyle) {
+  const parts = group.children;
+  const lines = outline.children;
+  const { arm, hand } = limb;
+  placeBone(parts[PART.upper]!, arm.shoulder, arm.elbow);
+  placeBone(parts[PART.fore]!, arm.elbow, arm.wrist);
+  placeBone(lines[OUTLINE_PART.fore]!, arm.elbow, arm.wrist);
+  placeBall(parts[PART.shoulder]!, arm.shoulder, style.shoulder);
+  placeBall(parts[PART.elbow]!, arm.elbow, style.elbow);
+  placeBall(parts[PART.wrist]!, arm.wrist, style.wrist);
+  placeBall(lines[OUTLINE_PART.wrist]!, arm.wrist, style.wrist + OUTLINE);
+  if (style.cuff === "upper") placeRing(parts[PART.cuff]!, arm.shoulder, arm.elbow, 0.86);
+  else placeRing(parts[PART.cuff]!, arm.elbow, arm.wrist, 0.9);
+  placePalm(parts[PART.palm]!, limb, mirror);
+  placePalm(lines[OUTLINE_PART.palm]!, limb, mirror);
+  hand.fingers.forEach((chain, finger) => {
+    const pads = hand.pads[finger]!;
+    for (let joint = 0; joint < 3; joint += 1) {
+      const index = finger * 3 + joint;
+      const a = chain[joint]!;
+      const b = chain[joint + 1]!;
+      placeBone(parts[PART.finger + index]!, a, b, pads[joint]);
+      placeBone(lines[OUTLINE_PART.finger + index]!, a, b);
+    }
+  });
+}
+
+const FINGER_SLOTS = Array.from({ length: 15 }, (_, index) => index);
+
+/** Brazo con su mano. El orden de los hijos es el de `PART`. */
+function Limb({ kit, robot }: { kit: Kit; robot: boolean }) {
+  return (
+    <group>
+      <mesh geometry={kit.upperArm} material={kit.sleeve} />
+      <mesh geometry={kit.forearm} material={kit.forearmSkin} />
+      <mesh geometry={kit.ball} material={kit.sleeve} />
+      <mesh geometry={kit.ball} material={robot ? kit.joint : kit.sleeve} />
+      <mesh geometry={kit.ball} material={robot ? kit.joint : kit.forearmSkin} />
+      <mesh material={robot ? kit.joint : kit.cuff}>
+        <torusGeometry args={robot ? [0.052, 0.014, 8, 20] : [0.058, 0.016, 8, 20]} />
+      </mesh>
+      <mesh geometry={kit.palm} material={kit.hand} />
+      {FINGER_SLOTS.map((index) => (
+        <mesh key={index} geometry={kit.phalanges[index]} material={kit.hand} />
+      ))}
+    </group>
+  );
+}
+
+/** Contorno del antebrazo y la mano. El orden de los hijos es el de `OUTLINE_PART`. */
+function LimbOutline({ kit }: { kit: Kit }) {
+  return (
+    <group>
+      <mesh geometry={kit.forearmOutline} material={kit.outline} />
+      <mesh geometry={kit.ball} material={kit.outline} />
+      <mesh geometry={kit.palmOutline} material={kit.outline} />
+      {FINGER_SLOTS.map((index) => (
+        <mesh key={index} geometry={kit.phalangesOutline[index]} material={kit.outline} />
+      ))}
+    </group>
+  );
 }
 
 function useKit(character: Character, detail: "low" | "high"): Kit {
-  const kit = useMemo<Kit>(() => {
-    const robot = character.kind === "robot";
-    const surface = robot ? { roughness: 0.38, metalness: 0.25 } : { roughness: 0.9 };
-    const { palette } = character;
-    const segments = detail === "high" ? 16 : 10;
-    return {
-      tube: new CylinderGeometry(1, 1, 1, segments, 1, true),
-      ball: new SphereGeometry(1, segments, Math.round(segments * 0.75)),
-      hand: new MeshStandardMaterial({ color: palette.hand, roughness: 0.75 }),
-      palm: new MeshStandardMaterial({ color: palette.palm, roughness: 0.8 }),
-      arm: new MeshStandardMaterial({ color: palette.arm, ...surface }),
-      forearm: new MeshStandardMaterial({ color: robot ? palette.arm : palette.hand, ...surface }),
-      joint: new MeshStandardMaterial({ color: robot ? palette.detail : palette.arm, ...surface }),
-      outline: new MeshBasicMaterial({ color: palette.outline, side: BackSide }),
-    };
-  }, [character, detail]);
-  useEffect(
-    () => () => {
-      for (const resource of Object.values(kit)) resource.dispose();
-    },
-    [kit],
-  );
+  const kit = useMemo(() => createKit(character, detail), [character, detail]);
+  useEffect(() => () => kit.dispose(), [kit]);
   return kit;
 }
 
-const range = (count: number) => Array.from({ length: count }, (_, index) => index);
+/* ── Escena ─────────────────────────────────────────────────────────────────────── */
 
-/** Mallas de un brazo y su mano; `outline` las pinta como contorno. */
-function LimbMeshes({ kit, outline }: { kit: Kit; outline: boolean }) {
-  const material = (index: number) => {
-    if (outline) return kit.outline;
-    if (index === 0) return kit.arm;
-    return index === 1 ? kit.forearm : kit.hand;
-  };
-  const ballMaterial = (index: number) => {
-    if (outline) return kit.outline;
-    if (index === 0) return kit.arm;
-    return index < 3 ? kit.joint : kit.hand;
-  };
+function Figure({
+  character,
+  sample,
+  idle,
+  detail,
+}: Omit<Avatar3DProps, "onReady" | "character"> & { character: Character }) {
+  const kit = useKit(character, detail);
+  const textures = useTextures(character);
+  const follower = useMemo(() => createPoseFollower(), []);
+  const root = useRef<Group>(null);
+  const torso = useRef<Group>(null);
+  const head = useRef<Group>(null);
+  const needle = useRef<Group>(null);
+  const limbs = useRef<Group>(null);
+  const outlines = useRef<Group>(null);
+  const eyesRef = useRef<Group>(null);
+  const browLeftRef = useRef<Mesh>(null);
+  const browRightRef = useRef<Mesh>(null);
+  const smileRef = useRef<Mesh>(null);
+  const mouthRef = useRef<Group>(null);
+  const robot = character.kind === "robot";
+  const style = LIMB_STYLE[character.kind];
+
+  useFrame((state, delta) => {
+    const current = follower.step(sample.current(), delta);
+    const motion = idle ? idleMotion(state.clock.elapsedTime) : STILL;
+    const gaze = gazeAt(current);
+    const skeleton = solveSkeleton(current);
+    if (root.current) root.current.position.y = motion.bob;
+    if (torso.current) {
+      torso.current.scale.set(1 + motion.breath * 0.006, 1, 1 + motion.breath * 0.012);
+    }
+    if (needle.current) needle.current.rotation.z = -0.5 + motion.breath * 0.12;
+    if (head.current) {
+      head.current.rotation.set(
+        current.face.nod * 0.32 + gaze.pitch * 0.22 + motion.breath * 0.01,
+        current.face.shake * 0.42 + gaze.yaw * 0.3,
+        current.face.tilt * 0.3 - motion.sway,
+      );
+    }
+    poseFace(
+      {
+        eyes: eyesRef.current,
+        brows: [browLeftRef.current, browRightRef.current],
+        smile: smileRef.current,
+        mouth: mouthRef.current,
+      },
+      current.face,
+      motion,
+      gaze,
+    );
+    const arms = limbs.current?.children as Group[] | undefined;
+    const lines = outlines.current?.children as Group[] | undefined;
+    if (arms && lines) {
+      poseLimb(arms[0]!, lines[0]!, skeleton.right, 1, style);
+      poseLimb(arms[1]!, lines[1]!, skeleton.left, -1, style);
+    }
+  });
+
+  const [nx, ny, nz] = BODY.neck;
+  const [hx, hy, hz] = BODY.headCenter;
   return (
-    <>
-      <group>
-        {range(TUBES).map((index) => (
-          <mesh key={index} geometry={kit.tube} material={material(index)} />
-        ))}
+    <group ref={root}>
+      <group ref={torso}>
+        {robot ? (
+          <RobotBody character={character} textures={textures} needle={needle} />
+        ) : (
+          <RagdollBody character={character} textures={textures} />
+        )}
       </group>
-      <group>
-        {range(BALLS).map((index) => (
-          <mesh key={index} geometry={kit.ball} material={ballMaterial(index)} />
-        ))}
+      <group ref={head} position={[nx, ny, nz]}>
+        <group position={[hx - nx, hy - ny, hz - nz]}>
+          {robot ? (
+            <RobotHead character={character} />
+          ) : (
+            <RagdollHead character={character} textures={textures} />
+          )}
+          <Face
+            character={character}
+            eyesRef={eyesRef}
+            browLeftRef={browLeftRef}
+            browRightRef={browRightRef}
+            smileRef={smileRef}
+            mouthRef={mouthRef}
+          />
+        </group>
       </group>
-      <mesh geometry={kit.ball} material={outline ? kit.outline : kit.hand} />
-      {!outline && <mesh geometry={kit.ball} material={kit.palm} />}
-    </>
+      <group ref={limbs}>
+        <Limb kit={kit} robot={robot} />
+        <Limb kit={kit} robot={robot} />
+      </group>
+      <group ref={outlines}>
+        <LimbOutline kit={kit} />
+        <LimbOutline kit={kit} />
+      </group>
+      <mesh position={[0, VIEW.centerY + 0.05, -1.6]}>
+        <planeGeometry args={[3.4, 3.4]} />
+        <meshBasicMaterial map={textures.backdrop} transparent depthWrite={false} />
+      </mesh>
+    </group>
   );
+}
+
+/** Reflejo de ambiente generado en la escena (sin archivos): da brillo al metal y la tela. */
+function Ambient() {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    const { gl, scene } = get();
+    const generator = new PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const target = generator.fromScene(room, 0.04);
+    scene.environment = target.texture;
+    scene.environmentIntensity = 0.36;
+    room.dispose();
+    generator.dispose();
+    return () => {
+      scene.environment = null;
+      target.dispose();
+    };
+  }, [get]);
+  return null;
 }
 
 function Ready({ onReady }: { onReady: () => void }) {
@@ -188,282 +326,28 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-const FACE_Z = BODY.headRadius * 0.93;
-
-/** Cara: ojos, cejas, mejillas y boca. Los refs los mueve `poseFace` en cada cuadro. */
-function Face({ character, faceRef }: { character: Character; faceRef: RefObject<Group | null> }) {
-  const { palette } = character;
-  const z = character.kind === "robot" ? FACE_Z + 0.03 : FACE_Z;
-  return (
-    <group ref={faceRef} position={[0, 0, z]}>
-      {[-1, 1].map((side) => (
-        <mesh key={`eye${side}`} position={[side * 0.13, 0.03, 0]} scale={[0.042, 0.055, 0.022]}>
-          <sphereGeometry args={[1, 16, 12]} />
-          <meshBasicMaterial color={palette.ink} />
-        </mesh>
-      ))}
-      {[-1, 1].map((side) => (
-        <mesh
-          key={`brow${side}`}
-          position={[side * 0.13, 0.12, 0.004]}
-          scale={[0.066, 0.014, 0.012]}
-        >
-          <sphereGeometry args={[1, 12, 8]} />
-          <meshBasicMaterial color={palette.ink} />
-        </mesh>
-      ))}
-      <mesh position={[0, -0.15, -0.006]} rotation={[0, 0, Math.PI]}>
-        <torusGeometry args={[0.085, 0.013, 8, 20, Math.PI]} />
-        <meshBasicMaterial color={palette.ink} />
-      </mesh>
-      <mesh position={[0, -0.16, -0.012]} scale={[0.07, 0.001, 0.014]}>
-        <sphereGeometry args={[1, 16, 12]} />
-        <meshBasicMaterial color={palette.ink} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh
-          key={`cheek${side}`}
-          position={[side * 0.2, -0.07, character.kind === "robot" ? -0.012 : -0.04]}
-          scale={[0.052, 0.036, 0.012]}
-        >
-          <sphereGeometry args={[1, 12, 8]} />
-          <meshBasicMaterial color={palette.cheek} transparent opacity={0.7} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function poseFace(group: Group, face: FacePose, blink: number): void {
-  const [eyeL, eyeR, browL, browR, smile, mouth] = group.children as Mesh[];
-  const open = (1 - blink) * (1 - Math.max(0, face.smile - 0.6) * 0.5);
-  for (const eye of [eyeL!, eyeR!]) eye.scale.y = Math.max(0.006, 0.055 * open);
-  const lift = face.brows * 0.045;
-  const furrow = Math.max(0, -face.brows);
-  [browL!, browR!].forEach((brow, index) => {
-    const side = index === 0 ? -1 : 1;
-    brow.position.y = 0.12 + lift;
-    brow.position.x = side * (0.13 - furrow * 0.015);
-    // Ceño: el extremo de adentro baja. Tristeza: el de afuera baja.
-    brow.rotation.z = side * (furrow * 0.38 - face.browTilt * 0.42);
-  });
-  const width = 1 - face.round * 0.5;
-  // El arco se aplana a cero y se invierte para la boca hacia abajo.
-  const curve = Math.abs(face.smile) < 0.08 ? 0.08 * Math.sign(face.smile || 1) : face.smile;
-  smile!.scale.set(width, curve * (1 - face.open * 0.6), 1);
-  smile!.position.y = -0.15 + curve * 0.03;
-  mouth!.scale.set(0.07 * width, Math.max(0.001, face.open * 0.06), 0.014);
-  mouth!.position.y = -0.16 - face.open * 0.02;
-  mouth!.visible = face.open > 0.08;
-}
-
-/** Mora: muñeca de trapo. */
-function RagdollHead({ character }: { character: Character }) {
-  const { palette } = character;
-  return (
-    <>
-      <mesh scale={[1, 0.97, 0.94]}>
-        <sphereGeometry args={[BODY.headRadius, 32, 24]} />
-        <meshStandardMaterial color={palette.face} roughness={0.95} />
-      </mesh>
-      <mesh rotation={[-0.5, 0, 0]} scale={[1, 0.97, 0.96]}>
-        <sphereGeometry args={[BODY.headRadius * 1.045, 32, 16, 0, Math.PI * 2, 0, 1.36]} />
-        <meshStandardMaterial color={palette.top} roughness={1} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <group key={side} position={[side * 0.36, 0.2, -0.03]}>
-          <mesh>
-            <sphereGeometry args={[0.135, 20, 16]} />
-            <meshStandardMaterial color={palette.top} roughness={1} />
-          </mesh>
-          <mesh position={[side * -0.07, -0.07, 0.07]} scale={[1, 0.6, 0.6]}>
-            <sphereGeometry args={[0.045, 12, 8]} />
-            <meshStandardMaterial color={palette.bodyAccent} roughness={0.8} />
-          </mesh>
-        </group>
-      ))}
-    </>
-  );
-}
-
-function RagdollBody({ character }: { character: Character }) {
-  const { palette } = character;
-  return (
-    <>
-      <mesh position={[0, 0.58, 0]} scale={[1, 1, 0.7]}>
-        <cylinderGeometry args={[0.24, 0.46, 0.96, 28]} />
-        <meshStandardMaterial color={palette.body} roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 1.06, 0]} scale={[1, 0.5, 0.7]}>
-        <sphereGeometry args={[0.24, 24, 12]} />
-        <meshStandardMaterial color={palette.body} roughness={0.95} />
-      </mesh>
-      <mesh position={[0, 1.04, 0.13]} rotation={[0.25, 0, Math.PI]} scale={[1, 1, 0.4]}>
-        <coneGeometry args={[0.19, 0.24, 3]} />
-        <meshStandardMaterial color={palette.detail} roughness={0.9} />
-      </mesh>
-      <mesh position={[0.15, 0.6, 0.262]} rotation={[-0.08, 0.12, 0.14]}>
-        <boxGeometry args={[0.15, 0.15, 0.02]} />
-        <meshStandardMaterial color={palette.bodyAccent} roughness={0.9} />
-      </mesh>
-      {[0.82, 0.66].map((y) => (
-        <mesh key={y} position={[-0.07, y, 0.19 + (0.82 - y) * 0.26]} scale={[1, 1, 0.4]}>
-          <sphereGeometry args={[0.026, 12, 8]} />
-          <meshStandardMaterial color={palette.detail} roughness={0.6} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
-/** Chapita: robot de hojalata. */
-function RobotHead({ character }: { character: Character }) {
-  const { palette } = character;
-  const paint = { roughness: 0.35, metalness: 0.25 } as const;
-  return (
-    <>
-      <mesh rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.92]}>
-        <capsuleGeometry args={[0.31, 0.2, 12, 28]} />
-        <meshStandardMaterial color={palette.top} {...paint} />
-      </mesh>
-      <mesh position={[0, -0.01, 0.2]} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 0.55]}>
-        <capsuleGeometry args={[0.235, 0.24, 12, 28]} />
-        <meshStandardMaterial color={palette.face} roughness={0.5} />
-      </mesh>
-      <mesh position={[0, 0.39, 0]}>
-        <cylinderGeometry args={[0.014, 0.014, 0.2, 8]} />
-        <meshStandardMaterial color={palette.arm} {...paint} />
-      </mesh>
-      <mesh position={[0, 0.51, 0]}>
-        <sphereGeometry args={[0.05, 16, 12]} />
-        <meshStandardMaterial color={palette.detail} roughness={0.4} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 0.42, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.075, 0.075, 0.07, 6]} />
-          <meshStandardMaterial color={palette.arm} {...paint} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
-function RobotBody({ character }: { character: Character }) {
-  const { palette } = character;
-  const paint = { roughness: 0.35, metalness: 0.25 } as const;
-  return (
-    <>
-      <mesh position={[0, 1.1, 0]}>
-        <cylinderGeometry args={[0.07, 0.09, 0.16, 16]} />
-        <meshStandardMaterial color={palette.arm} {...paint} />
-      </mesh>
-      <mesh position={[0, 0.56, 0]} scale={[1, 1, 0.78]}>
-        <capsuleGeometry args={[0.35, 0.5, 12, 32]} />
-        <meshStandardMaterial color={palette.body} {...paint} />
-      </mesh>
-      <mesh position={[0, 0.72, 0.262]} rotation={[Math.PI / 2 - 0.06, 0, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 0.03, 28]} />
-        <meshStandardMaterial color={palette.bodyAccent} roughness={0.4} />
-      </mesh>
-      <mesh position={[0.03, 0.755, 0.282]} rotation={[0, 0, -0.7]}>
-        <boxGeometry args={[0.016, 0.1, 0.01]} />
-        <meshBasicMaterial color={palette.ink} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 0.25, 0.94, 0.17]}>
-          <sphereGeometry args={[0.02, 10, 8]} />
-          <meshStandardMaterial color={palette.face} roughness={0.4} />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
-function Figure({
-  character,
-  sample,
-  idle,
-  detail,
-}: Omit<Avatar3DProps, "onReady" | "character"> & {
-  character: Character;
-}) {
-  const kit = useKit(character, detail);
-  const root = useRef<Group>(null);
-  const head = useRef<Group>(null);
-  const face = useRef<Group>(null);
-  const limbs = useRef<Group>(null);
-  const pose = useRef<BodyPose | null>(null);
-
-  useFrame((state, delta) => {
-    const target = sample.current();
-    const current = pose.current ? smoothPose(pose.current, target, delta) : target;
-    pose.current = current;
-    const motion = idle ? idleMotion(state.clock.elapsedTime) : STILL;
-    const skeleton = solveSkeleton(current);
-    if (root.current) root.current.position.y = motion.bob;
-    if (head.current) {
-      head.current.rotation.set(
-        current.face.nod * 0.32,
-        current.face.shake * 0.42,
-        current.face.tilt * 0.3 - motion.sway,
-      );
-    }
-    if (face.current) poseFace(face.current, current.face, motion.blink);
-    const groups = limbs.current?.children as Group[] | undefined;
-    if (groups) {
-      poseLimb(groups[0]!, skeleton.right, 0);
-      poseLimb(groups[1]!, skeleton.right, OUTLINE);
-      poseLimb(groups[2]!, skeleton.left, 0);
-      poseLimb(groups[3]!, skeleton.left, OUTLINE);
-    }
-  });
-
-  const robot = character.kind === "robot";
-  const [nx, ny, nz] = BODY.neck;
-  const [hx, hy, hz] = BODY.headCenter;
-  return (
-    <group ref={root}>
-      {robot ? <RobotBody character={character} /> : <RagdollBody character={character} />}
-      <group ref={head} position={[nx, ny, nz]}>
-        <group position={[hx - nx, hy - ny, hz - nz]}>
-          {robot ? <RobotHead character={character} /> : <RagdollHead character={character} />}
-          <Face character={character} faceRef={face} />
-        </group>
-      </group>
-      <group ref={limbs}>
-        <group>
-          <LimbMeshes kit={kit} outline={false} />
-        </group>
-        <group>
-          <LimbMeshes kit={kit} outline />
-        </group>
-        <group>
-          <LimbMeshes kit={kit} outline={false} />
-        </group>
-        <group>
-          <LimbMeshes kit={kit} outline />
-        </group>
-      </group>
-    </group>
-  );
-}
-
 export default function Avatar3D({ character, sample, idle, detail, onReady }: Avatar3DProps) {
   const definition = characterById(character);
   return (
     <Canvas
       aria-hidden
-      flat
       data-scene-ready=""
       dpr={detail === "high" ? [1, 2] : 1}
-      camera={{ fov: FOV, position: [0, VIEW.centerY, CAMERA_DISTANCE], near: 0.1, far: 20 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "default" }}
+      camera={{ fov: FOV, position: [0, VIEW.centerY, CAMERA_DISTANCE], near: 0.5, far: 12 }}
+      gl={{
+        antialias: true,
+        alpha: true,
+        powerPreference: "default",
+        toneMapping: NeutralToneMapping,
+      }}
       onCreated={({ camera }) => camera.lookAt(0, VIEW.centerY, 0)}
     >
-      <hemisphereLight args={["#ffffff", "#6a5a86", 1.5]} />
-      <directionalLight position={[1.4, 2.6, 3.2]} intensity={1.5} />
-      <directionalLight position={[-2.2, 1.8, -2.4]} intensity={2.4} color="#7b5cff" />
-      <directionalLight position={[2.4, 0.6, -2]} intensity={1.6} color="#00ddb3" />
+      <Ambient />
+      <hemisphereLight args={["#fff4e6", "#3b3354", 0.7]} />
+      <directionalLight position={[-2.2, 3.4, 2.8]} intensity={2.3} color="#fff0dc" />
+      <directionalLight position={[2.6, 0.9, 2.4]} intensity={0.55} color="#c4d6ff" />
+      <directionalLight position={[-2.4, 2.2, -2.6]} intensity={2.6} color="#9a7bff" />
+      <directionalLight position={[2.6, 1.4, -2.2]} intensity={2} color="#3ff2d0" />
       <Figure character={definition} sample={sample} idle={idle} detail={detail} />
       <Ready onReady={onReady} />
     </Canvas>

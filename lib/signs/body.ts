@@ -31,8 +31,23 @@ export const BODY = {
   neck: [0, 1.12, 0] as Vec3,
   /** Centro del torso y sus radios (ancho, alto, profundidad). */
   torsoCenter: [0, 0.68, 0] as Vec3,
-  torsoRadius: [0.33, 0.42, 0.22] as Vec3,
+  torsoRadius: [0.31, 0.44, 0.215] as Vec3,
 } as const;
+
+/** Un volumen del cuerpo que las manos y los brazos no atraviesan. */
+export interface Collider {
+  readonly center: Vec3;
+  readonly radius: Vec3;
+}
+
+/**
+ * Torso y cabeza como elipsoides. Las manos pueden tocarlos (muchas señas apoyan la mano en
+ * el pecho o en la cara) pero no meterse adentro: el esqueleto las corre hasta la superficie.
+ */
+export const COLLIDERS: readonly Collider[] = [
+  { center: BODY.torsoCenter, radius: BODY.torsoRadius },
+  { center: BODY.headCenter, radius: [0.35, 0.34, 0.33] },
+];
 
 export const HAND = {
   /** De la muñeca a los nudillos. Las manos son grandes a propósito: son lo que hay que leer. */
@@ -41,6 +56,17 @@ export const HAND = {
   palmThickness: 0.088,
   fingerRadius: 0.029,
   thumbRadius: 0.034,
+  /**
+   * Radio de cada falange al empezar, relativo a `fingerRadius` (el pulgar, a `thumbRadius`):
+   * los dedos se afinan hacia la punta. El último valor es el de la yema.
+   */
+  fingerTaper: {
+    thumb: [1.3, 1.02, 0.94, 0.84],
+    index: [1.06, 0.98, 0.92, 0.84],
+    middle: [1.08, 1, 0.94, 0.86],
+    ring: [1.03, 0.96, 0.9, 0.82],
+    pinky: [0.92, 0.86, 0.8, 0.74],
+  },
   /** Base de cada dedo en la mano derecha: `[x hacia el pulgar, y hacia los dedos]`. */
   fingerBase: {
     index: [0.093, 0.22],
@@ -97,12 +123,12 @@ export function handRotation(palm: Direction, fingers: Direction, side: HandSide
 
 /** Lugares: `[hacia afuera, arriba, adelante]`; "afuera" se espeja según la mano. */
 const LOCATIONS: Readonly<Record<LocationName, readonly [number, number, number]>> = {
-  rest: [0.43, 0.4, 0.12],
+  rest: [0.38, 0.3, 0.1],
   neutral: [0.25, 0.86, 0.44],
   center: [0.02, 0.86, 0.46],
-  spell: [0.44, 1.04, 0.4],
+  spell: [0.36, 1.04, 0.42],
   front: [0.16, 0.94, 0.66],
-  side: [0.62, 0.94, 0.3],
+  side: [0.52, 0.94, 0.34],
   high: [0.34, 1.88, 0.3],
   forehead: [0.04, 1.72, 0.42],
   temple: [0.3, 1.68, 0.3],

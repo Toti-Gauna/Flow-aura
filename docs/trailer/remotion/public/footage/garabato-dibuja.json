@@ -1,0 +1,18 @@
+{
+  "nombre": "garabato-dibuja",
+  "equipo": "desktop",
+  "modo": "screencast",
+  "ritmo": 1,
+  "fps": 30,
+  "duracion": 18.445,
+  "cuadros": 553,
+  "capturas": 181,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "elige": 1.165,
+    "dibuja": 2.783,
+    "adivina": 13.236,
+    "acierta": 15.444
+  }
+}

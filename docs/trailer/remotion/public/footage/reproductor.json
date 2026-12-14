@@ -1,0 +1,19 @@
+{
+  "nombre": "reproductor",
+  "equipo": "desktop",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 11.352,
+  "cuadros": 341,
+  "capturas": 251,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "velocidad": 2.069,
+    "velocidad-elegida": 3.66,
+    "idioma": 5.876,
+    "doblaje": 8.007,
+    "subtitulos": 9.752
+  }
+}
