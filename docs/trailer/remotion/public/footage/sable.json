@@ -1,0 +1,16 @@
+{
+  "nombre": "sable",
+  "equipo": "juego",
+  "modo": "fotos",
+  "ritmo": 0.04,
+  "fps": 30,
+  "duracion": 8.977,
+  "cuadros": 269,
+  "capturas": 4009,
+  "ancho": 1280,
+  "alto": 720,
+  "marcas": {
+    "juega": 0,
+    "accion": 3.2
+  }
+}

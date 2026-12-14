@@ -14,3 +14,5 @@ prisma/migrations
 content/tmdb
 # Modelos de face-api copiados en postinstall (scripts/copy-face-models.mjs)
 public/face-models
+# Tráilers: paquete npm aparte (Remotion), con su propio estilo
+docs/trailer/remotion

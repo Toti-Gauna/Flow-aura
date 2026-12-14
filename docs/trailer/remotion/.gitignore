@@ -1,0 +1,7 @@
+# Paquete aparte: sus dependencias, los clips grabados (.mp4) y los renders no se versionan.
+# Los .json de los clips (marcas de tiempo) sí: las escenas se sincronizan con ellos.
+node_modules/
+out/
+public/footage/*.mp4
+# La música provisional y los efectos se regeneran con `npm run musica`.
+public/audio/*.wav

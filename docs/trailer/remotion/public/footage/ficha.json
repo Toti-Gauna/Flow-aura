@@ -1,0 +1,15 @@
+{
+  "nombre": "ficha",
+  "equipo": "desktop",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 4.774,
+  "cuadros": 143,
+  "capturas": 217,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "reproducir": 1.502
+  }
+}

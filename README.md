@@ -11,6 +11,8 @@ Trailer con la app en celu, notebook y tele (69 s, vertical, capturas reales): [
 Prompt para reconstruir toda la plataforma desde cero, con el detalle de cada decisión:
 [docs/PROMPT.md](docs/PROMPT.md).
 
+Manual completo (cómo se usa, cómo se desarrolla y opera, y qué está verificado): [docs/MANUAL.md](docs/MANUAL.md).
+
 > Prototipo de diseño no oficial, sin relación con Flow ni con sus dueños. Las marcas pertenecen a sus titulares.
 
 ## Stack

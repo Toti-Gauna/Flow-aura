@@ -1,0 +1,15 @@
+{
+  "nombre": "celular",
+  "equipo": "mobile",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 8.003,
+  "cuadros": 240,
+  "capturas": 748,
+  "ancho": 780,
+  "alto": 1688,
+  "marcas": {
+    "scroll": 1.207
+  }
+}

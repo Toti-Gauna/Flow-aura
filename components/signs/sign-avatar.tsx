@@ -6,7 +6,7 @@ import { usePrefersReducedMotion } from "@/components/motion";
 import { SceneBoundary } from "@/components/three/scene-boundary";
 import { hasWebGL } from "@/components/three/use-scene-mode";
 import { useCapability, useCapabilitySettled } from "@/lib/device";
-import { idleMotion, smoothPose, STILL } from "@/lib/signs/animate";
+import { createPoseFollower, gazeAt, idleMotion, STILL } from "@/lib/signs/animate";
 import { characterById, type CharacterId } from "@/lib/signs/characters";
 import { solveSkeleton } from "@/lib/signs/skeleton";
 import type { BodyPose } from "@/lib/signs/types";
@@ -96,7 +96,7 @@ function Avatar2D({
     const definition = characterById(character);
     let frame = 0;
     let previous = performance.now();
-    let pose: BodyPose | null = null;
+    const follower = createPoseFollower();
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       const width = canvas.clientWidth;
@@ -108,11 +108,12 @@ function Avatar2D({
       const dt = (now - previous) / 1000;
       previous = now;
       const target = sample.current();
-      pose = pose ? smoothPose(pose, target, dt) : target;
+      const pose = follower.step(target, dt);
       drawAvatar(ctx, canvas.width, canvas.height, {
         character: definition,
         skeleton: solveSkeleton(pose),
         face: pose.face,
+        gaze: gazeAt(pose),
         idle: idle ? idleMotion(now / 1000) : STILL,
       });
     };

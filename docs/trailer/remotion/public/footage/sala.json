@@ -1,0 +1,15 @@
+{
+  "nombre": "sala",
+  "equipo": "tv",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 5.854,
+  "cuadros": 176,
+  "capturas": 169,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "juegos": 1.819
+  }
+}
