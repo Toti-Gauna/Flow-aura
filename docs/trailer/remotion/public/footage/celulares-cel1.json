@@ -1,0 +1,20 @@
+{
+  "nombre": "celulares-cel1",
+  "equipo": "mobile",
+  "modo": "screencast",
+  "ritmo": 1,
+  "fps": 30,
+  "duracion": 17.145,
+  "cuadros": 514,
+  "capturas": 231,
+  "ancho": 780,
+  "alto": 1688,
+  "marcas": {
+    "entra-lola": 1.765,
+    "entra-tomi": 3.607,
+    "empieza": 5.942,
+    "pregunta": 9.952,
+    "responde-lola": 12.601,
+    "responde-tomi": 13.644
+  }
+}

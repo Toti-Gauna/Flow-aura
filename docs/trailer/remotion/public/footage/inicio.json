@@ -1,0 +1,19 @@
+{
+  "nombre": "inicio",
+  "equipo": "desktop",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 13.415,
+  "cuadros": 402,
+  "capturas": 433,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "scroll": 1.206,
+    "tarjeta1": 5.36,
+    "tarjeta2": 7.618,
+    "tarjeta3": 9.806,
+    "tarjeta4": 11.915
+  }
+}

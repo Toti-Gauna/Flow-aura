@@ -1,0 +1,20 @@
+{
+  "nombre": "celulares-tv",
+  "equipo": "tv",
+  "modo": "screencast",
+  "ritmo": 1,
+  "fps": 30,
+  "duracion": 17.145,
+  "cuadros": 514,
+  "capturas": 231,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "entra-lola": 1.765,
+    "entra-tomi": 3.606,
+    "empieza": 5.941,
+    "pregunta": 9.952,
+    "responde-lola": 12.601,
+    "responde-tomi": 13.644
+  }
+}

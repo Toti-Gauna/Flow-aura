@@ -1,0 +1,16 @@
+{
+  "nombre": "voz",
+  "equipo": "desktop",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 5.428,
+  "cuadros": 163,
+  "capturas": 205,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "escucha": 0.73,
+    "orden": 2.827
+  }
+}

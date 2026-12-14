@@ -1,0 +1,15 @@
+{
+  "nombre": "senas-mora",
+  "equipo": "desktop",
+  "modo": "fotos",
+  "ritmo": 0.1,
+  "fps": 30,
+  "duracion": 5.144,
+  "cuadros": 154,
+  "capturas": 117,
+  "ancho": 960,
+  "alto": 1152,
+  "marcas": {
+    "senas": 0.5
+  }
+}

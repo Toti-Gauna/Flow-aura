@@ -1,0 +1,15 @@
+{
+  "nombre": "tele",
+  "equipo": "tv",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 6.949,
+  "cuadros": 208,
+  "capturas": 148,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "fila": 1.816
+  }
+}

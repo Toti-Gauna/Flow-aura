@@ -1,0 +1,17 @@
+{
+  "nombre": "vivo",
+  "equipo": "desktop",
+  "modo": "screencast",
+  "ritmo": 0.5,
+  "fps": 30,
+  "duracion": 7.112,
+  "cuadros": 213,
+  "capturas": 595,
+  "ancho": 1920,
+  "alto": 1080,
+  "marcas": {
+    "fila1": 1.409,
+    "fila2": 2.749,
+    "fila3": 4.072
+  }
+}
