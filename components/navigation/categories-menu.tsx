@@ -105,7 +105,7 @@ export function CategoriesMenu() {
           setOpen((value) => !value);
         }}
         className={cn(
-          "flex min-h-10 items-center gap-2 rounded-full px-4 text-body font-medium text-text-secondary",
+          "flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-body font-medium whitespace-nowrap text-text-secondary @[78rem]/nav:px-4",
           "transition-[color,background-color] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary",
           "aria-expanded:bg-white/12 aria-expanded:text-text-primary aria-expanded:inset-ring aria-expanded:inset-ring-white/18",
         )}
