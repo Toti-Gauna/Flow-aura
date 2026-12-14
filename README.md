@@ -5,6 +5,7 @@ Plataforma de streaming premium (TV en vivo + on demand) para **mobile, desktop 
 > Estado: plataforma con las **fases 1 a 11** completas (player propio, TV en vivo y guía; landing, perfiles, intro, Top 10 y cartas en 3D; cuentas con perfiles propios y activación de la TV por código; gamificación con niveles, racha, misiones, logros, pase y cartas en **Tu Aura**, **Watch Party** con reacciones y **Tu año en Aura**; app instalable que funciona sin conexión, en español e inglés, y auditada con axe) más un pulido premium (catálogo real de TMDB, logo e intro de marca, control por gestos con la cámara: inclinar la mano, modo puntero y un sandbox para jugar con las manos) y **Aura Flow** (juego TV + celulares) completo, G1 a G8. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 
 Video promocional (24 s, vertical, hecho con HyperFrames): [docs/media/flow-aura-promo.mp4](docs/media/flow-aura-promo.mp4).
+Reel con música y efectos (31 s, vertical, luz sobre negro): [docs/media/flow-aura-reel.mp4](docs/media/flow-aura-reel.mp4); guion y render en [video/flow-aura-reel](video/flow-aura-reel/STORYBOARD.md).
 
 Prompt para reconstruir toda la plataforma desde cero, con el detalle de cada decisión:
 [docs/PROMPT.md](docs/PROMPT.md).

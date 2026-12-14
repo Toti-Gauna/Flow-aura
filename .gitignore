@@ -61,3 +61,6 @@ next-env.d.ts
 
 # modelos de reconocimiento facial (los copia scripts/copy-face-models.mjs en postinstall)
 /public/face-models/
+
+# Render del reel (cuadros, audio y video intermedios): video/flow-aura-reel/render.mjs
+video/*/out/

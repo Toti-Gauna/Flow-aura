@@ -164,7 +164,8 @@ Para más adelante:
 - Gestos: scroll continuo con la mano quieta en un borde, y que el modelo se descargue una
   sola vez y quede cacheado offline (fase 11, junto con la PWA).
 - Gestos en TV: probar en Tizen y webOS con cámara USB; hoy está probado en Chromium.
-- Música y efectos para el video promocional (hoy es mudo).
+- Música y efectos para el video promocional (hoy es mudo). El reel de 31 s
+  (`docs/media/flow-aura-reel.mp4`, `video/flow-aura-reel/`) ya tiene los suyos, sintetizados.
 
 ## Aura Flow (juego cooperativo TV + celulares)
 
