@@ -21,8 +21,10 @@ import {
 import { ActiveProfileAvatar, useProfileLabel } from "./profile-link";
 import { useScrolled } from "./use-scrolled";
 
+// La densidad se adapta al ancho de la cápsula (container queries), no al de la ventana: así
+// también se acomoda cuando la cápsula se angosta al scrollear. Nada se parte en dos renglones.
 const navItem = cn(
-  "flex min-h-10 items-center gap-2 rounded-full px-4 text-body font-medium text-text-secondary",
+  "flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-body font-medium whitespace-nowrap text-text-secondary @[78rem]/nav:px-4",
   "transition-[color,background-color,box-shadow] duration-(--duration-fast) ease-(--ease-standard)",
   "hover:bg-white/8 hover:text-text-primary",
 );
@@ -51,7 +53,7 @@ export function TopNav() {
       <div
         data-scrolled={scrolled}
         className={cn(
-          "group/nav pointer-events-auto relative mx-auto flex h-14 w-full max-w-full items-center gap-6 rounded-full pr-2 pl-6",
+          "group/nav @container/nav pointer-events-auto relative mx-auto flex h-14 w-full max-w-full items-center gap-3 rounded-full pr-2 pl-5 @[78rem]/nav:gap-6 @[78rem]/nav:pl-6",
           "transition-[max-width] duration-(--duration-slow) ease-(--ease-emphasized)",
           "data-[scrolled=true]:max-w-[68rem]",
         )}
@@ -66,13 +68,13 @@ export function TopNav() {
         />
         <Link
           href={HOME_HREF}
-          className="rounded-full text-title"
+          className="shrink-0 rounded-full text-title"
           aria-label={locale === "en" ? "Aura, home" : "Aura, inicio"}
         >
           <Brand />
         </Link>
-        <nav aria-label={NAV_LABEL[locale]}>
-          <ul className="flex items-center gap-1">
+        <nav aria-label={NAV_LABEL[locale]} className="min-w-0">
+          <ul className="flex items-center gap-0.5 @[78rem]/nav:gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link
@@ -84,7 +86,7 @@ export function TopNav() {
                     "aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18",
                   )}
                 >
-                  <item.icon aria-hidden className="size-4" />
+                  <item.icon aria-hidden className="hidden size-4 @[70rem]/nav:block" />
                   {item.label[locale]}
                 </Link>
               </li>
@@ -96,18 +98,22 @@ export function TopNav() {
         <Link
           href={MY_AURA_HREF}
           aria-current={inMyAura ? "page" : undefined}
-          className="ml-auto flex min-h-10 items-center gap-2 rounded-full px-3 text-body font-medium text-text-secondary transition-[color,background-color] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
+          aria-label={MY_AURA_LABEL[locale]}
+          title={MY_AURA_LABEL[locale]}
+          className="ml-auto flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-body font-medium whitespace-nowrap text-text-secondary transition-[color,background-color] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
         >
           <Sparkles aria-hidden className="size-4 text-aura-1" />
-          <span className="max-xl:sr-only">{MY_AURA_LABEL[locale]}</span>
+          <span aria-hidden className="hidden @[84rem]/nav:inline">
+            {MY_AURA_LABEL[locale]}
+          </span>
         </Link>
         <Link
           href={ACCOUNT_HREF}
           aria-label={profile.title}
           aria-current={path === ACCOUNT_HREF ? "page" : undefined}
-          className="flex items-center gap-3 rounded-full py-1 pr-1 pl-4 text-body font-medium text-text-secondary transition-[color,background-color,box-shadow] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18"
+          className="flex shrink-0 items-center gap-3 rounded-full py-1 pr-1 pl-1 text-body font-medium whitespace-nowrap text-text-secondary transition-[color,background-color,box-shadow] duration-(--duration-fast) hover:bg-white/8 hover:text-text-primary aria-[current=page]:bg-white/12 aria-[current=page]:text-text-primary aria-[current=page]:inset-ring aria-[current=page]:inset-ring-white/18 @[64rem]/nav:pl-4"
         >
-          <span className="max-w-40 truncate">{profile.label}</span>
+          <span className="hidden max-w-40 truncate @[64rem]/nav:inline">{profile.label}</span>
           <ActiveProfileAvatar />
         </Link>
       </div>
