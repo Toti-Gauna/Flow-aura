@@ -2,6 +2,8 @@
 
 Esqueleto de la Fase 1; se completa a medida que avanzan las fases.
 
+Manual de uso y operación, con el índice de todos los documentos: [MANUAL.md](MANUAL.md).
+
 ## Principios
 
 - **Server Components por defecto.** `"use client"` solo donde haya interacción, motion o WebGL.
