@@ -25,6 +25,12 @@ export interface CharacterPalette {
   readonly palm: string;
   /** Contorno de manos y brazos. */
   readonly outline: string;
+  /** Uñas (Mora) o puntas de goma de los dedos (Chapita): marcan hacia dónde apunta cada dedo. */
+  readonly nail: string;
+  /** Fondo detrás del personaje: oscuro y de otro tono que las manos y la ropa. */
+  readonly backdrop: string;
+  /** Contraluz del borde de las manos, para despegarlas del fondo y de la ropa. */
+  readonly rim: string;
 }
 
 export interface Character {
@@ -53,9 +59,12 @@ export const CHARACTERS: readonly Character[] = [
       bodyAccent: "#22b8a6",
       detail: "#ffd166",
       arm: "#f26d5b",
-      hand: "#f3cfae",
+      hand: "#efc09b",
       palm: "#fff1e0",
       outline: "#3a2540",
+      nail: "#ffc4cc",
+      backdrop: "#1f4f66",
+      rim: "#9eeaff",
     },
   },
   {
@@ -78,6 +87,9 @@ export const CHARACTERS: readonly Character[] = [
       hand: "#ffd978",
       palm: "#fff6cf",
       outline: "#17324a",
+      nail: "#ff7a59",
+      backdrop: "#3a2d70",
+      rim: "#b8f4ff",
     },
   },
 ];

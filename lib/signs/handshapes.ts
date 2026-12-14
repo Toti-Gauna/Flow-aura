@@ -54,22 +54,22 @@ const FINGER_PRESETS: Readonly<Record<FingerPreset, readonly [number, number, nu
   straight: [0, 0, 0],
   relaxed: [0.12, 0.18, 0.12],
   curved: [0.3, 0.38, 0.3],
-  round: [0.52, 0.55, 0.4],
+  round: [0.5, 0.7, 0.5],
   bent: [0.95, 0.04, 0],
   angled: [0.5, 0.05, 0],
   hook: [0.05, 0.95, 0.7],
   half: [0.6, 0.7, 0.5],
-  closed: [1, 1, 0.75],
+  closed: [1, 0.95, 0.35],
 };
 
 const THUMB_PRESETS: Readonly<Record<ThumbPreset, ThumbPose>> = {
   out: { out: 1, forward: 0.05, curl: [0, 0] },
   along: { out: 0.12, forward: 0.12, curl: [0, 0] },
-  across: { out: -0.7, forward: 0.3, curl: [0.15, 0.3] },
-  over: { out: -0.55, forward: 0.8, curl: [0.3, 0.55] },
-  touch: { out: 0.05, forward: 0.92, curl: [0.2, 0.3] },
+  across: { out: -0.85, forward: 0.6, curl: [0.53, 0.57] },
+  over: { out: -1, forward: 0.95, curl: [0.51, 0.81] },
+  touch: { out: 0.15, forward: 0.4, curl: [0.7, 0.3] },
   open: { out: 0.45, forward: 0.8, curl: [0.05, 0.2] },
-  tucked: { out: -0.45, forward: 0.45, curl: [0.5, 0.45] },
+  tucked: { out: -0.8, forward: 0.7, curl: [0.89, 0.3] },
 };
 
 /** Separación entre los dedos, en palabras. */
@@ -120,7 +120,11 @@ export const HANDSHAPES = {
     spread: "apart",
   },
   fist: { label: "puño con el pulgar por delante", thumb: "over", ...all("closed") },
-  "fist-thumb-side": { label: "puño con el pulgar al costado", thumb: "along", ...all("closed") },
+  "fist-thumb-side": {
+    label: "puño con el pulgar al costado",
+    thumb: { out: 0.24, forward: 0.12, curl: [0, 0.05] },
+    ...all("closed"),
+  },
   "thumb-up": {
     label: "puño con el pulgar estirado",
     thumb: { out: 0.75, forward: 0.1, curl: [0, 0] },
@@ -216,12 +220,12 @@ export const HANDSHAPES = {
   },
   "flat-o": {
     label: "puntas de los dedos juntas tocando el pulgar (pico)",
-    thumb: { out: 0, forward: 0.95, curl: [0.1, 0.1] },
+    thumb: { out: -0.07, forward: 0.72, curl: [0, 0] },
     ...all("bent"),
   },
   pinch: {
     label: "índice y pulgar en círculo, el resto estirado",
-    thumb: "touch",
+    thumb: { out: 0.05, forward: 0.5, curl: [0.7, 0] },
     index: "round",
     middle: "straight",
     ring: "straight",
@@ -231,7 +235,7 @@ export const HANDSHAPES = {
   },
   "index-circle": {
     label: "índice estirado; el resto hace un círculo con el pulgar",
-    thumb: "touch",
+    thumb: { out: -0.5, forward: 0.55, curl: [0, 0] },
     index: "straight",
     middle: "round",
     ring: "round",
@@ -247,7 +251,7 @@ export const HANDSHAPES = {
   },
   "fingers-down-two": {
     label: "índice y mayor doblados sobre el pulgar",
-    thumb: "tucked",
+    thumb: { out: 0.04, forward: 0.46, curl: [0.85, 1] },
     index: "bent",
     middle: "bent",
     ring: "closed",
@@ -255,7 +259,7 @@ export const HANDSHAPES = {
   },
   "bent-all": {
     label: "dedos en gancho hacia el pulgar",
-    thumb: "tucked",
+    thumb: { out: -0.75, forward: 0.79, curl: [0.69, 0.89] },
     ...all("hook"),
   },
   k: {
@@ -275,7 +279,7 @@ export const HANDSHAPES = {
   },
   "thumb-ring": {
     label: "pulgar toca el anular; índice, mayor y meñique estirados",
-    thumb: "touch",
+    thumb: { out: -0.4, forward: 0.6, curl: [0.3, 0.1] },
     index: "straight",
     middle: "straight",
     ring: "round",
@@ -284,7 +288,7 @@ export const HANDSHAPES = {
   },
   "thumb-middle": {
     label: "pulgar toca el mayor; índice, anular y meñique estirados",
-    thumb: "touch",
+    thumb: { out: 0.2, forward: 0.55, curl: [0.6, 0.2] },
     index: "straight",
     middle: "round",
     ring: "straight",
@@ -293,7 +297,7 @@ export const HANDSHAPES = {
   },
   "thumb-pinky-touch": {
     label: "pulgar toca el meñique; los otros tres estirados",
-    thumb: { out: -0.35, forward: 0.9, curl: [0.3, 0.3] },
+    thumb: { out: -0.78, forward: 0.51, curl: [0.29, 0.11] },
     index: "straight",
     middle: "straight",
     ring: "straight",

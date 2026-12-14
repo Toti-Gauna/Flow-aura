@@ -32,18 +32,42 @@ la nota «Sobre estas señas» (ⓘ) en el recuadro del player.
 
 ### Los personajes
 
-Son originales de Flow Aura, armados con primitivas (sin modelos externos ni personajes de
-terceros). Tienen manos grandes con cinco dedos articulados, brazos con hombro, codo y
-muñeca, cejas y boca.
+Son originales de Flow Aura, armados con geometría procedural (sin modelos externos, sin
+imágenes y sin parecido buscado con personajes de terceros). Lo importante son las manos:
 
-- **Mora**: muñeca de trapo exploradora, pelo de lana violeta en dos rodetes, vestido coral
-  con un parche y pañuelo amarillo.
-- **Chapita**: robotito redondo de hojalata, cuerpo turquesa con un dial amarillo, cara de
-  pantalla color crema y una antena con bolita coral.
+- **Manos más grandes que las reales**, con palma de caja redondeada (más angosta en la
+  muñeca, nudillos en diagonal) y cinco dedos de tres falanges que se afinan hacia la punta,
+  con las articulaciones marcadas. El pulgar nace en la base de la palma y se opone a los
+  otros dedos.
+- **La palma es más clara que el dorso** (también en la yema de cada falange), así se lee
+  hacia dónde mira la mano. Mora tiene **uñas** rosadas y Chapita **puntas de goma** coral:
+  marcan hacia dónde apunta cada dedo y dejan ver un puño cerrado.
+- Contorno oscuro fino y un borde de luz en las manos, para despegarlas del fondo, de la ropa
+  y de cualquier video.
+
+Los personajes:
+
+- **Mora**: muñeca de trapo exploradora, pelo de lana violeta (hebras con relieve) en dos
+  rodetes con gomitas, flequillo y mechones de lana, vestido coral de tela con un parche
+  cosido, botones y pañuelo amarillo; costura en la mejilla.
+- **Chapita**: robotito redondo de hojalata, cuerpo turquesa de metal pintado con remaches,
+  un dial amarillo con marcas y aguja, cara de pantalla color crema que brilla un poco,
+  tuercas a los costados y una antena con bolita coral.
+
+La cara lleva ojos con brillo, cejas que suben, bajan y se fruncen, y boca que sonríe, se
+abre o se redondea (rasgos no manuales). Cuando la mano dominante deletrea, la mirada y la
+cabeza la acompañan un poco. En reposo respira, parpadea (a veces dos veces seguidas) y
+balancea apenas la cabeza.
+
+La luz es una principal cálida, un relleno frío, dos contraluces de color y un reflejo de
+ambiente generado en la escena; detrás hay un degradé suave de otro tono que las manos. No
+hay sombras. El encuadre va de la cintura para arriba y deja lugar para las manos en todo
+el espacio de señas.
 
 En equipos modestos, sin WebGL o mientras carga la escena 3D se ve la versión dibujada en 2D
-(el mismo esqueleto, las mismas manos). Con «reducir movimiento» solo se quita el movimiento
-de reposo (respiración, parpadeo): las señas son el contenido y se mantienen. No hay sombras.
+(el mismo esqueleto, las mismas manos con uñas, palma clara y el mismo fondo). Con
+«reducir movimiento» solo se quita el movimiento de reposo (respiración, parpadeo, balanceo):
+las señas son el contenido y se mantienen.
 
 ## Modelo de datos
 
@@ -55,7 +79,9 @@ lib/signs
   ├─ handshapes.ts   catálogo de configuraciones de mano con nombre (flexión de cada dedo)
   ├─ body.ts         medidas del cuerpo y lugares con nombre (mentón, sien, pecho…)
   ├─ pose.ts         de un paso legible a una pose numérica; mezcla entre poses
-  ├─ skeleton.ts     brazo (hombro, codo, muñeca) y dedos a partir de la pose
+  ├─ skeleton.ts     brazo (hombro, codo, muñeca) y dedos a partir de la pose; choques
+  │                  de las manos y el brazo con el torso y la cabeza
+  ├─ animate.ts      seguimiento con resorte, mirada y gesto de reposo (cuadro a cuadro)
   ├─ alphabet.ts     ALPHABET (27 letras, con Ñ) y DIGITS (0–9)       ← borrador
   ├─ lexicon.ts      LEXICON: 43 señas de vocabulario infantil        ← borrador
   ├─ timeline.ts     poses clave, tiempos, interpolación con aceleración suave
@@ -66,7 +92,8 @@ lib/signs
   ├─ audio.ts        ventanas de audio de 16 kHz y cosido de transcripciones
   ├─ characters.ts   Mora y Chapita
   └─ prefs.ts        preferencias en flow-aura:signs
-components/signs     el personaje (3D y 2D), el recuadro, la página y las fuentes del navegador
+components/signs     el personaje (3D: sign-avatar-3d, avatar-kit, avatar-figures; 2D:
+                     draw-2d), el recuadro, la página y las fuentes del navegador
 public/signs         whisper-worker.js (experimental)
 ```
 
@@ -104,6 +131,22 @@ draft({
 
 Entre dos señas el brazo va directo de una a la otra (sin pasar por el descanso) y los dedos
 llegan a su forma un poco antes que el brazo.
+
+Lo que agrega el dibujo, sin cambiar los tiempos del plan:
+
+- **Resorte**: cada mano sigue la pose del plan con un resorte apenas subamortiguado: llega,
+  se pasa un poco y se asienta. Un salto grande (un corte del video) no se anima.
+- **Cuerpo sólido**: si una pose deja una parte de la mano adentro del torso o de la cabeza
+  (elipsoides de `COLLIDERS` en `body.ts`), la mano entera se corre hasta apoyarse en la
+  superficie; si el antebrazo cruzaría el pecho, el codo gira hacia adelante lo justo.
+- **Brazo natural**: el codo cae del lado opuesto a los dedos (el antebrazo sigue a la mano)
+  y el hombro sube un poco con las señas altas y se adelanta al estirar el brazo.
+- **Mirada**: cerca del lugar del deletreo, los ojos y la cabeza miran hacia la mano.
+
+Las formas del pulgar que tocan otro dedo (O, F, D, 6, 7, 8) y las que lo cruzan sobre la
+palma o los dedos (B, 4, S, N…) se ajustaron con números para que la yema llegue a la yema
+y el pulgar no atraviese la palma ni los dedos. En el puño, la última falange queda poco
+doblada para que se vean las uñas.
 
 ## Cómo revisar una seña
 
@@ -202,8 +245,12 @@ Tomarlo como un andamio para probar en un equipo real, no como una función term
 - «abuelo/abuela» y «hermano/hermana» comparten una misma seña borrador.
 - El planificador no entiende significado: «como» (comparación) se omite, «sí» y «si» se
   distinguen solo por el acento, y un verbo irregular que no esté listado se deletrea.
-- La cara tiene cejas y boca, sin mejillas, lengua ni mirada dirigida; el torso no gira.
-- Los dedos no chequean choques entre sí: algunas formas pueden verse encimadas.
+- La cara tiene cejas y boca, sin lengua; la mirada solo acompaña a la mano que deletrea; el
+  torso no gira.
+- Los dedos no chequean choques entre sí mientras se mueven: las formas del catálogo están
+  ajustadas, pero en las transiciones o en formas nuevas puede haber roces (la punta del
+  meñique cerrado entra apenas en la palma). Las dos manos tampoco chequean choques entre
+  ellas.
 - El micrófono depende del servicio de voz del navegador (hace falta conexión) y del ruido
   del ambiente.
 
@@ -224,9 +271,17 @@ Tomarlo como un andamio para probar en un equipo real, no como una función term
 - Unitarias (`tests/unit/signs`): planificador, interpolación y esqueleto, abecedario y
   vocabulario completos y resolubles, señas en vivo, fuentes, subtítulos, audio con
   transcriptor de mentira, y el botón del player (con y sin micrófono).
+- Unitarias del esqueleto (`tests/unit/signs/skeleton.test.ts`): ninguna seña deja una mano
+  adentro del torso o de la cabeza ni el antebrazo cruzando el pecho, las yemas y las uñas
+  miran para el lado correcto, el resorte se asienta y la mirada sigue al deletreo.
 - E2E (`tests/e2e/desktop-senas.spec.ts`): escribir y ver avanzar el rótulo palabra por
   palabra, abecedario y cambio de personaje, micrófono de mentira, y el player señando el
   subtítulo en pantalla.
 
 Los tests comprueban que el sistema hace lo que dice el registro de cada seña. No pueden
 decir si la seña es correcta.
+
+Los e2e corren en Chromium sin GPU y ven la versión 2D. Para mirar la 3D: `/senas?tier=high`
+con Chromium lanzado con `--use-gl=swiftshader --enable-unsafe-swiftshader`, tocar letras y
+palabras, pausar y sacar capturas. Una GPU por software no dice nada de los cuadros por
+segundo reales.

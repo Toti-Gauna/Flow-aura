@@ -3,15 +3,15 @@
  * o mientras carga la escena 3D. Usa el mismo esqueleto que la 3D; las manos se dibujan con
  * contorno y con la palma más clara que el dorso, para que cada dedo se lea aunque sea chico.
  */
-import type { IdleMotion } from "@/lib/signs/animate";
+import { AHEAD, type Gaze, type IdleMotion } from "@/lib/signs/animate";
 import { BODY, HAND } from "@/lib/signs/body";
 import type { Character } from "@/lib/signs/characters";
 import type { Vec3 } from "@/lib/signs/math";
-import type { HandRig, LimbRig, Skeleton } from "@/lib/signs/skeleton";
-import type { FacePose } from "@/lib/signs/types";
+import type { FingerChain, FingerPads, HandRig, LimbRig, Skeleton } from "@/lib/signs/skeleton";
+import { FINGER_NAMES, type FacePose } from "@/lib/signs/types";
 
 /** Encuadre: centro vertical y alto visibles, en unidades del muñeco. */
-export const VIEW = { centerY: 1.14, height: 2.02, depth: 0.16 } as const;
+export const VIEW = { centerY: 1.31, height: 2.06, depth: 0.22 } as const;
 
 interface Projection {
   point(v: Vec3): readonly [number, number];
@@ -69,6 +69,70 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
   ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
 }
 
+/**
+ * Un dedo: contorno de todo el dedo y encima cada falange afinada hacia la punta, del color
+ * del lado que se ve (yema clara o dorso). La uña (o la punta de goma) marca la dirección.
+ */
+function drawFinger(
+  ctx: Ctx,
+  chain: FingerChain,
+  pads: FingerPads,
+  base: number,
+  taper: readonly number[],
+  k: number,
+  view: Projection,
+  character: Character,
+  edge: number,
+) {
+  const { palette } = character;
+  const points = chain.map(view.point);
+  const width = (joint: number) => (taper[joint]! + taper[joint + 1]!) * base * k;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = palette.outline;
+  for (let joint = 0; joint < 3; joint += 1) {
+    strokePath(ctx, [points[joint]!, points[joint + 1]!]);
+    ctx.lineWidth = width(joint) + edge * 2;
+    ctx.stroke();
+  }
+  for (let joint = 0; joint < 3; joint += 1) {
+    strokePath(ctx, [points[joint]!, points[joint + 1]!]);
+    ctx.lineWidth = width(joint);
+    ctx.strokeStyle = pads[joint]![2] > 0.15 ? palette.palm : palette.hand;
+    ctx.stroke();
+  }
+  // Uña o punta: en la última falange, del lado del dorso (solo si ese lado se ve).
+  const [ax, ay] = points[2]!;
+  const [bx, by] = points[3]!;
+  const angle = Math.atan2(by - ay, bx - ax);
+  const radius = width(2) / 2;
+  const reach = Math.hypot(bx - ax, by - ay);
+  if (character.kind === "robot") {
+    ellipse(
+      ctx,
+      ax + (bx - ax) * 0.8,
+      ay + (by - ay) * 0.8,
+      reach * 0.45 + radius * 0.6,
+      radius,
+      angle,
+    );
+    ctx.fillStyle = palette.nail;
+    ctx.fill();
+    return;
+  }
+  const facing = -pads[2]![2];
+  if (facing < 0.2) return;
+  ellipse(
+    ctx,
+    ax + (bx - ax) * 0.68,
+    ay + (by - ay) * 0.68,
+    Math.max(radius * 0.5, reach * 0.32),
+    radius * 0.62 * Math.min(1, facing * 1.4),
+    angle,
+  );
+  ctx.fillStyle = palette.nail;
+  ctx.fill();
+}
+
 function drawHand(ctx: Ctx, hand: HandRig, view: Projection, character: Character, edge: number) {
   const { palette } = character;
   const palmUp = hand.palmNormal[2] > 0;
@@ -99,12 +163,14 @@ function drawHand(ctx: Ctx, hand: HandRig, view: Projection, character: Characte
     },
   });
   hand.fingers.forEach((chain, index) => {
-    const radius = index === 0 ? HAND.thumbRadius : HAND.fingerRadius;
+    const name = index === 0 ? "thumb" : FINGER_NAMES[index - 1]!;
+    const base = index === 0 ? HAND.thumbRadius : HAND.fingerRadius;
+    const taper = HAND.fingerTaper[name];
+    const pads = hand.pads[index]!;
     const z = (chain[1][2] + chain[2][2] + chain[3][2]) / 3;
     parts.push({
       z,
-      draw: () =>
-        tube(ctx, chain.map(view.point), radius * 2 * k, palette.hand, palette.outline, edge),
+      draw: () => drawFinger(ctx, chain, pads, base, taper, k, view, character, edge),
     });
   });
   parts.sort((a, b) => a.z - b.z);
@@ -153,10 +219,19 @@ function drawUpperArm(
   );
 }
 
-function drawFace(ctx: Ctx, face: FacePose, blink: number, unit: number, character: Character) {
+function drawFace(
+  ctx: Ctx,
+  face: FacePose,
+  blink: number,
+  gaze: Gaze,
+  unit: number,
+  character: Character,
+) {
   const { palette } = character;
   const eyeX = 0.13 * unit;
   const eyeY = -0.03 * unit;
+  const lookX = Math.sin(gaze.yaw) * 0.04 * unit;
+  const lookY = Math.sin(gaze.pitch) * 0.03 * unit;
   // Mejillas.
   ctx.fillStyle = palette.cheek;
   ctx.globalAlpha = 0.55;
@@ -169,11 +244,23 @@ function drawFace(ctx: Ctx, face: FacePose, blink: number, unit: number, charact
   const open = (1 - blink) * (1 - Math.max(0, face.smile - 0.6) * 0.5);
   ctx.fillStyle = palette.ink;
   for (const side of [-1, 1]) {
-    ellipse(ctx, side * eyeX, eyeY, 0.042 * unit, Math.max(0.006, 0.055 * open) * unit);
+    ellipse(
+      ctx,
+      side * eyeX + lookX,
+      eyeY + lookY,
+      0.042 * unit,
+      Math.max(0.006, 0.055 * open) * unit,
+    );
     ctx.fill();
     if (open > 0.5) {
       ctx.fillStyle = "#ffffff";
-      ellipse(ctx, side * eyeX + 0.014 * unit, eyeY - 0.02 * unit, 0.013 * unit, 0.013 * unit);
+      ellipse(
+        ctx,
+        side * eyeX + lookX + 0.014 * unit,
+        eyeY + lookY - 0.02 * unit,
+        0.013 * unit,
+        0.013 * unit,
+      );
       ctx.fill();
       ctx.fillStyle = palette.ink;
     }
@@ -214,6 +301,7 @@ function drawHead(
   ctx: Ctx,
   face: FacePose,
   idle: IdleMotion,
+  gaze: Gaze,
   view: Projection,
   character: Character,
   edge: number,
@@ -305,8 +393,8 @@ function drawHead(
     ctx.lineWidth = edge;
     ctx.stroke();
   }
-  ctx.translate(face.shake * 0.06 * unit, 0);
-  drawFace(ctx, face, idle.blink, unit, character);
+  ctx.translate((face.shake * 0.06 + Math.sin(gaze.yaw) * 0.03) * unit, 0);
+  drawFace(ctx, face, idle.blink, gaze, unit, character);
   ctx.restore();
 }
 
@@ -399,23 +487,44 @@ function drawTorso(ctx: Ctx, view: Projection, character: Character, edge: numbe
   }
 }
 
+/** Fondo: el mismo degradé suave de la escena 3D, para que el cambio de una a otra no salte. */
+function drawBackdrop(ctx: Ctx, width: number, height: number, character: Character) {
+  const color = character.palette.backdrop;
+  const halo = ctx.createRadialGradient(
+    width / 2,
+    height * 0.36,
+    height * 0.02,
+    width / 2,
+    height * 0.42,
+    height * 0.62,
+  );
+  halo.addColorStop(0, `${color}f2`);
+  halo.addColorStop(0.55, `${color}b3`);
+  halo.addColorStop(1, `${color}00`);
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, width, height);
+}
+
 export interface DrawInput {
   readonly character: Character;
   readonly skeleton: Skeleton;
   readonly face: FacePose;
   readonly idle: IdleMotion;
+  /** Hacia dónde mira (la mano que deletrea). */
+  readonly gaze?: Gaze;
 }
 
 /** Dibuja un cuadro completo. `width` y `height` son los píxeles reales del lienzo. */
 export function drawAvatar(ctx: Ctx, width: number, height: number, input: DrawInput): void {
-  const { character, skeleton, face, idle } = input;
+  const { character, skeleton, face, idle, gaze = AHEAD } = input;
   const view = projection(width, height, idle.bob);
   const edge = Math.max(1, height / 190);
   ctx.clearRect(0, 0, width, height);
+  drawBackdrop(ctx, width, height, character);
   drawUpperArm(ctx, skeleton.right, view, character, edge);
   drawUpperArm(ctx, skeleton.left, view, character, edge);
   drawTorso(ctx, view, character, edge, height);
-  drawHead(ctx, face, idle, view, character, edge);
+  drawHead(ctx, face, idle, gaze, view, character, edge);
   // La mano más lejana primero; cada una con su antebrazo.
   const limbs = [skeleton.right, skeleton.left].sort(
     (a, b) => a.hand.palmCenter[2] - b.hand.palmCenter[2],
