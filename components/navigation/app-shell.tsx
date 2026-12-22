@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AuraScope } from "@/components/aura";
 import { GamificationToasts } from "@/components/gamification/gamification-toasts";
 import { GestureControl } from "@/components/gestures/gesture-control";
+import { PitchLauncher } from "@/components/pitch/pitch-launcher";
 import { FocusRoot } from "@/components/tv";
 import { cn } from "@/lib/utils/cn";
 
@@ -41,7 +42,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </AuraScope>
       {/* Fuera del aura (que aísla su apilamiento): el panel queda por encima de las vistas
           previas de las tarjetas, que se abren en el body. */}
-      <GestureControl />
+      {/* El pitch de producto va con los otros botones flotantes (voz y gestos). */}
+      <GestureControl actions={<PitchLauncher />} />
       <GamificationToasts />
     </FocusRoot>
   );
