@@ -10,6 +10,7 @@
     "fotos": "node tools/fotos.mjs",
     "render:flow": "remotion render src/index.ts FlowAuraTrailer out/flow-aura-trailer.mp4",
     "render:familia": "remotion render src/index.ts AuraFamiliaTrailer out/aura-familia-trailer.mp4",
+    "render:pitch": "remotion render src/index.ts FlowAuraPitch out/flow-aura-pitch.mp4",
     "render": "npm run render:flow && npm run render:familia",
     "typecheck": "tsc --noEmit"
   },
