@@ -7,46 +7,208 @@
       "musica": "audio/flow-aura-musica.wav",
       "tonalidad": "re menor",
       "escenas": [
-        { "id": "marca", "compases": 2 },
-        { "id": "inicio", "compases": 4 },
-        { "id": "ficha", "compases": 2 },
-        { "id": "reproductor", "compases": 4 },
-        { "id": "vivo", "compases": 2 },
-        { "id": "pantallas", "compases": 4 },
-        { "id": "gestos", "compases": 2 },
-        { "id": "voz", "compases": 2 },
-        { "id": "cierre", "compases": 3 }
+        {
+          "id": "marca",
+          "compases": 2
+        },
+        {
+          "id": "inicio",
+          "compases": 4
+        },
+        {
+          "id": "ficha",
+          "compases": 2
+        },
+        {
+          "id": "reproductor",
+          "compases": 4
+        },
+        {
+          "id": "vivo",
+          "compases": 2
+        },
+        {
+          "id": "pantallas",
+          "compases": 4
+        },
+        {
+          "id": "gestos",
+          "compases": 2
+        },
+        {
+          "id": "voz",
+          "compases": 2
+        },
+        {
+          "id": "cierre",
+          "compases": 3
+        }
       ],
       "secciones": [
-        { "id": "intro", "compases": 2 },
-        { "id": "verso", "compases": 5 },
-        { "id": "corte", "compases": 1 },
-        { "id": "coro", "compases": 8 },
-        { "id": "coro", "compases": 6 },
-        { "id": "final", "compases": 3 }
+        {
+          "id": "intro",
+          "compases": 2
+        },
+        {
+          "id": "verso",
+          "compases": 5
+        },
+        {
+          "id": "corte",
+          "compases": 1
+        },
+        {
+          "id": "coro",
+          "compases": 8
+        },
+        {
+          "id": "coro",
+          "compases": 6
+        },
+        {
+          "id": "final",
+          "compases": 3
+        }
       ],
-      "agachar": [{ "desdeCompas": 22.5, "hastaCompas": 25, "nivel": 0.55 }]
+      "agachar": [
+        {
+          "desdeCompas": 22.5,
+          "hastaCompas": 25,
+          "nivel": 0.55
+        }
+      ]
     },
     "AuraFamiliaTrailer": {
       "musica": "audio/aura-familia-musica.wav",
       "tonalidad": "fa mayor",
       "escenas": [
-        { "id": "apertura", "compases": 3 },
-        { "id": "celulares", "compases": 4 },
-        { "id": "cuerpo", "compases": 4 },
-        { "id": "garabato", "compases": 2 },
-        { "id": "senas", "compases": 4 },
-        { "id": "cierre", "compases": 3 }
+        {
+          "id": "apertura",
+          "compases": 3
+        },
+        {
+          "id": "celulares",
+          "compases": 4
+        },
+        {
+          "id": "cuerpo",
+          "compases": 4
+        },
+        {
+          "id": "garabato",
+          "compases": 2
+        },
+        {
+          "id": "senas",
+          "compases": 4
+        },
+        {
+          "id": "cierre",
+          "compases": 3
+        }
       ],
       "secciones": [
-        { "id": "intro", "compases": 2 },
-        { "id": "verso", "compases": 4 },
-        { "id": "corte", "compases": 1 },
-        { "id": "coro", "compases": 6 },
-        { "id": "suave", "compases": 4 },
-        { "id": "final", "compases": 3 }
+        {
+          "id": "intro",
+          "compases": 2
+        },
+        {
+          "id": "verso",
+          "compases": 4
+        },
+        {
+          "id": "corte",
+          "compases": 1
+        },
+        {
+          "id": "coro",
+          "compases": 6
+        },
+        {
+          "id": "suave",
+          "compases": 4
+        },
+        {
+          "id": "final",
+          "compases": 3
+        }
       ],
-      "agachar": [{ "desdeCompas": 17.5, "hastaCompas": 20, "nivel": 0.55 }]
+      "agachar": [
+        {
+          "desdeCompas": 17.5,
+          "hastaCompas": 20,
+          "nivel": 0.55
+        }
+      ]
+    },
+    "FlowAuraPitch": {
+      "musica": "audio/flow-aura-pitch-musica.wav",
+      "tonalidad": "re menor",
+      "escenas": [
+        {
+          "id": "pitch",
+          "compases": 114
+        }
+      ],
+      "secciones": [
+        {
+          "id": "intro",
+          "compases": 3
+        },
+        {
+          "id": "verso",
+          "compases": 8
+        },
+        {
+          "id": "corte",
+          "compases": 1
+        },
+        {
+          "id": "coro",
+          "compases": 19
+        },
+        {
+          "id": "corte",
+          "compases": 1
+        },
+        {
+          "id": "suave",
+          "compases": 21
+        },
+        {
+          "id": "corte",
+          "compases": 1
+        },
+        {
+          "id": "verso",
+          "compases": 19
+        },
+        {
+          "id": "suave",
+          "compases": 12
+        },
+        {
+          "id": "verso",
+          "compases": 5
+        },
+        {
+          "id": "corte",
+          "compases": 1
+        },
+        {
+          "id": "coro",
+          "compases": 10
+        },
+        {
+          "id": "verso",
+          "compases": 8
+        },
+        {
+          "id": "final",
+          "compases": 5
+        }
+      ],
+      "agachar": []
     }
   }
 }
