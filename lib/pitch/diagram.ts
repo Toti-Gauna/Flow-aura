@@ -28,27 +28,49 @@ export const NODE_HEIGHT_TALL = 150;
 
 export const DIAGRAM_LAYOUTS: readonly DiagramLayout[] = [
   {
-    // Recorrido del usuario (nodos más angostos que en el video: las flechas cortas no se leían).
+    // Gestos con machine learning (nodos un poco más angostos, la acción corrida a la derecha
+    // para que las flechas cortas se lean y la columna del medio más junta para que entre).
     nodes: [
-      { id: "enc", x: 250, y: 440, width: 290, tall: true },
-      { id: "perfil", x: 605, y: 440, width: 290, tall: true },
-      { id: "inicio", x: 960, y: 440, width: 290, key: true, tall: true },
-      { id: "ficha", x: 1315, y: 440, width: 290, tall: true },
-      { id: "repro", x: 1670, y: 440, width: 290, key: true, tall: true },
-      { id: "vivo", x: 605, y: 780, width: 290, tall: true },
-      { id: "aura", x: 960, y: 780, width: 290, key: true, tall: true },
-      { id: "sala", x: 1315, y: 780, width: 290, tall: true },
-      { id: "juego", x: 1670, y: 780, width: 290, tall: true },
+      { id: "cam", x: 230, y: 470, width: 280, tall: true },
+      { id: "pts", x: 600, y: 470, width: 300, tall: true },
+      { id: "geo", x: 980, y: 340, width: 280 },
+      { id: "red", x: 980, y: 470, width: 280 },
+      { id: "per", x: 980, y: 600, width: 280, key: true },
+      { id: "dec", x: 1360, y: 470, width: 300, tall: true },
+      { id: "acc", x: 1720, y: 470, width: 260, tall: true },
+      { id: "tut", x: 980, y: 790, width: 280, tall: true },
     ],
     arrows: [
-      ["enc", "perfil"],
-      ["perfil", "inicio"],
-      ["inicio", "ficha"],
-      ["ficha", "repro"],
-      ["inicio", "vivo"],
-      ["inicio", "aura"],
-      ["aura", "sala"],
-      ["sala", "juego"],
+      ["cam", "pts"],
+      ["pts", "geo"],
+      ["pts", "red"],
+      ["pts", "per"],
+      ["tut", "per"],
+      ["geo", "dec"],
+      ["red", "dec"],
+      ["per", "dec"],
+      ["dec", "acc"],
+    ],
+  },
+  {
+    // Señas con machine learning (columnas con el mismo aire entre sí, un poco más juntas
+    // que en el video para que las flechas cortas se lean).
+    nodes: [
+      { id: "audio", x: 220, y: 380, width: 280 },
+      { id: "mic", x: 220, y: 560, width: 280 },
+      { id: "sub", x: 220, y: 780, width: 280 },
+      { id: "ml", x: 590, y: 470, width: 300, key: true, tall: true },
+      { id: "es", x: 960, y: 590, width: 280, tall: true },
+      { id: "lex", x: 1320, y: 590, width: 280, tall: true },
+      { id: "pj", x: 1690, y: 590, width: 300, key: true, tall: true },
+    ],
+    arrows: [
+      ["audio", "ml"],
+      ["mic", "ml"],
+      ["sub", "es"],
+      ["ml", "es"],
+      ["es", "lex"],
+      ["lex", "pj"],
     ],
   },
   {
@@ -91,49 +113,6 @@ export const DIAGRAM_LAYOUTS: readonly DiagramLayout[] = [
       ["sync", "ctrl"],
       ["ctrl", "tele"],
       ["tele", "pts"],
-    ],
-  },
-  {
-    // Intérprete de señas.
-    nodes: [
-      { id: "sub", x: 300, y: 400, width: 300 },
-      { id: "mic", x: 300, y: 590, width: 300 },
-      { id: "txt", x: 300, y: 780, width: 300 },
-      { id: "es", x: 760, y: 590, tall: true },
-      { id: "lex", x: 1190, y: 590, tall: true },
-      { id: "pj", x: 1620, y: 590, key: true, tall: true },
-    ],
-    arrows: [
-      ["sub", "es"],
-      ["mic", "es"],
-      ["txt", "es"],
-      ["es", "lex"],
-      ["lex", "pj"],
-    ],
-  },
-  {
-    // Gestos con machine learning (nodos un poco más angostos, la acción corrida a la derecha
-    // para que las flechas cortas se lean y la columna del medio más junta para que entre).
-    nodes: [
-      { id: "cam", x: 230, y: 470, width: 280, tall: true },
-      { id: "pts", x: 600, y: 470, width: 300, tall: true },
-      { id: "geo", x: 980, y: 340, width: 280 },
-      { id: "red", x: 980, y: 470, width: 280 },
-      { id: "per", x: 980, y: 600, width: 280, key: true },
-      { id: "dec", x: 1360, y: 470, width: 300, tall: true },
-      { id: "acc", x: 1720, y: 470, width: 260, tall: true },
-      { id: "tut", x: 980, y: 790, width: 280, tall: true },
-    ],
-    arrows: [
-      ["cam", "pts"],
-      ["pts", "geo"],
-      ["pts", "red"],
-      ["pts", "per"],
-      ["tut", "per"],
-      ["geo", "dec"],
-      ["red", "dec"],
-      ["per", "dec"],
-      ["dec", "acc"],
     ],
   },
 ];

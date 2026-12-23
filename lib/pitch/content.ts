@@ -29,7 +29,11 @@ export interface Highlighted {
   highlight: readonly string[];
 }
 
-export interface PitchFeature extends Highlighted {
+/** Una tarjeta grande de la diapositiva de machine learning. */
+export interface PitchMlCard {
+  /** Rótulo corto en mayúsculas (MANOS, SEÑAS). */
+  label: string;
+  title: string;
   body: string;
   points: readonly string[];
 }
@@ -39,6 +43,8 @@ export interface PitchDiagramText extends Highlighted {
   /** Título y bajada de cada nodo, por id (los ids están en DIAGRAM_LAYOUTS). */
   nodes: Readonly<Record<string, { title: string; text?: string }>>;
   note?: string;
+  /** La nota es una advertencia honesta (algo en prueba o sin validar): se ve en ámbar. */
+  caution?: boolean;
 }
 
 export interface PitchCopy {
@@ -74,7 +80,16 @@ export interface PitchCopy {
     pillars: readonly { title: string; text: string }[];
   };
   chapters: Readonly<Record<PitchChapterId, PitchChapter>>;
-  features: readonly PitchFeature[];
+  /** Lo que incluye el producto, en mosaicos (la demo se hace en vivo). */
+  summary: {
+    section: string;
+    title: Highlighted;
+    /** Sello "La demo, en vivo". */
+    demo: string;
+    items: readonly { title: string; text: string }[];
+  };
+  /** Machine learning en el producto: moverse con la mano y pasar a señas. */
+  ml: { section: string; title: Highlighted; cards: readonly PitchMlCard[]; note: string };
   diagrams: readonly PitchDiagramText[];
   /** Cómo se hizo: Claude Code en la nube con Opus, la app y el tráiler en paralelo. */
   cloud: {
@@ -144,6 +159,19 @@ export interface PitchCopy {
     data: readonly { value: string; text: string }[];
     note: string;
   };
+  /**
+   * Cuánto tardamos y con qué: "1 semana", el equipo de agentes (los nombres salen de
+   * `agents.members`) y el prompt genérico del tráiler. En `prompt.text`, lo que va
+   * [entre corchetes] es un campo para completar y se ve como tal.
+   */
+  week: {
+    section: string;
+    title: Highlighted;
+    value: string;
+    subtitle: string;
+    prompt: { label: string; text: string };
+    note: string;
+  };
   closing: {
     title: Highlighted;
     subtitle: string;
@@ -211,8 +239,16 @@ export const PITCH = defineCopy<PitchCopy>({
       ],
     },
     chapters: {
-      product: { number: "01", title: "El producto", subtitle: "Qué puede hacer hoy" },
-      how: { number: "02", title: "Cómo funciona", subtitle: "Recorrido, arquitectura y flujos" },
+      product: {
+        number: "01",
+        title: "El producto",
+        subtitle: "Todo lo que incluye, en una sola app",
+      },
+      how: {
+        number: "02",
+        title: "Cómo funciona",
+        subtitle: "Machine learning para moverse con la mano y para las señas",
+      },
       built: {
         number: "03",
         title: "Cómo lo construimos",
@@ -224,94 +260,81 @@ export const PITCH = defineCopy<PitchCopy>({
         subtitle: "Valor, diferencial y próximos pasos",
       },
     },
-    features: [
-      {
-        text: "Cada título tiñe la pantalla",
-        highlight: ["tiñe"],
-        body: "Cada contenido trae su paleta de color y toda la interfaz cambia con él.",
-        points: ["Paleta extraída del arte", "Contraste accesible", "Rails, hero y Top 10 en 3D"],
-      },
-      {
-        text: "Pensada para el deco",
-        highlight: ["deco"],
-        body: "Se maneja entera con flechas, OK y Atrás. El foco siempre se ve y nunca se pierde.",
-        points: [
-          "Interfaz de 10 pies",
-          "Activación de la TV por código y QR",
-          "Perfiles con PIN o con la cara",
-        ],
-      },
-      {
-        text: "Un reproductor propio",
-        highlight: ["propio"],
-        body: "Velocidad, doblaje y subtítulos a un toque, con preferencias guardadas por perfil.",
-        points: [
-          "HLS y DASH con Shaka Player",
-          "Apariencia de subtítulos",
-          "Teclas y control remoto",
-        ],
-      },
-      {
-        text: "TV en vivo con guía",
-        highlight: ["vivo"],
-        body: "Los canales en vivo y la grilla de programación, dentro de la misma experiencia.",
-        points: ["Guía por horario", "Cambio de canal inmediato", "Mismo reproductor"],
-      },
-      {
-        text: "Gestos con ML que aprende",
-        highlight: ["aprende"],
-        body: "La mano frente a la cámara mueve el puntero y elige. Un modelo de machine learning aprende cómo hace cada gesto esa persona.",
-        points: [
-          "Modelo personal entrenado en el equipo",
-          "Se adapta a cada mano mientras se usa",
-          "Sin hardware extra ni imágenes en la nube",
-        ],
-      },
-      {
-        text: "Y con la voz",
-        highlight: ["voz"],
-        body: "Navegar, buscar, abrir un título por su nombre y manejar el reproductor hablando.",
-        points: ["Palabra clave «Aura»", "Búsqueda por voz", "Control del reproductor"],
-      },
-      {
-        text: "Juegos con el celular de control",
-        highlight: ["celular"],
-        body: "La tele es el tablero y cada celular, un control. Se entra escaneando un QR.",
-        points: ["Ludo, Generala, Trivia y más", "Aura Flow cooperativo", "Garabato en línea"],
-      },
-      {
-        text: "Juegos con el cuerpo",
-        highlight: ["cuerpo"],
-        body: "Vuelo y Autos en 3D, Sable, Esquive o Guantes: se juegan moviéndose frente a la cámara.",
-        points: ["Sensor de movimiento", "Efectos de impacto", "3D con versión 2D"],
-      },
-      {
-        text: "Intérprete de lengua de señas",
-        highlight: ["señas"],
-        body: "Un personaje 3D pasa a señas los subtítulos, la voz o un texto. Pensado para chicos sordos.",
-        points: [
-          "Sincronizado con el video",
-          "Desde subtítulos o micrófono",
-          "Borrador a validar con la comunidad",
-        ],
-      },
-    ],
+    summary: {
+      section: "Lo que incluye",
+      title: { text: "Todo en una sola app para el deco", highlight: ["sola", "app"] },
+      demo: "La demo, en vivo",
+      items: [
+        { title: "Inicio con aura", text: "Cada título tiñe la pantalla" },
+        { title: "Pensada para el deco", text: "Interfaz de 10 pies y control remoto" },
+        { title: "Reproductor propio", text: "Doblaje, subtítulos y calidad adaptable" },
+        { title: "TV en vivo", text: "Canales y guía de programación" },
+        { title: "Gestos con ML", text: "La mano mueve el puntero y elige" },
+        { title: "Voz", text: "Buscar y navegar hablando" },
+        { title: "17 juegos", text: "Con el celular de control o con el cuerpo" },
+        { title: "Intérprete de señas", text: "Un personaje 3D para chicos sordos" },
+        { title: "Celular, compu y TV", text: "Una sola base de código" },
+      ],
+    },
+    ml: {
+      section: "Machine learning",
+      title: { text: "Machine learning donde más importa", highlight: ["Machine", "learning"] },
+      cards: [
+        {
+          label: "MANOS",
+          title: "Moverse con la mano",
+          body: "Un modelo detecta 21 puntos de la mano y reconoce cada gesto. Un modelo personal aprende cómo lo hace cada persona y mejora con el uso.",
+          points: [
+            "MediaPipe en el equipo",
+            "Modelo personal que aprende",
+            "Sin control remoto ni hardware extra",
+          ],
+        },
+        {
+          label: "SEÑAS",
+          title: "Pasar a lengua de señas",
+          body: "Un modelo de reconocimiento de voz convierte lo que se dice en texto, y un personaje 3D lo pasa a señas en tiempo real.",
+          points: [
+            "Voz a texto con machine learning",
+            "Whisper en el equipo, en prueba",
+            "Sincronizado con el video",
+          ],
+        },
+      ],
+      note: "Los modelos corren en el equipo: sin mandar imágenes a la nube.",
+    },
     diagrams: [
       {
-        section: "Recorrido del usuario",
-        text: "Del encendido al juego en familia",
-        highlight: ["familia"],
+        section: "Gestos con machine learning",
+        text: "Un reconocimiento que aprende de cada persona",
+        highlight: ["aprende"],
         nodes: {
-          enc: { title: "Enciende el deco", text: "Intro de marca" },
-          perfil: { title: "Elige su perfil", text: "PIN o la cara" },
-          inicio: { title: "Inicio con aura", text: "Cada título tiñe la pantalla" },
-          ficha: { title: "Ficha simple", text: "Una acción principal" },
-          repro: { title: "Reproductor", text: "Doblaje, subtítulos y señas" },
-          vivo: { title: "TV en vivo", text: "Canales y guía" },
-          aura: { title: "Aura: juegos", text: "17 juegos" },
-          sala: { title: "Sala con QR", text: "Los celulares se unen" },
-          juego: { title: "Juego en la tele", text: "Celulares de control" },
+          cam: { title: "Cámara", text: "Sin guardar imágenes" },
+          pts: { title: "21 puntos de la mano", text: "MediaPipe, en el equipo" },
+          geo: { title: "Geometría" },
+          red: { title: "Red de gestos" },
+          per: { title: "Modelo personal" },
+          dec: { title: "Decisión suavizada", text: "Votos, memoria y margen" },
+          acc: { title: "Acción", text: "Mover, elegir, volver" },
+          tut: { title: "Tutorial", text: "24 muestras por pose" },
         },
+        note: "Aprende la mano de cada persona y se guarda solo en su equipo: más precisión en cada uso, sin mandar imágenes a la nube.",
+      },
+      {
+        section: "Señas con machine learning",
+        text: "Del audio a las señas, con machine learning",
+        highlight: ["machine", "learning"],
+        nodes: {
+          audio: { title: "Audio del video" },
+          mic: { title: "Micrófono" },
+          sub: { title: "Subtítulos" },
+          ml: { title: "Voz a texto (ML)", text: "Whisper o el del navegador" },
+          es: { title: "Texto en español", text: "sincronizado con el video" },
+          lex: { title: "Léxico de señas", text: "y deletreo" },
+          pj: { title: "Personaje 3D", text: "manos, brazos y cara" },
+        },
+        note: "El modelo de voz corre en el equipo (en prueba). Las señas son un borrador: se validan con personas sordas e intérpretes de LSA.",
+        caution: true,
       },
       {
         section: "Arquitectura",
@@ -344,36 +367,6 @@ export const PITCH = defineCopy<PitchCopy>({
           tele: { title: "La tele muestra el juego" },
           pts: { title: "Puntos, logros y racha" },
         },
-      },
-      {
-        section: "Flujo del intérprete de señas",
-        text: "De lo que se dice a las manos del personaje",
-        highlight: ["manos"],
-        nodes: {
-          sub: { title: "Subtítulos" },
-          mic: { title: "Micrófono" },
-          txt: { title: "Texto" },
-          es: { title: "Texto en español", text: "sincronizado con el video" },
-          lex: { title: "Léxico de señas", text: "y deletreo de lo desconocido" },
-          pj: { title: "Personaje 3D", text: "anima manos, brazos y cara" },
-        },
-        note: "Borrador sin validar: se revisa con personas sordas e intérpretes de LSA antes de mostrarlo a chicos.",
-      },
-      {
-        section: "Gestos con machine learning",
-        text: "Un reconocimiento que aprende de cada persona",
-        highlight: ["aprende"],
-        nodes: {
-          cam: { title: "Cámara", text: "Sin guardar imágenes" },
-          pts: { title: "21 puntos de la mano", text: "MediaPipe, en el equipo" },
-          geo: { title: "Geometría" },
-          red: { title: "Red de gestos" },
-          per: { title: "Modelo personal" },
-          dec: { title: "Decisión suavizada", text: "Votos, memoria y margen" },
-          acc: { title: "Acción", text: "Mover, elegir, volver" },
-          tut: { title: "Tutorial", text: "24 muestras por pose" },
-        },
-        note: "Aprende la mano de cada persona y se guarda solo en su equipo: más precisión en cada uso, sin mandar imágenes a la nube.",
       },
     ],
     cloud: {
@@ -507,7 +500,7 @@ export const PITCH = defineCopy<PitchCopy>({
       title: { text: "Hecho para escalar", highlight: ["escalar"] },
       numbers: [
         { value: 1, before: "", after: "", unit: "día hasta el MVP con demo" },
-        { value: 9, before: "", after: "", unit: "días hasta esta versión" },
+        { value: 1, before: "", after: " semana", unit: "hasta esta versión" },
         { value: 130, before: "+", after: " mil", unit: "líneas de código" },
         { value: 168, before: "", after: "", unit: "archivos de pruebas" },
         { value: 17, before: "", after: "", unit: "juegos" },
@@ -546,7 +539,7 @@ export const PITCH = defineCopy<PitchCopy>({
         },
         {
           title: "Velocidad de entrega",
-          text: "Claude Code en la nube y agentes en paralelo: MVP con demo completa en 1 día.",
+          text: "Agentes con SDD en paralelo: MVP con demo en 1 día y producto en 1 semana.",
         },
       ],
     },
@@ -586,6 +579,17 @@ export const PITCH = defineCopy<PitchCopy>({
       ],
       data: [],
       note: "Textos de ejemplo: completar con comentarios y datos reales antes de presentar.",
+    },
+    week: {
+      section: "Cómo lo hicimos",
+      title: { text: "De cero a producto en 1 semana", highlight: ["1", "semana"] },
+      value: "1 semana",
+      subtitle: "Con un equipo de agentes especializados, cada uno en su fase.",
+      prompt: {
+        label: "Prompt genérico · trailer-arquitect",
+        text: "Armá un tráiler premium de [producto] para [audiencia]: [duración], en [formato]. Usá la UI real del repo, música al ritmo y cierre con logo. Dejá el storyboard, los prompts y el plan para rehacerlo.",
+      },
+      note: "El mismo prompt sirve para el tráiler de cualquier producto.",
     },
     closing: {
       title: { text: "Gracias.", highlight: ["Gracias"] },
@@ -665,8 +669,16 @@ export const PITCH = defineCopy<PitchCopy>({
       ],
     },
     chapters: {
-      product: { number: "01", title: "The product", subtitle: "What it can do today" },
-      how: { number: "02", title: "How it works", subtitle: "Journey, architecture and flows" },
+      product: {
+        number: "01",
+        title: "The product",
+        subtitle: "Everything it includes, in a single app",
+      },
+      how: {
+        number: "02",
+        title: "How it works",
+        subtitle: "Machine learning to move with your hand and for sign language",
+      },
       built: {
         number: "03",
         title: "How we built it",
@@ -678,98 +690,84 @@ export const PITCH = defineCopy<PitchCopy>({
         subtitle: "Value, differentiators and next steps",
       },
     },
-    features: [
-      {
-        text: "Every title tints the screen",
-        highlight: ["tints"],
-        body: "Each title brings its own color palette and the whole interface changes with it.",
-        points: [
-          "Palette extracted from the artwork",
-          "Accessible contrast",
-          "Rails, hero and Top 10 in 3D",
-        ],
+    summary: {
+      section: "What it includes",
+      title: {
+        text: "Everything in a single app for the set-top box",
+        highlight: ["single", "app"],
       },
-      {
-        text: "Built for the set-top box",
-        highlight: ["set-top", "box"],
-        body: "Fully driven with arrows, OK and Back. Focus is always visible and never gets lost.",
-        points: [
-          "10-foot interface",
-          "TV activation with a code and a QR",
-          "Profiles with a PIN or your face",
-        ],
-      },
-      {
-        text: "A player of our own",
-        highlight: ["own"],
-        body: "Speed, dubbing and subtitles in one tap, with preferences saved per profile.",
-        points: [
-          "HLS and DASH with Shaka Player",
-          "Subtitle appearance",
-          "Keys and remote control",
-        ],
-      },
-      {
-        text: "Live TV with a guide",
-        highlight: ["Live"],
-        body: "Live channels and the program grid, inside the same experience.",
-        points: ["Guide by time slot", "Instant channel switching", "Same player"],
-      },
-      {
-        text: "Gestures with ML that learns",
-        highlight: ["learns"],
-        body: "Your hand in front of the camera moves the pointer and selects. A machine learning model learns how each person makes every gesture.",
-        points: [
-          "Personal model trained on the device",
-          "Adapts to each hand while in use",
-          "No extra hardware and no images in the cloud",
-        ],
-      },
-      {
-        text: "And with your voice",
-        highlight: ["voice"],
-        body: "Browse, search, open a title by name and control the player just by speaking.",
-        points: ["“Aura” wake word", "Voice search", "Player control"],
-      },
-      {
-        text: "Games with the phone as the controller",
-        highlight: ["phone"],
-        body: "The TV is the board and every phone is a controller. You join by scanning a QR.",
-        points: ["Ludo, Generala, Trivia and more", "Cooperative Aura Flow", "Online Garabato"],
-      },
-      {
-        text: "Games with your body",
-        highlight: ["body"],
-        body: "Vuelo and Autos in 3D, Sable, Esquive or Guantes: you play them by moving in front of the camera.",
-        points: ["Motion sensor", "Impact effects", "3D with a 2D version"],
-      },
-      {
-        text: "Sign language interpreter",
-        highlight: ["Sign"],
-        body: "A 3D character signs the subtitles, speech or any text. Designed for Deaf children.",
-        points: [
-          "Synced with the video",
-          "From subtitles or the microphone",
-          "Draft to be validated with the community",
-        ],
-      },
-    ],
+      demo: "The demo, live",
+      items: [
+        { title: "Home with aura", text: "Every title tints the screen" },
+        { title: "Built for the set-top box", text: "10-foot interface and remote control" },
+        { title: "Our own player", text: "Dubbing, subtitles and adaptive quality" },
+        { title: "Live TV", text: "Channels and program guide" },
+        { title: "Gestures with ML", text: "Your hand moves the pointer and selects" },
+        { title: "Voice", text: "Search and browse by speaking" },
+        { title: "17 games", text: "With the phone as the controller or with your body" },
+        { title: "Sign interpreter", text: "A 3D character for Deaf children" },
+        { title: "Phone, computer and TV", text: "A single codebase" },
+      ],
+    },
+    ml: {
+      section: "Machine learning",
+      title: { text: "Machine learning where it matters most", highlight: ["Machine", "learning"] },
+      cards: [
+        {
+          label: "HANDS",
+          title: "Move with your hand",
+          body: "A model detects 21 points of the hand and recognizes each gesture. A personal model learns how each person makes them and gets better with use.",
+          points: [
+            "MediaPipe on the device",
+            "Personal model that learns",
+            "No remote control or extra hardware",
+          ],
+        },
+        {
+          label: "SIGNS",
+          title: "Turn it into sign language",
+          body: "A speech recognition model turns what is said into text, and a 3D character signs it in real time.",
+          points: [
+            "Speech to text with machine learning",
+            "Whisper on the device, in testing",
+            "Synced with the video",
+          ],
+        },
+      ],
+      note: "The models run on the device: no images are sent to the cloud.",
+    },
     diagrams: [
       {
-        section: "User journey",
-        text: "From switching on to playing as a family",
-        highlight: ["family"],
+        section: "Gestures with machine learning",
+        text: "Recognition that learns from each person",
+        highlight: ["learns"],
         nodes: {
-          enc: { title: "Turns on the box", text: "Brand intro" },
-          perfil: { title: "Picks a profile", text: "PIN or face" },
-          inicio: { title: "Home with aura", text: "Every title tints the screen" },
-          ficha: { title: "Simple title page", text: "One main action" },
-          repro: { title: "Player", text: "Dubbing, subtitles and signs" },
-          vivo: { title: "Live TV", text: "Channels and guide" },
-          aura: { title: "Aura: games", text: "17 games" },
-          sala: { title: "Room with a QR", text: "Phones join in" },
-          juego: { title: "Game on the TV", text: "Phones as controllers" },
+          cam: { title: "Camera", text: "No images stored" },
+          pts: { title: "21 hand points", text: "MediaPipe, on the device" },
+          geo: { title: "Geometry" },
+          red: { title: "Gesture network" },
+          per: { title: "Personal model" },
+          dec: { title: "Smoothed decision", text: "Votes, memory and margin" },
+          acc: { title: "Action", text: "Move, select, go back" },
+          tut: { title: "Tutorial", text: "24 samples per pose" },
         },
+        note: "It learns each person's hand and is stored only on their device: more accuracy with every use, without sending images to the cloud.",
+      },
+      {
+        section: "Sign language with machine learning",
+        text: "From audio to signs, with machine learning",
+        highlight: ["machine", "learning"],
+        nodes: {
+          audio: { title: "Video audio" },
+          mic: { title: "Microphone" },
+          sub: { title: "Subtitles" },
+          ml: { title: "Speech to text (ML)", text: "Whisper or the browser's" },
+          es: { title: "Spanish text", text: "synced with the video" },
+          lex: { title: "Sign lexicon", text: "and fingerspelling" },
+          pj: { title: "3D character", text: "hands, arms and face" },
+        },
+        note: "The speech model runs on the device (in testing). The signs are a draft, being validated with Deaf people and LSA interpreters.",
+        caution: true,
       },
       {
         section: "Architecture",
@@ -802,36 +800,6 @@ export const PITCH = defineCopy<PitchCopy>({
           tele: { title: "The TV shows the game" },
           pts: { title: "Points, achievements and streak" },
         },
-      },
-      {
-        section: "Sign interpreter flow",
-        text: "From what is said to the character's hands",
-        highlight: ["hands"],
-        nodes: {
-          sub: { title: "Subtitles" },
-          mic: { title: "Microphone" },
-          txt: { title: "Text" },
-          es: { title: "Spanish text", text: "synced with the video" },
-          lex: { title: "Sign lexicon", text: "and fingerspelling of unknown words" },
-          pj: { title: "3D character", text: "animates hands, arms and face" },
-        },
-        note: "Unvalidated draft: it is being reviewed with Deaf people and Argentine Sign Language (LSA) interpreters before showing it to children.",
-      },
-      {
-        section: "Gestures with machine learning",
-        text: "Recognition that learns from each person",
-        highlight: ["learns"],
-        nodes: {
-          cam: { title: "Camera", text: "No images stored" },
-          pts: { title: "21 hand points", text: "MediaPipe, on the device" },
-          geo: { title: "Geometry" },
-          red: { title: "Gesture network" },
-          per: { title: "Personal model" },
-          dec: { title: "Smoothed decision", text: "Votes, memory and margin" },
-          acc: { title: "Action", text: "Move, select, go back" },
-          tut: { title: "Tutorial", text: "24 samples per pose" },
-        },
-        note: "It learns each person's hand and is stored only on their device: more accuracy with every use, without sending images to the cloud.",
       },
     ],
     cloud: {
@@ -968,7 +936,7 @@ export const PITCH = defineCopy<PitchCopy>({
       title: { text: "Built to scale", highlight: ["scale"] },
       numbers: [
         { value: 1, before: "", after: "", unit: "day to the MVP with a demo" },
-        { value: 9, before: "", after: "", unit: "days to this version" },
+        { value: 1, before: "", after: " week", unit: "to this version" },
         { value: 130, before: "+", after: "K", unit: "lines of code" },
         { value: 168, before: "", after: "", unit: "test files" },
         { value: 17, before: "", after: "", unit: "games" },
@@ -1007,7 +975,7 @@ export const PITCH = defineCopy<PitchCopy>({
         },
         {
           title: "Delivery speed",
-          text: "Claude Code in the cloud and agents working in parallel: an MVP with a complete demo in 1 day.",
+          text: "Agents with SDD working in parallel: an MVP with a demo in 1 day and the product in 1 week.",
         },
       ],
     },
@@ -1047,6 +1015,17 @@ export const PITCH = defineCopy<PitchCopy>({
       ],
       data: [],
       note: "Sample texts: replace them with real comments and data before presenting.",
+    },
+    week: {
+      section: "How we did it",
+      title: { text: "From zero to product in 1 week", highlight: ["1", "week"] },
+      value: "1 week",
+      subtitle: "With a team of specialized agents, each one in its own phase.",
+      prompt: {
+        label: "Generic prompt · trailer-arquitect",
+        text: "Make a premium trailer for [product] aimed at [audience]: [length], in [format]. Use the real UI from the repo, music on the beat and a logo ending. Leave the storyboard, the prompts and the plan to remake it.",
+      },
+      note: "The same prompt works for any product's trailer.",
     },
     closing: {
       title: { text: "Thank you.", highlight: ["Thank", "you"] },

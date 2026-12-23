@@ -3,19 +3,24 @@ import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/lib/i18n/locales";
 import { PITCH, PITCH_LINKS } from "@/lib/pitch/content";
 import { DIAGRAM_LAYOUTS, arrowSegment, diagramBounds, nodeBox } from "@/lib/pitch/diagram";
-import {
-  FEATURES_PER_SLIDE,
-  PITCH_SLIDES,
-  clampSlide,
-  highlightParts,
-  slideTitle,
-} from "@/lib/pitch/slides";
+import { PITCH_SLIDES, clampSlide, highlightParts, slideTitle } from "@/lib/pitch/slides";
+
+/** Los campos [entre corchetes] de un prompt. */
+const promptFields = (text: string) => text.match(/\[[^\]]+\]/g) ?? [];
 
 describe("contenido del pitch", () => {
   it("español e inglés tienen la misma forma", () => {
     const { es, en } = PITCH;
-    expect(en.features).toHaveLength(es.features.length);
+    expect(en.summary.items).toHaveLength(es.summary.items.length);
+    expect(en.ml.cards).toHaveLength(es.ml.cards.length);
+    en.ml.cards.forEach((card, i) => {
+      expect(card.points).toHaveLength(es.ml.cards[i]!.points.length);
+    });
     expect(en.diagrams).toHaveLength(es.diagrams.length);
+    en.diagrams.forEach((diagram, i) => {
+      expect(Boolean(diagram.note)).toBe(Boolean(es.diagrams[i]!.note));
+      expect(Boolean(diagram.caution)).toBe(Boolean(es.diagrams[i]!.caution));
+    });
     expect(en.agents.members).toHaveLength(es.agents.members.length);
     expect(en.repos.repos).toHaveLength(es.repos.repos.length);
     expect(en.repos.docs).toHaveLength(es.repos.docs.length);
@@ -33,11 +38,14 @@ describe("contenido del pitch", () => {
     expect(en.repos.repos.map((r) => r.name)).toEqual(es.repos.repos.map((r) => r.name));
   });
 
-  it("cuenta lo que pide el pitch: 9 funciones, 5 diagramas, 8 agentes y 5 prompts", () => {
+  it("cuenta lo que pide el pitch: 9 mosaicos, 2 tarjetas de ML, 4 diagramas, 8 agentes y 5 prompts", () => {
     for (const locale of LOCALES) {
       const copy = PITCH[locale];
-      expect(copy.features).toHaveLength(9);
-      expect(copy.diagrams).toHaveLength(5);
+      expect(copy.summary.items).toHaveLength(9);
+      expect(copy.summary.demo.length).toBeGreaterThan(0);
+      expect(copy.ml.cards).toHaveLength(2);
+      for (const card of copy.ml.cards) expect(card.points).toHaveLength(3);
+      expect(copy.diagrams).toHaveLength(4);
       expect(copy.cloud.lanes).toHaveLength(2);
       for (const lane of copy.cloud.lanes) expect(lane.steps).toHaveLength(3);
       expect(copy.agents.members).toHaveLength(8);
@@ -79,6 +87,62 @@ describe("contenido del pitch", () => {
       const box = nodeBox(node);
       expect(box.x - box.w / 2).toBeGreaterThanOrEqual(bounds.x);
       expect(box.x + box.w / 2).toBeLessThanOrEqual(bounds.x + bounds.w);
+    }
+  });
+
+  it("los diagramas van gestos, señas, arquitectura y multipantalla; las señas pasan por voz a texto", () => {
+    expect(PITCH.es.diagrams.map((diagram) => diagram.section)).toEqual([
+      "Gestos con machine learning",
+      "Señas con machine learning",
+      "Arquitectura",
+      "Flujo de juego multipantalla",
+    ]);
+    const signs = DIAGRAM_LAYOUTS[1]!;
+    expect(signs.arrows).toEqual([
+      ["audio", "ml"],
+      ["mic", "ml"],
+      ["sub", "es"],
+      ["ml", "es"],
+      ["es", "lex"],
+      ["lex", "pj"],
+    ]);
+    expect(PITCH.es.diagrams[1]!.nodes.ml!.title).toBe("Voz a texto (ML)");
+  });
+
+  it("mantiene las notas honestas: Whisper en prueba y señas sin validar", () => {
+    for (const locale of LOCALES) {
+      const copy = PITCH[locale];
+      const signs = copy.diagrams[1]!;
+      expect(signs.caution).toBe(true);
+      expect(signs.note).toMatch(/LSA/);
+      expect(copy.diagrams[0]!.caution).toBeFalsy();
+      expect(copy.ml.cards[1]!.points.some((point) => /Whisper/.test(point))).toBe(true);
+    }
+    expect(PITCH.es.diagrams[1]!.note).toMatch(/en prueba/);
+    expect(PITCH.es.ml.cards[1]!.points).toContain("Whisper en el equipo, en prueba");
+    expect(PITCH.en.diagrams[1]!.note).toMatch(/in testing/);
+  });
+
+  it("la semana: 1 semana en los números y un prompt genérico con sus cuatro campos", () => {
+    expect(PITCH.es.week.value).toBe("1 semana");
+    expect(PITCH.en.week.value).toBe("1 week");
+    expect(promptFields(PITCH.es.week.prompt.text)).toEqual([
+      "[producto]",
+      "[audiencia]",
+      "[duración]",
+      "[formato]",
+    ]);
+    expect(promptFields(PITCH.en.week.prompt.text)).toEqual([
+      "[product]",
+      "[audience]",
+      "[length]",
+      "[format]",
+    ]);
+    for (const locale of LOCALES) {
+      const copy = PITCH[locale];
+      expect(copy.week.prompt.label).toMatch(/trailer-arquitect/);
+      expect(copy.quality.numbers[1]).toMatchObject({ value: 1 });
+      expect(copy.quality.numbers[1]!.after).toMatch(/semana|week/);
     }
   });
 
@@ -127,14 +191,17 @@ describe("diapositivas", () => {
     expect(PITCH_SLIDES.at(-1)!.kind).toBe("closing");
   });
 
-  it("muestran las 9 funciones, los 5 diagramas y el trabajo en la nube antes del equipo", () => {
-    const features = PITCH_SLIDES.filter((slide) => slide.kind === "features");
-    const shown = features.flatMap((slide) =>
-      PITCH.es.features.slice(slide.start, slide.start + FEATURES_PER_SLIDE),
-    );
-    expect(shown).toEqual(PITCH.es.features);
-    expect(PITCH_SLIDES.filter((slide) => slide.kind === "diagram")).toHaveLength(5);
+  it("siguen el relato: resumen, ML antes de los diagramas, nube antes del equipo y la semana antes del cierre", () => {
     const ids = PITCH_SLIDES.map((slide) => slide.id);
+    expect(ids).toHaveLength(21);
+    // La demo es en vivo: un solo resumen del producto, sin diapositivas de funciones.
+    expect(PITCH_SLIDES.filter((slide) => slide.kind === "summary")).toHaveLength(1);
+    expect(ids.indexOf("summary")).toBe(ids.indexOf("proposal") + 1);
+    expect(PITCH_SLIDES.filter((slide) => slide.kind === "diagram")).toHaveLength(4);
+    expect(ids.indexOf("ml")).toBe(ids.indexOf("diagram-1") - 1);
+    expect(PITCH_SLIDES[ids.indexOf("ml")]).toMatchObject({ chapter: "how" });
+    expect(ids.indexOf("week")).toBe(ids.indexOf("reception") + 1);
+    expect(ids.indexOf("week")).toBe(ids.indexOf("closing") - 1);
     expect(ids.indexOf("cloud")).toBe(ids.indexOf("agents") - 1);
     expect(PITCH_SLIDES[ids.indexOf("cloud")]).toMatchObject({ chapter: "built" });
   });

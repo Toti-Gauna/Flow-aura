@@ -6,10 +6,12 @@ import {
   Boxes,
   Check,
   CircleCheck,
+  AudioLines,
   Clapperboard,
   Cloud,
   CodeXml,
   Clock,
+  Cpu,
   FolderGit2,
   FileText,
   Gamepad2,
@@ -19,15 +21,14 @@ import {
   Mic,
   Minus,
   MonitorPlay,
+  MonitorSmartphone,
   Palette,
   PencilLine,
   Play,
   Quote,
   Rocket,
   RadioTower,
-  Smartphone,
   SquareTerminal,
-  Swords,
   Tv,
   Users,
   Zap,
@@ -39,7 +40,7 @@ import { JoinQr } from "@/components/games/aura-flow/join-qr";
 import type { Locale } from "@/lib/i18n/locales";
 import { PITCH, type PitchCopy } from "@/lib/pitch/content";
 import { DIAGRAM_LAYOUTS } from "@/lib/pitch/diagram";
-import { FEATURES_PER_SLIDE, type PitchSlide } from "@/lib/pitch/slides";
+import type { PitchSlide } from "@/lib/pitch/slides";
 import { cn } from "@/lib/utils/cn";
 
 import { FlowDiagram } from "./flow-diagram";
@@ -56,17 +57,20 @@ import {
 } from "./slide-parts";
 
 const PILLAR_ICONS: readonly LucideIcon[] = [Play, Gamepad2, HandHeart];
-const FEATURE_ICONS: readonly LucideIcon[] = [
+const SUMMARY_ICONS: readonly LucideIcon[] = [
   Palette,
   Tv,
   MonitorPlay,
   RadioTower,
   Hand,
   Mic,
-  Smartphone,
-  Swords,
+  Gamepad2,
   HandHeart,
+  MonitorSmartphone,
 ];
+/** Mosaicos del resumen que se destacan: los que usan machine learning (gestos y señas). */
+const SUMMARY_KEYED = new Set([4, 7]);
+const ML_ICONS: readonly LucideIcon[] = [Hand, AudioLines];
 const VALUE_ICONS: readonly LucideIcon[] = [Gem, Clock, Users, HandHeart, Boxes, Zap];
 
 /** Píldora chica sobre vidrio (documentos, tecnologías). */
@@ -94,8 +98,10 @@ function renderSlide(slide: PitchSlide, copy: PitchCopy, locale: Locale, calm: b
       return <Opportunity copy={copy} />;
     case "proposal":
       return <Proposal copy={copy} />;
-    case "features":
-      return <Features copy={copy} start={slide.start} part={slide.part} parts={slide.parts} />;
+    case "summary":
+      return <Summary copy={copy} calm={calm} />;
+    case "ml":
+      return <MachineLearning copy={copy} />;
     case "diagram":
       return <Diagram copy={copy} index={slide.index} />;
     case "cloud":
@@ -118,6 +124,8 @@ function renderSlide(slide: PitchSlide, copy: PitchCopy, locale: Locale, calm: b
       return <Roadmap copy={copy} />;
     case "reception":
       return <Reception copy={copy} />;
+    case "week":
+      return <Week copy={copy} calm={calm} />;
     case "closing":
       return <Closing copy={copy} locale={locale} />;
   }
@@ -233,42 +241,86 @@ function Proposal({ copy }: { copy: PitchCopy }) {
 
 /* ---------- El producto ---------- */
 
-function Features({
-  copy,
-  start,
-  part,
-  parts,
-}: {
-  copy: PitchCopy;
-  start: number;
-  part: number;
-  parts: number;
-}) {
-  const chapter = copy.chapters.product;
-  const features = copy.features.slice(start, start + FEATURES_PER_SLIDE);
+/** Punto rojo de "en vivo" (late salvo con movimiento reducido o en equipos lite). */
+function LiveDot({ calm }: { calm: boolean }) {
+  return (
+    <span aria-hidden className="relative flex size-2.5 shrink-0">
+      {!calm && <span className="absolute inset-0 animate-ping rounded-full bg-live opacity-60" />}
+      <span className="relative size-2.5 rounded-full bg-live" />
+    </span>
+  );
+}
+
+function Summary({ copy, calm }: { copy: PitchCopy; calm: boolean }) {
+  const { section, title, demo, items } = copy.summary;
   return (
     <>
-      <SlideHeader
-        eyebrow={chapterEyebrow(copy, "product")}
-        aside={
-          <span className="rounded-full bg-white/8 px-2.5 py-0.5 text-text-secondary tabular-nums">
-            {part + 1}/{parts}
-          </span>
-        }
-        title={{ text: chapter.subtitle, highlight: [] }}
-      />
-      <ul className="mt-8 grid gap-4 md:grid-cols-3">
-        {features.map((feature, i) => (
-          <Card key={feature.text} as="li" className="flex flex-col gap-4">
-            <IconBadge icon={FEATURE_ICONS[start + i] ?? Palette} />
-            <h4 className={cardTitleClass}>
-              <Highlight value={feature} />
+      <SlideHeader eyebrow={chapterEyebrow(copy, "product", section)} title={title} />
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 tv:mt-5">
+        {items.map((item, i) => (
+          <Card
+            key={item.title}
+            as="li"
+            keyed={SUMMARY_KEYED.has(i)}
+            className="relative flex items-center gap-4 p-4 sm:p-4 tv:py-3"
+          >
+            <IconBadge icon={SUMMARY_ICONS[i] ?? Palette} />
+            <div className="min-w-0">
+              <h4 className={cardTitleClass}>{item.title}</h4>
+              <p className="text-caption text-text-secondary">{item.text}</p>
+            </div>
+            <Index value={i + 1} className="ml-auto self-start" />
+          </Card>
+        ))}
+      </ul>
+      <Reveal
+        as="p"
+        data-pitch-live
+        className="mt-6 inline-flex items-center gap-2.5 self-center rounded-full bg-live/12 px-4 py-2 text-body font-semibold text-text-primary inset-ring inset-ring-live/40 tv:mt-5"
+      >
+        <LiveDot calm={calm} />
+        {demo}
+      </Reveal>
+    </>
+  );
+}
+
+/* ---------- Cómo funciona ---------- */
+
+function MachineLearning({ copy }: { copy: PitchCopy }) {
+  const { section, title, cards, note } = copy.ml;
+  return (
+    <>
+      <SlideHeader eyebrow={chapterEyebrow(copy, "how", section)} title={title} />
+      <ul className="mt-6 grid gap-5 md:grid-cols-2 tv:mt-4">
+        {cards.map((card, i) => (
+          <Card
+            key={card.label}
+            as="li"
+            keyed
+            className="relative flex flex-col gap-4 sm:p-7 tv:gap-3 tv:py-5"
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -top-1/3 right-0 -z-10 h-2/3 w-2/3 aura-light opacity-60"
+            />
+            <div className="flex items-center gap-3">
+              <IconBadge icon={ML_ICONS[i] ?? Hand} />
+              <p className="text-aura font-display text-caption font-bold tracking-[0.18em]">
+                {card.label}
+              </p>
+            </div>
+            <h4 className="font-display text-[clamp(1.5rem,1.1rem+1.4vw,2.25rem)] leading-tight font-semibold tracking-[-0.015em] text-text-primary tv:text-[1.6rem]">
+              {card.title}
             </h4>
-            <p className="text-body text-text-secondary">{feature.body}</p>
-            <ul className="mt-auto flex flex-col gap-2 border-t border-white/8 pt-4">
-              {feature.points.map((point) => (
-                <li key={point} className="flex items-start gap-2 text-caption text-text-primary">
-                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-aura-1" />
+            <p className="text-body text-text-secondary">{card.body}</p>
+            <ul className="mt-auto flex flex-col gap-3 border-t border-white/8 pt-4 tv:gap-2 tv:pt-3">
+              {card.points.map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-3 text-body font-medium text-text-primary"
+                >
+                  <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-aura-1" />
                   {point}
                 </li>
               ))}
@@ -276,11 +328,16 @@ function Features({
           </Card>
         ))}
       </ul>
+      <Reveal
+        as="p"
+        className="mt-5 flex items-center justify-center gap-2 text-center text-caption text-text-secondary tv:mt-3"
+      >
+        <Cpu aria-hidden className="size-4 shrink-0 text-aura-1" />
+        {note}
+      </Reveal>
     </>
   );
 }
-
-/* ---------- Cómo funciona ---------- */
 
 function Diagram({ copy, index }: { copy: PitchCopy; index: number }) {
   const text = copy.diagrams[index];
@@ -296,7 +353,12 @@ function Diagram({ copy, index }: { copy: PitchCopy; index: number }) {
         <Reveal
           as="p"
           role="note"
-          className="mx-auto mt-4 max-w-4xl rounded-lg border border-warning/50 bg-warning/8 px-4 py-2 text-center text-caption font-medium text-warning"
+          className={cn(
+            "mx-auto mt-4 max-w-4xl text-center text-caption tv:max-w-none",
+            text.caution
+              ? "rounded-lg border border-warning/50 bg-warning/8 px-4 py-2 font-medium text-warning"
+              : "text-text-secondary",
+          )}
         >
           {text.note}
         </Reveal>
@@ -787,6 +849,86 @@ function Reception({ copy }: { copy: PitchCopy }) {
           ))}
         </div>
       )}
+    </>
+  );
+}
+
+/** Partes del prompt: lo que va [entre corchetes] es un campo para completar. */
+function promptParts(text: string): { text: string; field: boolean }[] {
+  return text
+    .split(/(\[[^\]]+\])/)
+    .filter(Boolean)
+    .map((part) => ({ text: part, field: /^\[[^\]]+\]$/.test(part) }));
+}
+
+function Week({ copy, calm }: { copy: PitchCopy; calm: boolean }) {
+  const { section, title, value, subtitle, prompt, note } = copy.week;
+  // "1 semana": el número enorme y la unidad a la mitad, como en el video.
+  const [amount = value, ...unit] = value.split(" ");
+  return (
+    <>
+      <SlideHeader eyebrow={chapterEyebrow(copy, "why", section)} title={title} />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 tv:mt-5">
+        <div className="flex flex-col gap-5">
+          <Reveal
+            as="p"
+            data-pitch-week
+            className="text-aura font-display text-[clamp(4.5rem,2.5rem+7vw,9rem)] leading-[0.9] font-bold tracking-[-0.05em] whitespace-nowrap tv:text-[6rem]"
+          >
+            {amount}
+            {unit.length > 0 && (
+              <span className="text-[0.45em] tracking-[-0.02em]"> {unit.join(" ")}</span>
+            )}
+          </Reveal>
+          <Reveal as="p" className="max-w-xl text-lead text-text-primary">
+            {subtitle}
+          </Reveal>
+          <Reveal as="ul" aria-label={copy.agents.section} className="flex flex-wrap gap-2">
+            {copy.agents.members.map((member) => (
+              <li key={member.name} className={cn(chip, "font-mono")}>
+                {member.name}
+              </li>
+            ))}
+          </Reveal>
+        </div>
+        <div className="flex flex-col gap-3">
+          <Card keyed className="relative flex flex-col gap-4 p-0 sm:p-0">
+            <div className="flex items-center gap-3 border-b border-white/8 px-5 py-3 sm:px-6">
+              <SquareTerminal aria-hidden className="size-4 shrink-0 text-aura-1" />
+              <h4 className="eyebrow text-text-secondary">{prompt.label}</h4>
+            </div>
+            <p className="px-5 pb-5 font-display text-[clamp(1.05rem,0.9rem+0.6vw,1.4rem)] leading-relaxed text-text-primary sm:px-6 sm:pb-6 tv:text-[1.15rem]">
+              <span aria-hidden className="mr-2 font-mono font-bold text-aura-1">
+                ›
+              </span>
+              {promptParts(prompt.text).map((part, i) =>
+                part.field ? (
+                  <span
+                    key={i}
+                    data-prompt-field
+                    className="rounded-sm bg-aura-2/14 [box-decoration-break:clone] px-1.5 font-mono text-[0.9em] whitespace-nowrap text-aura-2 inset-ring inset-ring-aura-2/35"
+                  >
+                    {part.text}
+                  </span>
+                ) : (
+                  <span key={i}>{part.text}</span>
+                ),
+              )}
+              <span
+                aria-hidden
+                className={cn(
+                  "ml-1 inline-block h-[1.1em] w-0.5 translate-y-[0.2em] bg-aura-2",
+                  !calm && "animate-pulse",
+                )}
+              />
+            </p>
+          </Card>
+          <Reveal as="p" className="flex items-center gap-2 text-caption text-text-secondary">
+            <Clapperboard aria-hidden className="size-4 shrink-0 text-aura-1" />
+            {note}
+          </Reveal>
+        </div>
+      </div>
     </>
   );
 }

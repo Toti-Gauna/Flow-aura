@@ -138,6 +138,27 @@ describe("<PitchDeck>", () => {
           expect(within(section).queryByText(copy.ui.complete)).not.toBeInTheDocument();
           expect(section.querySelector("[data-pitch-placeholder]")).toBeNull();
         }
+        if (item.kind === "summary") {
+          expect(within(section).getAllByRole("listitem")).toHaveLength(copy.summary.items.length);
+          expect(section.querySelector("[data-pitch-live]")).toHaveTextContent(copy.summary.demo);
+        }
+        if (item.kind === "ml") {
+          for (const card of copy.ml.cards) {
+            expect(within(section).getByRole("heading", { name: card.title })).toBeVisible();
+            for (const point of card.points) expect(within(section).getByText(point)).toBeVisible();
+          }
+          expect(section).toHaveTextContent(copy.ml.note);
+        }
+        if (item.kind === "week") {
+          expect(section.querySelector("[data-pitch-week]")).toHaveTextContent(copy.week.value);
+          // Los campos del prompt se ven como campos para completar.
+          const fields = [...section.querySelectorAll("[data-prompt-field]")].map(
+            (field) => field.textContent,
+          );
+          expect(fields).toEqual(copy.week.prompt.text.match(/\[[^\]]+\]/g));
+          const agents = within(section).getByRole("list", { name: copy.agents.section });
+          expect(within(agents).getAllByRole("listitem")).toHaveLength(copy.agents.members.length);
+        }
         if (item.kind === "cloud") {
           for (const lane of copy.cloud.lanes) {
             expect(within(section).getByRole("heading", { name: lane.title })).toBeVisible();
@@ -160,6 +181,7 @@ describe("<PitchDeck>", () => {
         if (item.kind === "diagram") {
           const layout = copy.diagrams[item.index]!;
           expect(within(section).getByRole("img", { name: layout.text })).toBeInTheDocument();
+          if (layout.note) expect(within(section).getByRole("note")).toHaveTextContent(layout.note);
           expect(
             within(section).getByRole("list", { name: copy.ui.connections }),
           ).toBeInTheDocument();

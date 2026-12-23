@@ -47,30 +47,30 @@ test("abre el pitch, avanza, retrocede y al cerrarlo vuelve al botón", async ({
 
   const dialog = page.getByRole("dialog", { name: "Pitch de Flow Aura" });
   await expect(dialog).toBeVisible();
-  await expect(counter(page)).toContainText("01 / 22");
+  await expect(counter(page)).toContainText("01 / 21");
   await expect(launcher(page)).toHaveAttribute("aria-expanded", "true");
   await expect(deck(page).getByRole("button", { name: "Siguiente" })).toBeFocused();
 
   if (tv) {
     // Las flechas del control pasan las diapositivas (la navegación espacial queda en pausa).
     await page.keyboard.press("ArrowRight");
-    await expect(counter(page)).toContainText("02 / 22");
+    await expect(counter(page)).toContainText("02 / 21");
     await page.keyboard.press("ArrowRight");
-    await expect(counter(page)).toContainText("03 / 22");
+    await expect(counter(page)).toContainText("03 / 21");
     await page.keyboard.press("ArrowLeft");
-    await expect(counter(page)).toContainText("02 / 22");
+    await expect(counter(page)).toContainText("02 / 21");
   } else {
     await deck(page).getByRole("button", { name: "Siguiente" }).click();
-    await expect(counter(page)).toContainText("02 / 22");
+    await expect(counter(page)).toContainText("02 / 21");
     await deck(page).getByRole("button", { name: "Siguiente" }).click();
-    await expect(counter(page)).toContainText("03 / 22");
+    await expect(counter(page)).toContainText("03 / 21");
     await deck(page).getByRole("button", { name: "Anterior" }).click();
-    await expect(counter(page)).toContainText("02 / 22");
+    await expect(counter(page)).toContainText("02 / 21");
     // Y también con el teclado.
     await page.keyboard.press("ArrowLeft");
-    await expect(counter(page)).toContainText("01 / 22");
+    await expect(counter(page)).toContainText("01 / 21");
     await page.keyboard.press("ArrowLeft");
-    await expect(counter(page)).toContainText("01 / 22");
+    await expect(counter(page)).toContainText("01 / 21");
   }
   await expect(page.getByRole("progressbar", { name: "Avance del pitch" })).toBeVisible();
 

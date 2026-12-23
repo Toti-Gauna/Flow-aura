@@ -1,14 +1,12 @@
 import type { PitchChapterId, PitchCopy } from "./content";
 import { DIAGRAM_LAYOUTS } from "./diagram";
 
-/** Funciones por diapositiva en el capítulo "El producto". */
-export const FEATURES_PER_SLIDE = 3;
-
 export type PitchSlide =
   | { id: "opening"; kind: "opening" }
   | { id: "opportunity"; kind: "opportunity" }
   | { id: "proposal"; kind: "proposal" }
-  | { id: string; kind: "features"; chapter: "product"; start: number; part: number; parts: number }
+  | { id: "summary"; kind: "summary"; chapter: "product" }
+  | { id: "ml"; kind: "ml"; chapter: "how" }
   | { id: string; kind: "diagram"; chapter: "how"; index: number }
   | { id: "cloud"; kind: "cloud"; chapter: "built" }
   | { id: "agents"; kind: "agents"; chapter: "built" }
@@ -20,31 +18,22 @@ export type PitchSlide =
   | { id: "comparison"; kind: "comparison"; chapter: "why" }
   | { id: "roadmap"; kind: "roadmap"; chapter: "why" }
   | { id: "reception"; kind: "reception"; chapter: "why" }
+  | { id: "week"; kind: "week"; chapter: "why" }
   | { id: "closing"; kind: "closing" };
 
 export type PitchSlideKind = PitchSlide["kind"];
 
-/** Cantidad de funciones del producto (la misma en los dos idiomas: lo controla un test). */
-const FEATURE_COUNT = 9;
-
-function featureSlides(): PitchSlide[] {
-  const parts = Math.ceil(FEATURE_COUNT / FEATURES_PER_SLIDE);
-  return Array.from({ length: parts }, (_, part) => ({
-    id: `features-${part + 1}`,
-    kind: "features" as const,
-    chapter: "product" as const,
-    start: part * FEATURES_PER_SLIDE,
-    part,
-    parts,
-  }));
-}
-
-/** El orden del pitch: apertura, los cuatro capítulos y el cierre con los QR. */
+/**
+ * El orden del pitch: apertura, los cuatro capítulos y el cierre con los QR. La demo del
+ * producto se hace en vivo, así que "El producto" es un solo resumen; "Cómo funciona" arranca
+ * por el machine learning y sigue con los diagramas.
+ */
 export const PITCH_SLIDES: readonly PitchSlide[] = [
   { id: "opening", kind: "opening" },
   { id: "opportunity", kind: "opportunity" },
   { id: "proposal", kind: "proposal" },
-  ...featureSlides(),
+  { id: "summary", kind: "summary", chapter: "product" },
+  { id: "ml", kind: "ml", chapter: "how" },
   ...DIAGRAM_LAYOUTS.map((_, index) => ({
     id: `diagram-${index + 1}`,
     kind: "diagram" as const,
@@ -61,6 +50,7 @@ export const PITCH_SLIDES: readonly PitchSlide[] = [
   { id: "comparison", kind: "comparison", chapter: "why" },
   { id: "roadmap", kind: "roadmap", chapter: "why" },
   { id: "reception", kind: "reception", chapter: "why" },
+  { id: "week", kind: "week", chapter: "why" },
   { id: "closing", kind: "closing" },
 ];
 
@@ -77,8 +67,10 @@ export function slideTitle(copy: PitchCopy, slide: PitchSlide): string {
       return copy.opportunity.section;
     case "proposal":
       return copy.proposal.section;
-    case "features":
-      return `${copy.chapters.product.title} (${slide.part + 1}/${slide.parts})`;
+    case "summary":
+      return copy.summary.section;
+    case "ml":
+      return copy.ml.section;
     case "diagram":
       return copy.diagrams[slide.index]?.section ?? copy.chapters.how.title;
     case "cloud":
@@ -101,6 +93,8 @@ export function slideTitle(copy: PitchCopy, slide: PitchSlide): string {
       return copy.roadmap.section;
     case "reception":
       return copy.reception.section;
+    case "week":
+      return copy.week.section;
     case "closing":
       return copy.closing.title.text;
   }
