@@ -226,7 +226,7 @@ export function PitchDeck({ open, onOpenChange, onReturnFocus, initialSlide = 0 
 
                 <div
                   ref={bodyRef}
-                  className="relative -mx-4 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 tv:mx-0 tv:px-0"
+                  className="relative -mx-4 min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto px-4 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 tv:mx-0 tv:px-0 [&::-webkit-scrollbar]:hidden"
                 >
                   <AnimatePresence mode="wait" initial={false} custom={direction}>
                     <motion.section

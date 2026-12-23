@@ -23,10 +23,10 @@ export function PortfolioShelf({ current, next }: { current: string; next: strin
   const calm = use(CalmContext);
   const tiles = [0, 1, 2, 3, 4, 5];
   return (
-    <Reveal className="relative aspect-[4/3] w-full">
+    <Reveal className="relative mx-auto aspect-[4/3] w-full max-w-[min(100%,calc(62vh*4/3))]">
       <motion.span
         aria-hidden
-        className="pointer-events-none absolute inset-[-8%] -z-10 rounded-full bg-[conic-gradient(from_0deg,var(--color-aura-1),var(--color-aura-2),var(--color-aura-3),var(--color-aura-1))] opacity-25 blur-3xl"
+        className="pointer-events-none absolute inset-[4%] -z-10 rounded-full bg-[conic-gradient(from_0deg,var(--color-aura-1),var(--color-aura-2),var(--color-aura-3),var(--color-aura-1))] opacity-25 blur-3xl"
         animate={calm ? undefined : { rotate: 360 }}
         transition={calm ? undefined : { duration: 18, repeat: Infinity, ease: "linear" }}
       />
