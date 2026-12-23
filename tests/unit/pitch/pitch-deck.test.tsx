@@ -125,7 +125,7 @@ describe("<PitchDeck>", () => {
         renderPitch(<PitchDeck open onOpenChange={() => {}} initialSlide={n - 1} />, locale);
         await expectSlide(n);
         const section = slide()!;
-        const title = slideTitle(copy, item);
+        const title = slideTitle(copy, item, locale);
         expect(section).toHaveAccessibleName(`${n} / ${TOTAL}: ${title}`);
         expect(section.textContent?.length ?? 0).toBeGreaterThan(20);
         expect(counter()).toHaveTextContent(copy.ui.counter(n, TOTAL, title));

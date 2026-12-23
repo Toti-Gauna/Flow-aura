@@ -191,25 +191,26 @@ describe("diapositivas", () => {
     expect(PITCH_SLIDES.at(-1)!.kind).toBe("closing");
   });
 
-  it("siguen el relato: resumen, ML antes de los diagramas, nube antes del equipo y la semana antes del cierre", () => {
+  it("siguen la charla: demo, idea, tecnología, producto, ML, plan, equipo, tráiler y cierre", () => {
     const ids = PITCH_SLIDES.map((slide) => slide.id);
-    expect(ids).toHaveLength(21);
-    // La demo es en vivo: un solo resumen del producto, sin diapositivas de funciones.
-    expect(PITCH_SLIDES.filter((slide) => slide.kind === "summary")).toHaveLength(1);
-    expect(ids.indexOf("summary")).toBe(ids.indexOf("proposal") + 1);
-    expect(PITCH_SLIDES.filter((slide) => slide.kind === "diagram")).toHaveLength(4);
-    expect(ids.indexOf("ml")).toBe(ids.indexOf("diagram-1") - 1);
-    expect(PITCH_SLIDES[ids.indexOf("ml")]).toMatchObject({ chapter: "how" });
-    expect(ids.indexOf("week")).toBe(ids.indexOf("reception") + 1);
-    expect(ids.indexOf("week")).toBe(ids.indexOf("closing") - 1);
-    expect(ids.indexOf("cloud")).toBe(ids.indexOf("agents") - 1);
-    expect(PITCH_SLIDES[ids.indexOf("cloud")]).toMatchObject({ chapter: "built" });
+    expect(ids).toEqual([
+      "opening",
+      "demo",
+      "idea",
+      "stack",
+      "summary",
+      "ml",
+      "plan",
+      "team",
+      "trailer",
+      "closing",
+    ]);
   });
 
   it("cada una tiene título en los dos idiomas", () => {
     for (const locale of LOCALES) {
       for (const slide of PITCH_SLIDES) {
-        expect(slideTitle(PITCH[locale], slide).length, slide.id).toBeGreaterThan(0);
+        expect(slideTitle(PITCH[locale], slide, locale).length, slide.id).toBeGreaterThan(0);
       }
     }
   });
