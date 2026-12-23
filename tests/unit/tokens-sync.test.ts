@@ -78,7 +78,7 @@ describe("sin sombras: la profundidad se hace con luz", () => {
     }
   });
 
-  it("el design system, la marca, la landing y el sonido no usan clases ni estilos de sombra", () => {
+  it("el design system, la marca, la landing, el pitch y el sonido no usan clases ni estilos de sombra", () => {
     const shadow =
       /shadow-(?:glow|depth|lift|sm|md|lg|xl|2xl|\[)|drop-shadow|text-shadow|boxShadow|textShadow/;
     const files = [
@@ -86,6 +86,7 @@ describe("sin sombras: la profundidad se hace con luz", () => {
       "components/brand",
       "components/landing",
       "components/motion",
+      "components/pitch",
       "components/sound",
     ].flatMap(sources);
     for (const file of files) {

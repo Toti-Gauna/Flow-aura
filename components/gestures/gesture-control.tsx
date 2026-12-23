@@ -13,7 +13,16 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { Link } from "@/components/i18n/link";
@@ -226,8 +235,11 @@ interface PanelState {
  * completa ("así te ve la cámara"); las instrucciones son el tutorial, que además calibra.
  * `?gestures=1` lo prende al entrar. Otras vistas (el sandbox) usan la misma cámara por
  * hand-bus.
+ *
+ * `actions` suma otros botones flotantes a la izquierda del de gestos (el del pitch): así todos
+ * comparten el mismo rincón y no tapan el contenido en dos lugares.
  */
-export function GestureControl() {
+export function GestureControl({ actions }: { actions?: ReactNode } = {}) {
   const tv = useDeviceTier() === "tv";
   const reducedMotion = usePrefersReducedMotion();
   const router = useRouter();
@@ -757,20 +769,25 @@ export function GestureControl() {
           document.body,
         )}
       <VoiceControl />
-      <button
-        type="button"
-        aria-pressed={open}
-        onClick={() => (open ? stop() : void start())}
-        className={cn(
-          "shadow-glow-sm glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary max-sm:px-3.5",
-          "transition-transform duration-(--duration-fast) hover:[transform:scale(1.05)] active:[transform:scale(0.95)]",
-          open && "bg-black/80 text-brand-teal ring-1 ring-brand-teal/60",
-          captured && "invisible",
-        )}
-      >
-        {open ? <X aria-hidden className="size-5" /> : <Hand aria-hidden className="size-5" />}
-        <span className="max-sm:sr-only">{open ? t.off : t.on}</span>
-      </button>
+      {/* Fila de abajo: está desde el primer render (el botón de voz aparece después, arriba, si
+          el navegador reconoce voz), así lo que va a la izquierda de Gestos no se corre. */}
+      <div className="flex items-center gap-3">
+        {actions}
+        <button
+          type="button"
+          aria-pressed={open}
+          onClick={() => (open ? stop() : void start())}
+          className={cn(
+            "shadow-glow-sm glass-strong pointer-events-auto flex h-12 items-center gap-2 rounded-full px-4 text-body font-medium text-text-primary max-sm:px-3.5",
+            "transition-transform duration-(--duration-fast) hover:[transform:scale(1.05)] active:[transform:scale(0.95)]",
+            open && "bg-black/80 text-brand-teal ring-1 ring-brand-teal/60",
+            captured && "invisible",
+          )}
+        >
+          {open ? <X aria-hidden className="size-5" /> : <Hand aria-hidden className="size-5" />}
+          <span className="max-sm:sr-only">{open ? t.off : t.on}</span>
+        </button>
+      </div>
     </div>
   );
 }
