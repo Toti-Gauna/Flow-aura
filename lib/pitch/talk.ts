@@ -3,11 +3,24 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { Highlighted } from "./content";
 
 /** Diapositivas de charla: un título y puntos cortos para acordarse de qué contar. */
-export type TalkId = "demo" | "idea" | "plan" | "team" | "trailer";
+export type TalkId = "portfolio" | "idea" | "plan" | "team" | "trailer";
 
 /** Íconos propios de las etapas de una línea de tiempo (components/pitch/talk-icons.tsx). */
 export type TalkIconId =
-  "discovery" | "team" | "batches" | "qa" | "references" | "director" | "code" | "sound";
+  | "client"
+  | "spark"
+  | "tv"
+  | "chat"
+  | "hand"
+  | "brain"
+  | "discovery"
+  | "team"
+  | "batches"
+  | "qa"
+  | "references"
+  | "director"
+  | "code"
+  | "sound";
 
 export interface TalkCopy {
   section: string;
@@ -17,49 +30,145 @@ export interface TalkCopy {
   timeline?: boolean;
   points: readonly { title: string; body: string; icon?: TalkIconId }[];
   note?: string;
+  /** Demo: insignia "en vivo" y el reloj de minutos. */
+  live?: { badge: string; minutes: string; unit: string };
+  /** Idea: el nodo final de la cadena. */
+  final?: string;
+  /** Plan: preguntas de ejemplo del orquestador y la respuesta inicial. */
+  chat?: { agent: string; example: string; questions: readonly string[]; answer: string };
+  /** Equipo: ejemplo de plan por lotes y el resultado. */
+  plan?: {
+    file: string;
+    example: string;
+    columns: readonly [string, string, string, string];
+    rows: readonly (readonly [string, string, string, string])[];
+    stat: { value: string; label: string; text: string };
+  };
+  /** Tráiler: el editor con sus pistas. */
+  editor?: { title: string; tracks: readonly string[] };
 }
+
+/** Recorrido de la charla, para la portada. */
+export const AGENDA: Record<Locale, readonly string[]> = {
+  es: [
+    "El portfolio",
+    "Cómo surgió",
+    "Tecnología",
+    "Qué incluye",
+    "Machine learning",
+    "Del plan al equipo",
+    "El tráiler",
+  ],
+  en: [
+    "The portfolio",
+    "How it started",
+    "Technology",
+    "What it includes",
+    "Machine learning",
+    "From plan to team",
+    "The trailer",
+  ],
+};
 
 export const TALK: Record<Locale, Record<TalkId, TalkCopy>> = {
   es: {
-    demo: {
-      section: "Primero, el producto",
-      title: { text: "La demo, en vivo", highlight: ["en", "vivo"] },
-      subtitle: "De 3 a 5 minutos recorriendo la app en la tele, la compu y el celular.",
+    portfolio: {
+      section: "Antes de empezar",
+      title: { text: "Un producto de un portfolio más grande", highlight: ["portfolio"] },
+      subtitle:
+        "Lo que van a ver es uno de los productos que armamos para un cliente que nos pidió un portfolio para salir a vender.",
       points: [
-        { title: "Inicio con aura", body: "Cada título tiñe la pantalla." },
-        { title: "Gestos con la mano", body: "Moverse y elegir sin control remoto." },
-        { title: "Juegos en familia", body: "El celular como control, la tele como tablero." },
-        { title: "Intérprete de señas", body: "Un personaje 3D para chicos sordos." },
+        {
+          title: "El pedido",
+          body: "Un portfolio de productos para que el cliente pueda salir a vender.",
+        },
+        {
+          title: "El momento",
+          body: "Estamos buscando la renovación del contrato con ese cliente.",
+        },
+        {
+          title: "El impulso",
+          body: "Nos empuja a ser más creativos que nunca y a crear productos así.",
+        },
       ],
     },
     idea: {
       section: "Cómo surgió",
-      title: { text: "Un cliente que pide productos para vender", highlight: ["productos"] },
-      subtitle:
-        "El cliente nos pide un portfolio de productos para poder vender. Eso nos empuja a ser cada vez más creativos.",
+      timeline: true,
+      title: { text: "De una mejor plataforma a algo distinto", highlight: ["distinto"] },
+      subtitle: "La idea empezó simple y fue creciendo mientras experimentábamos.",
       points: [
-        { title: "El pedido", body: "Un portfolio de productos listos para mostrar y vender." },
-        { title: "El desafío", body: "Crear productos que rompan las estructuras, más que nunca." },
-        { title: "La idea", body: "Empezó como una mejor plataforma para Flow." },
+        { title: "La idea", icon: "tv", body: "Una mejor plataforma para Flow." },
+        {
+          title: "Experimentar",
+          icon: "spark",
+          body: "Probar herramientas y especificaciones nuevas.",
+        },
+        {
+          title: "Romper la estructura",
+          icon: "hand",
+          body: "Gestos, machine learning, juegos y señas en el deco.",
+        },
       ],
     },
     plan: {
       section: "De la idea al plan",
+      timeline: true,
+      chat: {
+        agent: "Agente orquestador",
+        example: "Preguntas de ejemplo",
+        answer: "Quiero una mejor plataforma para Flow.",
+        questions: [
+          "¿Para quién es y en qué pantallas se va a usar?",
+          "¿Qué la hace distinta de otra plataforma de streaming?",
+          "¿Qué tiene que poder hacer el primer día?",
+        ],
+      },
       title: { text: "Un agente orquestador que pregunta primero", highlight: ["orquestador"] },
       subtitle:
         "Con la idea principal, el agente orquestador me ayudó a entenderla haciéndome distintas preguntas.",
       points: [
-        { title: "Preguntas", body: "Antes de programar, entender bien qué queremos construir." },
-        { title: "SDD por cada idea", body: "Experimentando con herramientas y especificaciones." },
-        { title: "Movimiento con las manos", body: "Así apareció la navegación con gestos." },
+        {
+          title: "Preguntas",
+          icon: "chat",
+          body: "Antes de programar, entender bien qué queremos construir.",
+        },
+        {
+          title: "SDD por cada idea",
+          icon: "discovery",
+          body: "Experimentando con herramientas y especificaciones.",
+        },
+        {
+          title: "Movimiento con las manos",
+          icon: "hand",
+          body: "Así apareció la navegación con gestos.",
+        },
         {
           title: "De detector a modelo de ML",
+          icon: "brain",
           body: "Pensaba en un detector de mano y terminó en un modelo que aprende cada gesto.",
         },
       ],
     },
     team: {
       section: "Agentes como equipo",
+      plan: {
+        file: "plan.md",
+        example: "Ejemplo de plan por lotes",
+        columns: ["Lote", "Fase", "Modelo", "Esfuerzo"],
+        rows: [
+          ["01", "Descubrimiento y arquitectura", "Opus", "Alto"],
+          ["02", "Frontend y navegación de TV", "Sonnet", "Medio"],
+          ["03", "Backend y tiempo real", "Sonnet", "Medio"],
+          ["04", "Seguridad, QA y pruebas", "Sonnet", "Medio"],
+          ["05", "Tráiler", "Opus", "Alto"],
+        ],
+        stat: {
+          value: "< 1",
+          label: "semana",
+          text: "De la idea a la app completa, con pruebas y documentación.",
+        },
+      },
       timeline: true,
       title: { text: "Un plan por fases y un equipo completo", highlight: ["fases", "equipo"] },
       points: [
@@ -88,6 +197,7 @@ export const TALK: Record<Locale, Record<TalkId, TalkCopy>> = {
     },
     trailer: {
       section: "El tráiler",
+      editor: { title: "tráiler.mp4", tracks: ["Video", "Motion", "Música", "Efectos"] },
       timeline: true,
       title: { text: "Un video completo sin saber editar", highlight: ["sin", "saber", "editar"] },
       subtitle: "Al terminar la app y las pruebas, una fase completa se dedicó al tráiler.",
@@ -116,45 +226,96 @@ export const TALK: Record<Locale, Record<TalkId, TalkCopy>> = {
     },
   },
   en: {
-    demo: {
-      section: "First, the product",
-      title: { text: "The live demo", highlight: ["live"] },
-      subtitle: "Three to five minutes going through the app on TV, computer and phone.",
+    portfolio: {
+      section: "Before we start",
+      title: { text: "One product from a bigger portfolio", highlight: ["portfolio"] },
+      subtitle:
+        "What you are about to see is one of the products we built for a client who asked us for a portfolio to sell.",
       points: [
-        { title: "Home with aura", body: "Each title tints the screen." },
-        { title: "Hand gestures", body: "Move and select without a remote." },
-        { title: "Family games", body: "The phone is the controller, the TV is the board." },
-        { title: "Sign interpreter", body: "A 3D character for deaf kids." },
+        { title: "The ask", body: "A portfolio of products the client can go out and sell." },
+        {
+          title: "The moment",
+          body: "We are working toward renewing the contract with that client.",
+        },
+        {
+          title: "The push",
+          body: "It pushes us to be more creative than ever and build products like this.",
+        },
       ],
     },
     idea: {
       section: "How it started",
-      title: { text: "A client who asks for products to sell", highlight: ["products"] },
-      subtitle:
-        "The client asks us for a portfolio of products to sell. That pushes us to be more and more creative.",
+      timeline: true,
+      title: { text: "From a better platform to something different", highlight: ["different"] },
+      subtitle: "The idea started simple and grew while we experimented.",
       points: [
-        { title: "The ask", body: "A portfolio of products ready to show and sell." },
-        { title: "The challenge", body: "Build products that break the mold, more than ever." },
-        { title: "The idea", body: "It started as a better platform for Flow." },
+        { title: "The idea", icon: "tv", body: "A better platform for Flow." },
+        { title: "Experiment", icon: "spark", body: "Try new tools and specifications." },
+        {
+          title: "Break the mold",
+          icon: "hand",
+          body: "Gestures, machine learning, games and signs on the set-top box.",
+        },
       ],
     },
     plan: {
       section: "From idea to plan",
+      timeline: true,
+      chat: {
+        agent: "Orchestrator agent",
+        example: "Example questions",
+        answer: "I want a better platform for Flow.",
+        questions: [
+          "Who is it for, and on which screens will it be used?",
+          "What makes it different from other streaming platforms?",
+          "What must it be able to do on day one?",
+        ],
+      },
       title: { text: "An orchestrator agent that asks first", highlight: ["orchestrator"] },
       subtitle:
         "With the main idea, the orchestrator agent helped me understand it by asking questions.",
       points: [
-        { title: "Questions", body: "Before coding, understand what we want to build." },
-        { title: "An SDD for each idea", body: "Experimenting with tools and specifications." },
-        { title: "Moving with the hands", body: "That is how gesture navigation appeared." },
+        {
+          title: "Questions",
+          icon: "chat",
+          body: "Before coding, understand what we want to build.",
+        },
+        {
+          title: "An SDD for each idea",
+          icon: "discovery",
+          body: "Experimenting with tools and specifications.",
+        },
+        {
+          title: "Moving with the hands",
+          icon: "hand",
+          body: "That is how gesture navigation appeared.",
+        },
         {
           title: "From detector to ML model",
+          icon: "brain",
           body: "I planned a hand detector and ended up with a model that learns each gesture.",
         },
       ],
     },
     team: {
       section: "Agents as a team",
+      plan: {
+        file: "plan.md",
+        example: "Example batch plan",
+        columns: ["Batch", "Phase", "Model", "Effort"],
+        rows: [
+          ["01", "Discovery and architecture", "Opus", "High"],
+          ["02", "Frontend and TV navigation", "Sonnet", "Medium"],
+          ["03", "Backend and real time", "Sonnet", "Medium"],
+          ["04", "Security, QA and tests", "Sonnet", "Medium"],
+          ["05", "Trailer", "Opus", "High"],
+        ],
+        stat: {
+          value: "< 1",
+          label: "week",
+          text: "From idea to the full app, with tests and documentation.",
+        },
+      },
       timeline: true,
       title: { text: "A phased plan and a full team", highlight: ["phased", "team"] },
       points: [
@@ -183,6 +344,7 @@ export const TALK: Record<Locale, Record<TalkId, TalkCopy>> = {
     },
     trailer: {
       section: "The trailer",
+      editor: { title: "trailer.mp4", tracks: ["Video", "Motion", "Music", "Effects"] },
       timeline: true,
       title: {
         text: "A full video without knowing how to edit",

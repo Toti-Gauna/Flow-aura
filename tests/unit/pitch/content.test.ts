@@ -191,11 +191,11 @@ describe("diapositivas", () => {
     expect(PITCH_SLIDES.at(-1)!.kind).toBe("closing");
   });
 
-  it("siguen la charla: demo, idea, tecnología, producto, ML, plan, equipo, tráiler y cierre", () => {
+  it("siguen la charla: portfolio, idea, tecnología, producto, ML, plan, equipo, tráiler y cierre", () => {
     const ids = PITCH_SLIDES.map((slide) => slide.id);
     expect(ids).toEqual([
       "opening",
-      "demo",
+      "portfolio",
       "idea",
       "stack",
       "summary",

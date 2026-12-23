@@ -33,7 +33,7 @@ export type PitchSlideKind = PitchSlide["kind"];
  */
 export const PITCH_SLIDES: readonly PitchSlide[] = [
   { id: "opening", kind: "opening" },
-  { id: "demo", kind: "talk", talk: "demo" },
+  { id: "portfolio", kind: "talk", talk: "portfolio" },
   { id: "idea", kind: "talk", talk: "idea" },
   { id: "stack", kind: "stack", chapter: "built" },
   { id: "summary", kind: "summary", chapter: "product" },

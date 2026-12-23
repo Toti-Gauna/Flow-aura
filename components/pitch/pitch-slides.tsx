@@ -41,10 +41,20 @@ import type { Locale } from "@/lib/i18n/locales";
 import { PITCH, type PitchCopy } from "@/lib/pitch/content";
 import { DIAGRAM_LAYOUTS } from "@/lib/pitch/diagram";
 import type { PitchSlide } from "@/lib/pitch/slides";
-import { TALK, type TalkCopy } from "@/lib/pitch/talk";
+import { AGENDA, TALK, type TalkCopy, type TalkId } from "@/lib/pitch/talk";
 import { cn } from "@/lib/utils/cn";
 
 import { FlowDiagram } from "./flow-diagram";
+import {
+  BatchPlan,
+  BigStat,
+  ChatWindow,
+  EditorTimeline,
+  HandLandmarks,
+  OrbitTeaser,
+  PortfolioShelf,
+  VoiceToSign,
+} from "./pitch-visuals";
 import {
   CalmContext,
   Card,
@@ -95,7 +105,7 @@ export function PitchSlideView({ slide, copy, locale, calm }: PitchSlideViewProp
 function renderSlide(slide: PitchSlide, copy: PitchCopy, locale: Locale, calm: boolean) {
   switch (slide.kind) {
     case "opening":
-      return <Opening copy={copy} calm={calm} />;
+      return <Opening copy={copy} calm={calm} locale={locale} />;
     case "opportunity":
       return <Opportunity copy={copy} />;
     case "proposal":
@@ -103,7 +113,7 @@ function renderSlide(slide: PitchSlide, copy: PitchCopy, locale: Locale, calm: b
     case "summary":
       return <Summary copy={copy} calm={calm} />;
     case "ml":
-      return <MachineLearning copy={copy} />;
+      return <MachineLearning copy={copy} locale={locale} />;
     case "diagram":
       return <Diagram copy={copy} index={slide.index} />;
     case "cloud":
@@ -129,14 +139,49 @@ function renderSlide(slide: PitchSlide, copy: PitchCopy, locale: Locale, calm: b
     case "week":
       return <Week copy={copy} calm={calm} />;
     case "talk":
-      return <Talk talk={TALK[locale][slide.talk]} />;
+      return <Talk id={slide.talk} talk={TALK[locale][slide.talk]} locale={locale} />;
     case "closing":
       return <Closing copy={copy} locale={locale} />;
   }
 }
 
 /** Diapositiva de charla: título, bajada y puntos cortos numerados. */
-function Talk({ talk }: { talk: TalkCopy }) {
+function Talk({ id, talk, locale }: { id: TalkId; talk: TalkCopy; locale: Locale }) {
+  if (id === "portfolio") return <PortfolioTalk talk={talk} locale={locale} />;
+  if (id === "plan" && talk.chat) {
+    return (
+      <>
+        <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
+        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_1.1fr] tv:mt-4">
+          <ChatWindow chat={talk.chat} />
+          <TalkTimeline talk={talk} vertical />
+        </div>
+      </>
+    );
+  }
+  if (id === "team" && talk.plan) {
+    return (
+      <>
+        <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
+        <TalkTimeline talk={talk} compact />
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr] tv:mt-4">
+          <BatchPlan plan={talk.plan} />
+          <BigStat {...talk.plan.stat} />
+        </div>
+      </>
+    );
+  }
+  if (id === "trailer" && talk.editor) {
+    return (
+      <>
+        <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
+        <TalkTimeline talk={talk} compact />
+        <div className="mt-6 tv:mt-4">
+          <EditorTimeline editor={talk.editor} />
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
@@ -170,6 +215,34 @@ function Talk({ talk }: { talk: TalkCopy }) {
   );
 }
 
+/** Portada de contexto: un producto de un portfolio más grande, con la vitrina animada. */
+function PortfolioTalk({ talk, locale }: { talk: TalkCopy; locale: Locale }) {
+  return (
+    <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] tv:gap-8">
+      <div className="flex flex-col gap-6">
+        <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
+        <ol className="flex flex-col gap-4">
+          {talk.points.map((point, i) => (
+            <Reveal as="li" key={point.title} className="flex items-start gap-4">
+              <span className="text-aura font-display text-[2.25rem] leading-none font-bold tabular-nums tv:text-[1.8rem]">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="flex flex-col gap-0.5 border-l border-white/10 pl-4">
+                <p className={cardTitleClass}>{point.title}</p>
+                <p className="text-body text-text-secondary">{point.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+      <PortfolioShelf
+        current={locale === "en" ? "What you will see" : "Lo que van a ver"}
+        next={locale === "en" ? "Next time" : "En la próxima"}
+      />
+    </div>
+  );
+}
+
 /** Sobretítulo de un capítulo: "03 · Equipo de agentes de IA". */
 function chapterEyebrow(copy: PitchCopy, id: keyof PitchCopy["chapters"], section?: string) {
   const chapter = copy.chapters[id];
@@ -182,8 +255,7 @@ function chapterEyebrow(copy: PitchCopy, id: keyof PitchCopy["chapters"], sectio
 
 /* ---------- Apertura ---------- */
 
-function Opening({ copy, calm }: { copy: PitchCopy; calm: boolean }) {
-  const chapters = Object.values(copy.chapters);
+function Opening({ copy, calm, locale }: { copy: PitchCopy; calm: boolean; locale: Locale }) {
   return (
     <div className="relative flex flex-col items-center gap-5 text-center">
       <span
@@ -205,15 +277,21 @@ function Opening({ copy, calm }: { copy: PitchCopy; calm: boolean }) {
       <Reveal
         as="ol"
         aria-label={copy.ui.agenda}
-        className="mt-6 grid w-full max-w-6xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-4"
+        className="relative mt-8 grid w-full max-w-6xl grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7"
       >
-        {chapters.map((chapter) => (
-          <li key={chapter.number} className="glass-flat flex flex-col gap-1 rounded-lg p-4">
-            <span className="text-aura font-mono text-caption font-semibold">{chapter.number}</span>
-            <span className="font-display text-body font-semibold text-text-primary">
-              {chapter.title}
+        <span
+          aria-hidden
+          className="absolute top-2 right-[7%] left-[7%] hidden h-px bg-linear-to-r from-aura-1 via-aura-2 to-aura-3 opacity-70 lg:block"
+        />
+        {AGENDA[locale].map((item, i) => (
+          <li key={item} className="relative flex flex-col items-center gap-2 text-center">
+            <span className="relative grid size-4 place-items-center rounded-full bg-bg inset-ring-2 inset-ring-aura-1">
+              <span className="size-1.5 rounded-full bg-aura-1" />
             </span>
-            <span className="text-caption text-text-secondary">{chapter.subtitle}</span>
+            <span className="text-aura font-mono text-caption font-semibold">
+              {String(i + 2).padStart(2, "0")}
+            </span>
+            <span className="font-display text-body font-semibold text-text-primary">{item}</span>
           </li>
         ))}
       </Reveal>
@@ -326,7 +404,7 @@ function Summary({ copy, calm }: { copy: PitchCopy; calm: boolean }) {
 
 /* ---------- Cómo funciona ---------- */
 
-function MachineLearning({ copy }: { copy: PitchCopy }) {
+function MachineLearning({ copy, locale }: { copy: PitchCopy; locale: Locale }) {
   const { section, title, cards, note } = copy.ml;
   return (
     <>
@@ -343,6 +421,13 @@ function MachineLearning({ copy }: { copy: PitchCopy }) {
               aria-hidden
               className="pointer-events-none absolute -top-1/3 right-0 -z-10 h-2/3 w-2/3 aura-light opacity-60"
             />
+            {i === 0 ? (
+              <HandLandmarks
+                label={locale === "en" ? "Gesture: open palm" : "Gesto: palma abierta"}
+              />
+            ) : (
+              <VoiceToSign word={locale === "en" ? "hello" : "hola"} />
+            )}
             <div className="flex items-center gap-3">
               <IconBadge icon={ML_ICONS[i] ?? Hand} />
               <p className="text-aura font-display text-caption font-bold tracking-[0.18em]">
@@ -987,26 +1072,29 @@ function Closing({ copy, locale }: { copy: PitchCopy; locale: Locale }) {
       <Reveal as="p" className="text-lead text-text-secondary">
         {subtitle}
       </Reveal>
-      <ul className="mt-6 grid w-full max-w-5xl gap-4 sm:grid-cols-3 tv:max-w-6xl">
-        {qrs.map((qr, i) => (
-          <Card key={qr.url} as="li" keyed={i === 0} className="flex flex-col items-center gap-3">
-            <JoinQr
-              url={qr.url}
-              label={copy.ui.qr(qr.title)}
-              className="size-36 sm:size-40 tv:size-32"
-            />
-            <p className="font-display text-lead font-semibold text-text-primary">{qr.title}</p>
-            <a
-              href={qr.url}
-              target="_blank"
-              rel="noreferrer"
-              className="text-caption break-all text-aura-1 underline underline-offset-4 hover:text-text-primary"
-            >
-              {qr.text}
-            </a>
-          </Card>
-        ))}
-      </ul>
+      <div className="mt-6 grid w-full max-w-6xl items-stretch gap-4 lg:grid-cols-[3fr_1fr]">
+        <ul className="grid w-full gap-4 sm:grid-cols-3">
+          {qrs.map((qr, i) => (
+            <Card key={qr.url} as="li" keyed={i === 0} className="flex flex-col items-center gap-3">
+              <JoinQr
+                url={qr.url}
+                label={copy.ui.qr(qr.title)}
+                className="size-36 sm:size-40 tv:size-32"
+              />
+              <p className="font-display text-lead font-semibold text-text-primary">{qr.title}</p>
+              <a
+                href={qr.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-caption break-all text-aura-1 underline underline-offset-4 hover:text-text-primary"
+              >
+                {qr.text}
+              </a>
+            </Card>
+          ))}
+        </ul>
+        <OrbitTeaser next={copy.closing.next} />
+      </div>
       <Reveal className="mt-6 flex flex-col gap-1 text-caption text-text-secondary">
         {/* El aviso legal va siempre en español (como el del pie) y en inglés suma su traducción. */}
         {PITCH.es.closing.notices.map((notice) => (

@@ -38,6 +38,80 @@ export function TalkIcon({ id, className }: { id: TalkIconId; className?: string
 type Trazo = Record<string, string | number>;
 
 const ICONS: Record<TalkIconId, (s: Trazo, fill: string) => ReactNode> = {
+  // Cliente: un edificio con una persona.
+  client: (s, fill) => (
+    <>
+      <rect x="8" y="10" width="20" height="30" rx="2" fill={fill} stroke="none" />
+      <path {...s} d="M8 40V12a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v28M4 40h40" />
+      <path {...s} d="M13 16h3M20 16h3M13 22h3M20 22h3M13 28h3M20 28h3" />
+      <circle {...s} cx="37" cy="24" r="4" />
+      <path {...s} d="M31 40v-3a6 6 0 0 1 12 0v3" />
+    </>
+  ),
+  // Chispa: una idea que se enciende.
+  spark: (s, fill) => (
+    <>
+      <path
+        d="M24 4l4.5 13.5L42 22l-13.5 4.5L24 40l-4.5-13.5L6 22l13.5-4.5z"
+        fill={fill}
+        stroke="none"
+      />
+      <path {...s} d="M24 4l4.5 13.5L42 22l-13.5 4.5L24 40l-4.5-13.5L6 22l13.5-4.5z" />
+      <path {...s} d="M39 6v6M36 9h6M9 36v5M6.5 38.5h5" />
+    </>
+  ),
+  // Tele: la pantalla con el aura.
+  tv: (s, fill) => (
+    <>
+      <rect x="5" y="9" width="38" height="25" rx="3" fill={fill} stroke="none" />
+      <rect {...s} x="5" y="9" width="38" height="25" rx="3" />
+      <path {...s} d="M17 40h14M24 34v6" />
+      <circle {...s} cx="24" cy="21.5" r="5" />
+    </>
+  ),
+  // Charla: dos globos.
+  chat: (s, fill) => (
+    <>
+      <path
+        d="M6 10h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H15l-7 6v-6H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"
+        fill={fill}
+        stroke="none"
+      />
+      <path
+        {...s}
+        d="M6 10h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H15l-7 6v-6H6a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z"
+      />
+      <path {...s} d="M37 18h5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-1v5l-6-5h-9" />
+      <path {...s} d="M11 19h14" />
+    </>
+  ),
+  // Mano: la palma con puntos en las yemas.
+  hand: (s, fill) => (
+    <>
+      <path
+        d="M14 24V12a3 3 0 0 1 6 0v10V8a3 3 0 0 1 6 0v14-10a3 3 0 0 1 6 0v14-6a3 3 0 0 1 6 0v10c0 9-6 14-13 14s-11-3-14-9l-4-8a3 3 0 0 1 5-3z"
+        fill={fill}
+        stroke="none"
+      />
+      <path
+        {...s}
+        d="M14 24V12a3 3 0 0 1 6 0v10V8a3 3 0 0 1 6 0v14-10a3 3 0 0 1 6 0v14-6a3 3 0 0 1 6 0v10c0 9-6 14-13 14s-11-3-14-9l-4-8a3 3 0 0 1 5-3z"
+      />
+    </>
+  ),
+  // Modelo: nodos de una red neuronal.
+  brain: (s, fill) => (
+    <>
+      <circle cx="24" cy="24" r="18" fill={fill} stroke="none" />
+      <circle {...s} cx="10" cy="14" r="3" />
+      <circle {...s} cx="10" cy="34" r="3" />
+      <circle {...s} cx="24" cy="10" r="3" />
+      <circle {...s} cx="24" cy="24" r="3" />
+      <circle {...s} cx="24" cy="38" r="3" />
+      <circle {...s} cx="38" cy="24" r="3" />
+      <path {...s} d="M13 15l8 8M13 33l8-8M13 14l8-3M13 34l8 3M27 11l9 11M27 24h8M27 37l9-11" />
+    </>
+  ),
   // Descubrimiento: una hoja de especificación con una lupa encima.
   discovery: (s, fill) => (
     <>
