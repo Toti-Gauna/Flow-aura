@@ -41,6 +41,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { PITCH, type PitchCopy } from "@/lib/pitch/content";
 import { DIAGRAM_LAYOUTS } from "@/lib/pitch/diagram";
 import type { PitchSlide } from "@/lib/pitch/slides";
+import { TALK, type TalkCopy } from "@/lib/pitch/talk";
 import { cn } from "@/lib/utils/cn";
 
 import { FlowDiagram } from "./flow-diagram";
@@ -126,9 +127,42 @@ function renderSlide(slide: PitchSlide, copy: PitchCopy, locale: Locale, calm: b
       return <Reception copy={copy} />;
     case "week":
       return <Week copy={copy} calm={calm} />;
+    case "talk":
+      return <Talk talk={TALK[locale][slide.talk]} />;
     case "closing":
       return <Closing copy={copy} locale={locale} />;
   }
+}
+
+/** Diapositiva de charla: título, bajada y puntos cortos numerados. */
+function Talk({ talk }: { talk: TalkCopy }) {
+  return (
+    <>
+      <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
+      <ul
+        className={cn(
+          "mt-8 grid gap-4 sm:grid-cols-2 tv:mt-5",
+          talk.points.length === 3 && "lg:grid-cols-3",
+        )}
+      >
+        {talk.points.map((point, i) => (
+          <Card key={point.title} as="li" keyed={i === 0} className="flex flex-col gap-2 sm:p-6">
+            <Index value={i + 1} />
+            <p className={cardTitleClass}>{point.title}</p>
+            <p className="text-body text-text-secondary">{point.body}</p>
+          </Card>
+        ))}
+      </ul>
+      {talk.note && (
+        <Reveal
+          as="p"
+          className="mt-6 text-aura text-center font-display text-lead font-semibold tv:mt-4"
+        >
+          {talk.note}
+        </Reveal>
+      )}
+    </>
+  );
 }
 
 /** Sobretítulo de un capítulo: "03 · Equipo de agentes de IA". */

@@ -1,5 +1,7 @@
+import type { Locale } from "@/lib/i18n/locales";
+
 import type { PitchChapterId, PitchCopy } from "./content";
-import { DIAGRAM_LAYOUTS } from "./diagram";
+import { TALK, type TalkId } from "./talk";
 
 export type PitchSlide =
   | { id: "opening"; kind: "opening" }
@@ -19,38 +21,26 @@ export type PitchSlide =
   | { id: "roadmap"; kind: "roadmap"; chapter: "why" }
   | { id: "reception"; kind: "reception"; chapter: "why" }
   | { id: "week"; kind: "week"; chapter: "why" }
+  | { id: TalkId; kind: "talk"; talk: TalkId }
   | { id: "closing"; kind: "closing" };
 
 export type PitchSlideKind = PitchSlide["kind"];
 
 /**
- * El orden del pitch: apertura, los cuatro capítulos y el cierre con los QR. La demo del
+ * El orden del pitch (10 diapositivas para guiar la charla). Antes era: apertura, los cuatro capítulos y el cierre con los QR. La demo del
  * producto se hace en vivo, así que "El producto" es un solo resumen; "Cómo funciona" arranca
  * por el machine learning y sigue con los diagramas.
  */
 export const PITCH_SLIDES: readonly PitchSlide[] = [
   { id: "opening", kind: "opening" },
-  { id: "opportunity", kind: "opportunity" },
-  { id: "proposal", kind: "proposal" },
+  { id: "demo", kind: "talk", talk: "demo" },
+  { id: "idea", kind: "talk", talk: "idea" },
+  { id: "stack", kind: "stack", chapter: "built" },
   { id: "summary", kind: "summary", chapter: "product" },
   { id: "ml", kind: "ml", chapter: "how" },
-  ...DIAGRAM_LAYOUTS.map((_, index) => ({
-    id: `diagram-${index + 1}`,
-    kind: "diagram" as const,
-    chapter: "how" as const,
-    index,
-  })),
-  { id: "cloud", kind: "cloud", chapter: "built" },
-  { id: "agents", kind: "agents", chapter: "built" },
-  { id: "repos", kind: "repos", chapter: "built" },
-  { id: "stack", kind: "stack", chapter: "built" },
-  { id: "prompts", kind: "prompts", chapter: "built" },
-  { id: "quality", kind: "quality", chapter: "built" },
-  { id: "value", kind: "value", chapter: "why" },
-  { id: "comparison", kind: "comparison", chapter: "why" },
-  { id: "roadmap", kind: "roadmap", chapter: "why" },
-  { id: "reception", kind: "reception", chapter: "why" },
-  { id: "week", kind: "week", chapter: "why" },
+  { id: "plan", kind: "talk", talk: "plan" },
+  { id: "team", kind: "talk", talk: "team" },
+  { id: "trailer", kind: "talk", talk: "trailer" },
   { id: "closing", kind: "closing" },
 ];
 
@@ -59,8 +49,10 @@ export function slideChapter(slide: PitchSlide): PitchChapterId | null {
 }
 
 /** Nombre corto de una diapositiva (contador, lector de pantalla). */
-export function slideTitle(copy: PitchCopy, slide: PitchSlide): string {
+export function slideTitle(copy: PitchCopy, slide: PitchSlide, locale: Locale = "es"): string {
   switch (slide.kind) {
+    case "talk":
+      return TALK[locale][slide.talk].section;
     case "opening":
       return copy.ui.title;
     case "opportunity":

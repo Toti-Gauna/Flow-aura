@@ -593,7 +593,7 @@ export const PITCH = defineCopy<PitchCopy>({
     },
     closing: {
       title: { text: "Gracias.", highlight: ["Gracias"] },
-      subtitle: "Un producto más del portfolio que TSOFT pone a disposición del cliente.",
+      subtitle: "En la próxima: Órbita de eventos.",
       qrs: [
         { title: "Probá la app", url: PITCH_LINKS.app, text: "toti-gauna.github.io/Flow-aura" },
         {
@@ -1029,7 +1029,7 @@ export const PITCH = defineCopy<PitchCopy>({
     },
     closing: {
       title: { text: "Thank you.", highlight: ["Thank", "you"] },
-      subtitle: "One more product in the portfolio TSOFT makes available to the client.",
+      subtitle: "Next time: Órbita de eventos.",
       qrs: [
         { title: "Try the app", url: PITCH_LINKS.app, text: "toti-gauna.github.io/Flow-aura" },
         {

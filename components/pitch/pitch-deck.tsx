@@ -89,7 +89,7 @@ export function PitchDeck({ open, onOpenChange, onReturnFocus, initialSlide = 0 
   const slide = PITCH_SLIDES[index]!;
   const chapterId = slideChapter(slide);
   const chapter = chapterId ? copy.chapters[chapterId] : null;
-  const title = slideTitle(copy, slide);
+  const title = slideTitle(copy, slide, locale);
   const first = index === 0;
   const last = index === TOTAL - 1;
 
