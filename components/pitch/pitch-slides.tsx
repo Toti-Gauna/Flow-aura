@@ -56,6 +56,7 @@ import {
   SlideHeader,
   slideTitleClass,
 } from "./slide-parts";
+import { TalkTimeline } from "./talk-timeline";
 
 const PILLAR_ICONS: readonly LucideIcon[] = [Play, Gamepad2, HandHeart];
 const SUMMARY_ICONS: readonly LucideIcon[] = [
@@ -139,20 +140,24 @@ function Talk({ talk }: { talk: TalkCopy }) {
   return (
     <>
       <SlideHeader eyebrow={talk.section} title={talk.title} subtitle={talk.subtitle} />
-      <ul
-        className={cn(
-          "mt-8 grid gap-4 sm:grid-cols-2 tv:mt-5",
-          talk.points.length === 3 && "lg:grid-cols-3",
-        )}
-      >
-        {talk.points.map((point, i) => (
-          <Card key={point.title} as="li" keyed={i === 0} className="flex flex-col gap-2 sm:p-6">
-            <Index value={i + 1} />
-            <p className={cardTitleClass}>{point.title}</p>
-            <p className="text-body text-text-secondary">{point.body}</p>
-          </Card>
-        ))}
-      </ul>
+      {talk.timeline ? (
+        <TalkTimeline talk={talk} />
+      ) : (
+        <ul
+          className={cn(
+            "mt-8 grid gap-4 sm:grid-cols-2 tv:mt-5",
+            talk.points.length === 3 && "lg:grid-cols-3",
+          )}
+        >
+          {talk.points.map((point, i) => (
+            <Card key={point.title} as="li" keyed={i === 0} className="flex flex-col gap-2 sm:p-6">
+              <Index value={i + 1} />
+              <p className={cardTitleClass}>{point.title}</p>
+              <p className="text-body text-text-secondary">{point.body}</p>
+            </Card>
+          ))}
+        </ul>
+      )}
       {talk.note && (
         <Reveal
           as="p"
