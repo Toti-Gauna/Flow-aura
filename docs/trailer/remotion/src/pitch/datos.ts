@@ -46,8 +46,8 @@ export interface Capitulo {
 }
 
 export const CAPITULOS: Record<string, Capitulo> = {
-  producto: { numero: "01", titulo: "El producto", bajada: "Qué puede hacer hoy" },
-  funciona: { numero: "02", titulo: "Cómo funciona", bajada: "Recorrido, arquitectura y flujos" },
+  producto: { numero: "01", titulo: "El producto", bajada: "Todo lo que incluye, en una sola app" },
+  funciona: { numero: "02", titulo: "Cómo funciona", bajada: "Machine learning para moverse con la mano y para las señas" },
   construimos: { numero: "03", titulo: "Cómo lo construimos", bajada: "Claude Code en la nube, agentes, repos, stack y calidad" },
   porque: { numero: "04", titulo: "Por qué Flow Aura", bajada: "Valor, diferencial y próximos pasos" },
 };
@@ -63,6 +63,47 @@ export interface Funcion {
   /** Las tomas verticales van en un celular. */
   vertical?: boolean;
 }
+
+/** Resumen del producto: la demo se hace en vivo, acá solo va lo que incluye. */
+export const RESUMEN = {
+  seccion: "Lo que incluye",
+  titulo: "Todo en una sola app para el deco",
+  resaltar: ["sola", "app"],
+  demo: "La demo, en vivo",
+  items: [
+    { titulo: "Inicio con aura", texto: "Cada título tiñe la pantalla" },
+    { titulo: "Pensada para el deco", texto: "Interfaz de 10 pies y control remoto" },
+    { titulo: "Reproductor propio", texto: "Doblaje, subtítulos y calidad adaptable" },
+    { titulo: "TV en vivo", texto: "Canales y guía de programación" },
+    { titulo: "Gestos con ML", texto: "La mano mueve el puntero y elige" },
+    { titulo: "Voz", texto: "Buscar y navegar hablando" },
+    { titulo: "17 juegos", texto: "Con el celular de control o con el cuerpo" },
+    { titulo: "Intérprete de señas", texto: "Un personaje 3D para chicos sordos" },
+    { titulo: "Celular, compu y TV", texto: "Una sola base de código" },
+  ],
+};
+
+/** Machine learning en el producto: moverse con la mano y pasar a señas. */
+export const ML = {
+  seccion: "Machine learning",
+  titulo: "Machine learning donde más importa",
+  resaltar: ["Machine", "learning"],
+  tarjetas: [
+    {
+      etiqueta: "MANOS",
+      titulo: "Moverse con la mano",
+      texto: "Un modelo detecta 21 puntos de la mano y reconoce cada gesto. Un modelo personal aprende cómo lo hace cada persona y mejora con el uso.",
+      puntos: ["MediaPipe en el equipo", "Modelo personal que aprende", "Sin control remoto ni hardware extra"],
+    },
+    {
+      etiqueta: "SEÑAS",
+      titulo: "Pasar a lengua de señas",
+      texto: "Un modelo de reconocimiento de voz convierte lo que se dice en texto, y un personaje 3D lo pasa a señas en tiempo real.",
+      puntos: ["Voz a texto con machine learning", "Whisper en el equipo, en prueba", "Sincronizado con el video"],
+    },
+  ],
+  nota: "Los modelos corren en el equipo: sin mandar imágenes a la nube.",
+};
 
 export const FUNCIONES: Funcion[] = [
   {
@@ -175,30 +216,54 @@ export interface Diagrama {
 
 export const DIAGRAMAS: Diagrama[] = [
   {
-    seccion: "Recorrido del usuario",
-    titulo: "Del encendido al juego en familia",
-    resaltar: ["familia"],
+    seccion: "Gestos con machine learning",
+    titulo: "Un reconocimiento que aprende de cada persona",
+    resaltar: ["aprende"],
     nodos: [
-      { id: "enc", titulo: "Enciende el deco", texto: "Intro de marca", x: 250, y: 440 },
-      { id: "perfil", titulo: "Elige su perfil", texto: "PIN o la cara", x: 605, y: 440 },
-      { id: "inicio", titulo: "Inicio con aura", texto: "Cada título tiñe la pantalla", x: 960, y: 440, clave: true },
-      { id: "ficha", titulo: "Ficha simple", texto: "Una acción principal", x: 1315, y: 440 },
-      { id: "repro", titulo: "Reproductor", texto: "Doblaje, subtítulos y señas", x: 1670, y: 440, clave: true },
-      { id: "vivo", titulo: "TV en vivo", texto: "Canales y guía", x: 605, y: 780 },
-      { id: "aura", titulo: "Aura: juegos", texto: "17 juegos", x: 960, y: 780, clave: true },
-      { id: "sala", titulo: "Sala con QR", texto: "Los celulares se unen", x: 1315, y: 780 },
-      { id: "juego", titulo: "Juego en la tele", texto: "Celulares de control", x: 1670, y: 780 },
+      { id: "cam", titulo: "Cámara", texto: "Sin guardar imágenes", x: 230, y: 470 },
+      { id: "pts", titulo: "21 puntos de la mano", texto: "MediaPipe, en el equipo", x: 600, y: 470 },
+      { id: "geo", titulo: "Geometría", x: 980, y: 330 },
+      { id: "red", titulo: "Red de gestos", x: 980, y: 470 },
+      { id: "per", titulo: "Modelo personal", x: 980, y: 610, clave: true },
+      { id: "dec", titulo: "Decisión suavizada", texto: "Votos, memoria y margen", x: 1360, y: 470 },
+      { id: "acc", titulo: "Acción", texto: "Mover, elegir, volver", x: 1700, y: 470, ancho: 300 },
+      { id: "tut", titulo: "Tutorial", texto: "24 muestras por pose", x: 980, y: 840 },
     ],
     flechas: [
-      ["enc", "perfil"],
-      ["perfil", "inicio"],
-      ["inicio", "ficha"],
-      ["ficha", "repro"],
-      ["inicio", "vivo"],
-      ["inicio", "aura"],
-      ["aura", "sala"],
-      ["sala", "juego"],
+      ["cam", "pts"],
+      ["pts", "geo"],
+      ["pts", "red"],
+      ["pts", "per"],
+      ["tut", "per"],
+      ["geo", "dec"],
+      ["red", "dec"],
+      ["per", "dec"],
+      ["dec", "acc"],
     ],
+    nota: "Aprende la mano de cada persona y se guarda solo en su equipo: más precisión en cada uso, sin mandar imágenes a la nube.",
+  },
+  {
+    seccion: "Señas con machine learning",
+    titulo: "Del audio a las señas, con machine learning",
+    resaltar: ["machine", "learning"],
+    nodos: [
+      { id: "audio", titulo: "Audio del video", x: 230, y: 380, ancho: 300 },
+      { id: "mic", titulo: "Micrófono", x: 230, y: 560, ancho: 300 },
+      { id: "sub", titulo: "Subtítulos", x: 230, y: 780, ancho: 300 },
+      { id: "ml", titulo: "Voz a texto (ML)", texto: "Whisper o el del navegador", x: 610, y: 470, clave: true },
+      { id: "es", titulo: "Texto en español", texto: "sincronizado con el video", x: 990, y: 590 },
+      { id: "lex", titulo: "Léxico de señas", texto: "y deletreo", x: 1360, y: 590 },
+      { id: "pj", titulo: "Personaje 3D", texto: "manos, brazos y cara", x: 1700, y: 590, ancho: 300, clave: true },
+    ],
+    flechas: [
+      ["audio", "ml"],
+      ["mic", "ml"],
+      ["sub", "es"],
+      ["ml", "es"],
+      ["es", "lex"],
+      ["lex", "pj"],
+    ],
+    nota: "El modelo de voz corre en el equipo (en prueba). Las señas son un borrador: se validan con personas sordas e intérpretes de LSA.",
   },
   {
     seccion: "Arquitectura",
@@ -245,54 +310,6 @@ export const DIAGRAMAS: Diagrama[] = [
       ["ctrl", "tele"],
       ["tele", "pts"],
     ],
-  },
-  {
-    seccion: "Flujo del intérprete de señas",
-    titulo: "De lo que se dice a las manos del personaje",
-    resaltar: ["manos"],
-    nodos: [
-      { id: "sub", titulo: "Subtítulos", x: 300, y: 400, ancho: 300 },
-      { id: "mic", titulo: "Micrófono", x: 300, y: 590, ancho: 300 },
-      { id: "txt", titulo: "Texto", x: 300, y: 780, ancho: 300 },
-      { id: "es", titulo: "Texto en español", texto: "sincronizado con el video", x: 760, y: 590 },
-      { id: "lex", titulo: "Léxico de señas", texto: "y deletreo de lo desconocido", x: 1190, y: 590 },
-      { id: "pj", titulo: "Personaje 3D", texto: "anima manos, brazos y cara", x: 1620, y: 590, clave: true },
-    ],
-    flechas: [
-      ["sub", "es"],
-      ["mic", "es"],
-      ["txt", "es"],
-      ["es", "lex"],
-      ["lex", "pj"],
-    ],
-    nota: "Borrador sin validar: se revisa con personas sordas e intérpretes de LSA antes de mostrarlo a chicos.",
-  },
-  {
-    seccion: "Gestos con machine learning",
-    titulo: "Un reconocimiento que aprende de cada persona",
-    resaltar: ["aprende"],
-    nodos: [
-      { id: "cam", titulo: "Cámara", texto: "Sin guardar imágenes", x: 230, y: 470 },
-      { id: "pts", titulo: "21 puntos de la mano", texto: "MediaPipe, en el equipo", x: 600, y: 470 },
-      { id: "geo", titulo: "Geometría", x: 980, y: 330 },
-      { id: "red", titulo: "Red de gestos", x: 980, y: 470 },
-      { id: "per", titulo: "Modelo personal", x: 980, y: 610, clave: true },
-      { id: "dec", titulo: "Decisión suavizada", texto: "Votos, memoria y margen", x: 1360, y: 470 },
-      { id: "acc", titulo: "Acción", texto: "Mover, elegir, volver", x: 1700, y: 470, ancho: 300 },
-      { id: "tut", titulo: "Tutorial", texto: "24 muestras por pose", x: 980, y: 840 },
-    ],
-    flechas: [
-      ["cam", "pts"],
-      ["pts", "geo"],
-      ["pts", "red"],
-      ["pts", "per"],
-      ["tut", "per"],
-      ["geo", "dec"],
-      ["red", "dec"],
-      ["per", "dec"],
-      ["dec", "acc"],
-    ],
-    nota: "Aprende la mano de cada persona y se guarda solo en su equipo: más precisión en cada uso, sin mandar imágenes a la nube.",
   },
 ];
 
@@ -415,7 +432,7 @@ export const CALIDAD = {
   resaltar: ["escalar"],
   numeros: [
     { valor: 1, antes: "", despues: "", unidad: "día hasta el MVP con demo" },
-    { valor: 9, antes: "", despues: "", unidad: "días hasta esta versión" },
+    { valor: 1, antes: "", despues: " semana", unidad: "hasta esta versión" },
     { valor: 130, antes: "+", despues: " mil", unidad: "líneas de código" },
     { valor: 168, antes: "", despues: "", unidad: "archivos de pruebas" },
     { valor: 17, antes: "", despues: "", unidad: "juegos" },
@@ -441,7 +458,7 @@ export const VALOR = {
     { titulo: "La familia frente a la tele", texto: "Juegos multipantalla con el celular de control, sin comprar hardware." },
     { titulo: "Inclusión real", texto: "Voz, gestos, subtítulos configurables e intérprete de señas." },
     { titulo: "Menos costo de desarrollo", texto: "Una sola base de código para celular, compu y TV." },
-    { titulo: "Velocidad de entrega", texto: "Claude Code en la nube y agentes en paralelo: MVP con demo completa en 1 día." },
+    { titulo: "Velocidad de entrega", texto: "Agentes con SDD en paralelo: MVP con demo en 1 día y producto en 1 semana." },
   ],
 };
 
@@ -489,6 +506,21 @@ export const RECIBIMIENTO = {
   ],
   datos: [] as { valor: string; texto: string }[],
 };
+/** Cierre del relato: cuánto tardamos y con qué. */
+export const SEMANA = {
+  seccion: "Cómo lo hicimos",
+  titulo: "De cero a producto en 1 semana",
+  resaltar: ["1", "semana"],
+  valor: "1 semana",
+  bajada: "Con un equipo de agentes especializados, cada uno en su fase.",
+  prompt: {
+    etiqueta: "Prompt genérico · trailer-arquitect",
+    texto:
+      "Armá un tráiler premium de [producto] para [audiencia]: [duración], en [formato]. Usá la UI real del repo, música al ritmo y cierre con logo. Dejá el storyboard, los prompts y el plan para rehacerlo.",
+  },
+  nota: "El mismo prompt sirve para el tráiler de cualquier producto.",
+};
+
 
 export const CIERRE = {
   remate: "Gracias.",

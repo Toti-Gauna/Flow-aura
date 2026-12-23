@@ -22,12 +22,15 @@ import {
   COMPARACION,
   DIAGRAMAS,
   FUNCIONES,
+  ML,
   NUBE,
   OPORTUNIDAD,
   PROMPTS,
   RECIBIMIENTO,
   REPOS,
+  RESUMEN,
   ROADMAP,
+  SEMANA,
   SOLUCION,
   STACK,
   VALOR,
@@ -400,6 +403,66 @@ export function DiagramaEscena({ i }: { i: number }) {
           </Chip>
         </Caja>
       ) : null}
+    </Salida>
+  );
+}
+
+
+/* ---------- Resumen del producto (la demo va en vivo) ---------- */
+
+export function Resumen() {
+  return (
+    <Salida>
+      <Encabezado seccion={RESUMEN.seccion} titulo={RESUMEN.titulo} resaltar={RESUMEN.resaltar} />
+      {RESUMEN.items.map((it, i) => {
+        const col = i % 3;
+        const fila = Math.floor(i / 3);
+        return (
+          <Tarjeta key={it.titulo} en={14 + i * 5} clave={i === 4 || i === 7} style={{ left: 120 + col * 570, top: 268 + fila * 196, width: 540, height: 172 }} relleno="26px 30px">
+            <div style={{ fontFamily: fuente.display, fontSize: 22, fontWeight: 800, letterSpacing: "0.08em", marginBottom: 10, ...degradeTexto() }}>{String(i + 1).padStart(2, "0")}</div>
+            <div style={{ ...tituloTarjeta, fontSize: 34, marginBottom: 8 }}>{it.titulo}</div>
+            <div style={{ ...textoTarjeta, fontSize: 24 }}>{it.texto}</div>
+          </Tarjeta>
+        );
+      })}
+      <Caja x={0} y={884} ancho={1920} style={{ display: "flex", justifyContent: "center" }}>
+        <Chip en={70} tamano={26}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 12 }}>
+            <span style={{ width: 12, height: 12, borderRadius: 12, background: "#ff4d6d" }} />
+            {RESUMEN.demo}
+          </span>
+        </Chip>
+      </Caja>
+    </Salida>
+  );
+}
+
+/* ---------- Machine learning ---------- */
+
+export function MachineLearning() {
+  return (
+    <Salida>
+      <Empuje hasta={1.02}>
+        <Encabezado seccion={ML.seccion} titulo={ML.titulo} resaltar={ML.resaltar} />
+        {ML.tarjetas.map((c, i) => (
+          <Tarjeta key={c.etiqueta} en={16 + i * 14} clave style={{ left: 120 + i * 860, top: 290, width: 820, height: 500 }} relleno="40px 46px">
+            <div style={{ fontFamily: fuente.display, fontSize: 24, fontWeight: 800, letterSpacing: "0.18em", marginBottom: 16, ...degradeTexto() }}>{c.etiqueta}</div>
+            <div style={{ ...tituloTarjeta, fontSize: 54, marginBottom: 20 }}>{c.titulo}</div>
+            <div style={{ ...textoTarjeta, fontSize: 29, marginBottom: 30 }}>{c.texto}</div>
+            {c.puntos.map((p) => (
+              <div key={p} style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 16 }}>
+                <Tilde tamano={32} />
+                <span style={{ fontFamily: fuente.texto, fontSize: 28, fontWeight: 600, color: color.textPrimary }}>{p}</span>
+              </div>
+            ))}
+          </Tarjeta>
+        ))}
+        <Caja x={0} y={850} ancho={1920}>
+          <Nota en={60} style={{ fontSize: 26, textAlign: "center", color: color.textSecondary, fontFamily: fuente.texto }}>
+            {ML.nota}
+          </Nota>
+        </Caja>
+      </Empuje>
     </Salida>
   );
 }
@@ -914,6 +977,80 @@ function CodigoQR({ url, tamano, en }: { url: string; tamano: number; en: number
     <svg width={tamano} height={tamano} viewBox={`0 0 ${total} ${total}`} shapeRendering="crispEdges" style={{ display: "block", borderRadius: 16, background: "#ffffff" }}>
       {rects}
     </svg>
+  );
+}
+
+/* ---------- 1 semana ---------- */
+
+export function Semana() {
+  const f = useCurrentFrame();
+  const v = avance(f, 10, 40, ease.spring);
+  const t = avance(f, 30, 46, ease.emphasized);
+  const p = SEMANA.prompt;
+  const letras = Math.floor(interpolate(f, [56, 150], [0, p.texto.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const cursor = Math.floor(f / 8) % 2 === 0;
+  // Los marcadores [entre corchetes] se ven como campos para completar.
+  const partes = p.texto.slice(0, letras).split(/(\[[^\]]*\]?)/);
+  return (
+    <Salida>
+      <Encabezado seccion={SEMANA.seccion} titulo={SEMANA.titulo} resaltar={SEMANA.resaltar} />
+      <div style={{ position: "absolute", left: 120, top: 270, width: 700, opacity: Math.min(1, v * 1.4), transform: `scale(${0.85 + 0.15 * v})`, transformOrigin: "left center" }}>
+        <div style={{ fontFamily: fuente.display, fontSize: 200, fontWeight: 800, letterSpacing: "-0.05em", lineHeight: 0.95, whiteSpace: "nowrap", ...degradeTexto() }}>
+          1<span style={{ fontSize: "0.5em", letterSpacing: "-0.02em" }}> semana</span>
+        </div>
+        <div style={{ ...textoTarjeta, fontSize: 32, color: color.textPrimary, marginTop: 24, maxWidth: 640 }}>{SEMANA.bajada}</div>
+      </div>
+      <div style={{ position: "absolute", left: 120, top: 640, width: 700, display: "flex", flexWrap: "wrap", gap: 12 }}>
+        {AGENTES.nodos.map((n, i) => (
+          <Chip key={n.nombre} en={40 + i * 4} tamano={20}>
+            <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{n.nombre}</span>
+          </Chip>
+        ))}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 880,
+          top: 270,
+          width: 920,
+          padding: 2,
+          borderRadius: 26,
+          background: `linear-gradient(120deg, ${AURA[0]}, ${AURA[1]} 50%, ${AURA[2]})`,
+          opacity: Math.min(1, t * 1.5),
+          transform: `translateY(${(1 - t) * 50}px)`,
+        }}
+      >
+        <div style={{ borderRadius: 24, minHeight: 500, background: `linear-gradient(180deg, ${alfa(AURA[2], 0.14)}, transparent 60%), #0d0d17`, overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "22px 30px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+            {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+              <span key={c} style={{ width: 14, height: 14, borderRadius: 14, background: c, opacity: 0.85 }} />
+            ))}
+            <span style={{ marginLeft: 18, fontFamily: fuente.texto, fontSize: 22, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: color.textSecondary }}>{p.etiqueta}</span>
+          </div>
+          <div style={{ display: "flex", gap: 22, padding: "34px 42px", fontFamily: fuente.texto, fontSize: 38, lineHeight: 1.45, color: color.textPrimary }}>
+            <span style={{ ...degradeTexto(), fontWeight: 800 }}>›</span>
+            <span>
+              {partes.map((x, k) =>
+                x.startsWith("[") ? (
+                  <span key={k} style={{ color: AURA[1], background: alfa(AURA[1], 0.14), borderRadius: 8, padding: "0 6px" }}>
+                    {x}
+                  </span>
+                ) : (
+                  <span key={k}>{x}</span>
+                ),
+              )}
+              <span style={{ display: "inline-block", width: 3, height: 36, marginLeft: 4, verticalAlign: "text-bottom", background: AURA[1], opacity: cursor ? 1 : 0 }} />
+            </span>
+          </div>
+        </div>
+      </div>
+      <Caja x={880} y={820} ancho={920}>
+        <Nota en={150} style={{ fontSize: 26, color: color.textSecondary, fontFamily: fuente.texto }}>
+          {SEMANA.nota}
+        </Nota>
+      </Caja>
+      <Destello en={14} fuerza={0.2} />
+    </Salida>
   );
 }
 

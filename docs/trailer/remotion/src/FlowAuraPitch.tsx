@@ -1,5 +1,5 @@
 /**
- * Pitch de Flow Aura (~3 min 48 s, 16:9), en cuatro capítulos: el producto, cómo funciona,
+ * Pitch de Flow Aura (~3 min 34 s, 16:9), en cuatro capítulos: el producto, cómo funciona,
  * cómo lo construimos y por qué Flow Aura. Cada escena dura un número de compases de la
  * música propia del pitch (estructura.json → FlowAuraPitch, 120 BPM: un compás = 2 s).
  * Textos en src/pitch/datos.ts; escenas en src/pitch/escenas.tsx.
@@ -10,7 +10,7 @@ import { compas } from "./guion";
 import { Fuentes, Lienzo, Musica, Sfx } from "./montaje";
 import { AuraFondo, auraEn } from "./piezas/fondo";
 import { Cortina } from "./piezas/transiciones";
-import { CAPITULOS, DIAGRAMAS, FUNCIONES, PROMPTS } from "./pitch/datos";
+import { CAPITULOS, DIAGRAMAS, PROMPTS } from "./pitch/datos";
 import {
   Agentes,
   Apertura,
@@ -19,13 +19,15 @@ import {
   CierrePitch,
   Comparacion,
   DiagramaEscena,
-  Funcion,
+  MachineLearning,
   Nube,
   Oportunidad,
   PromptEscena,
   Recibimiento,
   Repos,
+  Resumen,
   Roadmap,
+  Semana,
   Solucion,
   Stack,
   Valor,
@@ -45,7 +47,6 @@ interface Escena {
   limpia?: boolean;
 }
 
-const AURAS_FUNCION: Aura[] = [auras.lumen!, AURA, auras.neon!, auras.vivo!, ["#00ddb3", "#34d399", "#22d3ee"], ["#22d3ee", "#7b5cff", "#e040fb"], auras.juego!, auras.fiordo!, auras.senas!];
 
 const capitulo = (cap: CapId): Escena => ({ id: `cap-${cap}`, compases: 2, render: () => <Capitulo cap={CAPITULOS[cap]!} />, aura: AURA, cap, limpia: true });
 
@@ -54,9 +55,10 @@ const ESCENAS: Escena[] = [
   { id: "oportunidad", compases: 4, render: Oportunidad, aura: auras.noche! },
   { id: "solucion", compases: 4, render: Solucion, aura: AURA },
   capitulo("producto"),
-  ...FUNCIONES.map((_, i): Escena => ({ id: `funcion-${i + 1}`, compases: 2, render: () => <Funcion i={i} />, aura: AURAS_FUNCION[i]!, cap: "producto" })),
+  { id: "resumen", compases: 5, render: Resumen, aura: AURA, cap: "producto" },
   capitulo("funciona"),
-  ...DIAGRAMAS.map((_, i): Escena => ({ id: `diagrama-${i + 1}`, compases: 4, render: () => <DiagramaEscena i={i} />, aura: [AURA, auras.latido!, auras.juego!, auras.senas!, ["#00ddb3", "#34d399", "#22d3ee"] as Aura][i]!, cap: "funciona" })),
+  { id: "ml", compases: 4, render: MachineLearning, aura: ["#00ddb3", "#34d399", "#22d3ee"], cap: "funciona" },
+  ...DIAGRAMAS.map((_, i): Escena => ({ id: `diagrama-${i + 1}`, compases: 4, render: () => <DiagramaEscena i={i} />, aura: [["#00ddb3", "#34d399", "#22d3ee"] as Aura, auras.senas!, auras.latido!, auras.juego!][i]!, cap: "funciona" })),
   capitulo("construimos"),
   { id: "nube", compases: 5, render: Nube, aura: auras.noche!, cap: "construimos" },
   { id: "agentes", compases: 5, render: Agentes, aura: AURA, cap: "construimos" },
@@ -69,6 +71,7 @@ const ESCENAS: Escena[] = [
   { id: "comparacion", compases: 5, render: Comparacion, aura: auras.neon!, cap: "porque" },
   { id: "roadmap", compases: 4, render: Roadmap, aura: auras.latido!, cap: "porque" },
   { id: "recibimiento", compases: 4, render: Recibimiento, aura: auras.litoral!, cap: "porque" },
+  { id: "semana", compases: 6, render: Semana, aura: AURA, cap: "porque" },
   { id: "cierre", compases: 5, render: CierrePitch, aura: AURA, limpia: true },
 ];
 

@@ -147,7 +147,7 @@
       "escenas": [
         {
           "id": "pitch",
-          "compases": 114
+          "compases": 107
         }
       ],
       "secciones": [
@@ -165,7 +165,7 @@
         },
         {
           "id": "coro",
-          "compases": 19
+          "compases": 6
         },
         {
           "id": "corte",
@@ -202,6 +202,10 @@
         {
           "id": "verso",
           "compases": 8
+        },
+        {
+          "id": "coro",
+          "compases": 6
         },
         {
           "id": "final",
